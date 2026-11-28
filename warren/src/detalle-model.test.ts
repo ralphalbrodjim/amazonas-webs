@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addMonths, cagrTone, compareListado, resultadoDe, storedReports, trackedCompanies, warrenUpdateIso, type SortableListRow } from "./detalle-model.ts";
+import { addMonths, cagrTone, compareListado, mtdReturn, mtdTone, previousMonthEnd, resultadoDe, storedReports, trackedCompanies, warrenUpdateIso, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -43,9 +43,9 @@ test("cagr chips and warren date use stored figures only", () => {
 
 test("column sort toggles high to low and keeps blanks last", () => {
   const rows: SortableListRow[] = [
-    { ticker: "AAA", cagr3: 0.1, cagr1: null, resultados: "2026-12-01", warren: null },
-    { ticker: "MMM", cagr3: 0.4, cagr1: -0.1, resultados: null, warren: "2026-11-14" },
-    { ticker: "ZZZ", cagr3: null, cagr1: 0.2, resultados: "2027-02-17", warren: "2026-11-20" },
+    { ticker: "AAA", cagr3: 0.1, cagr1: null, mtd: 0.02, resultados: "2026-12-01", warren: null },
+    { ticker: "MMM", cagr3: 0.4, cagr1: -0.1, mtd: null, resultados: null, warren: "2026-11-14" },
+    { ticker: "ZZZ", cagr3: null, cagr1: 0.2, mtd: -0.04, resultados: "2027-02-17", warren: "2026-11-20" },
   ];
   const order = (key: "empresa" | "cagr3" | "resultados", dir: "desc" | "asc") =>
     rows.slice().sort((a, b) => compareListado(a, b, key, dir)).map((row) => row.ticker);
@@ -54,6 +54,21 @@ test("column sort toggles high to low and keeps blanks last", () => {
   assert.deepEqual(order("resultados", "desc"), ["ZZZ", "AAA", "MMM"]);
   assert.deepEqual(order("empresa", "desc"), ["ZZZ", "MMM", "AAA"]);
   assert.deepEqual(order("empresa", "asc"), ["AAA", "MMM", "ZZZ"]);
+});
+
+test("MTD uses the last close of the previous month and the latest price", () => {
+  assert.equal(previousMonthEnd("2026-11-22"), "2026-10-31");
+  assert.equal(previousMonthEnd("2024-03-01"), "2024-02-29");
+  const quotes = [
+    { price: 100, price_date: "2026-10-30" },
+    { price: 110, price_date: "2026-11-20" },
+  ];
+  assert.ok(Math.abs(mtdReturn(quotes, "2026-11-22")! - 0.1) < 1e-12);
+  assert.equal(mtdReturn([{ price: 110, price_date: "2026-11-20" }], "2026-11-22"), null);
+  assert.equal(mtdReturn([{ price: 100, price_date: "2026-10-30" }], "2026-11-22"), null);
+  assert.equal(mtdTone(0.1), "up");
+  assert.equal(mtdTone(-0.02), "red");
+  assert.equal(mtdTone(0), "neutral");
 });
 
 test("informes lists only stored reports, newest date first", () => {

@@ -28,9 +28,18 @@ function dash(title: string) {
   return <span title={title}>—</span>;
 }
 
-export function Stars(props: { stars: number | null | undefined; note?: string | null; at?: string | null; emphasize?: boolean }) {
+export function Stars(props: { stars: number | null | undefined; note?: string | null; at?: string | null; emphasize?: boolean; compact?: boolean }) {
   const value = typeof props.stars === "number" && props.stars >= 1 && props.stars <= 5 ? Math.round(props.stars) : null;
   const note = props.note?.trim() || null;
+  if (props.compact) {
+    const title = note || (value === null ? "Sin valorar" : undefined);
+    if (value === null) return <span style={{ color: INK3, fontSize: 11, letterSpacing: 0 }} title={title}>☆</span>;
+    return (
+      <span title={title} style={{ color: YELLOW, fontSize: 11, letterSpacing: 0, lineHeight: 1 }}>
+        {"★".repeat(value)}<span style={{ opacity: 0.45 }}>{"☆".repeat(5 - value)}</span>
+      </span>
+    );
+  }
   if (value === null) return <span style={{ color: INK3 }} title={note || undefined}>☆ sin valorar</span>;
   const when = props.at ? fecha(props.at.slice(0, 10)) : null;
   const title = [note, when && when !== "N/D" ? "valorado " + when.slice(0, 5) : null].filter(Boolean).join(" · ");

@@ -8,7 +8,7 @@ import { readChoice, writeChoice } from "./pendientes";
 import { Detalle } from "./detalle";
 import { AnalysisReader } from "./markdown";
 import { BenchmarkCard, IbkrImport, Intelligence, Radar, VirtualBook } from "./phase2";
-import { EntradaMark, SourceCompare, Seguimiento, Stars, Calendario, Tikr3A, TikrConsenso, TIKR_3A_NOTE, ValueChip } from "./panels";
+import { EntradaMark, SourceCompare, Seguimiento, Stars, Tikr3A, TikrConsenso, TIKR_3A_NOTE, ValueChip } from "./panels";
 import { EMPTY, EMPTY_PHASE2, type Bundle, type Company, type Estimate, type OpsDashboard, type Phase2, type RadarItem, type SyncRun } from "./types";
 import { earningsOf, ProximosResultados } from "./earnings";
 import { clearRememberedOpportunity, opportunityHash, opportunityTickerFromHash, opportunityTickerNow, rememberedOpportunity, rememberOpportunityFromLocation } from "./opportunity";
@@ -241,7 +241,6 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
     { id: "cartera", label: "Mi cartera" },
     { id: "virtual", label: "Cartera virtual" },
     { id: "radar", label: "Radar" },
-    { id: "calendario", label: "Calendario" },
     { id: "detalle", label: "Detalle" },
   ];
 
@@ -264,7 +263,6 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
       {screen === "intelligence" ? <Intelligence phase2={phase2} owner={owner} onSaved={() => void reload()} /> : null}
       {screen === "virtual" ? <VirtualBook bundle={bundle} phase2={phase2} onOpen={(ticker) => open(ticker, "virtual")} onSaved={() => void reload()} /> : null}
       {screen === "radar" ? <Radar bundle={bundle} phase2={phase2} today={today} owner={owner} onOpen={(ticker) => open(ticker, "radar")} onSaved={() => void reload()} /> : null}
-      {screen === "calendario" ? <Calendario companies={bundle.companies} earnings={bundle.earnings} today={today} onOpen={(ticker) => open(ticker, "calendario")} /> : null}
       {screen === "detalle" ? <Detalle bundle={bundle} radar={phase2.radar} today={today} onOpen={(ticker) => open(ticker, "detalle")} /> : null}
       <p style={{ color: INK3, fontSize: 12, marginTop: 22 }}>Cierres diarios, sin dividendos. En Resumen y en Mi cartera el objetivo sigue el selector. En el resto, el de 1 año es el de Warren y el de 3 años es el de Warren.</p>
       <button type="button" style={{ ...btn(false), marginTop: 8 }} onClick={() => download(bundle)}>Exportar copia JSON</button>

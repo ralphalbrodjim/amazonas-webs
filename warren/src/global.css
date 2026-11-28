@@ -143,10 +143,12 @@ button:disabled {
 .detalle-list { width: 100%; border-collapse: collapse; table-layout: fixed; background: #2C446C; border: 1px solid rgba(190, 210, 235, 0.4); border-radius: 14px; overflow: hidden; }
 .detalle-list th { background: #3A5788; }
 .detalle-list th, .detalle-list td { padding: 3px 2px; vertical-align: middle; overflow: hidden; }
-.detalle-list th:nth-child(1) { width: 22%; }
-.detalle-list th:nth-child(2), .detalle-list th:nth-child(3) { width: 17%; }
-.detalle-list th:nth-child(4) { width: 26%; }
-.detalle-list th:nth-child(5) { width: 18%; }
+.detalle-list th:nth-child(1) { width: 26%; }
+.detalle-list th:nth-child(2),
+.detalle-list th:nth-child(3),
+.detalle-list th:nth-child(4) { width: 14%; }
+.detalle-list th:nth-child(5) { width: 16%; }
+.detalle-list th:nth-child(6) { width: 16%; }
 .detalle-list th button {
   width: 100%;
   min-height: 44px;
@@ -167,8 +169,11 @@ button:disabled {
 .detalle-list th[aria-sort="descending"] button { color: #FFFFFF; }
 .detalle-list td { font-size: 11px; color: #C9D6F0; }
 .detalle-list .emp { display: block; width: 100%; padding: 4px 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
-.detalle-list .emp b { display: block; color: #FFFFFF; font-size: 12px; }
-.detalle-list .emp span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8FA6CF; font-size: 10px; }
+.detalle-list .emp-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #FFFFFF; font-size: 11px; font-weight: 650; }
+.detalle-list .emp-meta { display: flex; align-items: center; gap: 4px; margin-top: 2px; min-width: 0; }
+.ticker-chip { display: inline-flex; align-items: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 1px 5px; border-radius: 999px; font-size: 10px; font-weight: 700; line-height: 1.3; letter-spacing: 0.02em; }
+.ticker-chip.cartera { background: rgba(255, 181, 71, 0.22); color: #FFB547; box-shadow: inset 0 0 0 1px rgba(255, 181, 71, 0.55); }
+.ticker-chip.fuera { background: rgba(86, 211, 236, 0.16); color: #56D3EC; box-shadow: inset 0 0 0 1px rgba(86, 211, 236, 0.5); }
 .detalle-list .chip { padding: 2px 4px; font-size: 10px; gap: 2px; white-space: normal; }
 .detalle-list .chip .stamp { font-size: 9px; }
 .chip-lg { font-size: 22px; padding: 6px 10px; }

@@ -43,6 +43,40 @@ export function cagrTone(value: number): CagrTone {
   return "neutral";
 }
 
+/** Last calendar day of the month before `today`. */
+export function previousMonthEnd(today: string): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(today);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  if (!month) return null;
+  const end = new Date(Date.UTC(year, month - 1, 0));
+  const y = end.getUTCFullYear();
+  const m = String(end.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(end.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/** Price return from the last close on or before the previous month-end to the latest price after that date. */
+export function mtdReturn(quotes: { price: number | null; price_date: string }[], today: string): number | null {
+  const end = previousMonthEnd(today);
+  const day = today.slice(0, 10);
+  if (!end || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const usable = quotes.filter((row) => row.price !== null && row.price > 0 && /^\d{4}-\d{2}-\d{2}/.test(row.price_date) && row.price_date.slice(0, 10) <= day);
+  if (usable.length === 0) return null;
+  const latest = usable.slice().sort((a, b) => b.price_date.localeCompare(a.price_date))[0];
+  const base = usable.filter((row) => row.price_date.slice(0, 10) <= end).sort((a, b) => b.price_date.localeCompare(a.price_date))[0];
+  if (!latest || !base || latest.price_date.slice(0, 10) <= end) return null;
+  return (latest.price as number) / (base.price as number) - 1;
+}
+
+export function mtdTone(value: number): "up" | "red" | "neutral" {
+  if (!Number.isFinite(value)) return "neutral";
+  if (value > 0) return "up";
+  if (value < 0) return "red";
+  return "neutral";
+}
+
 export function addMonths(iso: string, months: number): string | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   if (!match) return null;
@@ -80,13 +114,14 @@ export function warrenUpdateIso(dates: (string | null | undefined)[]): string | 
   return clean.sort().at(-1) ?? null;
 }
 
-export type ListSortKey = "empresa" | "cagr3" | "cagr1" | "resultados" | "warren";
+export type ListSortKey = "empresa" | "cagr3" | "cagr1" | "mtd" | "resultados" | "warren";
 export type SortDir = "desc" | "asc";
 
 export type SortableListRow = {
   ticker: string;
   cagr3: number | null;
   cagr1: number | null;
+  mtd: number | null;
   resultados: string | null;
   warren: string | null;
 };
@@ -107,7 +142,9 @@ export function compareListado(a: SortableListRow, b: SortableListRow, key: List
       ? cmpValue(a.cagr3, b.cagr3, dir)
       : key === "cagr1"
         ? cmpValue(a.cagr1, b.cagr1, dir)
-        : key === "resultados"
+        : key === "mtd"
+          ? cmpValue(a.mtd, b.mtd, dir)
+          : key === "resultados"
           ? cmpValue(a.resultados, b.resultados, dir)
           : cmpValue(a.warren, b.warren, dir);
   if (cmp !== 0) return cmp;
