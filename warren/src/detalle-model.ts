@@ -131,13 +131,42 @@ export function resultadoDe(input: { today: string; nextDate?: string | null; re
   return estimated ? { kind: "estimated", iso: estimated } : null;
 }
 
-/** Latest Warren valuation or target date already stored. Empty when none of them exist. */
-export function warrenUpdateIso(dates: (string | null | undefined)[]): string | null {
-  const clean = dates
-    .map((value) => value?.slice(0, 10) ?? "")
-    .filter((value) => /^\d{4}-\d{2}-\d{2}$/.test(value));
-  if (clean.length === 0) return null;
-  return clean.sort().at(-1) ?? null;
+/** Date printed on the stored Warren analysis. `report_json.fecha` is the analysis date; `report_sent_on` is the fallback when the report exists. */
+export function fechaAnalisis(company: { report_md?: string | null; report_json?: unknown; report_sent_on?: string | null } | null): string | null {
+  if (!company) return null;
+  let parsed: unknown = company.report_json;
+  if (typeof parsed === "string") {
+    const text = parsed.trim();
+    if (!text) parsed = null;
+    else try { parsed = JSON.parse(text) as unknown; } catch { parsed = null; }
+  }
+  const fecha = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as { fecha?: unknown }).fecha : null;
+  const fromJson = typeof fecha === "string" && /^\d{4}-\d{2}-\d{2}/.test(fecha) ? fecha.slice(0, 10) : null;
+  if (fromJson) return fromJson;
+  const sent = company.report_sent_on?.slice(0, 10) ?? "";
+  const hasBody = Boolean(company.report_md?.trim()) || Boolean(parsed && typeof parsed === "object");
+  return hasBody && /^\d{4}-\d{2}-\d{2}$/.test(sent) ? sent : null;
+}
+
+/** 0 = oldest analysis in the list, 1 = newest. A single date is the newest. */
+export function analysisAge(iso: string, dates: string[]): number {
+  const stamp = (value: string) => Date.parse(value.slice(0, 10) + "T00:00:00Z");
+  const times = dates.map(stamp).filter((value) => Number.isFinite(value));
+  const current = stamp(iso);
+  if (!times.length || !Number.isFinite(current)) return 1;
+  const oldest = Math.min(...times);
+  const newest = Math.max(...times);
+  if (newest === oldest) return 1;
+  return (current - oldest) / (newest - oldest);
+}
+
+export function analysisColor(iso: string, dates: string[]): { color: string; background: string; border: string } {
+  const ratio = analysisAge(iso, dates);
+  const mix = (from: number, to: number) => Math.round(from + (to - from) * ratio);
+  const r = mix(176, 61);
+  const g = mix(92, 196);
+  const b = mix(62, 130);
+  return { color: `rgb(${r}, ${g}, ${b})`, background: `rgba(${r}, ${g}, ${b}, 0.22)`, border: `rgba(${r}, ${g}, ${b}, 0.55)` };
 }
 
 export type ListSortKey = "empresa" | "cagr3" | "cagr1" | "mtd" | "resultados" | "warren";

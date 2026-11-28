@@ -1,15 +1,10 @@
-import { useEffect, useState } from "react";
-import { importIbkr, runNewsDetect, runRadarSync } from "./db";
-import { AnalysisReader } from "./markdown";
-import { clearRememberedOpportunity, opportunityHash, opportunityTickerFromHash, opportunityTickerNow } from "./opportunity";
-import { EntradaMark, SourceCompare, StarLegend, Stars, ValueChip, VirtualTable } from "./panels";
-import { compareRadar, inCartera, passesFloor, potencial1, readChoice, shownReturn, writeChoice, type CarteraFilter, type RadarSort } from "./pendientes";
-import { earningsOf, ProximosResultados } from "./earnings";
-import { eur, fecha, fechaCorta, fechaDiaMes, fmt, pct } from "./format";
+import { useState } from "react";
+import { importIbkr, runNewsDetect } from "./db";
+import { fecha, fechaCorta, fmt, pct } from "./format";
 import { newsGroups, newsVisible, type NewsFilter } from "./news";
 import { parseIbkrCsv, type IbkrRow } from "./ibkr";
 import { priceReturn } from "./math";
-import type { BenchmarkLevel, Bundle, Company, NewsItem, Phase2, RadarItem, VirtualEntry } from "./types";
+import type { BenchmarkLevel, Bundle, NewsItem, Phase2 } from "./types";
 import { portfolioEurOn } from "./view";
 
 const NAVY = "#0D1933";
@@ -22,10 +17,6 @@ const AMBER = "#FFB547";
 const card = { background: PANEL, border: "1px solid rgba(190, 210, 235, 0.4)", borderRadius: 16, padding: 16 } as const;
 const inputS = { background: NAVY, color: INK, border: "1px solid " + LINE, borderRadius: 10, padding: "10px 12px", width: "100%", boxSizing: "border-box" as const };
 const btn = (on: boolean) => ({ cursor: "pointer", minHeight: 44, padding: "8px 14px", borderRadius: 999, border: "1px solid " + (on ? BLUE : LINE), background: on ? BLUE : "transparent", color: on ? NAVY : INK, fontWeight: 700 as const });
-
-function companyFor(bundle: Bundle, ticker: string, companyId: string | null) {
-  return bundle.companies.find((row) => row.id === companyId) ?? bundle.companies.find((row) => row.ticker.toUpperCase() === ticker.toUpperCase()) ?? null;
-}
 
 export function BenchmarkCard(props: { bundle: Bundle; levels: BenchmarkLevel[] }) {
   const symbols = [...new Set(props.levels.map((row) => row.symbol))];
@@ -49,151 +40,6 @@ export function BenchmarkCard(props: { bundle: Bundle; levels: BenchmarkLevel[] 
       </div>
       {portfolio === null ? <p className="stamp">La cartera queda en N/D: falta el número de acciones, un cierre en esas fechas, o el cambio BCE.</p> : null}
     </details>
-  );
-}
-
-function radarValue(value: number | null | undefined, text: string): string {
-  return value === null || value === undefined || !Number.isFinite(value) ? "Pendiente" : text;
-}
-
-const CAGR_YELLOW = "#FFE14A";
-const SORTS = ["cagr3", "cagr1", "stars"] as const;
-const FLOORS = ["", "0", "0.1", "0.15", "0.2"] as const;
-const STAR_FLOORS = ["", "1", "2", "3", "4", "5"] as const;
-
-function hasReport(company: Company | null): boolean {
-  return Boolean(company?.report_md && company.report_md.trim());
-}
-
-export function Radar(props: { bundle: Bundle; phase2: Phase2; today: string; owner: boolean; onOpen: (ticker: string) => void; onSaved: () => void }) {
-  const linked = opportunityTickerNow();
-  const [msg, setMsg] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [cartera, setCartera] = useState<CarteraFilter>(() => readChoice("warren.radar.cartera", ["todas", "si", "no"] as const, "todas"));
-  const [sort, setSort] = useState<RadarSort>(() => readChoice("warren.radar.sort", SORTS, "cagr3"));
-  const [min1, setMin1] = useState(() => readChoice("warren.radar.min1", FLOORS, ""));
-  const [min3, setMin3] = useState(() => readChoice("warren.radar.min3", FLOORS, ""));
-  const [minStars, setMinStars] = useState(() => readChoice("warren.radar.stars", STAR_FLOORS, ""));
-  const [reportTicker, setReportTicker] = useState<string | null>(linked);
-
-  useEffect(() => {
-    function sync() {
-      const ticker = opportunityTickerFromHash(window.location.hash);
-      if (ticker) {
-        setReportTicker(ticker);
-        clearRememberedOpportunity();
-        return;
-      }
-      setReportTicker(null);
-    }
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, []);
-
-  function openReport(ticker: string) {
-    const next = opportunityHash(ticker);
-    setReportTicker(ticker.toUpperCase());
-    if (window.location.hash !== next) window.location.hash = next;
-  }
-
-  function closeReport() {
-    setReportTicker(null);
-    clearRememberedOpportunity();
-    if (opportunityTickerFromHash(window.location.hash)) {
-      window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    }
-  }
-  const labels: Record<RadarItem["status"], string> = { vigilar: "Vigilar", en_analisis: "En análisis", descartada: "Descartada" };
-  const floor1 = min1 === "" ? null : Number(min1);
-  const floor3 = min3 === "" ? null : Number(min3);
-  const floorStars = minStars === "" ? null : Number(minStars);
-  const companyOf = (item: RadarItem) => companyFor(props.bundle, item.ticker, item.company_id);
-  const items = [...props.phase2.radar].filter((item) => {
-    const company = companyOf(item);
-    if (!inCartera(company, cartera)) return false;
-    if (!passesFloor(potencial1(item), floor1)) return false;
-    if (!passesFloor(item.cagr_3a ?? null, floor3)) return false;
-    if (!passesFloor(company?.opportunity_stars ?? null, floorStars)) return false;
-    return true;
-  }).sort((a, b) => compareRadar(a, b, sort, companyOf));
-  const computed = props.phase2.radar.map((item) => item.computed_at).filter((value): value is string => Boolean(value)).sort().at(-1) ?? null;
-  const openCompany = reportTicker ? props.bundle.companies.find((row) => row.ticker.toUpperCase() === reportTicker) ?? null : null;
-  function choose<T extends string>(key: string, value: T, set: (value: T) => void) {
-    set(value);
-    writeChoice(key, value);
-  }
-  return (
-    <section>
-      <h1 style={{ fontSize: 28, marginBottom: 4 }}>Radar</h1>
-      <p className="stamp">Radar · domingo 19:00 Madrid · {computed ? fechaDiaMes(computed) : "Pendiente"}</p>
-      {props.owner ? <button type="button" style={{ ...btn(true), minHeight: 52, marginBottom: 12 }} disabled={props.phase2.missing || busy} onClick={() => void (async () => {
-        setBusy(true);
-        setMsg("");
-        const error = await runRadarSync();
-        setBusy(false);
-        if (error) { setMsg(error); return; }
-        props.onSaved();
-      })()}>{busy ? "Recalculando…" : "Recalcular Radar"}</button> : null}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
-        {([["todas", "Todas"], ["si", "En cartera"], ["no", "No en cartera"]] as const).map(([id, label]) => (
-          <button key={id} type="button" style={{ ...btn(cartera === id), minHeight: 52, fontSize: 16, padding: "12px 16px" }} onClick={() => choose("warren.radar.cartera", id, setCartera)}>{label}</button>
-        ))}
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8, marginBottom: 8 }}>
-        <label>Ordenar por<select aria-label="Ordenar por" style={inputS} value={sort} onChange={(event) => choose("warren.radar.sort", event.target.value as RadarSort, setSort)}><option value="cagr3">CAGR 3A</option><option value="cagr1">CAGR 1A</option><option value="stars">Estrellas Warren</option></select></label>
-        <label>CAGR 1A ≥<select aria-label="CAGR 1A mínimo" style={inputS} value={min1} onChange={(event) => choose("warren.radar.min1", event.target.value as typeof min1, setMin1)}><option value="">Sin mínimo</option><option value="0">0 %</option><option value="0.1">10 %</option><option value="0.15">15 %</option><option value="0.2">20 %</option></select></label>
-        <label>CAGR 3A ≥<select aria-label="CAGR 3A mínimo" style={inputS} value={min3} onChange={(event) => choose("warren.radar.min3", event.target.value as typeof min3, setMin3)}><option value="">Sin mínimo</option><option value="0">0 %</option><option value="0.1">10 %</option><option value="0.15">15 %</option><option value="0.2">20 %</option></select></label>
-        <label>Estrellas ≥<select aria-label="Estrellas mínimas" style={inputS} value={minStars} onChange={(event) => choose("warren.radar.stars", event.target.value as typeof minStars, setMinStars)}><option value="">Sin mínimo</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={String(n)}>{n}</option>)}</select></label>
-      </div>
-      <StarLegend />
-      <p style={{ color: INK3 }}>Obj. 1A es el de Warren, y el de TIKR solo si Warren no tiene. Obj. 3A es el de Warren. Si falta un objetivo, el CAGR usa el precio de hoy y marca «sin objetivo».</p>
-      {props.phase2.missing ? <p className="stamp">Falta supabase/warren_phase2.sql. La lista está vacía y no se guarda nada.</p> : null}
-      {items.length === 0 ? <p style={{ color: INK3 }}>{props.phase2.radar.length === 0 ? "Sin candidatas." : "Ninguna con este filtro."}</p> : items.map((item) => {
-        const company = companyOf(item);
-        const price = item.price ?? null;
-        const target1 = item.target_1a ?? null;
-        const target3 = item.target_3a ?? null;
-        const cagr1 = shownReturn(target1, price, 1);
-        const cagr3y = shownReturn(target3, price, 3);
-        const priceDate = item.price_date ? fechaDiaMes(item.price_date) : null;
-        return (
-          <article key={item.id} style={{ ...card, marginTop: 8, outline: company && !company.in_portfolio ? "1px solid " + CAGR_YELLOW : undefined }}>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-              {company ? <button type="button" className="hit" onClick={() => props.onOpen(company.ticker)} style={{ background: "none", border: 0, color: "inherit", font: "inherit", fontWeight: 700, padding: 0, cursor: "pointer", textDecoration: "underline", textAlign: "left", minHeight: 44 }}>{item.ticker}</button> : <b>{item.ticker}</b>}
-              <span className="stamp">{labels[item.status] ?? item.status}{item.changed ? " · Cambió" : ""}</span>
-            </div>
-            <div style={{ color: INK3 }}>{item.name || company?.name || "Sin nombre"}{company?.origin === "warren_proposal" ? <span className="stamp"> · Propuesta Warren</span> : null}</div>
-            <div style={{ marginTop: 8 }}><Stars stars={company?.opportunity_stars} note={company?.opportunity_stars_note} at={company?.opportunity_stars_at} emphasize={company ? !company.in_portfolio : false} /></div>
-            {hasReport(company) ? <button type="button" style={{ ...btn(false), width: "100%", minHeight: 52, fontSize: 17, marginTop: 8 }} onClick={() => openReport(item.ticker)}>Ver análisis</button> : null}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
-              {[{ label: "CAGR 1A", item: cagr1 }, { label: "CAGR 3A", item: cagr3y }].map((block) => (
-                <div key={block.label}>
-                  <div style={{ color: CAGR_YELLOW, fontSize: 13, fontWeight: 700 }}>{block.label}</div>
-                  <div style={{ marginTop: 4 }}><ValueChip large>{block.item.text}</ValueChip></div>
-                  {block.item.sin ? <div className="stamp">sin objetivo</div> : null}
-                </div>
-              ))}
-            </div>
-            <SourceCompare price={price} tikr1={item.target_1a_tikr ?? null} warren1={item.target_1a_warren ?? null} tikr3={item.target_3a_tikr ?? null} warren3={target3} />
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
-              <span>Precio {radarValue(item.price, item.price_currency === "EUR" ? eur(item.price, 2) : fmt(item.price ?? null) + (item.price_currency ? " " + item.price_currency : ""))}{priceDate ? " · " + priceDate : ""}</span>
-              <span>Entrada 15 % <EntradaMark company={company} radar={item} spot={price} /></span>
-              <span>Escenario {item.scenario || "pendiente"}</span>
-              <span>Obj. 1A {radarValue(target1, fmt(target1))}</span>
-              <span>Obj. 3A {radarValue(target3, fmt(target3))}</span>
-            </div>
-            <div style={{ marginTop: 8 }}>Próx. resultados <ProximosResultados row={earningsOf(props.bundle.earnings, company?.id ?? item.company_id)} /></div>
-            {item.changed && item.change_note ? <p className="stamp">{item.change_note}</p> : null}
-            {item.pending_reason ? <p className="stamp">{item.pending_reason}</p> : null}
-            {item.target_bajista != null || item.target_optimista != null ? <p className="stamp">{item.target_bajista != null ? "Bajista " + fmt(item.target_bajista) : ""}{item.target_bajista != null && item.target_optimista != null ? " · " : ""}{item.target_optimista != null ? "Optimista " + fmt(item.target_optimista) : ""}</p> : null}
-            {item.thesis ? <p>{item.thesis}</p> : null}
-            {item.as_of ? <p className="stamp">Apuntada el {fecha(item.as_of)}</p> : null}
-          </article>
-        );
-      })}
-      {msg ? <p style={{ color: AMBER }}>{msg}</p> : null}
-      {reportTicker ? <AnalysisReader ticker={reportTicker} name={openCompany?.name ?? props.phase2.radar.find((row) => row.ticker.toUpperCase() === reportTicker)?.name} sentOn={openCompany?.report_sent_on} source={props.bundle.companies.length === 0 ? null : (openCompany?.report_md ?? "")} reportJson={props.bundle.companies.length === 0 ? undefined : openCompany?.report_json} onClose={closeReport} /> : null}
-    </section>
   );
 }
 
@@ -293,15 +139,6 @@ export function Intelligence(props: { phase2: Phase2; owner: boolean; onSaved: (
       })}
       {msg ? <p style={{ color: AMBER }}>{msg}</p> : null}
     </section>
-  );
-}
-
-export function VirtualBook(props: { bundle: Bundle; phase2: Phase2; onOpen: (ticker: string) => void; onSaved: () => void }) {
-  return (
-    <>
-      {props.phase2.missing ? <p className="stamp">Falta supabase/warren_phase2.sql.</p> : null}
-      <VirtualTable companies={props.bundle.companies} radar={props.phase2.radar} virtuals={props.phase2.virtuals} earnings={props.bundle.earnings} onOpen={props.onOpen} />
-    </>
   );
 }
 

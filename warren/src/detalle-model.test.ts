@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, cagrTone, compareListado, fechasResultado, mtdReturn, mtdTone, previousMonthEnd, resultadoDe, storedReports, trackedCompanies, warrenUpdateIso, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, cagrTone, compareListado, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, previousMonthEnd, resultadoDe, storedReports, trackedCompanies, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -44,8 +44,11 @@ test("cagr chips and warren date use stored figures only", () => {
   assert.equal(cagrTone(0.149), "neutral");
   assert.equal(cagrTone(0), "neutral");
   assert.equal(cagrTone(-0.02), "red");
-  assert.equal(warrenUpdateIso([null, "2026-11-14", "2026-11-20T19:00:00Z"]), "2026-11-20");
-  assert.equal(warrenUpdateIso([null, undefined]), null);
+  assert.equal(fechaAnalisis({ report_json: { fecha: "2026-11-14" }, report_sent_on: "2026-11-10", report_md: "informe" }), "2026-11-14");
+  assert.equal(fechaAnalisis({ report_md: "informe", report_sent_on: "2026-11-10" }), "2026-11-10");
+  assert.equal(fechaAnalisis({ report_sent_on: "2026-11-20" }), null);
+  assert.equal(analysisAge("2026-01-01", ["2026-01-01", "2026-07-01"]), 0);
+  assert.equal(analysisAge("2026-07-01", ["2026-01-01", "2026-07-01"]), 1);
 });
 
 test("column sort toggles high to low and keeps blanks last", () => {

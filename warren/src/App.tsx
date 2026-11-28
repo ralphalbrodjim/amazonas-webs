@@ -7,11 +7,11 @@ import { cagr3, carteraFuenteTargets, portfolioWeightPct, positionValueEur, pric
 import { readChoice, writeChoice } from "./pendientes";
 import { Detalle } from "./detalle";
 import { AnalysisReader } from "./markdown";
-import { BenchmarkCard, IbkrImport, Intelligence, Radar, VirtualBook } from "./phase2";
+import { BenchmarkCard, Intelligence } from "./phase2";
 import { EntradaMark, SourceCompare, Seguimiento, Stars, Tikr3A, TikrConsenso, TIKR_3A_NOTE, ValueChip } from "./panels";
 import { EMPTY, EMPTY_PHASE2, type Bundle, type Company, type Estimate, type OpsDashboard, type Phase2, type RadarItem, type SyncRun } from "./types";
 import { earningsOf, ProximosResultados } from "./earnings";
-import { clearRememberedOpportunity, opportunityHash, opportunityTickerFromHash, opportunityTickerNow, rememberedOpportunity, rememberOpportunityFromLocation } from "./opportunity";
+import { clearRememberedOpportunity, opportunityHash, opportunityTickerFromHash, rememberedOpportunity, rememberOpportunityFromLocation } from "./opportunity";
 import { companyView, type CompanyView } from "./view";
 import { seriesYears, type PeriodFilter } from "./years";
 
@@ -96,8 +96,6 @@ function NavIcon(props: { id: Screen }) {
   const pen = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.75, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
   if (props.id === "resumen") return <svg {...pen}><rect x="3" y="3" width="7.5" height="7.5" rx="1.6" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6" /></svg>;
   if (props.id === "cartera") return <svg {...pen}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7" /><path d="M3 12h18" /></svg>;
-  if (props.id === "virtual") return <svg {...pen}><rect x="6" y="8" width="15" height="12" rx="2" /><path d="M9 8V6.5A2.5 2.5 0 0 1 11.5 4h3A2.5 2.5 0 0 1 17 6.5V8" /><path d="M3 13.5 6 12v8l-3-1.5z" /></svg>;
-  if (props.id === "radar") return <svg {...pen}><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3.5" /><path d="M12 4v3M12 17v3M4 12h3M17 12h3" /></svg>;
   if (props.id === "detalle") return <svg {...pen}><rect x="4" y="3.5" width="16" height="17" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>;
   return <svg {...pen}><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 9.5h17M8 3.5V6.5M16 3.5V6.5" /></svg>;
 }
@@ -173,7 +171,7 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [owner, setOwner] = useState(false);
   const [runs, setRuns] = useState<SyncRun[]>([]);
-  const [screen, setScreen] = useState<Screen>(opportunityTickerNow() ? "radar" : "resumen");
+  const [screen, setScreen] = useState<Screen>("resumen");
   const [ticker, setTicker] = useState<string | null>(null);
   const [tab, setTab] = useState<"evo" | "val" | "rent">("rent");
   const [q, setQ] = useState("");
@@ -200,7 +198,6 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
     function openLinkedReport() {
       if (opportunityTickerFromHash(window.location.hash)) {
         clearRememberedOpportunity();
-        setScreen("radar");
         return;
       }
       const saved = rememberedOpportunity();
@@ -214,11 +211,9 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
   }, []);
 
   function go(next: Screen) {
-    if (next !== "radar") {
-      clearRememberedOpportunity();
-      if (opportunityTickerFromHash(window.location.hash)) {
-        window.history.replaceState(null, "", window.location.pathname + window.location.search);
-      }
+    clearRememberedOpportunity();
+    if (opportunityTickerFromHash(window.location.hash)) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
     setScreen(next);
   }
@@ -239,8 +234,6 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
   const nav: { id: Screen; label: string }[] = [
     { id: "resumen", label: "Resumen" },
     { id: "cartera", label: "Mi cartera" },
-    { id: "virtual", label: "Cartera virtual" },
-    { id: "radar", label: "Radar" },
     { id: "detalle", label: "Detalle" },
   ];
 
@@ -254,15 +247,13 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
         ))}
       </nav>
       {missing ? <Banner>Migración pendiente. No hay tablas de Warren todavía, así que todo sale en N/D y no se guarda nada. Ejecuta <b>supabase/warren_phase1.sql</b> y luego <b>supabase/warren_phase2.sql</b>.</Banner> : null}
-      {!missing && phase2.missing ? <Banner>La fase 2 aún no está en la base de datos. Radar, Intelligence, la cartera virtual y el índice quedan vacíos hasta ejecutar <b>supabase/warren_phase2.sql</b>.</Banner> : null}
+      {!missing && phase2.missing ? <Banner>La fase 2 aún no está en la base de datos. Noticias e índice quedan vacíos hasta ejecutar <b>supabase/warren_phase2.sql</b>.</Banner> : null}
       {error ? <Banner>No se han podido leer los datos: {error}</Banner> : null}
       {screen === "resumen" ? <Resumen bundle={bundle} phase2={phase2} today={today} q={q} setQ={setQ} cartera={cartera} setCartera={setCartera} cagrMin={cagrMin} setCagrMin={setCagrMin} sort={sort} setSort={setSort} onOpen={open} owner={owner} runs={runs} /> : null}
       {screen === "cartera" ? <Cartera bundle={bundle} radar={phase2.radar} today={today} missing={missing || phase2.missing} runs={runs} onOpen={open} onSaved={() => void reload()} /> : null}
       {screen === "ficha" && company && view ? <Ficha company={company} companyName={company.name} ticker={company.ticker} currency={company.currency} notes={company.notes} verdict={company.verdict} view={view} bundle={bundle} companyId={company.id} radar={phase2.radar.find((row) => row.company_id === company.id) ?? phase2.radar.find((row) => row.ticker.toUpperCase() === company.ticker.toUpperCase()) ?? null} tab={tab} setTab={setTab} today={today} missing={missing} owner={owner} backLabel={sheetFrom === "radar" ? "← Radar" : sheetFrom === "calendario" ? "← Calendario" : sheetFrom === "virtual" ? "← Cartera virtual" : sheetFrom === "detalle" ? "← Detalle" : "← Resumen"} onBack={() => setScreen(sheetFrom)} onSaved={() => void reload()} /> : null}
       {screen === "ficha" && !company ? <p style={{ color: INK3 }}>Elige una empresa en Resumen.</p> : null}
       {screen === "intelligence" ? <Intelligence phase2={phase2} owner={owner} onSaved={() => void reload()} /> : null}
-      {screen === "virtual" ? <VirtualBook bundle={bundle} phase2={phase2} onOpen={(ticker) => open(ticker, "virtual")} onSaved={() => void reload()} /> : null}
-      {screen === "radar" ? <Radar bundle={bundle} phase2={phase2} today={today} owner={owner} onOpen={(ticker) => open(ticker, "radar")} onSaved={() => void reload()} /> : null}
       {screen === "detalle" ? <Detalle bundle={bundle} radar={phase2.radar} news={phase2.news} today={today} onOpen={(ticker) => open(ticker, "detalle")} /> : null}
       <p style={{ color: INK3, fontSize: 12, marginTop: 22 }}>Cierres diarios, sin dividendos. En Resumen y en Mi cartera el objetivo sigue el selector. En el resto, el de 1 año es el de Warren y el de 3 años es el de Warren.</p>
       <button type="button" style={{ ...btn(false), marginTop: 8 }} onClick={() => download(bundle)}>Exportar copia JSON</button>
@@ -562,7 +553,7 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
   return (
     <section>
       <h1 style={{ fontSize: 28, marginBottom: 4 }}>Mi cartera real</h1>
-      <p style={{ color: INK3, marginTop: 0 }}>Precio contra precio medio. Los euros salen solo con número de acciones y tipo BCE. El peso es el valor de hoy en euros sobre el total de la cartera.</p>
+      <p style={{ color: INK3, marginTop: 0 }}>Precio de hoy y objetivos. La plusvalía en euros no muestra las acciones ni el precio medio.</p>
       {yearly ? (
         <div style={{ marginBottom: 12 }}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -585,7 +576,7 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
       <div className="w-scroll">
         <table className="w-table">
           <thead>
-            <tr>{["Empresa", "P. medio", "P. hoy", "Plusv. hoy", "Precio 1A", "Plusv. 1A EUR", "Precio 3A", "Plusv. 3A EUR", "CAGR 3A", "Peso", "Próx. resultados"].map((label, index) => (
+            <tr>{["Empresa", "P. hoy", "Plusv. hoy", "Precio 1A", "Plusv. 1A EUR", "Precio 3A", "Plusv. 3A EUR", "CAGR 3A", "Peso", "Próx. resultados"].map((label, index) => (
               <th key={label} className={index === 0 ? "sticky" : ""}>
                 {label}
                 {label === "P. hoy" ? <span className="stamp">{updatedLabel(props.runs, props.bundle.quotes)}</span> : null}
@@ -593,7 +584,7 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
             ))}</tr>
           </thead>
           <tbody>
-            {views.length === 0 ? <tr><td className="sticky">Sin posiciones</td><td colSpan={10} className="nd">N/D</td></tr> : null}
+            {views.length === 0 ? <tr><td className="sticky">Sin posiciones</td><td colSpan={9} className="nd">N/D</td></tr> : null}
             {views.map(({ company, view, picked }, index) => {
               const one = oneYear[index];
               const three = threeYear[index];
@@ -608,9 +599,8 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
               return (
               <tr key={company.id} className="hit" onClick={() => props.onOpen(company.ticker)}>
                 <td className="sticky"><TickerName company={company} priceDate={view.priceDate} runs={props.runs} /></td>
-                <td>{fmt(view.avg)}</td>
                 <td>{view.price === null ? <span className="nd">Pendiente</span> : fmt(view.price)}</td>
-                <td className={view.price === null ? "nd" : tone(view.rentHoy, "plain")}>{view.price === null ? "Pendiente" : pct(view.rentHoy) + (view.pnlNowEur === null ? "" : " · " + eur(view.pnlNowEur))}</td>
+                <td>{view.pnlNowEur === null ? <span className="nd">N/D</span> : eur(view.pnlNowEur)}</td>
                 <td className={oneParts ? "col-yellow" : "nd"}>{oneParts ? <span className="precio-pill"><span className="precio-rent">{oneParts.pct}</span><span className="precio-px">{oneParts.price}</span>{oneMark ? <span className="stamp">{oneMark}</span> : null}</span> : "Pendiente"}</td>
                 <td className={one.kind === "target" ? tone(one.pnl, "blue") : one.kind === "pending" ? "nd" : undefined}>{one.kind === "pending" ? "Pendiente" : eur(one.pnl)}{oneMark ? <span className="stamp"> {oneMark}</span> : null}</td>
                 <td className={three.kind === "pending" ? "nd" : threeReturn !== null && threeReturn !== 0 ? tone(threeReturn, "plain") : undefined}>{three.kind === "pending" ? "Pendiente" : rentYPrecio(threePrice, view.price)}{threeMark ? <span className="stamp"> {threeMark}</span> : null}</td>
@@ -624,20 +614,16 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
           </tbody>
         </table>
       </div>
-      <SharesEditor rows={rows.map((company) => ({ id: company.id, ticker: company.ticker, currency: company.currency, position: props.bundle.positions.find((row) => row.company_id === company.id) }))} disabled={props.missing} onSaved={props.onSaved} />
-      <IbkrImport disabled={props.missing} onSaved={props.onSaved} />
     </section>
   );
 }
 
 function YearChip(props: { label: string; euros: number | null; base: number | null }) {
-  const ratio = props.euros !== null && props.base !== null && props.base !== 0 ? props.euros / props.base : null;
   const color = props.euros === null || props.euros === 0 ? INK : props.euros > 0 ? "#3DDC97" : "#FF6B6B";
   const euroText = props.euros === null ? "N/D" : (props.euros > 0 ? "+" : "") + eur(props.euros);
-  const pctText = ratio === null ? "" : " (" + (ratio > 0 ? "+" : "") + (ratio * 100).toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%)";
   return (
     <span style={{ fontSize: 13, lineHeight: 1.3, color: INK3, background: PANEL, border: "1px solid rgba(130,170,230,0.18)", borderRadius: 999, padding: "4px 10px" }}>
-      {props.label} <b style={{ color, fontWeight: 800 }}>{euroText}{pctText}</b>
+      {props.label} <b style={{ color, fontWeight: 800 }}>{euroText}</b>
     </span>
   );
 }
@@ -681,45 +667,6 @@ function rentParts(target: number | null, price: number | null): { pct: string; 
 function rentYPrecio(target: number | null, price: number | null): string {
   const parts = rentParts(target, price);
   return parts ? parts.pct + " – " + parts.price : "Pendiente";
-}
-
-function SharesEditor(props: { rows: { id: string; ticker: string; currency: string; position: Bundle["positions"][number] | undefined }[]; disabled: boolean; onSaved: () => void }) {
-  const [draft, setDraft] = useState<Record<string, { shares: string; avg: string }>>({});
-  const [msg, setMsg] = useState("");
-  if (props.rows.length === 0) return null;
-  return (
-    <form style={{ ...card, marginTop: 12 }} onSubmit={(event) => {
-      event.preventDefault();
-      void (async () => {
-        for (const row of props.rows) {
-          const value = draft[row.id];
-          if (!value) continue;
-          const shares = value.shares.trim() === "" ? null : parseInput(value.shares);
-          const avg = value.avg.trim() === "" ? row.position?.avg_price ?? null : parseInput(value.avg);
-          if (value.shares.trim() !== "" && shares === null) { setMsg("El número de acciones de " + row.ticker + " no es un número."); return; }
-          const error = await savePosition(row.id, shares, avg, row.currency);
-          if (error) { setMsg(error); return; }
-        }
-        setMsg("Guardado.");
-        props.onSaved();
-      })();
-    }}>
-      <h2 style={{ marginTop: 0, fontSize: 18 }}>Acciones y precio medio</h2>
-      <p style={{ color: INK3 }}>Vacío significa N/D. No se rellena con un cero.</p>
-      {props.rows.map((row) => {
-        const value = draft[row.id] ?? { shares: row.position?.shares === null || row.position?.shares === undefined ? "" : String(row.position.shares), avg: row.position?.avg_price === null || row.position?.avg_price === undefined ? "" : String(row.position.avg_price) };
-        return (
-          <div key={row.id} style={{ display: "grid", gridTemplateColumns: "80px 1fr 1fr", gap: 8, marginBottom: 8, alignItems: "center" }}>
-            <b>{row.ticker}</b>
-            <input aria-label={"Acciones " + row.ticker} style={inputS} inputMode="decimal" placeholder="Acciones" disabled={props.disabled} value={value.shares} onChange={(event) => setDraft({ ...draft, [row.id]: { ...value, shares: event.target.value } })} />
-            <input aria-label={"Precio medio " + row.ticker} style={inputS} inputMode="decimal" placeholder="Precio medio" disabled={props.disabled} value={value.avg} onChange={(event) => setDraft({ ...draft, [row.id]: { ...value, avg: event.target.value } })} />
-          </div>
-        );
-      })}
-      <button type="submit" style={btn(true)} disabled={props.disabled}>Guardar</button>
-      {msg ? <p style={{ color: CYAN }}>{msg}</p> : null}
-    </form>
-  );
 }
 
 function Ficha(props: {

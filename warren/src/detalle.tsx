@@ -6,7 +6,8 @@ import { fecha, pct } from "./format";
 import { cagr3, priceReturn } from "./math";
 import { AnalysisReader } from "./markdown";
 import { Stars, ValueChip } from "./panels";
-import { cagrTone, compareListado, fechasResultado, mtdReturn, mtdTone, resultadoDe, storedReports, trackedCompanies, warrenUpdateIso, type ListSortKey, type Listed, type Resultado, type SortDir } from "./detalle-model";
+import { enCartera } from "./pendientes";
+import { analysisColor, cagrTone, compareListado, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, resultadoDe, storedReports, trackedCompanies, type ListSortKey, type Listed, type Resultado, type SortDir } from "./detalle-model";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { companyView } from "./view";
 
@@ -49,7 +50,7 @@ const HEADS: { id: ListSortKey; label: string; title: string }[] = [
   { id: "cagr1", label: "CAGR 1a", title: "CAGR 1 año" },
   { id: "mtd", label: "MTD", title: "Rentabilidad MTD" },
   { id: "resultados", label: "Result.", title: "Fecha resultados" },
-  { id: "warren", label: "Act. W.", title: "Fecha actualización Warren" },
+  { id: "warren", label: "Act. W.", title: "Fecha del análisis de Warren" },
 ];
 
 function radarOf(rows: RadarItem[], companyId: string | null, ticker: string): RadarItem | null {
@@ -81,9 +82,6 @@ function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: 
     }
     const earned = row.company ? earningsOf(bundle.earnings, row.company.id) : null;
     const avisos = news.filter((item) => (item.ticker ?? "").toUpperCase() === row.ticker.toUpperCase());
-    const dates = row.company
-      ? bundle.estimates.filter((estimate) => estimate.company_id === row.company!.id && estimate.source === "warren").map((estimate) => estimate.as_of)
-      : [];
     const quotes = row.company ? bundle.quotes.filter((quote) => quote.company_id === row.company!.id) : [];
     return {
       ...row,
@@ -91,7 +89,7 @@ function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: 
       cagr1: cagr1y,
       mtd: mtdReturn(quotes, today),
       resultado: resultadoDe({ today, nextDate: earned?.next_date, reportDate: fechaInforme(earned), pastDates: fechasResultado(avisos) }),
-      warren: warrenUpdateIso([...dates, item?.computed_at]),
+      warren: fechaAnalisis(row.company),
     };
   });
 }
@@ -108,6 +106,7 @@ function Listado(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; 
       dir,
     ));
   }, [props.bundle, props.radar, props.news, props.today, sort, dir]);
+  const analisis = lines.map((row) => row.warren).filter((iso): iso is string => Boolean(iso));
   if (lines.length === 0) return <p style={{ color: INK3 }}>No hay empresas en cartera ni en seguimiento.</p>;
   function tap(key: ListSortKey) {
     if (sort === key) setDir(dir === "desc" ? "asc" : "desc");
@@ -134,12 +133,12 @@ function Listado(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; 
       </thead>
       <tbody>
         {lines.map((row) => {
-          const enCartera = row.company?.in_portfolio === true;
+          const enCarteraAhora = enCartera(row.company);
           return (
           <tr key={row.where + row.ticker} onClick={() => { if (row.company) props.onOpen(row.company.ticker); }} style={{ cursor: row.company ? "pointer" : "default" }}>
             <td>
-              <span className="emp" title={row.ticker + (enCartera ? " · en cartera" : " · fuera de cartera")}>
-                <span className="emp-name"><i className={enCartera ? "emp-dot cartera" : "emp-dot fuera"} aria-hidden="true" />{row.name}</span>
+              <span className="emp" title={row.ticker + (enCarteraAhora ? " · en cartera" : " · fuera de cartera")}>
+                <span className="emp-name"><i className={enCarteraAhora ? "emp-dot cartera" : "emp-dot fuera"} aria-hidden="true" />{row.name}</span>
                 <span className="emp-meta">
                   <Stars compact stars={row.company?.opportunity_stars} note={row.company?.opportunity_stars_note} at={row.company?.opportunity_stars_at} />
                 </span>
@@ -149,7 +148,7 @@ function Listado(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; 
             <td style={{ textAlign: "right" }}>{row.cagr1 === null ? "—" : <ValueChip tone={cagrTone(row.cagr1)}>{pct(row.cagr1)}</ValueChip>}</td>
             <td style={{ textAlign: "right" }}>{row.mtd === null ? "—" : <ValueChip tone={mtdTone(row.mtd)}>{pct(row.mtd)}</ValueChip>}</td>
             <td style={{ textAlign: "right" }}><ResultadoCell value={row.resultado} /></td>
-            <td style={{ textAlign: "right", whiteSpace: "nowrap" }} title={row.warren ? fecha(row.warren) : undefined}>{row.warren ? fechaLista(row.warren) : "—"}</td>
+            <td style={{ textAlign: "right" }}><AnalisisChip iso={row.warren} dates={analisis} /></td>
           </tr>
           );
         })}
@@ -162,6 +161,12 @@ function Listado(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; 
     </p>
     </>
   );
+}
+
+function AnalisisChip(props: { iso: string | null; dates: string[] }) {
+  if (!props.iso) return null;
+  const tone = analysisColor(props.iso, props.dates);
+  return <span className="chip chip-analisis" style={{ color: tone.color, background: tone.background, boxShadow: "inset 0 0 0 1px " + tone.border }} title={"Análisis del " + fecha(props.iso)}>{fechaLista(props.iso)}</span>;
 }
 
 function fechaLista(iso: string): string {

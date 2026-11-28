@@ -72,8 +72,12 @@ export function passesFloor(value: number | null, floor: number | null): boolean
   return value >= floor - 1e-9;
 }
 
+export function enCartera(company: { in_portfolio?: boolean | null } | null | undefined): boolean {
+  return company?.in_portfolio === true;
+}
+
 export function inCartera(company: Company | null, filter: CarteraFilter): boolean {
-  const held = company?.in_portfolio === true;
+  const held = enCartera(company);
   if (filter === "si") return held;
   if (filter === "no") return !held;
   return true;

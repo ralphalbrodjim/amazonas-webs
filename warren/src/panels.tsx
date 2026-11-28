@@ -3,8 +3,8 @@ import { ProximosResultados } from "./earnings";
 import { fecha, fmt, pct } from "./format";
 import { safeHttpUrl } from "./markdown-parse";
 import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./math";
-import { calendarModel, calendarRows, certaintyLabel, entrada15, entradaHit, isSoon, meanRent, sessionLabel, STAR_LEGEND, virtualLines, weekday, type CalendarRow } from "./pendientes";
-import type { Company, EarningsRow, RadarItem, VirtualEntry } from "./types";
+import { calendarModel, calendarRows, certaintyLabel, entrada15, entradaHit, isSoon, sessionLabel, STAR_LEGEND, weekday, type CalendarRow } from "./pendientes";
+import type { Company, EarningsRow, RadarItem } from "./types";
 
 const PANEL = "#2C446C";
 const INK3 = "#8FA6CF";
@@ -204,45 +204,6 @@ export function Calendario(props: { companies: Company[]; earnings: EarningsRow[
           <p style={{ color: INK3 }}>{row.pendingReason || "—"}</p>
         </article>
       ))}
-    </section>
-  );
-}
-
-export function VirtualTable(props: { companies: Company[]; radar: RadarItem[]; virtuals: VirtualEntry[]; earnings: EarningsRow[]; onOpen: (ticker: string) => void }) {
-  const lines = virtualLines(props.companies, props.radar, props.virtuals);
-  const average = meanRent(lines);
-  return (
-    <section>
-      <h1 style={{ fontSize: 28, marginBottom: 4 }}>Cartera virtual</h1>
-      <p style={{ color: INK3, marginTop: 0 }}>Empresas del radar que no están en la cartera real. Sin importe por posición: la media es la rentabilidad simple de las que tienen precio de compra y precio de hoy.</p>
-      <p style={{ fontSize: 22, fontWeight: 800 }}>{average === null ? "—" : <ValueChip large>{pct(average)}</ValueChip>}</p>
-      <div className="w-scroll">
-        <table className="w-table">
-          <thead>
-            <tr>{["Empresa", "Fecha análisis", "Precio compra", "P. hoy", "Rentabilidad", "Precio 1A", "TIKR (analistas)", "Precio 3A", "Entrada 15 %", "Próx. resultados"].map((label, index) => <th key={label} className={index === 0 ? "sticky" : ""} title={label === "TIKR (analistas)" ? TIKR_3A_NOTE : undefined}>{label}</th>)}</tr>
-          </thead>
-          <tbody>
-            {lines.length === 0 ? <tr><td className="sticky">Sin empresas</td><td colSpan={9}>—</td></tr> : lines.map((line) => {
-              const company = props.companies.find((row) => row.id === line.companyId) ?? null;
-              const radar = props.radar.find((row) => row.company_id === line.companyId) ?? null;
-              return (
-                <tr key={line.companyId} className="hit" onClick={() => props.onOpen(line.ticker)}>
-                  <td className="sticky"><b>{line.ticker}</b><div style={{ color: INK3, fontSize: 12 }}>{line.name}</div></td>
-                  <td>{line.enteredOn ? fecha(line.enteredOn) : "—"}</td>
-                  <td>{line.pendingBuy ? <span className="stamp">pendiente</span> : fmt(line.entryPrice) + (line.currency ? " " + line.currency : "")}</td>
-                  <td>{line.price === null ? "—" : fmt(line.price) + (line.priceCurrency ? " " + line.priceCurrency : "")}</td>
-                  <td className="chip-cell">{line.rent === null ? "—" : <ValueChip tone={line.rent > 0 ? "up" : line.rent < 0 ? "down" : "gold"}>{pct(line.rent)}</ValueChip>}</td>
-                  <td>{line.target1 === null ? "—" : fmt(line.target1)}</td>
-                  <td><TikrConsenso value={line.tikr1} price={line.price} /> · 3A <Tikr3A value={line.tikr3} price={line.price} /></td>
-                  <td>{line.target3 === null ? "—" : fmt(line.target3)}</td>
-                  <td><EntradaMark company={company} radar={radar} spot={line.price} /></td>
-                  <td><ProximosResultados row={props.earnings.find((row) => row.company_id === line.companyId) ?? null} /></td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
     </section>
   );
 }
