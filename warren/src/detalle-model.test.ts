@@ -53,17 +53,19 @@ test("cagr chips and warren date use stored figures only", () => {
 
 test("column sort toggles high to low and keeps blanks last", () => {
   const rows: SortableListRow[] = [
-    { ticker: "AAA", cagr3: 0.1, cagr1: null, mtd: 0.02, resultados: "2026-12-01", warren: null },
-    { ticker: "MMM", cagr3: 0.4, cagr1: -0.1, mtd: null, resultados: null, warren: "2026-11-14" },
-    { ticker: "ZZZ", cagr3: null, cagr1: 0.2, mtd: -0.04, resultados: "2027-02-17", warren: "2026-11-20" },
+    { ticker: "AAA", cartera: false, cagr3: 0.1, cagr1: null, mtd: 0.02, resultados: "2026-12-01", warren: null },
+    { ticker: "MMM", cartera: true, cagr3: 0.4, cagr1: -0.1, mtd: null, resultados: null, warren: "2026-11-14" },
+    { ticker: "ZZZ", cartera: false, cagr3: null, cagr1: 0.2, mtd: -0.04, resultados: "2027-02-17", warren: "2026-11-20" },
   ];
-  const order = (key: "empresa" | "cagr3" | "resultados", dir: "desc" | "asc") =>
+  const order = (key: "empresa" | "cagr3" | "resultados" | "cartera", dir: "desc" | "asc") =>
     rows.slice().sort((a, b) => compareListado(a, b, key, dir)).map((row) => row.ticker);
   assert.deepEqual(order("cagr3", "desc"), ["MMM", "AAA", "ZZZ"]);
   assert.deepEqual(order("cagr3", "asc"), ["AAA", "MMM", "ZZZ"]);
   assert.deepEqual(order("resultados", "desc"), ["ZZZ", "AAA", "MMM"]);
   assert.deepEqual(order("empresa", "desc"), ["ZZZ", "MMM", "AAA"]);
   assert.deepEqual(order("empresa", "asc"), ["AAA", "MMM", "ZZZ"]);
+  assert.deepEqual(order("cartera", "desc"), ["MMM", "AAA", "ZZZ"]);
+  assert.deepEqual(order("cartera", "asc"), ["AAA", "ZZZ", "MMM"]);
 });
 
 test("MTD uses the last close of the previous month and the latest price", () => {

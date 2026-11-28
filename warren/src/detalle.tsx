@@ -100,8 +100,8 @@ function Listado(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; 
   const lines = useMemo(() => {
     const rows = listLines(props.bundle, props.radar, props.news, props.today);
     return rows.slice().sort((a, b) => compareListado(
-      { ticker: a.ticker, cagr3: a.cagr3, cagr1: a.cagr1, mtd: a.mtd, resultados: a.resultado?.iso ?? null, warren: a.warren },
-      { ticker: b.ticker, cagr3: b.cagr3, cagr1: b.cagr1, mtd: b.mtd, resultados: b.resultado?.iso ?? null, warren: b.warren },
+      { ticker: a.ticker, cartera: enCartera(a.company), cagr3: a.cagr3, cagr1: a.cagr1, mtd: a.mtd, resultados: a.resultado?.iso ?? null, warren: a.warren },
+      { ticker: b.ticker, cartera: enCartera(b.company), cagr3: b.cagr3, cagr1: b.cagr1, mtd: b.mtd, resultados: b.resultado?.iso ?? null, warren: b.warren },
       sort,
       dir,
     ));
@@ -118,11 +118,17 @@ function Listado(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; 
     <table className="detalle-list">
       <thead>
         <tr>
+          <th className="col-cartera" scope="col" aria-sort={sort === "cartera" ? (dir === "desc" ? "descending" : "ascending") : "none"}>
+            <button type="button" title="En cartera" aria-label="En cartera" onClick={() => tap("cartera")}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7" /><path d="M3 12h18" /></svg>
+              {sort === "cartera" ? <span className="col-cartera-dir" aria-hidden="true">{dir === "desc" ? "↓" : "↑"}</span> : null}
+            </button>
+          </th>
           {HEADS.map((head) => {
             const active = sort === head.id;
             const aria = active ? (dir === "desc" ? "descending" : "ascending") : "none";
             return (
-              <th key={head.id} scope="col" aria-sort={aria}>
+              <th key={head.id} className={head.id === "empresa" ? "col-empresa" : undefined} scope="col" aria-sort={aria}>
                 <button type="button" title={head.title} aria-label={head.title} onClick={() => tap(head.id)}>
                   {head.label}{active ? <span aria-hidden="true">{dir === "desc" ? " ↓" : " ↑"}</span> : null}
                 </button>
@@ -136,9 +142,10 @@ function Listado(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; 
           const enCarteraAhora = enCartera(row.company);
           return (
           <tr key={row.where + row.ticker} onClick={() => { if (row.company) props.onOpen(row.company.ticker); }} style={{ cursor: row.company ? "pointer" : "default" }}>
-            <td>
-              <span className="emp" title={row.ticker + (enCarteraAhora ? " · en cartera" : " · fuera de cartera")}>
-                <span className="emp-name"><i className={enCarteraAhora ? "emp-dot cartera" : "emp-dot fuera"} aria-hidden="true" />{row.name}</span>
+            <td className="col-cartera"><MarcaIcono held={enCarteraAhora} /></td>
+            <td className="col-empresa">
+              <span className="emp" title={row.ticker}>
+                <span className="emp-name">{row.name}</span>
                 <span className="emp-meta">
                   <Stars compact stars={row.company?.opportunity_stars} note={row.company?.opportunity_stars_note} at={row.company?.opportunity_stars_at} />
                 </span>
@@ -161,6 +168,15 @@ function Listado(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; 
     </p>
     </>
   );
+}
+
+function MarcaIcono(props: { held: boolean }) {
+  const pen = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  const label = props.held ? "En cartera" : "Fuera de cartera";
+  const icon = props.held
+    ? <svg {...pen}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7" /><path d="M3 12h18" /></svg>
+    : <svg {...pen}><path d="M2.5 12S6.5 6 12 6s9.5 6 9.5 6-4 6-9.5 6S2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.6" /></svg>;
+  return <span className={props.held ? "marca-cartera" : "marca-fuera"} role="img" aria-label={label} title={label}>{icon}</span>;
 }
 
 function AnalisisChip(props: { iso: string | null; dates: string[] }) {

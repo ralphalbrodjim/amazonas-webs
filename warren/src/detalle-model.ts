@@ -169,11 +169,12 @@ export function analysisColor(iso: string, dates: string[]): { color: string; ba
   return { color: `rgb(${r}, ${g}, ${b})`, background: `rgba(${r}, ${g}, ${b}, 0.22)`, border: `rgba(${r}, ${g}, ${b}, 0.55)` };
 }
 
-export type ListSortKey = "empresa" | "cagr3" | "cagr1" | "mtd" | "resultados" | "warren";
+export type ListSortKey = "cartera" | "empresa" | "cagr3" | "cagr1" | "mtd" | "resultados" | "warren";
 export type SortDir = "desc" | "asc";
 
 export type SortableListRow = {
   ticker: string;
+  cartera: boolean;
   cagr3: number | null;
   cagr1: number | null;
   mtd: number | null;
@@ -191,7 +192,9 @@ function cmpValue(a: number | string | null, b: number | string | null, dir: Sor
 
 /** Missing numbers and dates stay at the bottom in both directions. */
 export function compareListado(a: SortableListRow, b: SortableListRow, key: ListSortKey, dir: SortDir): number {
-  const cmp = key === "empresa"
+  const cmp = key === "cartera"
+    ? cmpValue(a.cartera ? 1 : 0, b.cartera ? 1 : 0, dir)
+    : key === "empresa"
     ? cmpValue(a.ticker.toUpperCase(), b.ticker.toUpperCase(), dir)
     : key === "cagr3"
       ? cmpValue(a.cagr3, b.cagr3, dir)
