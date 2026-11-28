@@ -134,6 +134,7 @@ export function Planner(props: { hoy: string }) {
                       <div className="agenda-cell">
                         <textarea
                           className={activo ? "org-cell done-text" : "org-cell"}
+                          lang="es"
                           aria-label={dia.label + ", " + fila.nombre}
                           rows={2}
                           value={valor}

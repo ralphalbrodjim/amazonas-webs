@@ -946,21 +946,25 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
   resize: none;
   box-sizing: border-box;
   padding: 4px 4px 2px;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
   word-break: normal;
+  hyphens: auto;
+  -webkit-hyphens: auto;
   white-space: pre-wrap;
-  color: #E4E9F2;
-  font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.2;
+  color: #C9D4E6;
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.35;
 }
 @media (max-width: 640px) {
   .agenda-table textarea.org-cell {
-    font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
-    line-height: 1.2 !important;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif !important;
+    font-size: 12px !important;
+    font-style: italic !important;
+    font-weight: 400 !important;
+    line-height: 1.35 !important;
   }
 }
 .agenda-horas {
@@ -972,10 +976,11 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.28);
   background: rgba(13, 25, 51, 0.35);
-  color: #E4E9F2;
-  font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
+  color: #C9D4E6;
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 11px;
+  font-weight: 400;
+  font-style: italic;
   line-height: 1.2;
   text-align: center;
 }
@@ -983,10 +988,15 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
   color: #083222;
   background: rgba(61, 220, 151, 0.55);
   border-color: rgba(8, 80, 48, 0.18);
-  font-weight: 650;
+  font-weight: 400;
 }
 @media (max-width: 640px) {
-  .agenda-table select.agenda-horas { font-size: 12px !important; }
+  .agenda-table select.agenda-horas {
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif !important;
+    font-size: 11px !important;
+    font-weight: 400 !important;
+    font-style: italic !important;
+  }
 }
 .agenda-table textarea.org-cell.done-text {
   color: #083222;
