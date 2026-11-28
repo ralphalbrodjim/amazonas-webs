@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addMonths, cagrTone, compareListado, mtdReturn, mtdTone, previousMonthEnd, resultadoDe, storedReports, trackedCompanies, warrenUpdateIso, type SortableListRow } from "./detalle-model.ts";
+import { addDays, cagrTone, compareListado, fechasResultado, mtdReturn, mtdTone, previousMonthEnd, resultadoDe, storedReports, trackedCompanies, warrenUpdateIso, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -23,12 +23,19 @@ test("listado keeps cartera, seguimiento and radar-only tickers", () => {
   ]);
 });
 
-test("earnings date is the next one, or the previous one plus three months", () => {
-  assert.deepEqual(resultadoDe("2026-12-09", "2026-11-22"), { kind: "known", iso: "2026-12-09", approx: false });
-  assert.deepEqual(resultadoDe("2026-11-17", "2026-11-22"), { kind: "estimated", iso: "2027-02-17", approx: true });
-  assert.equal(addMonths("2026-11-30", 3), "2027-02-28");
-  assert.equal(resultadoDe(null, "2026-11-22"), null);
-  assert.equal(resultadoDe("2026-11-22", "2026-11-22")?.kind, "known");
+test("earnings date is the stored next one, or the last known results date plus 90 days", () => {
+  assert.deepEqual(resultadoDe({ today: "2026-11-28", nextDate: "2026-12-09" }), { kind: "known", iso: "2026-12-09" });
+  assert.deepEqual(resultadoDe({ today: "2026-11-28", nextDate: "2026-11-17" }), { kind: "estimated", iso: "2027-02-15" });
+  assert.equal(addDays("2026-11-19", 90), "2027-02-17");
+  assert.equal(resultadoDe({ today: "2026-11-28" }), null);
+  assert.deepEqual(resultadoDe({
+    today: "2026-11-28",
+    pastDates: fechasResultado([
+      { published_on: "2026-10-30", title: "AMZN · 10-Q" },
+      { published_on: "2026-10-29", title: "AMZN · 8-K · items 2.02,9.01" },
+    ]),
+  }), { kind: "estimated", iso: "2027-01-27" });
+  assert.equal(resultadoDe({ today: "2026-11-28", pastDates: [] }), null);
 });
 
 test("cagr chips and warren date use stored figures only", () => {

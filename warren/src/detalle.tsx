@@ -6,8 +6,8 @@ import { fecha, pct } from "./format";
 import { cagr3, priceReturn } from "./math";
 import { AnalysisReader } from "./markdown";
 import { Stars, ValueChip } from "./panels";
-import { cagrTone, compareListado, mtdReturn, mtdTone, resultadoDe, storedReports, trackedCompanies, warrenUpdateIso, type ListSortKey, type Listed, type Resultado, type SortDir } from "./detalle-model";
-import type { Bundle, Company, RadarItem } from "./types";
+import { cagrTone, compareListado, fechasResultado, mtdReturn, mtdTone, resultadoDe, storedReports, trackedCompanies, warrenUpdateIso, type ListSortKey, type Listed, type Resultado, type SortDir } from "./detalle-model";
+import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { companyView } from "./view";
 
 const NAVY = "#0D1933";
@@ -20,7 +20,7 @@ const btn = (on: boolean): CSSProperties => ({ cursor: "pointer", minHeight: 44,
 
 type Pane = "listado" | "notas" | "informes";
 
-export function Detalle(props: { bundle: Bundle; radar: RadarItem[]; today: string; onOpen: (ticker: string) => void }) {
+export function Detalle(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; today: string; onOpen: (ticker: string) => void }) {
   const [pane, setPane] = useState<Pane>("listado");
   const rows = useMemo(() => trackedCompanies(props.bundle.companies, props.radar), [props.bundle.companies, props.radar]);
   const reports = useMemo(() => storedReports(props.bundle.companies), [props.bundle.companies]);
@@ -36,20 +36,20 @@ export function Detalle(props: { bundle: Bundle; radar: RadarItem[]; today: stri
           <button key={item.id} type="button" role="tab" aria-selected={pane === item.id} style={btn(pane === item.id)} onClick={() => setPane(item.id)}>{item.label}</button>
         ))}
       </div>
-      {pane === "listado" ? <Listado bundle={props.bundle} radar={props.radar} today={props.today} onOpen={props.onOpen} /> : null}
+      {pane === "listado" ? <Listado bundle={props.bundle} radar={props.radar} news={props.news} today={props.today} onOpen={props.onOpen} /> : null}
       {pane === "notas" ? <Notas rows={rows} /> : null}
       {pane === "informes" ? <Informes reports={reports} /> : null}
     </section>
   );
 }
 
-const HEADS: { id: ListSortKey; lines: string[]; title: string }[] = [
-  { id: "empresa", lines: ["Empresa"], title: "Empresa" },
-  { id: "cagr3", lines: ["CAGR", "3 años"], title: "CAGR 3 años" },
-  { id: "cagr1", lines: ["CAGR", "1 año"], title: "CAGR 1 año" },
-  { id: "mtd", lines: ["MTD"], title: "Rentabilidad MTD" },
-  { id: "resultados", lines: ["Fecha", "resultados"], title: "Fecha resultados" },
-  { id: "warren", lines: ["Fecha act.", "Warren"], title: "Fecha actualización Warren" },
+const HEADS: { id: ListSortKey; label: string; title: string }[] = [
+  { id: "empresa", label: "Empresa", title: "Empresa" },
+  { id: "cagr3", label: "CAGR 3a", title: "CAGR 3 años" },
+  { id: "cagr1", label: "CAGR 1a", title: "CAGR 1 año" },
+  { id: "mtd", label: "MTD", title: "Rentabilidad MTD" },
+  { id: "resultados", label: "Result.", title: "Fecha resultados" },
+  { id: "warren", label: "Act. W.", title: "Fecha actualización Warren" },
 ];
 
 function radarOf(rows: RadarItem[], companyId: string | null, ticker: string): RadarItem | null {
@@ -58,7 +58,14 @@ function radarOf(rows: RadarItem[], companyId: string | null, ticker: string): R
 
 type ListLine = Listed & { cagr3: number | null; cagr1: number | null; mtd: number | null; resultado: Resultado | null; warren: string | null };
 
-function listLines(bundle: Bundle, radar: RadarItem[], today: string): ListLine[] {
+function fechaInforme(row: { raw?: unknown } | null): string | null {
+  const raw = row?.raw;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const report = (raw as { report?: unknown }).report;
+  return typeof report === "string" ? report : null;
+}
+
+function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: string): ListLine[] {
   return trackedCompanies(bundle.companies, radar).map((row) => {
     const item = radarOf(radar, row.company?.id ?? null, row.ticker);
     let cagr3y: number | null = null;
@@ -73,6 +80,7 @@ function listLines(bundle: Bundle, radar: RadarItem[], today: string): ListLine[
       cagr1y = priceReturn(item.target_1a ?? null, price);
     }
     const earned = row.company ? earningsOf(bundle.earnings, row.company.id) : null;
+    const avisos = news.filter((item) => (item.ticker ?? "").toUpperCase() === row.ticker.toUpperCase());
     const dates = row.company
       ? bundle.estimates.filter((estimate) => estimate.company_id === row.company!.id && estimate.source === "warren").map((estimate) => estimate.as_of)
       : [];
@@ -82,30 +90,32 @@ function listLines(bundle: Bundle, radar: RadarItem[], today: string): ListLine[
       cagr3: cagr3y,
       cagr1: cagr1y,
       mtd: mtdReturn(quotes, today),
-      resultado: resultadoDe(earned?.next_date, today, earned?.certainty),
+      resultado: resultadoDe({ today, nextDate: earned?.next_date, reportDate: fechaInforme(earned), pastDates: fechasResultado(avisos) }),
       warren: warrenUpdateIso([...dates, item?.computed_at]),
     };
   });
 }
 
-function Listado(props: { bundle: Bundle; radar: RadarItem[]; today: string; onOpen: (ticker: string) => void }) {
+function Listado(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; today: string; onOpen: (ticker: string) => void }) {
   const [sort, setSort] = useState<ListSortKey>("empresa");
   const [dir, setDir] = useState<SortDir>("asc");
   const lines = useMemo(() => {
-    const rows = listLines(props.bundle, props.radar, props.today);
+    const rows = listLines(props.bundle, props.radar, props.news, props.today);
     return rows.slice().sort((a, b) => compareListado(
       { ticker: a.ticker, cagr3: a.cagr3, cagr1: a.cagr1, mtd: a.mtd, resultados: a.resultado?.iso ?? null, warren: a.warren },
       { ticker: b.ticker, cagr3: b.cagr3, cagr1: b.cagr1, mtd: b.mtd, resultados: b.resultado?.iso ?? null, warren: b.warren },
       sort,
       dir,
     ));
-  }, [props.bundle, props.radar, props.today, sort, dir]);
+  }, [props.bundle, props.radar, props.news, props.today, sort, dir]);
   if (lines.length === 0) return <p style={{ color: INK3 }}>No hay empresas en cartera ni en seguimiento.</p>;
   function tap(key: ListSortKey) {
     if (sort === key) setDir(dir === "desc" ? "asc" : "desc");
     else { setSort(key); setDir("desc"); }
   }
   return (
+    <>
+    <div className="detalle-scroll">
     <table className="detalle-list">
       <thead>
         <tr>
@@ -115,8 +125,7 @@ function Listado(props: { bundle: Bundle; radar: RadarItem[]; today: string; onO
             return (
               <th key={head.id} scope="col" aria-sort={aria}>
                 <button type="button" title={head.title} aria-label={head.title} onClick={() => tap(head.id)}>
-                  {head.lines.map((line) => <span key={line} style={{ display: "block" }}>{line}</span>)}
-                  {active ? <span aria-hidden="true">{dir === "desc" ? "↓" : "↑"}</span> : null}
+                  {head.label}{active ? <span aria-hidden="true">{dir === "desc" ? " ↓" : " ↑"}</span> : null}
                 </button>
               </th>
             );
@@ -124,14 +133,15 @@ function Listado(props: { bundle: Bundle; radar: RadarItem[]; today: string; onO
         </tr>
       </thead>
       <tbody>
-        {lines.map((row) => (
+        {lines.map((row) => {
+          const enCartera = row.company?.in_portfolio === true;
+          return (
           <tr key={row.where + row.ticker} onClick={() => { if (row.company) props.onOpen(row.company.ticker); }} style={{ cursor: row.company ? "pointer" : "default" }}>
             <td>
-              <span className="emp" title={row.ticker + " · " + row.name}>
-                <span className="emp-name">{row.name}</span>
+              <span className="emp" title={row.ticker + (enCartera ? " · en cartera" : " · fuera de cartera")}>
+                <span className="emp-name"><i className={enCartera ? "emp-dot cartera" : "emp-dot fuera"} aria-hidden="true" />{row.name}</span>
                 <span className="emp-meta">
                   <Stars compact stars={row.company?.opportunity_stars} note={row.company?.opportunity_stars_note} at={row.company?.opportunity_stars_at} />
-                  <span className={row.company?.in_portfolio ? "ticker-chip cartera" : "ticker-chip fuera"}>{row.ticker}</span>
                 </span>
               </span>
             </td>
@@ -141,9 +151,16 @@ function Listado(props: { bundle: Bundle; radar: RadarItem[]; today: string; onO
             <td style={{ textAlign: "right" }}><ResultadoCell value={row.resultado} /></td>
             <td style={{ textAlign: "right", whiteSpace: "nowrap" }} title={row.warren ? fecha(row.warren) : undefined}>{row.warren ? fechaLista(row.warren) : "—"}</td>
           </tr>
-        ))}
+          );
+        })}
       </tbody>
     </table>
+    </div>
+    <p className="detalle-leyenda">
+      <span className="chip chip-fecha-ok">confirmada</span>
+      <span className="chip chip-fecha-est">estimada +90 días</span>
+    </p>
+    </>
   );
 }
 
@@ -158,8 +175,9 @@ function ResultadoCell(props: { value: Resultado | null }) {
   const value = props.value;
   if (!value) return <>—</>;
   const text = fechaLista(value.iso);
-  if (value.kind === "known") return <span style={{ whiteSpace: "nowrap" }}>{text}</span>;
-  return <span className="chip" title={value.approx ? "Estimado: fecha anterior más 3 meses" : "Fecha estimada"}>{value.approx ? "≈ " : ""}{text} <span className="stamp">est.</span></span>;
+  const cls = value.kind === "known" ? "chip chip-fecha-ok" : "chip chip-fecha-est";
+  const title = value.kind === "known" ? "Fecha confirmada" : "Estimada: última fecha de resultados más 90 días";
+  return <span className={cls} title={title}>{text}</span>;
 }
 
 function Notas(props: { rows: Listed[] }) {

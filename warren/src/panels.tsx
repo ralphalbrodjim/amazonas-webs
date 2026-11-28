@@ -35,7 +35,7 @@ export function Stars(props: { stars: number | null | undefined; note?: string |
     const title = note || (value === null ? "Sin valorar" : undefined);
     if (value === null) return <span style={{ color: INK3, fontSize: 11, letterSpacing: 0 }} title={title}>☆</span>;
     return (
-      <span title={title} style={{ color: YELLOW, fontSize: 11, letterSpacing: 0, lineHeight: 1 }}>
+      <span title={title} style={{ color: YELLOW, fontSize: 10, letterSpacing: 0, lineHeight: 1 }}>
         {"★".repeat(value)}<span style={{ opacity: 0.45 }}>{"☆".repeat(5 - value)}</span>
       </span>
     );

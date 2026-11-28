@@ -93,16 +93,42 @@ export function addMonths(iso: string, months: number): string | null {
   return `${y}-${m}-${d}`;
 }
 
-export type Resultado = { kind: "known" | "estimated"; iso: string; approx: boolean };
+export type Resultado = { kind: "known" | "estimated"; iso: string };
 
-/** Next earnings date. A past date is the previous announcement: plus three months, marked estimated. */
-export function resultadoDe(nextDate: string | null | undefined, today: string, certainty?: string | null): Resultado | null {
-  const iso = nextDate?.slice(0, 10) ?? "";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-  const day = today.slice(0, 10);
-  if (iso >= day) return { kind: certainty === "estimated" ? "estimated" : "known", iso, approx: false };
-  const estimated = addMonths(iso, 3);
-  return estimated ? { kind: "estimated", iso: estimated, approx: true } : null;
+function fechaIso(value: string | null | undefined): string | null {
+  const iso = value?.slice(0, 10) ?? "";
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : null;
+}
+
+export function addDays(iso: string, days: number): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!match) return null;
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + days));
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(date.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/** Earnings release (8-K item 2.02) beats a later 10-Q. A 6-K counts only when there is no 2.02. */
+export function fechasResultado(items: { published_on: string; title: string }[]): string[] {
+  const avisos = items.filter((item) => /\b2\.02\b/i.test(item.title));
+  const chosen = avisos.length > 0 ? avisos : items.filter((item) => /\b(10-Q|10-K|20-F|6-K)\b/i.test(item.title));
+  return chosen.map((item) => fechaIso(item.published_on)).filter((iso): iso is string => Boolean(iso));
+}
+
+/** A future stored date is confirmed. Otherwise the latest known results date plus 90 days is an estimate. */
+export function resultadoDe(input: { today: string; nextDate?: string | null; reportDate?: string | null; pastDates?: string[] }): Resultado | null {
+  const day = input.today.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const next = fechaIso(input.nextDate);
+  if (next && next >= day) return { kind: "known", iso: next };
+  const past = [next, fechaIso(input.reportDate), ...(input.pastDates ?? []).map((value) => fechaIso(value))]
+    .filter((iso): iso is string => Boolean(iso && iso <= day));
+  if (past.length === 0) return null;
+  const last = past.sort().at(-1) as string;
+  const estimated = addDays(last, 90);
+  return estimated ? { kind: "estimated", iso: estimated } : null;
 }
 
 /** Latest Warren valuation or target date already stored. Empty when none of them exist. */

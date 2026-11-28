@@ -287,6 +287,7 @@ export type EarningsRow = {
   estimate_currency?: string | null;
   pending_reason: string | null;
   updated_at?: string | null;
+  raw?: unknown;
 };
 
 export type Bundle = {
