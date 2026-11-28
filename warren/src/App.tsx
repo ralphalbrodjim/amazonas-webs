@@ -13,6 +13,8 @@ import { EMPTY, EMPTY_PHASE2, type Bundle, type Company, type Estimate, type Ops
 import { earningsOf, ProximosResultados } from "./earnings";
 import { clearRememberedOpportunity, opportunityHash, opportunityTickerFromHash, rememberedOpportunity, rememberOpportunityFromLocation } from "./opportunity";
 import { companyView, type CompanyView } from "./view";
+import { carteraChart } from "./cartera-chart";
+import { CarteraCharts, CarteraKpi } from "./cartera-charts";
 import { seriesYears, type PeriodFilter } from "./years";
 
 function radarFor(rows: RadarItem[], companyId: string, ticker: string): RadarItem | null {
@@ -482,20 +484,6 @@ function horizonOf(view: CompanyView, target: number | null): Horizon {
   return { pnl: 0, value: view.valueEur, kind: "hoy" };
 }
 
-function sumHorizon(rows: Horizon[]) {
-  const known = rows.filter((row) => row.kind !== "pending");
-  const text: string[] = [];
-  const hoy = rows.filter((row) => row.kind === "hoy").length;
-  const pending = rows.filter((row) => row.kind === "pending").length;
-  if (hoy > 0) text.push(hoy + " sin objetivo (= P. hoy)");
-  if (pending > 0) text.push(pending + " Pendiente");
-  return {
-    pnl: known.length === 0 ? null : known.reduce((sum, row) => sum + (row.pnl ?? 0), 0),
-    value: known.length === 0 ? null : known.reduce((sum, row) => sum + (row.value ?? 0), 0),
-    note: text.length ? text.join(" · ") : null,
-  };
-}
-
 function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; missing: boolean; runs: SyncRun[]; onOpen: (ticker: string) => void; onSaved: () => void }) {
   const [fuente, setFuente] = useState<CarteraFuente>(() => readChoice("warren.cartera.fuente", ["tikr", "warren", "mixto"] as const, "warren"));
   const rows = props.bundle.companies.filter((company) => company.in_portfolio);
@@ -514,8 +502,6 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
   const pnlNow = part((view) => view.pnlNowEur);
   const oneYear = views.map(({ view, picked }) => horizonOf(view, picked.target1));
   const threeYear = views.map(({ view, picked }) => horizonOf(view, picked.target3));
-  const h1 = sumHorizon(oneYear);
-  const h3 = sumHorizon(threeYear);
   let v0 = 0;
   let v1 = 0;
   let v2 = 0;
@@ -550,29 +536,14 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
   };
   const portfolioEur = views.reduce((sum, row) => row.view.valueEur === null ? sum : sum + row.view.valueEur, 0);
   const portfolioBase = views.some((row) => row.view.valueEur !== null) && portfolioEur > 0 ? portfolioEur : null;
+  const chart = yearly ? carteraChart(yearly) : null;
   return (
     <section>
-      <h1 style={{ fontSize: 28, marginBottom: 4 }}>Mi cartera real</h1>
-      <p style={{ color: INK3, marginTop: 0 }}>Precio de hoy y objetivos. La plusvalía en euros no muestra las acciones ni el precio medio.</p>
-      {yearly ? (
-        <div style={{ marginBottom: 12 }}>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-            <YearChip label="Actual" euros={yearly.actual} base={yearly.cost} />
-            <YearChip label="Año 1" euros={yearly.y1} base={yearly.v0} />
-            <YearChip label="Año 2" euros={yearly.y2} base={yearly.v1} />
-            <YearChip label="Año 3" euros={yearly.y3} base={yearly.v2} />
-          </div>
-          <p style={{ color: INK3, fontSize: 12, margin: "4px 0 0" }}>Año 2 interpolado entre 1A y 3A</p>
-        </div>
-      ) : null}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8, marginBottom: 12 }}>
-        <Kpi label="Valor actual" value={eur(valueNow.sum)} mark={valueNow.pending > 0 ? valueNow.pending + " Pendiente" : null} compact />
-        <Kpi label="Plusvalía actual" value={eur(pnlNow.sum)} mark={pnlNow.pending > 0 ? pnlNow.pending + " Pendiente" : null} detail={"Valor: " + eur(valueNow.sum)} compact goldDetail />
-        <Kpi label="Plusvalía 1 año" value={eur(h1.pnl)} mark={h1.note} detail={"Valor: " + eur(h1.value)} compact goldDetail />
-        <Kpi label="Plusvalía 3 años" value={eur(h3.pnl)} mark={h3.note} detail={"Valor: " + eur(h3.value)} compact goldDetail />
-      </div>
+      <h1 style={{ fontSize: 28, marginBottom: 10 }}>Mi cartera real</h1>
+      <CarteraKpi value={valueNow.sum} pnl={pnlNow.sum} ratio={chart?.bars[0]?.ratio ?? null} pending={valueNow.pending} />
       <p className="stamp">FX BCE: {fxDates.length ? fecha(fxDates.sort().at(-1) ?? null) : "N/D"}{views.some((row) => row.company.currency !== "EUR" && !row.view.fx) ? " · falta el cambio de alguna divisa" : ""}</p>
       <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.cartera.fuente", id); }} />
+      {chart ? <CarteraCharts key={fuente} model={chart} /> : null}
       <div className="w-scroll">
         <table className="w-table">
           <thead>
@@ -615,16 +586,6 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
         </table>
       </div>
     </section>
-  );
-}
-
-function YearChip(props: { label: string; euros: number | null; base: number | null }) {
-  const color = props.euros === null || props.euros === 0 ? INK : props.euros > 0 ? "#3DDC97" : "#FF6B6B";
-  const euroText = props.euros === null ? "N/D" : (props.euros > 0 ? "+" : "") + eur(props.euros);
-  return (
-    <span style={{ fontSize: 13, lineHeight: 1.3, color: INK3, background: PANEL, border: "1px solid rgba(130,170,230,0.18)", borderRadius: 999, padding: "4px 10px" }}>
-      {props.label} <b style={{ color, fontWeight: 800 }}>{euroText}</b>
-    </span>
   );
 }
 
