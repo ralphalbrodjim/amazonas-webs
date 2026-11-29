@@ -309,6 +309,42 @@ export function nivelDe(xp: number): { nivel: number; dentro: number; falta: num
   return { nivel, dentro: safe % XP_NIVEL, falta: XP_NIVEL - (safe % XP_NIVEL) };
 }
 
+/** Longest run of consecutive logged days in the stored history. */
+export function rachaRecord(fechas: string[]): number {
+  const sorted = [...new Set(fechas)].sort();
+  let best = 0;
+  let run = 0;
+  let prev = "";
+  for (const fecha of sorted) {
+    run = prev && diaSiguiente(prev, 1) === fecha ? run + 1 : 1;
+    if (run > best) best = run;
+    prev = fecha;
+  }
+  return best;
+}
+
+/** The closest unfinished weekly goal, or a perfect-week line when all three are met. */
+export function mensajeSemana(horas: { deporte: number; ingles: number; cocina: number }): string {
+  const pendientes = METAS
+    .map((meta) => ({ nombre: meta.nombre, falta: meta.horas - horas[meta.id] }))
+    .filter((meta) => meta.falta > 0.001)
+    .sort((a, b) => a.falta - b.falta);
+  if (pendientes.length === 0) return "¡Semana perfecta! Los tres objetivos están cerrados.";
+  const falta = pendientes[0].falta.toLocaleString("es-ES", { maximumFractionDigits: 1 });
+  return "¡Te faltan " + falta + " h de " + pendientes[0].nombre.toLowerCase() + " para cerrar la semana!";
+}
+
+/** Seven days of the week that contains hoy, including days with no hours. */
+export function barrasSemana(dias: DiaRegistro[], hoy: string): DiaRegistro[] {
+  const monday = mondayOfIsoWeek(isoWeekId(hoy));
+  if (!monday) return [];
+  const byDate = new Map(dias.map((dia) => [dia.fecha, dia]));
+  return LABORABLES.map((_, index) => {
+    const fecha = diaSiguiente(monday, index);
+    return byDate.get(fecha) ?? { fecha, deporte: 0, ingles: 0, cocina: 0, total: 0 };
+  });
+}
+
 /** Consecutive logged days ending today, or yesterday if today has no hours yet. */
 export function rachaDias(fechas: string[], hoy: string): number {
   const set = new Set(fechas);
