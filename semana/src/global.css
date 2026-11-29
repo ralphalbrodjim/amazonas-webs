@@ -97,10 +97,12 @@ button { -webkit-tap-highlight-color: transparent; }
 .icon-tabs .tab[data-tab="deporte"] { background: #e5f6ee; color: #1C8A5A; }
 .icon-tabs .tab[data-tab="cultura"] { background: #fde8f2; color: #C43B78; }
 .icon-tabs .tab[data-tab="organizacion"] { background: #e6f3fb; color: #1D6FA8; }
+.icon-tabs .tab[data-tab="performance"] { background: #fff4cc; color: #C47A12; }
 .icon-tabs .tab[data-tab="agenda"][aria-selected="true"] { background: linear-gradient(160deg, #F6C35B, #E0912A); color: #fff; box-shadow: 0 6px 14px rgba(224, 145, 42, 0.35); }
 .icon-tabs .tab[data-tab="deporte"][aria-selected="true"] { background: linear-gradient(160deg, #3DDC97, #14915A); color: #fff; box-shadow: 0 6px 14px rgba(20, 145, 90, 0.3); }
 .icon-tabs .tab[data-tab="cultura"][aria-selected="true"] { background: linear-gradient(160deg, #F7A0C4, #D23B78); color: #fff; box-shadow: 0 6px 14px rgba(210, 59, 120, 0.3); }
 .icon-tabs .tab[data-tab="organizacion"][aria-selected="true"] { background: linear-gradient(160deg, #7EC8F0, #1D6FA8); color: #fff; box-shadow: 0 6px 14px rgba(29, 111, 168, 0.3); }
+.icon-tabs .tab[data-tab="performance"][aria-selected="true"] { background: linear-gradient(160deg, #FFE14A, #E0912A); color: #3a2508; box-shadow: 0 6px 14px rgba(224, 145, 42, 0.4); }
 
 .tab, .subtab {
   border: none;
