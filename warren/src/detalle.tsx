@@ -9,6 +9,7 @@ import { FuenteToggle, Horizonte, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
 import { analysisColor, cagrTone, compareListado, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, pasaCagr, perActual, perForward, resultadoDe, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
+import { GraficaEmpresa, objetivosDe } from "./grafica";
 import { companyView } from "./view";
 
 const NAVY = "#0D1933";
@@ -101,6 +102,7 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
   const [dir, setDir] = useState<SortDir>("asc");
   const [filtro3, setFiltro3] = useState(false);
   const [filtro1, setFiltro1] = useState(false);
+  const [grafica, setGrafica] = useState<ListLine | null>(null);
   const lines = useMemo(() => {
     const rows = listLines(props.bundle, props.radar, props.news, props.today, props.fuente).filter((row) => pasaCagr(row, { cagr3: filtro3, cagr1: filtro1 }));
     return rows.slice().sort((a, b) => compareListado(
@@ -155,7 +157,12 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
             <td className="col-cartera"><MarcaIcono held={enCarteraAhora} /></td>
             <td className="col-empresa">
               <span className="emp" title={row.ticker}>
-                <span className="emp-name">{row.name}</span>
+                <span className="emp-top">
+                  <span className="emp-name">{row.name}</span>
+                  <button type="button" className="emp-graf" aria-label={"Gráfica de " + row.name} title="Gráfica" onClick={(event) => { event.stopPropagation(); setGrafica(row); }}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 18V6" /><path d="M4 18h16" /><path d="M7 14l4-5 3 3 5-7" /></svg>
+                  </button>
+                </span>
                 <span className="emp-meta">
                   <Stars compact stars={row.company?.opportunity_stars} note={row.company?.opportunity_stars_note} at={row.company?.opportunity_stars_at} />
                 </span>
@@ -179,7 +186,29 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
       <span className="chip chip-fecha-est">estimada +90 días</span>
     </p>
     </>}
+    {grafica ? <GraficaAbierta row={grafica} radar={props.radar} bundle={props.bundle} today={props.today} onClose={() => setGrafica(null)} /> : null}
     </>
+  );
+}
+
+function GraficaAbierta(props: { row: ListLine; radar: RadarItem[]; bundle: Bundle; today: string; onClose: () => void }) {
+  const item = radarOf(props.radar, props.row.company?.id ?? null, props.row.ticker);
+  const view = props.row.company ? companyView(props.bundle, props.row.company.id, "warren", props.today) : null;
+  const spot = view ? view.price : (typeof item?.price === "number" ? item.price : null);
+  const goals = objetivosDe(item);
+  return (
+    <GraficaEmpresa
+      name={props.row.name}
+      ticker={props.row.ticker}
+      base={props.row.warren}
+      today={props.today}
+      spot={spot}
+      warren1={goals.warren1}
+      tikr1={goals.tikr1}
+      warren3={goals.warren3}
+      tikr3={goals.tikr3}
+      onClose={props.onClose}
+    />
   );
 }
 

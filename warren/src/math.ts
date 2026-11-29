@@ -53,6 +53,47 @@ export function carteraFuenteTargets(fuente: CarteraFuente, warren1: number | nu
   return { target1: w1, target3: w3 };
 }
 
+/** Year-2 price only when both stored targets exist. The spot price never fills the gap. */
+export function yearTwoStored(target1: number | null, target3: number | null): number | null {
+  if (target1 !== null && target3 !== null && target1 > 0 && target3 > 0) return Math.sqrt(target1 * target3);
+  return null;
+}
+
+export type Trayecto = {
+  hoy: number | null;
+  y1: number | null;
+  y2: number | null;
+  y3: number | null;
+  r1: number | null;
+  r2: number | null;
+  r3: number | null;
+};
+
+function aboveZero(value: number | null | undefined): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
+}
+
+/** One source from today through year 3. Mixto exists only where Warren and TIKR both have a target. */
+export function trayectoria(fuente: "warren" | "tikr" | "mixto", warren1: number | null, tikr1: number | null, warren3: number | null, tikr3: number | null, spot: number | null): Trayecto {
+  const w1 = aboveZero(warren1);
+  const t1 = aboveZero(tikr1);
+  const w3 = aboveZero(warren3);
+  const t3 = aboveZero(tikr3);
+  const y1 = fuente === "warren" ? w1 : fuente === "tikr" ? t1 : mixto(w1, t1);
+  const y3 = fuente === "warren" ? w3 : fuente === "tikr" ? t3 : mixto(w3, t3);
+  const y2 = yearTwoStored(y1, y3);
+  const hoy = aboveZero(spot);
+  return {
+    hoy,
+    y1,
+    y2,
+    y3,
+    r1: priceReturn(y1, hoy),
+    r2: y2 === null || hoy === null ? null : (y2 / hoy) ** (1 / 2) - 1,
+    r3: cagr3(y3, hoy),
+  };
+}
+
 /** Year-2 price: geometric midpoint of the 1A and 3A targets. A missing target uses today's price. */
 export function yearTwoPrice(target1: number | null, target3: number | null, price: number | null): number | null {
   const left = target1 ?? price;
