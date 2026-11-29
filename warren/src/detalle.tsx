@@ -7,7 +7,7 @@ import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./
 import { AnalysisReader } from "./markdown";
 import { FuenteToggle, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
-import { analysisColor, cagrTone, compareListado, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, resultadoDe, storedReports, trackedCompanies, type ListSortKey, type Listed, type Resultado, type SortDir } from "./detalle-model";
+import { analysisColor, cagrTone, compareListado, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, pasaCagr, resultadoDe, storedReports, trackedCompanies, type ListSortKey, type Listed, type Resultado, type SortDir } from "./detalle-model";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { companyView } from "./view";
 
@@ -94,23 +94,31 @@ function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: 
 function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; today: string; onOpen: (ticker: string) => void }) {
   const [sort, setSort] = useState<ListSortKey>("empresa");
   const [dir, setDir] = useState<SortDir>("asc");
+  const [filtro3, setFiltro3] = useState(false);
+  const [filtro1, setFiltro1] = useState(false);
   const lines = useMemo(() => {
-    const rows = listLines(props.bundle, props.radar, props.news, props.today, props.fuente);
+    const rows = listLines(props.bundle, props.radar, props.news, props.today, props.fuente).filter((row) => pasaCagr(row, { cagr3: filtro3, cagr1: filtro1 }));
     return rows.slice().sort((a, b) => compareListado(
       { ticker: a.ticker, cartera: enCartera(a.company), cagr3: a.cagr3, cagr1: a.cagr1, mtd: a.mtd, resultados: a.resultado?.iso ?? null, warren: a.warren },
       { ticker: b.ticker, cartera: enCartera(b.company), cagr3: b.cagr3, cagr1: b.cagr1, mtd: b.mtd, resultados: b.resultado?.iso ?? null, warren: b.warren },
       sort,
       dir,
     ));
-  }, [props.bundle, props.radar, props.news, props.today, props.fuente, sort, dir]);
+  }, [props.bundle, props.radar, props.news, props.today, props.fuente, filtro3, filtro1, sort, dir]);
+  const total = useMemo(() => listLines(props.bundle, props.radar, props.news, props.today, props.fuente).length, [props.bundle, props.radar, props.news, props.today, props.fuente]);
   const analisis = lines.map((row) => row.warren).filter((iso): iso is string => Boolean(iso));
-  if (lines.length === 0) return <p style={{ color: INK3 }}>No hay empresas en cartera ni en seguimiento.</p>;
   function tap(key: ListSortKey) {
     if (sort === key) setDir(dir === "desc" ? "asc" : "desc");
     else { setSort(key); setDir("desc"); }
   }
   return (
     <>
+    <div className="cagr-filtros" role="group" aria-label="Filtro de CAGR">
+      <button type="button" className={filtro3 ? "cagr-chip on" : "cagr-chip"} aria-pressed={filtro3} onClick={() => setFiltro3((value) => !value)}>CAGR 3a ≥ 15 %</button>
+      <button type="button" className={filtro1 ? "cagr-chip on" : "cagr-chip"} aria-pressed={filtro1} onClick={() => setFiltro1((value) => !value)}>CAGR 1a ≥ 15 %</button>
+      <span className="cagr-cuenta" title="Empresas visibles">{lines.length}{filtro3 || filtro1 ? " de " + total : ""}</span>
+    </div>
+    {lines.length === 0 ? <p style={{ color: INK3 }}>{total === 0 ? "No hay empresas en cartera ni en seguimiento." : "Ninguna empresa llega al 15 %."}</p> : <>
     <div className="detalle-scroll">
     <table className="detalle-list">
       <thead>
@@ -163,6 +171,7 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
       <span className="chip chip-fecha-ok">confirmada</span>
       <span className="chip chip-fecha-est">estimada +90 días</span>
     </p>
+    </>}
     </>
   );
 }

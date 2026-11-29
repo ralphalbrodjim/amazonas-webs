@@ -243,6 +243,51 @@ button:disabled {
 .detalle-list .chip { padding: 1px 5px; font-size: 11px; gap: 0; white-space: nowrap; }
 .chip-fecha-ok { background: rgba(86, 211, 236, 0.18); color: #9AE8F6; box-shadow: inset 0 0 0 1px rgba(86, 211, 236, 0.5); }
 .chip-fecha-est { background: rgba(255, 181, 71, 0.2); color: #FFB547; box-shadow: inset 0 0 0 1px rgba(255, 181, 71, 0.5); }
+.cagr-filtros {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  perspective: 280px;
+}
+.cagr-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  color: #143326;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #E7FFF4 0%, #9AE8CC 52%, #5CC9A4 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 0 rgba(20, 90, 70, 0.25), 0 3px 0 #2E9A78, 0 5px 8px rgba(46, 154, 120, 0.28);
+  transform: rotateX(12deg);
+  transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
+}
+.cagr-chip.on {
+  background: linear-gradient(180deg, #F4FFF8 0%, #7DFFC0 42%, #22D07A 100%);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -2px 0 rgba(8, 90, 50, 0.18), 0 4px 0 #0E7A4C, 0 8px 14px rgba(61, 220, 151, 0.5);
+  transform: rotateX(6deg) translateY(-1px);
+  filter: brightness(1.06);
+}
+.cagr-chip:active, .cagr-chip.on:active {
+  transform: rotateX(18deg) translateY(3px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 0 #2E9A78;
+  filter: none;
+}
+.cagr-cuenta {
+  flex: 0 0 auto;
+  min-width: 28px;
+  text-align: center;
+  color: #C9D6F0;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
 .detalle-leyenda { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 .detalle-leyenda .chip { font-size: 11px; font-weight: 650; white-space: nowrap; }
 .detalle-list .chip .stamp { font-size: 9px; }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, fechaAnalisis, fechasResultado, mediaEquiponderada, mtdReturn, mtdTone, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, fechaAnalisis, fechasResultado, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -116,6 +116,19 @@ test("block returns are cost-weighted for the portfolio and equal-weighted for s
   assert.equal(rentabilidadSobreCoste([{ pnl: 1, cost: 0 }]), null);
   assert.ok(Math.abs(mediaEquiponderada([0.1, null, -0.04])! - 0.03) < 1e-12);
   assert.equal(mediaEquiponderada([null]), null);
+});
+
+test("cagr chips keep only rows at or above 15 percent, and both filters apply together", () => {
+  const rows = [
+    { cagr3: 0.2, cagr1: 0.16 },
+    { cagr3: 0.15, cagr1: 0.1 },
+    { cagr3: null, cagr1: 0.4 },
+    { cagr3: 0.149, cagr1: 0.2 },
+  ];
+  assert.deepEqual(rows.filter((row) => pasaCagr(row, { cagr3: true, cagr1: false })).map((row) => row.cagr3), [0.2, 0.15]);
+  assert.deepEqual(rows.filter((row) => pasaCagr(row, { cagr3: false, cagr1: true })).map((row) => row.cagr1), [0.16, 0.4, 0.2]);
+  assert.deepEqual(rows.filter((row) => pasaCagr(row, { cagr3: true, cagr1: true })), [{ cagr3: 0.2, cagr1: 0.16 }]);
+  assert.equal(rows.filter((row) => pasaCagr(row, { cagr3: false, cagr1: false })).length, 4);
 });
 
 test("resumen header sort toggles and keeps blanks last", () => {

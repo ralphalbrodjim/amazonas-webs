@@ -34,6 +34,14 @@ export function trackedCompanies(companies: Company[], radar: RadarItem[]): List
 /** Same hurdle as the Resumen filter «CAGR · 15 %». */
 export const CAGR_FUERTE = 0.15;
 
+/** True when the row clears every active 15 % hurdle. A missing figure fails an active filter. */
+export function pasaCagr(row: { cagr3: number | null; cagr1: number | null }, filtros: { cagr3: boolean; cagr1: boolean }, hurdle = CAGR_FUERTE): boolean {
+  const clears = (value: number | null) => value !== null && value + 1e-12 >= hurdle;
+  if (filtros.cagr3 && !clears(row.cagr3)) return false;
+  if (filtros.cagr1 && !clears(row.cagr1)) return false;
+  return true;
+}
+
 export type CagrTone = "gold" | "red" | "neutral";
 
 export function cagrTone(value: number): CagrTone {
