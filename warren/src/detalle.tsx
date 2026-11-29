@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { loadCompanyNotes, saveCompanyNote, watchCompanyNotes } from "./db";
 import { earningsOf } from "./earnings";
-import { fecha, pct } from "./format";
+import { fecha, fmt, pct } from "./format";
 import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./math";
 import { AnalysisReader } from "./markdown";
 import { FuenteToggle, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
-import { analysisColor, cagrTone, compareListado, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, pasaCagr, resultadoDe, storedReports, trackedCompanies, type ListSortKey, type Listed, type Resultado, type SortDir } from "./detalle-model";
+import { analysisColor, cagrTone, compareListado, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, pasaCagr, perActual, perForward, resultadoDe, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { companyView } from "./view";
 
@@ -50,6 +50,8 @@ const HEADS: { id: ListSortKey; label: string; title: string }[] = [
   { id: "empresa", label: "Empresa", title: "Empresa" },
   { id: "cagr3", label: "CAGR 3a", title: "CAGR 3 años" },
   { id: "cagr1", label: "CAGR 1a", title: "CAGR 1 año" },
+  { id: "per", label: "PER", title: "PER actual, últimos 4 trimestres" },
+  { id: "per1", label: "PER 1a", title: "PER forward a 1 año" },
   { id: "mtd", label: "MTD", title: "Rentabilidad MTD" },
   { id: "resultados", label: "Result.", title: "Fecha resultados" },
   { id: "warren", label: "Act. W.", title: "Fecha del análisis de Warren" },
@@ -59,7 +61,7 @@ function radarOf(rows: RadarItem[], companyId: string | null, ticker: string): R
   return (companyId ? rows.find((row) => row.company_id === companyId) : undefined) ?? rows.find((row) => row.ticker.toUpperCase() === ticker.toUpperCase()) ?? null;
 }
 
-type ListLine = Listed & { cagr3: number | null; cagr1: number | null; mtd: number | null; resultado: Resultado | null; warren: string | null };
+type ListLine = Listed & { cagr3: number | null; cagr1: number | null; per: PerLectura; per1: PerLectura; mtd: number | null; resultado: Resultado | null; warren: string | null };
 
 function fechaInforme(row: { raw?: unknown } | null): string | null {
   const raw = row?.raw;
@@ -72,11 +74,12 @@ function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: 
   return trackedCompanies(bundle.companies, radar).map((row) => {
     const item = radarOf(radar, row.company?.id ?? null, row.ticker);
     const picked = carteraFuenteTargets(fuente, item?.target_1a ?? null, item?.target_1a_tikr ?? null, item?.target_3a ?? null, item?.target_3a_tikr ?? null);
-    const price = row.company
-      ? companyView(bundle, row.company.id, "warren", today).price
-      : (typeof item?.price === "number" ? item.price : null);
+    const view = row.company ? companyView(bundle, row.company.id, "warren", today) : null;
+    const price = view ? view.price : (typeof item?.price === "number" ? item.price : null);
+    const priceDate = view?.priceDate ?? null;
     const cagr3y = cagr3(picked.target3, price);
     const cagr1y = priceReturn(picked.target1, price);
+    const years = row.company ? bundle.years.filter((year) => year.company_id === row.company!.id) : [];
     const earned = row.company ? earningsOf(bundle.earnings, row.company.id) : null;
     const avisos = news.filter((item) => (item.ticker ?? "").toUpperCase() === row.ticker.toUpperCase());
     const quotes = row.company ? bundle.quotes.filter((quote) => quote.company_id === row.company!.id) : [];
@@ -84,6 +87,8 @@ function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: 
       ...row,
       cagr3: cagr3y,
       cagr1: cagr1y,
+      per: perActual(price, priceDate, years, today),
+      per1: perForward(price, priceDate, years, today),
       mtd: mtdReturn(quotes, today),
       resultado: resultadoDe({ today, nextDate: earned?.next_date, reportDate: fechaInforme(earned), pastDates: fechasResultado(avisos) }),
       warren: fechaAnalisis(row.company),
@@ -99,8 +104,8 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
   const lines = useMemo(() => {
     const rows = listLines(props.bundle, props.radar, props.news, props.today, props.fuente).filter((row) => pasaCagr(row, { cagr3: filtro3, cagr1: filtro1 }));
     return rows.slice().sort((a, b) => compareListado(
-      { ticker: a.ticker, cartera: enCartera(a.company), cagr3: a.cagr3, cagr1: a.cagr1, mtd: a.mtd, resultados: a.resultado?.iso ?? null, warren: a.warren },
-      { ticker: b.ticker, cartera: enCartera(b.company), cagr3: b.cagr3, cagr1: b.cagr1, mtd: b.mtd, resultados: b.resultado?.iso ?? null, warren: b.warren },
+      { ticker: a.ticker, cartera: enCartera(a.company), cagr3: a.cagr3, cagr1: a.cagr1, mtd: a.mtd, per: a.per.value, per1: a.per1.value, resultados: a.resultado?.iso ?? null, warren: a.warren },
+      { ticker: b.ticker, cartera: enCartera(b.company), cagr3: b.cagr3, cagr1: b.cagr1, mtd: b.mtd, per: b.per.value, per1: b.per1.value, resultados: b.resultado?.iso ?? null, warren: b.warren },
       sort,
       dir,
     ));
@@ -158,6 +163,8 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
             </td>
             <td style={{ textAlign: "right" }}>{row.cagr3 === null ? "—" : <ValueChip tone={cagrTone(row.cagr3)}>{pct(row.cagr3)}</ValueChip>}</td>
             <td style={{ textAlign: "right" }}>{row.cagr1 === null ? "—" : <ValueChip tone={cagrTone(row.cagr1)}>{pct(row.cagr1)}</ValueChip>}</td>
+            <td style={{ textAlign: "right" }}><PerCell lectura={row.per} que="PER trailing: precio / BPA de los últimos 4 trimestres SEC" /></td>
+            <td style={{ textAlign: "right" }}><PerCell lectura={row.per1} que="PER forward: precio / BPA TIKR del próximo ejercicio aún abierto" /></td>
             <td style={{ textAlign: "right" }}>{row.mtd === null ? "—" : <ValueChip tone={mtdTone(row.mtd)}>{pct(row.mtd)}</ValueChip>}</td>
             <td style={{ textAlign: "right" }}><ResultadoCell value={row.resultado} /></td>
             <td style={{ textAlign: "right" }}><AnalisisChip iso={row.warren} dates={analisis} /></td>
@@ -174,6 +181,12 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
     </>}
     </>
   );
+}
+
+function PerCell(props: { lectura: PerLectura; que: string }) {
+  if (props.lectura.value === null) return null;
+  const when = props.lectura.asOf ? " · " + fecha(props.lectura.asOf) : "";
+  return <span title={props.que + when}>{fmt(props.lectura.value, 1)}</span>;
 }
 
 function MarcaIcono(props: { held: boolean }) {

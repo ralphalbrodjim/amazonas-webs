@@ -231,7 +231,58 @@ export function analysisColor(iso: string, dates: string[]): { color: string; ba
   return { color: `rgb(${r}, ${g}, ${b})`, background: `rgba(${r}, ${g}, ${b}, 0.22)`, border: `rgba(${r}, ${g}, ${b}, 0.55)` };
 }
 
-export type ListSortKey = "cartera" | "empresa" | "cagr3" | "cagr1" | "mtd" | "resultados" | "warren";
+export type PerYear = {
+  fiscal_label: string;
+  kind: string;
+  bpa: number | null;
+  as_of?: string | null;
+  source?: string | null;
+  period_end?: string | null;
+};
+
+export type PerLectura = { value: number | null; asOf: string | null };
+
+const QUARTER = /Q[1-4]$/i;
+
+function daysBetween(later: string, earlier: string): number {
+  return (Date.parse(later.slice(0, 10) + "T00:00:00Z") - Date.parse(earlier.slice(0, 10) + "T00:00:00Z")) / 86400000;
+}
+
+function latestDate(dates: (string | null | undefined)[]): string | null {
+  const known = dates.filter((value): value is string => Boolean(value)).map((value) => value.slice(0, 10)).sort();
+  return known.at(-1) ?? null;
+}
+
+/** Trailing PER = latest price / sum of the last four reported quarterly EPS. Empty when those quarters are missing or stale. */
+export function perActual(price: number | null, priceDate: string | null, years: PerYear[], today: string): PerLectura {
+  if (price === null || !(price > 0)) return { value: null, asOf: null };
+  const quarters = years
+    .filter((year) => year.kind === "historico" && QUARTER.test(year.fiscal_label) && year.bpa !== null && year.period_end)
+    .slice()
+    .sort((a, b) => (a.period_end! < b.period_end! ? 1 : a.period_end! > b.period_end! ? -1 : 0));
+  const four = quarters.slice(0, 4);
+  if (four.length < 4 || !four[0].period_end || !four[3].period_end) return { value: null, asOf: null };
+  const newest = four[0].period_end;
+  const oldest = four[3].period_end;
+  if (daysBetween(today, newest) > 450 || daysBetween(newest, oldest) > 400) return { value: null, asOf: null };
+  const ttm = four.reduce((sum, year) => sum + (year.bpa ?? 0), 0);
+  if (!(ttm > 0)) return { value: null, asOf: null };
+  return { value: price / ttm, asOf: latestDate([priceDate, ...four.map((year) => year.as_of)]) };
+}
+
+/** Forward one-year PER = latest price / TIKR EPS of the first estimated year that has not closed yet. */
+export function perForward(price: number | null, priceDate: string | null, years: PerYear[], today: string): PerLectura {
+  if (price === null || !(price > 0)) return { value: null, asOf: null };
+  const day = today.slice(0, 10);
+  const next = years
+    .filter((year) => year.kind === "estimado" && (year.source ?? "").toUpperCase() === "TIKR" && year.bpa !== null && year.bpa > 0 && year.period_end && year.period_end.slice(0, 10) >= day)
+    .slice()
+    .sort((a, b) => (a.period_end! < b.period_end! ? -1 : a.period_end! > b.period_end! ? 1 : 0))[0];
+  if (!next || next.bpa === null) return { value: null, asOf: null };
+  return { value: price / next.bpa, asOf: latestDate([priceDate, next.as_of]) };
+}
+
+export type ListSortKey = "cartera" | "empresa" | "cagr3" | "cagr1" | "per" | "per1" | "mtd" | "resultados" | "warren";
 export type SortDir = "desc" | "asc";
 
 export type SortableListRow = {
@@ -240,6 +291,8 @@ export type SortableListRow = {
   cagr3: number | null;
   cagr1: number | null;
   mtd: number | null;
+  per: number | null;
+  per1: number | null;
   resultados: string | null;
   warren: string | null;
 };
@@ -264,6 +317,10 @@ export function compareListado(a: SortableListRow, b: SortableListRow, key: List
         ? cmpValue(a.cagr1, b.cagr1, dir)
         : key === "mtd"
           ? cmpValue(a.mtd, b.mtd, dir)
+          : key === "per"
+            ? cmpValue(a.per, b.per, dir)
+            : key === "per1"
+              ? cmpValue(a.per1, b.per1, dir)
           : key === "resultados"
           ? cmpValue(a.resultados, b.resultados, dir)
           : cmpValue(a.warren, b.warren, dir);

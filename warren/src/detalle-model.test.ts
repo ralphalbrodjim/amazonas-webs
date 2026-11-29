@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, fechaAnalisis, fechasResultado, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, fechaAnalisis, fechasResultado, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, perActual, perForward, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -53,9 +53,9 @@ test("cagr chips and warren date use stored figures only", () => {
 
 test("column sort toggles high to low and keeps blanks last", () => {
   const rows: SortableListRow[] = [
-    { ticker: "AAA", cartera: false, cagr3: 0.1, cagr1: null, mtd: 0.02, resultados: "2026-12-01", warren: null },
-    { ticker: "MMM", cartera: true, cagr3: 0.4, cagr1: -0.1, mtd: null, resultados: null, warren: "2026-11-14" },
-    { ticker: "ZZZ", cartera: false, cagr3: null, cagr1: 0.2, mtd: -0.04, resultados: "2027-02-17", warren: "2026-11-20" },
+    { ticker: "AAA", cartera: false, cagr3: 0.1, cagr1: null, mtd: 0.02, per: 12.4, per1: null, resultados: "2026-12-01", warren: null },
+    { ticker: "MMM", cartera: true, cagr3: 0.4, cagr1: -0.1, mtd: null, per: 30, per1: 22.5, resultados: null, warren: "2026-11-14" },
+    { ticker: "ZZZ", cartera: false, cagr3: null, cagr1: 0.2, mtd: -0.04, per: null, per1: 18, resultados: "2027-02-17", warren: "2026-11-20" },
   ];
   const order = (key: "empresa" | "cagr3" | "resultados" | "cartera", dir: "desc" | "asc") =>
     rows.slice().sort((a, b) => compareListado(a, b, key, dir)).map((row) => row.ticker);
@@ -116,6 +116,19 @@ test("block returns are cost-weighted for the portfolio and equal-weighted for s
   assert.equal(rentabilidadSobreCoste([{ pnl: 1, cost: 0 }]), null);
   assert.ok(Math.abs(mediaEquiponderada([0.1, null, -0.04])! - 0.03) < 1e-12);
   assert.equal(mediaEquiponderada([null]), null);
+});
+
+test("trailing PER uses four recent quarters and forward PER uses the next open TIKR year", () => {
+  const quarters = [1, 2, 3, 4].map((quarter) => ({
+    fiscal_label: "2026Q" + quarter, kind: "historico", bpa: 1, as_of: "2026-11-01", source: "SEC", period_end: "2026-0" + quarter + "-28",
+  }));
+  const stale = quarters.map((row, index) => ({ ...row, period_end: "2024-0" + (index + 1) + "-28" }));
+  const forward = { fiscal_label: "2027", kind: "estimado", bpa: 2, as_of: "2026-11-14", source: "TIKR", period_end: "2027-12-31" };
+  assert.equal(perActual(20, "2026-11-27", quarters, "2026-11-28").value, 5);
+  assert.equal(perActual(20, "2026-11-27", quarters.slice(0, 3), "2026-11-28").value, null);
+  assert.equal(perActual(20, "2026-11-27", stale, "2026-11-28").value, null);
+  assert.equal(perForward(20, "2026-11-27", [forward], "2026-11-28").value, 10);
+  assert.equal(perForward(20, "2026-11-27", [{ ...forward, period_end: "2026-06-30" }], "2026-11-28").value, null);
 });
 
 test("cagr chips keep only rows at or above 15 percent, and both filters apply together", () => {
