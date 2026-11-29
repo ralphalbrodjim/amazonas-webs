@@ -16,6 +16,7 @@ import { companyView, type CompanyView } from "./view";
 import { carteraChart, euroSigno } from "./cartera-chart";
 import { compareResumen, fechaAnalisis, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type ResumenSortKey, type SortDir } from "./detalle-model";
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
+import { ObjetivoPantalla } from "./objetivo-ui";
 import { seriesYears, type PeriodFilter } from "./years";
 
 function radarFor(rows: RadarItem[], companyId: string, ticker: string): RadarItem | null {
@@ -609,6 +610,7 @@ function horizonOf(view: CompanyView, target: number | null): Horizon {
 
 function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; missing: boolean; runs: SyncRun[]; onOpen: (ticker: string) => void; onSaved: () => void }) {
   const [fuente, setFuente] = useState<CarteraFuente>(() => readChoice("warren.cartera.fuente", ["tikr", "warren", "mixto"] as const, "warren"));
+  const [objetivo, setObjetivo] = useState(false);
   const rows = props.bundle.companies.filter((company) => company.in_portfolio);
   const views = rows.map((company) => {
     const view = companyView(props.bundle, company.id, "warren", props.today, radarTarget3Of(props.radar, company.id, company.ticker), radarTarget1Of(props.radar, company.id, company.ticker));
@@ -662,12 +664,16 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
   const chart = yearly ? carteraChart(yearly) : null;
   return (
     <section>
-      <h1 style={{ fontSize: 28, marginBottom: 6 }}>Mi cartera real</h1>
+      <div className="cartera-primero">
+        <h1 style={{ fontSize: 28, marginBottom: 6 }}>Mi cartera real</h1>
+        <button type="button" className="objetivo-btn" onClick={() => setObjetivo(true)}>Objetivo</button>
+      </div>
       <ReferenciaInvertida value={valueNow.sum} />
       <CarteraKpi value={valueNow.sum} pnl={pnlNow.sum} ratio={chart?.bars[0]?.ratio ?? null} pending={valueNow.pending} />
       <p className="stamp">FX BCE: {fxDates.length ? fecha(fxDates.sort().at(-1) ?? null) : "N/D"}{views.some((row) => row.company.currency !== "EUR" && !row.view.fx) ? " · falta el cambio de alguna divisa" : ""}</p>
       <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.cartera.fuente", id); }} />
       {chart ? <CarteraCharts key={fuente} model={chart} today={props.today} /> : null}
+      {objetivo ? <ObjetivoPantalla bundle={props.bundle} radar={props.radar} today={props.today} valorHoy={valueNow.sum} onClose={() => setObjetivo(false)} /> : null}
       <div className="w-scroll">
         <table className="w-table">
           <thead>
