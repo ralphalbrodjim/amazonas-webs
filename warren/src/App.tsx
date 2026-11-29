@@ -13,8 +13,8 @@ import { EMPTY, EMPTY_PHASE2, type Bundle, type Company, type Estimate, type Ops
 import { earningsOf, ProximosResultados } from "./earnings";
 import { clearRememberedOpportunity, opportunityHash, opportunityTickerFromHash, rememberedOpportunity, rememberOpportunityFromLocation } from "./opportunity";
 import { companyView, type CompanyView } from "./view";
-import { carteraChart } from "./cartera-chart";
-import { mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste } from "./detalle-model";
+import { carteraChart, euroSigno } from "./cartera-chart";
+import { compareResumen, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type ResumenSortKey, type SortDir } from "./detalle-model";
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
 import { seriesYears, type PeriodFilter } from "./years";
 
@@ -30,6 +30,9 @@ function radarTarget1Of(rows: RadarItem[], companyId: string, ticker: string): n
   return radarFor(rows, companyId, ticker)?.target_1a ?? null;
 }
 
+/** Orientative amount Alberto treats as the money put into the real portfolio. */
+const INVESTED_EUR = 85000;
+
 const NAVY = "#0D1933";
 const PANEL = "#2C446C";
 const BLUE = "#479AFF";
@@ -42,11 +45,16 @@ const AMBER = "#FFB547";
 
 const card: CSSProperties = { background: PANEL, border: "1px solid rgba(190, 210, 235, 0.4)", borderRadius: 16, padding: 16 };
 const inputS: CSSProperties = { background: NAVY, color: INK, border: "1px solid " + LINE, borderRadius: 10, padding: "10px 12px", width: "100%", boxSizing: "border-box" };
-const slim: CSSProperties = { background: NAVY, color: INK, border: "1px solid " + LINE, borderRadius: 999, padding: "4px 10px", fontSize: 13, minHeight: 32, maxWidth: "100%" };
 const btn = (on: boolean): CSSProperties => ({ cursor: "pointer", minHeight: 44, padding: "8px 14px", borderRadius: 999, border: "1px solid " + (on ? BLUE : LINE), background: on ? BLUE : "transparent", color: on ? NAVY : INK, fontWeight: 700 });
 
 type Screen = "resumen" | "cartera" | "ficha" | "intelligence" | "virtual" | "radar" | "calendario" | "detalle";
-type SortKey = "cagr" | "ticker" | "hoy" | "rent1";
+function BootSkeleton() {
+  return (
+    <div className="boot-skel" aria-busy="true" aria-label="Cargando">
+      <i /><i /><i /><i /><i /><i />
+    </div>
+  );
+}
 
 function money(value: number | null, currency: string): string {
   if (value === null) return "N/D";
@@ -100,7 +108,7 @@ function NavIcon(props: { id: Screen }) {
   if (props.id === "resumen") return <svg {...pen}><rect x="3" y="3" width="7.5" height="7.5" rx="1.6" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6" /></svg>;
   if (props.id === "cartera") return <svg {...pen}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7" /><path d="M3 12h18" /></svg>;
   if (props.id === "detalle") return <svg {...pen}><rect x="4" y="3.5" width="16" height="17" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>;
-  return <svg {...pen}><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 9.5h17M8 3.5V6.5M16 3.5V6.5" /></svg>;
+  return null;
 }
 
 function Frame(props: { email: string | null; onExit?: () => void; children: ReactNode }) {
@@ -169,31 +177,32 @@ function Login(props: { missing: boolean }) {
 
 function Desk(props: { email: string; schemaMissing: boolean }) {
   const [bundle, setBundle] = useState<Bundle>(EMPTY);
-  const [phase2, setPhase2] = useState<Phase2>({ ...EMPTY_PHASE2, missing: true });
+  const [phase2, setPhase2] = useState<Phase2>(EMPTY_PHASE2);
   const [missing, setMissing] = useState(props.schemaMissing);
+  const [booting, setBooting] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [owner, setOwner] = useState(false);
   const [runs, setRuns] = useState<SyncRun[]>([]);
-  const [screen, setScreen] = useState<Screen>("resumen");
+  const [screen, setScreen] = useState<Screen>("detalle");
   const [ticker, setTicker] = useState<string | null>(null);
   const [tab, setTab] = useState<"evo" | "val" | "rent">("rent");
-  const [q, setQ] = useState("");
-  const [cartera, setCartera] = useState<"todas" | "si" | "no">("todas");
-  const [cagrMin, setCagrMin] = useState<number | null>(null);
-  const [sort, setSort] = useState<SortKey>("rent1");
   const today = madridToday();
 
   async function reload() {
-    const loaded = await loadWarren();
-    if (loaded.missing) { setMissing(true); setBundle(EMPTY); setPhase2({ ...EMPTY_PHASE2, missing: true }); setError(null); return; }
-    if (loaded.error) { setError(loaded.error); return; }
-    setMissing(false);
-    setBundle(loaded.bundle ?? EMPTY);
-    const extra = await loadPhase2();
-    setPhase2(extra.phase2);
-    setError(extra.error);
-    setOwner(await loadIsOwner());
-    setRuns(await loadSyncRuns());
+    try {
+      const loaded = await loadWarren();
+      if (loaded.missing) { setMissing(true); setBundle(EMPTY); setPhase2(EMPTY_PHASE2); setError(null); return; }
+      if (loaded.error) { setError(loaded.error); return; }
+      setMissing(false);
+      setBundle(loaded.bundle ?? EMPTY);
+      const extra = await loadPhase2();
+      setPhase2(extra.phase2);
+      setError(extra.error);
+      setOwner(await loadIsOwner());
+      setRuns(await loadSyncRuns());
+    } finally {
+      setBooting(false);
+    }
   }
 
   useEffect(() => { void reload(); return watchWarren(() => { void reload(); }); }, []);
@@ -225,7 +234,7 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
   const company = bundle.companies.find((row) => row.ticker === ticker) ?? null;
   const view = company ? companyView(bundle, company.id, "warren", today, radarTarget3Of(phase2.radar, company.id, company.ticker), radarTarget1Of(phase2.radar, company.id, company.ticker)) : null;
 
-  const [sheetFrom, setSheetFrom] = useState<Screen>("resumen");
+  const [sheetFrom, setSheetFrom] = useState<Screen>("detalle");
 
   function open(next: string, origin: Screen = "resumen") {
     setTicker(next);
@@ -235,9 +244,9 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
   }
 
   const nav: { id: Screen; label: string }[] = [
+    { id: "detalle", label: "Detalle" },
     { id: "resumen", label: "Resumen" },
     { id: "cartera", label: "Mi cartera" },
-    { id: "detalle", label: "Detalle" },
   ];
 
   return (
@@ -249,15 +258,15 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
           </button>
         ))}
       </nav>
-      {missing ? <Banner>Migración pendiente. No hay tablas de Warren todavía, así que todo sale en N/D y no se guarda nada. Ejecuta <b>supabase/warren_phase1.sql</b> y luego <b>supabase/warren_phase2.sql</b>.</Banner> : null}
-      {!missing && phase2.missing ? <Banner>La fase 2 aún no está en la base de datos. Noticias e índice quedan vacíos hasta ejecutar <b>supabase/warren_phase2.sql</b>.</Banner> : null}
+      {missing ? <Banner>Migración pendiente. No hay tablas de Warren todavía, así que todo sale en N/D y no se guarda nada. Ejecuta <b>supabase/warren_phase1.sql</b>.</Banner> : null}
       {error ? <Banner>No se han podido leer los datos: {error}</Banner> : null}
-      {screen === "resumen" ? <Resumen bundle={bundle} phase2={phase2} today={today} q={q} setQ={setQ} cartera={cartera} setCartera={setCartera} cagrMin={cagrMin} setCagrMin={setCagrMin} sort={sort} setSort={setSort} onOpen={open} owner={owner} runs={runs} /> : null}
-      {screen === "cartera" ? <Cartera bundle={bundle} radar={phase2.radar} today={today} missing={missing || phase2.missing} runs={runs} onOpen={open} onSaved={() => void reload()} /> : null}
+      {booting ? <BootSkeleton /> : null}
+      {!booting && screen === "resumen" ? <Resumen bundle={bundle} phase2={phase2} today={today} onOpen={open} owner={owner} runs={runs} /> : null}
+      {!booting && screen === "cartera" ? <Cartera bundle={bundle} radar={phase2.radar} today={today} missing={missing || phase2.missing} runs={runs} onOpen={open} onSaved={() => void reload()} /> : null}
       {screen === "ficha" && company && view ? <Ficha company={company} companyName={company.name} ticker={company.ticker} currency={company.currency} notes={company.notes} verdict={company.verdict} view={view} bundle={bundle} companyId={company.id} radar={phase2.radar.find((row) => row.company_id === company.id) ?? phase2.radar.find((row) => row.ticker.toUpperCase() === company.ticker.toUpperCase()) ?? null} tab={tab} setTab={setTab} today={today} missing={missing} owner={owner} backLabel={sheetFrom === "radar" ? "← Radar" : sheetFrom === "calendario" ? "← Calendario" : sheetFrom === "virtual" ? "← Cartera virtual" : sheetFrom === "detalle" ? "← Detalle" : "← Resumen"} onBack={() => setScreen(sheetFrom)} onSaved={() => void reload()} /> : null}
-      {screen === "ficha" && !company ? <p style={{ color: INK3 }}>Elige una empresa en Resumen.</p> : null}
+      {screen === "ficha" && !company ? <p style={{ color: INK3 }}>Elige una empresa en Detalle.</p> : null}
       {screen === "intelligence" ? <Intelligence phase2={phase2} owner={owner} onSaved={() => void reload()} /> : null}
-      {screen === "detalle" ? <Detalle bundle={bundle} radar={phase2.radar} news={phase2.news} today={today} onOpen={(ticker) => open(ticker, "detalle")} /> : null}
+      {!booting && screen === "detalle" ? <Detalle bundle={bundle} radar={phase2.radar} news={phase2.news} today={today} onOpen={(ticker) => open(ticker, "detalle")} /> : null}
       <p style={{ color: INK3, fontSize: 12, marginTop: 22 }}>Cierres diarios, sin dividendos. En Resumen y en Mi cartera el objetivo sigue el selector. En el resto, el de 1 año es el de Warren y el de 3 años es el de Warren.</p>
       <button type="button" style={{ ...btn(false), marginTop: 8 }} onClick={() => download(bundle)}>Exportar copia JSON</button>
     </Frame>
@@ -396,10 +405,27 @@ function fechaCorta(iso: string | null): string {
   return parts[0] + "/" + parts[1] + "/" + parts[2].slice(2);
 }
 
+const RESUMEN_HEADS: { id: ResumenSortKey; label: string; title: string }[] = [
+  { id: "empresa", label: "Empresa", title: "Empresa" },
+  { id: "cart", label: "Cart.", title: "En cartera" },
+  { id: "medio", label: "P. medio", title: "Precio medio o referencia" },
+  { id: "precio", label: "P. hoy", title: "Precio de hoy" },
+  { id: "rentHoy", label: "Rent. hoy", title: "Rentabilidad de hoy" },
+  { id: "obj1", label: "Obj 1A", title: "Objetivo a 1 año" },
+  { id: "rent1", label: "Rent 1A", title: "Rentabilidad a 1 año" },
+  { id: "obj3", label: "Obj 3A", title: "Objetivo a 3 años" },
+  { id: "rent3", label: "Rent 3A", title: "Rentabilidad a 3 años" },
+  { id: "cagr", label: "CAGR 3A", title: "CAGR a 3 años" },
+  { id: "resultados", label: "Próx. resultados", title: "Próximos resultados" },
+];
+
 function BloqueResumen(props: {
   titulo: string;
   rent: number | null;
   hint: string;
+  sort: ResumenSortKey;
+  dir: SortDir;
+  onSort: (key: ResumenSortKey) => void;
   empresas: Company[];
   scored: (company: Company) => {
     view: CompanyView;
@@ -428,12 +454,18 @@ function BloqueResumen(props: {
           <colgroup>{ANCHOS_BLOQUE.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>
           <thead>
             <tr>
-              {["Empresa", "Cart.", "P. medio", "P. hoy", "Rent. hoy", "Obj 1A", "Rent 1A", "Obj 3A", "Rent 3A", "CAGR 3A", "Próx. resultados"].map((label, index) => (
-                <th key={label} className={index === 0 ? "sticky" : ""}>
-                  {label}
-                  {label === "P. hoy" ? <span className="stamp">{updatedLabel(props.runs, props.quotes)}</span> : null}
-                </th>
-              ))}
+              {RESUMEN_HEADS.map((head) => {
+                const active = props.sort === head.id;
+                const aria = active ? (props.dir === "desc" ? "descending" : "ascending") : "none";
+                return (
+                  <th key={head.id} className={head.id === "empresa" ? "sticky" : ""} scope="col" aria-sort={aria}>
+                    <button type="button" title={head.title} aria-label={head.title} onClick={() => props.onSort(head.id)}>
+                      <span>{head.label}{active ? (props.dir === "desc" ? " ↓" : " ↑") : ""}</span>
+                      {head.id === "precio" ? <span className="stamp">{updatedLabel(props.runs, props.quotes)}</span> : null}
+                    </button>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -479,13 +511,13 @@ function PrecioReferencia(props: { refPrice: { wanted: string; price: number | n
 }
 
 function Resumen(props: {
-  bundle: Bundle; phase2: Phase2; today: string; q: string; setQ: (q: string) => void;
-  cartera: "todas" | "si" | "no"; setCartera: (v: "todas" | "si" | "no") => void;
-  cagrMin: number | null; setCagrMin: (v: number | null) => void; sort: SortKey; setSort: (v: SortKey) => void;
+  bundle: Bundle; phase2: Phase2; today: string;
   onOpen: (ticker: string) => void;
   owner: boolean; runs: SyncRun[];
 }) {
   const [fuente, setFuente] = useState<CarteraFuente>(() => readChoice("warren.resumen.fuente", ["tikr", "warren", "mixto"] as const, "mixto"));
+  const [sort, setSort] = useState<ResumenSortKey>("empresa");
+  const [dir, setDir] = useState<SortDir>("asc");
   const scored = (company: Company) => {
     const view = companyView(props.bundle, company.id, "warren", props.today, radarTarget3Of(props.phase2.radar, company.id, company.ticker), radarTarget1Of(props.phase2.radar, company.id, company.ticker));
     const radar = radarFor(props.phase2.radar, company.id, company.ticker);
@@ -495,47 +527,74 @@ function Resumen(props: {
     const rentHoy = company.in_portfolio ? view.rentHoy : positionReturn(view.price, ref?.price ?? null);
     return { view, picked, ref, rentHoy, cagr: cagr3(picked.target3, view.price), rent1: priceReturn(picked.target1, view.price), rent3: priceReturn(picked.target3, view.price) };
   };
+  function tap(key: ResumenSortKey) {
+    if (sort === key) setDir(dir === "desc" ? "asc" : "desc");
+    else { setSort(key); setDir("desc"); }
+  }
   const rows = useMemo(() => {
-    const needle = props.q.trim().toLowerCase();
-    const list = props.bundle.companies.filter((company) => {
-      if (needle && !`${company.ticker} ${company.name}`.toLowerCase().includes(needle)) return false;
-      if (props.cartera === "si" && !company.in_portfolio) return false;
-      if (props.cartera === "no" && company.in_portfolio) return false;
-      const row = scored(company);
-      if (props.cagrMin !== null && (row.cagr === null || row.cagr < props.cagrMin)) return false;
-      return true;
-    });
+    const list = props.bundle.companies.slice();
     list.sort((a, b) => {
-      const va = scored(a);
-      const vb = scored(b);
-      if (props.sort === "ticker") return a.ticker.localeCompare(b.ticker);
-      if (props.sort === "hoy") return (vb.rentHoy ?? -999) - (va.rentHoy ?? -999);
-      if (props.sort === "rent1") return (vb.rent1 ?? -999) - (va.rent1 ?? -999);
-      return (vb.cagr ?? -999) - (va.cagr ?? -999);
+      const left = scored(a);
+      const right = scored(b);
+      return compareResumen({
+        ticker: a.ticker,
+        cart: a.in_portfolio,
+        medio: a.in_portfolio ? left.view.avg : left.ref?.price ?? null,
+        precio: left.view.price,
+        rentHoy: left.rentHoy,
+        obj1: left.picked.target1,
+        rent1: left.rent1,
+        obj3: left.picked.target3,
+        rent3: left.rent3,
+        cagr: left.cagr,
+        resultados: earningsOf(props.bundle.earnings, a.id)?.next_date ?? null,
+      }, {
+        ticker: b.ticker,
+        cart: b.in_portfolio,
+        medio: b.in_portfolio ? right.view.avg : right.ref?.price ?? null,
+        precio: right.view.price,
+        rentHoy: right.rentHoy,
+        obj1: right.picked.target1,
+        rent1: right.rent1,
+        obj3: right.picked.target3,
+        rent3: right.rent3,
+        cagr: right.cagr,
+        resultados: earningsOf(props.bundle.earnings, b.id)?.next_date ?? null,
+      }, sort, dir);
     });
     return list;
-  }, [props, fuente]);
+  }, [props.bundle, props.phase2.radar, props.today, fuente, sort, dir]);
+  const held = rows.filter((company) => company.in_portfolio);
+  const watch = rows.filter((company) => !company.in_portfolio);
   return (
     <section>
-      <div className="resumen-filters">
-        <select style={slim} aria-label="Cartera" value={props.cartera} onChange={(event) => props.setCartera(event.target.value as "todas" | "si" | "no")}><option value="todas">Cartera · Todas</option><option value="si">Cartera · Sí</option><option value="no">Cartera · No</option></select>
-        <select style={slim} aria-label="CAGR mínimo" value={props.cagrMin === null ? "" : String(props.cagrMin)} onChange={(event) => props.setCagrMin(event.target.value === "" ? null : Number(event.target.value))}><option value="">CAGR · Sin límite</option><option value="0.15">CAGR · 15 %</option><option value="0.2">CAGR · 20 %</option></select>
-        <select style={slim} aria-label="Orden" value={props.sort} onChange={(event) => props.setSort(event.target.value as SortKey)}><option value="rent1">Rent. 1A desc.</option><option value="hoy">Rent. hoy desc.</option><option value="cagr">CAGR 3A desc.</option><option value="ticker">Ticker</option></select>
-      </div>
       <BenchmarkCard bundle={props.bundle} levels={props.phase2.benchmarks} />
       {props.owner ? <SyncLog runs={props.runs} /> : null}
       <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.resumen.fuente", id); }} />
-      {props.cartera !== "no" ? <BloqueResumen titulo="En cartera" rent={rentabilidadSobreCoste(rows.filter((company) => company.in_portfolio).map((company) => {
+      <BloqueResumen titulo="En cartera" rent={rentabilidadSobreCoste(held.map((company) => {
         const { view } = scored(company);
         const units = view.priceCurrency === "EUR" ? null : view.fx?.units_per_eur ?? null;
         return { pnl: view.pnlNowEur, cost: positionValueEur(view.shares, view.avg, view.priceCurrency, units) };
-      }))} hint="Plusvalía total entre el coste total" empresas={rows.filter((company) => company.in_portfolio)} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin empresas" /> : null}
-      {props.cartera !== "si" ? <BloqueResumen titulo="Seguimiento" rent={mediaEquiponderada(rows.filter((company) => !company.in_portfolio).map((company) => scored(company).rentHoy))} hint="Media equiponderada de la rentabilidad contra el precio de referencia" empresas={rows.filter((company) => !company.in_portfolio)} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin seguimiento" /> : null}
+      }))} hint="Plusvalía total entre el coste total" sort={sort} dir={dir} onSort={tap} empresas={held} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin empresas" />
+      <BloqueResumen titulo="Seguimiento" rent={mediaEquiponderada(watch.map((company) => scored(company).rentHoy))} hint="Media equiponderada de la rentabilidad contra el precio de referencia" sort={sort} dir={dir} onSort={tap} empresas={watch} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin seguimiento" />
     </section>
   );
 }
 
 type Horizon = { pnl: number | null; value: number | null; kind: "target" | "hoy" | "pending" };
+
+function ReferenciaInvertida(props: { value: number | null }) {
+  const benefit = props.value === null ? null : props.value - INVESTED_EUR;
+  const ratio = benefit === null ? null : benefit / INVESTED_EUR;
+  const tone = benefit === null || benefit === 0 ? "flat" : benefit > 0 ? "up" : "down";
+  return (
+    <p className="cartera-ref" title="Referencia orientativa. No entra en los demás cálculos.">
+      <span>Invertido {euroSigno(INVESTED_EUR)}</span>
+      {benefit === null || ratio === null ? null : <b className={tone}>{euroSigno(benefit, true)} · {pct(ratio)}</b>}
+      <span className="ref-mark">ref.</span>
+    </p>
+  );
+}
 
 function horizonOf(view: CompanyView, target: number | null): Horizon {
   const units = view.priceCurrency === "EUR" ? null : view.fx?.units_per_eur ?? null;
@@ -603,7 +662,8 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
   const chart = yearly ? carteraChart(yearly) : null;
   return (
     <section>
-      <h1 style={{ fontSize: 28, marginBottom: 10 }}>Mi cartera real</h1>
+      <h1 style={{ fontSize: 28, marginBottom: 6 }}>Mi cartera real</h1>
+      <ReferenciaInvertida value={valueNow.sum} />
       <CarteraKpi value={valueNow.sum} pnl={pnlNow.sum} ratio={chart?.bars[0]?.ratio ?? null} pending={valueNow.pending} />
       <p className="stamp">FX BCE: {fxDates.length ? fecha(fxDates.sort().at(-1) ?? null) : "N/D"}{views.some((row) => row.company.currency !== "EUR" && !row.view.fx) ? " · falta el cambio de alguna divisa" : ""}</p>
       <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.cartera.fuente", id); }} />

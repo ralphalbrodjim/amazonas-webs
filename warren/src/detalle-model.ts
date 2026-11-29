@@ -263,6 +263,39 @@ export function compareListado(a: SortableListRow, b: SortableListRow, key: List
   return a.ticker.localeCompare(b.ticker);
 }
 
+export type ResumenSortKey = "empresa" | "cart" | "medio" | "precio" | "rentHoy" | "obj1" | "rent1" | "obj3" | "rent3" | "cagr" | "resultados";
+
+export type ResumenSortRow = {
+  ticker: string;
+  cart: boolean;
+  medio: number | null;
+  precio: number | null;
+  rentHoy: number | null;
+  obj1: number | null;
+  rent1: number | null;
+  obj3: number | null;
+  rent3: number | null;
+  cagr: number | null;
+  resultados: string | null;
+};
+
+/** Same rule as the listado: a missing figure stays last in both directions. */
+export function compareResumen(a: ResumenSortRow, b: ResumenSortRow, key: ResumenSortKey, dir: SortDir): number {
+  const cmp = key === "empresa" ? cmpValue(a.ticker.toUpperCase(), b.ticker.toUpperCase(), dir)
+    : key === "cart" ? cmpValue(a.cart ? 1 : 0, b.cart ? 1 : 0, dir)
+    : key === "medio" ? cmpValue(a.medio, b.medio, dir)
+    : key === "precio" ? cmpValue(a.precio, b.precio, dir)
+    : key === "rentHoy" ? cmpValue(a.rentHoy, b.rentHoy, dir)
+    : key === "obj1" ? cmpValue(a.obj1, b.obj1, dir)
+    : key === "rent1" ? cmpValue(a.rent1, b.rent1, dir)
+    : key === "obj3" ? cmpValue(a.obj3, b.obj3, dir)
+    : key === "rent3" ? cmpValue(a.rent3, b.rent3, dir)
+    : key === "cagr" ? cmpValue(a.cagr, b.cagr, dir)
+    : cmpValue(a.resultados, b.resultados, dir);
+  if (cmp !== 0) return cmp;
+  return a.ticker.localeCompare(b.ticker);
+}
+
 export function storedReports(companies: Company[]): Company[] {
   return companies
     .filter(hasStoredReport)

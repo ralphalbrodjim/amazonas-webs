@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, fechaAnalisis, fechasResultado, mediaEquiponderada, mtdReturn, mtdTone, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, fechaAnalisis, fechasResultado, mediaEquiponderada, mtdReturn, mtdTone, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -116,4 +116,15 @@ test("block returns are cost-weighted for the portfolio and equal-weighted for s
   assert.equal(rentabilidadSobreCoste([{ pnl: 1, cost: 0 }]), null);
   assert.ok(Math.abs(mediaEquiponderada([0.1, null, -0.04])! - 0.03) < 1e-12);
   assert.equal(mediaEquiponderada([null]), null);
+});
+
+test("resumen header sort toggles and keeps blanks last", () => {
+  const row = (ticker: string, cagr: number | null, precio: number | null): ResumenSortRow => ({
+    ticker, cart: true, medio: null, precio, rentHoy: null, obj1: null, rent1: null, obj3: null, rent3: null, cagr, resultados: null,
+  });
+  const rows = [row("ZZZ", 0.1, 10), row("AAA", null, 30), row("MMM", 0.4, 20)];
+  const order = (dir: "asc" | "desc") => rows.slice().sort((a, b) => compareResumen(a, b, "cagr", dir)).map((item) => item.ticker);
+  assert.deepEqual(order("desc"), ["MMM", "ZZZ", "AAA"]);
+  assert.deepEqual(order("asc"), ["ZZZ", "MMM", "AAA"]);
+  assert.deepEqual(rows.slice().sort((a, b) => compareResumen(a, b, "empresa", "asc")).map((item) => item.ticker), ["AAA", "MMM", "ZZZ"]);
 });

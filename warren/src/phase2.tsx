@@ -107,7 +107,6 @@ export function Intelligence(props: { phase2: Phase2; owner: boolean; onSaved: (
     <section>
       <h1 style={{ fontSize: 28, marginBottom: 4 }}>Warren Intelligence</h1>
       <p style={{ color: INK3 }}>Informes oficiales, prensa y publicaciones ya guardadas, por día de Madrid. El resumen solo se muestra si ya viene analizado.</p>
-      {props.phase2.missing ? <p className="stamp">Falta supabase/warren_phase2.sql.</p> : null}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 12 }}>
         <label style={{ ...card, padding: 8 }}>Empresa
           <select style={inputS} value={company} onChange={(event) => setCompany(event.target.value)}>
