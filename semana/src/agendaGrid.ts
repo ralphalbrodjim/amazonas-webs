@@ -249,6 +249,79 @@ export function semanaGuardada(grid: WeekGrid, horas: HorasMap): Record<string, 
 }
 
 /** Cultura is recognised so a plan item is not dropped into Otro, but the grid does not show that column. */
+export const METAS = [
+  { id: "deporte" as const, nombre: "Deporte", icono: "🏃", horas: 5, color: "#3DDC97" },
+  { id: "ingles" as const, nombre: "Inglés", icono: "🎓", horas: 4, color: "#8B7CFF" },
+  { id: "cocina" as const, nombre: "Cocinar", icono: "🍳", horas: 3, color: "#FFB020" },
+];
+
+/** 10 XP for every logged half hour. A new level every 100 XP. */
+export const XP_POR_MEDIA = 10;
+export const XP_NIVEL = 100;
+
+export type Periodo = "semana" | "mes" | "ano";
+export type DiaRegistro = { fecha: string; deporte: number; ingles: number; cocina: number; total: number };
+
+/** Days that have logged hours. Days without a number are omitted. */
+export function diasConHoras(weeks: { key: string; value: unknown }[]): DiaRegistro[] {
+  const rows: DiaRegistro[] = [];
+  for (const week of weeks) {
+    const weekId = week.key.startsWith("agenda-semana-") ? week.key.slice("agenda-semana-".length) : week.key;
+    const monday = mondayOfIsoWeek(weekId);
+    if (!monday) continue;
+    const horas = parseHoras(week.value);
+    LABORABLES.forEach((dia, index) => {
+      const fecha = diaSiguiente(monday, index);
+      const deporte = horasDe(horas, "deporte", dia.id);
+      const ingles = horasDe(horas, "ingles", dia.id);
+      const cocina = horasDe(horas, "cocina", dia.id);
+      const otros = horasDe(horas, "otros", dia.id);
+      const total = deporte + ingles + cocina + otros;
+      if (total > 0) rows.push({ fecha, deporte, ingles, cocina, total });
+    });
+  }
+  return rows.sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
+export function horasPeriodo(dias: DiaRegistro[], hoy: string, periodo: Periodo): { deporte: number; ingles: number; cocina: number } {
+  const week = isoWeekId(hoy);
+  const mes = hoy.slice(0, 7);
+  const ano = hoy.slice(0, 4);
+  const dentro = (fecha: string) => periodo === "semana" ? isoWeekId(fecha) === week : periodo === "mes" ? fecha.startsWith(mes) : fecha.startsWith(ano);
+  const total = { deporte: 0, ingles: 0, cocina: 0 };
+  for (const dia of dias) {
+    if (!dentro(dia.fecha)) continue;
+    total.deporte += dia.deporte;
+    total.ingles += dia.ingles;
+    total.cocina += dia.cocina;
+  }
+  return total;
+}
+
+export function xpDe(horas: number): number {
+  if (!Number.isFinite(horas) || horas <= 0) return 0;
+  return Math.round((horas / 0.5) * XP_POR_MEDIA);
+}
+
+export function nivelDe(xp: number): { nivel: number; dentro: number; falta: number } {
+  const safe = xp > 0 ? xp : 0;
+  const nivel = Math.floor(safe / XP_NIVEL) + 1;
+  return { nivel, dentro: safe % XP_NIVEL, falta: XP_NIVEL - (safe % XP_NIVEL) };
+}
+
+/** Consecutive logged days ending today, or yesterday if today has no hours yet. */
+export function rachaDias(fechas: string[], hoy: string): number {
+  const set = new Set(fechas);
+  let cursor = set.has(hoy) ? hoy : diaSiguiente(hoy, -1);
+  if (!set.has(cursor)) return 0;
+  let count = 0;
+  while (set.has(cursor)) {
+    count += 1;
+    cursor = diaSiguiente(cursor, -1);
+  }
+  return count;
+}
+
 export function filaDe(tipo: string): FilaId | "cultura" {
   const text = tipo.toLowerCase();
   if (text.includes("gimnas") || text.includes("run") || text.includes("deporte") || text.includes("correr")) return "deporte";

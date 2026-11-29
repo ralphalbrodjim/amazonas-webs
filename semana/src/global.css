@@ -1021,6 +1021,32 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
   cursor: pointer;
 }
 .agenda-back { margin-bottom: 8px; }
+.perf { background: #071426; color: #F4F7FF; border-radius: 18px; padding: 14px 12px 20px; margin: 0 -4px; }
+.perf-back { background: transparent; color: #9FB4D8; border: 0; padding: 0 0 8px; font-weight: 700; }
+.perf-head { display: flex; gap: 10px; align-items: center; }
+.perf-head h2 { margin: 0; font-size: 26px; letter-spacing: 0.04em; }
+.perf-head p { margin: 0; color: #9FB4D8; }
+.perf-trophy { font-size: 34px; filter: drop-shadow(0 0 10px #FFC83D); }
+.perf-tabs { display: flex; gap: 6px; margin: 12px 0; }
+.perf-tabs button { flex: 1; min-height: 36px; border: 0; border-radius: 999px; background: #12233F; color: #C9D6F0; font-weight: 800; }
+.perf-tabs button.on { background: #2F6BFF; color: #fff; box-shadow: 0 0 14px rgba(47, 107, 255, 0.7); }
+.perf-level, .perf-row, .perf-retos { background: #102038; border: 1px solid rgba(120, 170, 255, 0.25); border-radius: 16px; padding: 12px; margin: 0 0 10px; box-shadow: 0 0 16px rgba(40, 90, 180, 0.18); }
+.perf-level b { font-size: 18px; }
+.perf-level span { float: right; color: #FFE14A; font-weight: 800; }
+.perf-xpbar, .perf-bar { height: 8px; border-radius: 99px; background: #1C3358; overflow: hidden; clear: both; margin-top: 8px; }
+.perf-xpbar i, .perf-bar i { display: block; height: 100%; background: linear-gradient(90deg, #FFB020, #FFE14A); }
+.perf-bar i.done { background: #3DDC97; box-shadow: 0 0 8px #3DDC97; }
+.perf-level p, .perf-note { color: #9FB4D8; font-size: 12px; margin: 8px 0 0; }
+.perf-racha { color: #FF8A3D !important; font-weight: 800; }
+.perf-row { display: flex; gap: 8px; align-items: center; }
+.perf-row > span { font-size: 22px; }
+.perf-row > div { flex: 1; min-width: 0; }
+.perf-label { display: flex; gap: 6px; align-items: baseline; font-size: 13px; }
+.perf-label b { flex: 1; }
+.perf-label strong.done { color: #3DDC97; }
+.perf-retos h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #9FB4D8; }
+.perf-badge { margin: 8px 0 0; font-weight: 800; color: #FFE14A; }
+.perf-note { margin-top: 4px; }
 .estadisticas h3 { margin: 16px 0 8px; font-size: 14px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .mes-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
 .mes-chip { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
