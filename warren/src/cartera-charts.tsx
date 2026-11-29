@@ -40,11 +40,15 @@ function ink(value: number | null, up: string): string {
   return value > 0 ? up : "#FF6B6B";
 }
 
+function parenPct(ratio: number | null): string {
+  return ratio === null ? "" : "(" + pct(ratio) + ")";
+}
+
 function Groups(props: { model: CarteraChartModel; t: number }) {
   const width = 360;
-  const height = 214;
-  const plotTop = 62;
-  const plotBottom = 158;
+  const height = 236;
+  const plotTop = 64;
+  const plotBottom = 156;
   const amounts = props.model.bars.flatMap((bar, index) => [bar.euros, props.model.pnl[index]?.euros ?? null]);
   const known = amounts.filter((value): value is number => value !== null);
   const min = Math.min(0, ...known, 0);
@@ -59,7 +63,7 @@ function Groups(props: { model: CarteraChartModel; t: number }) {
     return `${bar.label} ${euroSigno(bar.euros, true)} ${bar.ratio === null ? "" : pct(bar.ratio)} acumulado ${euroSigno(acum?.euros ?? null, true)} valor ${euroSigno(value?.euros ?? null)}`;
   }).join(". ");
   return (
-    <svg className="cartera-bars" viewBox={`0 0 ${width} ${height}`} role="img" fontFamily="Inter, -apple-system, sans-serif" aria-label={label}>
+    <svg className="cartera-bars" viewBox={`0 0 ${width} ${height}`} role="img" fontFamily="Inter, -apple-system, sans-serif" aria-label={label} style={{ fontVariantNumeric: "tabular-nums" }}>
       <defs>
         <linearGradient id="cartera-up" x1="0" y1="1" x2="0" y2="0">
           <stop offset="0" stopColor="#1FA56A" />
@@ -87,10 +91,10 @@ function Groups(props: { model: CarteraChartModel; t: number }) {
         return (
           <g key={bar.label}>
             {bar.hint ? <title>{bar.hint}</title> : null}
-            <text x={center} y="14" textAnchor="middle" fill={ink(bar.euros, "#3DDC97")} fontSize="11" fontWeight="800">{euroSigno(bar.euros, true)}</text>
-            <text x={center} y="26" textAnchor="middle" fill={ink(bar.ratio, "#3DDC97")} fontSize="10" fontWeight="700">{bar.ratio === null ? "" : pct(bar.ratio)}</text>
-            <text x={center} y="42" textAnchor="middle" fill={ink(acum?.euros ?? null, "#56D3EC")} fontSize="11" fontWeight="800">{euroSigno(acum?.euros ?? null, true)}</text>
-            <text x={center} y="54" textAnchor="middle" fill={ink(acum?.ratio ?? null, "#56D3EC")} fontSize="10" fontWeight="700">{acum?.ratio == null ? "" : pct(acum.ratio)}</text>
+            <text x={center} y="13" textAnchor="middle" fill={ink(bar.euros, "#3DDC97")} fontSize="11" fontWeight="800">{euroSigno(bar.euros, true)}</text>
+            <text x={center} y="26" textAnchor="middle" fill={ink(bar.ratio, "#3DDC97")} fontSize="10" fontWeight="700">{parenPct(bar.ratio)}</text>
+            <text x={center} y="41" textAnchor="middle" fill={ink(acum?.euros ?? null, "#56D3EC")} fontSize="11" fontWeight="800">{euroSigno(acum?.euros ?? null, true)}</text>
+            <text x={center} y="54" textAnchor="middle" fill={ink(acum?.ratio ?? null, "#56D3EC")} fontSize="10" fontWeight="700">{parenPct(acum?.ratio ?? null)}</text>
             {pair.map((item, side) => {
               if (item.euros === null) return null;
               const h = Math.abs((item.euros / span) * (plotBottom - plotTop)) * grown;
@@ -101,7 +105,7 @@ function Groups(props: { model: CarteraChartModel; t: number }) {
               return <path key={side} d={roundedBar(x, y, barW, Math.max(h, 2), 5, up)} fill={item.fill} />;
             })}
             <text x={center} y="176" textAnchor="middle" fill="#C9D6F0" fontSize="11" fontWeight="700">{bar.label}</text>
-            <text x={center} y="190" textAnchor="middle" fill="#8FA6CF" fontSize="9" fontWeight="650">{euroSigno(value?.euros ?? null)}</text>
+            <text className="cartera-valor" x={center} y="196" textAnchor="middle" fill="#FFE14A" fontSize="15" fontWeight="700" fontFamily="Iowan Old Style, Palatino, Georgia, serif">{euroSigno(value?.euros ?? null)}</text>
           </g>
         );
       })}
