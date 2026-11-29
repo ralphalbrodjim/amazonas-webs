@@ -163,8 +163,8 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
             </td>
             <td style={{ textAlign: "right" }}>{row.cagr3 === null ? "—" : <ValueChip tone={cagrTone(row.cagr3)}>{pct(row.cagr3)}</ValueChip>}</td>
             <td style={{ textAlign: "right" }}>{row.cagr1 === null ? "—" : <ValueChip tone={cagrTone(row.cagr1)}>{pct(row.cagr1)}</ValueChip>}</td>
-            <td style={{ textAlign: "right" }}><PerCell lectura={row.per} que="PER trailing: precio / BPA de los últimos 4 trimestres SEC" /></td>
-            <td style={{ textAlign: "right" }}><PerCell lectura={row.per1} que="PER forward: precio / BPA TIKR del próximo ejercicio aún abierto" /></td>
+            <td style={{ textAlign: "right" }}><PerCell lectura={row.per} /></td>
+            <td style={{ textAlign: "right" }}><PerCell lectura={row.per1} /></td>
             <td style={{ textAlign: "right" }}>{row.mtd === null ? "—" : <ValueChip tone={mtdTone(row.mtd)}>{pct(row.mtd)}</ValueChip>}</td>
             <td style={{ textAlign: "right" }}><ResultadoCell value={row.resultado} /></td>
             <td style={{ textAlign: "right" }}><AnalisisChip iso={row.warren} dates={analisis} /></td>
@@ -183,10 +183,10 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
   );
 }
 
-function PerCell(props: { lectura: PerLectura; que: string }) {
+function PerCell(props: { lectura: PerLectura }) {
   if (props.lectura.value === null) return null;
   const when = props.lectura.asOf ? " · " + fecha(props.lectura.asOf) : "";
-  return <span title={props.que + when}>{fmt(props.lectura.value, 1)}</span>;
+  return <span title={(props.lectura.note ?? "PER") + when}>{fmt(props.lectura.value, 1)}</span>;
 }
 
 function MarcaIcono(props: { held: boolean }) {

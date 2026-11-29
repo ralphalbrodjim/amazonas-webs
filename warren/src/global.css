@@ -443,7 +443,7 @@ button:disabled {
   font-size: 12px;
   line-height: 1.3;
 }
-.cartera-ref b { font-weight: 800; }
+.cartera-ref b { font-weight: 800; white-space: nowrap; }
 .cartera-ref b.up { color: #3DDC97; }
 .cartera-ref b.down { color: #FF6B6B; }
 .cartera-ref b.flat { color: #C9D6F0; }
@@ -477,13 +477,13 @@ button:disabled {
 }
 .cartera-kpi-p {
   margin-top: 2px;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 800;
   text-align: right;
   line-height: 1.1;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.cartera-kpi-p span { display: block; margin-top: 2px; font-size: 14px; }
 .cartera-kpi-p.up { color: #3DDC97; }
 .cartera-kpi-p.down { color: #FF6B6B; }
 .cartera-kpi-p.flat { color: #FFFFFF; }
@@ -511,6 +511,7 @@ button:disabled {
 }
 .cartera-plot svg { display: block; width: 100%; height: auto; }
 .cartera-bars text { font-variant-numeric: tabular-nums; }
+.cartera-bars .cartera-linea { letter-spacing: -0.03em; }
 .cartera-bars .cartera-valor { font-variant-numeric: tabular-nums; }
 .cartera-legend {
   display: flex;
@@ -526,7 +527,8 @@ button:disabled {
   border-radius: 999px;
   margin-right: 5px;
 }
-@media (max-width: 380px) {
-  .cartera-kpi-v { font-size: 26px; }
-  .cartera-kpi-p { font-size: 18px; }
+@media (max-width: 420px) {
+  .cartera-ref { font-size: 11px; }
+  .cartera-kpi-v { font-size: 22px; }
+  .cartera-kpi-p { font-size: 13px; }
 }

@@ -237,10 +237,13 @@ export type PerYear = {
   bpa: number | null;
   as_of?: string | null;
   source?: string | null;
+  data_type?: string | null;
   period_end?: string | null;
 };
 
-export type PerLectura = { value: number | null; asOf: string | null };
+export type PerLectura = { value: number | null; asOf: string | null; note: string | null };
+
+const EMPTY_PER: PerLectura = { value: null, asOf: null, note: null };
 
 const QUARTER = /Q[1-4]$/i;
 
@@ -253,33 +256,58 @@ function latestDate(dates: (string | null | undefined)[]): string | null {
   return known.at(-1) ?? null;
 }
 
-/** Trailing PER = latest price / sum of the last four reported quarterly EPS. Empty when those quarters are missing or stale. */
+function isTikr(year: PerYear): boolean {
+  return (year.source ?? "").toUpperCase() === "TIKR";
+}
+
+function isTikrActual(year: PerYear): boolean {
+  if (!isTikr(year) || year.bpa === null || !(year.bpa > 0)) return false;
+  const kind = year.kind.toLowerCase();
+  const data = (year.data_type ?? "").toLowerCase();
+  return kind === "real" || kind === "historico" || data === "actual";
+}
+
+function fromBpa(price: number, priceDate: string | null, bpa: number, asOf: string | null | undefined, note: string): PerLectura {
+  return { value: price / bpa, asOf: latestDate([priceDate, asOf]), note };
+}
+
+/** Current PER. TIKR LTM wins, then the last closed TIKR year, then four recent SEC quarters. */
 export function perActual(price: number | null, priceDate: string | null, years: PerYear[], today: string): PerLectura {
-  if (price === null || !(price > 0)) return { value: null, asOf: null };
+  if (price === null || !(price > 0)) return EMPTY_PER;
+  const day = today.slice(0, 10);
+  const actuals = years.filter(isTikrActual);
+  const ltm = actuals
+    .filter((year) => /^(LTM|TTM)$/i.test(year.fiscal_label.trim()))
+    .sort((a, b) => (a.as_of ?? "") < (b.as_of ?? "") ? 1 : -1)[0];
+  if (ltm?.bpa) return fromBpa(price, priceDate, ltm.bpa, ltm.as_of, "BPA LTM TIKR");
+  const closed = actuals
+    .filter((year) => /^(FY)?\d{4}$/i.test(year.fiscal_label.trim()) && (!year.period_end || year.period_end.slice(0, 10) < day))
+    .sort((a, b) => (a.period_end ?? a.fiscal_label) < (b.period_end ?? b.fiscal_label) ? 1 : -1)[0];
+  if (closed?.bpa) return fromBpa(price, priceDate, closed.bpa, closed.as_of, "BPA " + closed.fiscal_label.trim() + " TIKR");
   const quarters = years
-    .filter((year) => year.kind === "historico" && QUARTER.test(year.fiscal_label) && year.bpa !== null && year.period_end)
+    .filter((year) => (year.source ?? "SEC").toUpperCase() === "SEC" && year.kind === "historico" && QUARTER.test(year.fiscal_label) && year.bpa !== null && year.period_end)
     .slice()
     .sort((a, b) => (a.period_end! < b.period_end! ? 1 : a.period_end! > b.period_end! ? -1 : 0));
   const four = quarters.slice(0, 4);
-  if (four.length < 4 || !four[0].period_end || !four[3].period_end) return { value: null, asOf: null };
+  if (four.length < 4 || !four[0].period_end || !four[3].period_end) return EMPTY_PER;
   const newest = four[0].period_end;
   const oldest = four[3].period_end;
-  if (daysBetween(today, newest) > 450 || daysBetween(newest, oldest) > 400) return { value: null, asOf: null };
+  if (daysBetween(today, newest) > 450 || daysBetween(newest, oldest) > 400) return EMPTY_PER;
   const ttm = four.reduce((sum, year) => sum + (year.bpa ?? 0), 0);
-  if (!(ttm > 0)) return { value: null, asOf: null };
-  return { value: price / ttm, asOf: latestDate([priceDate, ...four.map((year) => year.as_of)]) };
+  if (!(ttm > 0)) return EMPTY_PER;
+  return { value: price / ttm, asOf: latestDate([priceDate, ...four.map((year) => year.as_of)]), note: "BPA ttm SEC" };
 }
 
 /** Forward one-year PER = latest price / TIKR EPS of the first estimated year that has not closed yet. */
 export function perForward(price: number | null, priceDate: string | null, years: PerYear[], today: string): PerLectura {
-  if (price === null || !(price > 0)) return { value: null, asOf: null };
+  if (price === null || !(price > 0)) return EMPTY_PER;
   const day = today.slice(0, 10);
   const next = years
     .filter((year) => year.kind === "estimado" && (year.source ?? "").toUpperCase() === "TIKR" && year.bpa !== null && year.bpa > 0 && year.period_end && year.period_end.slice(0, 10) >= day)
     .slice()
     .sort((a, b) => (a.period_end! < b.period_end! ? -1 : a.period_end! > b.period_end! ? 1 : 0))[0];
-  if (!next || next.bpa === null) return { value: null, asOf: null };
-  return { value: price / next.bpa, asOf: latestDate([priceDate, next.as_of]) };
+  if (!next || next.bpa === null) return EMPTY_PER;
+  return { value: price / next.bpa, asOf: latestDate([priceDate, next.as_of]), note: "BPA " + next.fiscal_label + " TIKR consenso" };
 }
 
 export type ListSortKey = "cartera" | "empresa" | "cagr3" | "cagr1" | "per" | "per1" | "mtd" | "resultados" | "warren";

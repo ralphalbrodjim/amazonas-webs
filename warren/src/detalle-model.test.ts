@@ -125,8 +125,14 @@ test("trailing PER uses four recent quarters and forward PER uses the next open 
   const stale = quarters.map((row, index) => ({ ...row, period_end: "2024-0" + (index + 1) + "-28" }));
   const forward = { fiscal_label: "2027", kind: "estimado", bpa: 2, as_of: "2026-11-14", source: "TIKR", period_end: "2027-12-31" };
   assert.equal(perActual(20, "2026-11-27", quarters, "2026-11-28").value, 5);
+  assert.equal(perActual(20, "2026-11-27", quarters, "2026-11-28").note, "BPA ttm SEC");
   assert.equal(perActual(20, "2026-11-27", quarters.slice(0, 3), "2026-11-28").value, null);
   assert.equal(perActual(20, "2026-11-27", stale, "2026-11-28").value, null);
+  const ltm = { fiscal_label: "LTM", kind: "real", data_type: "actual", bpa: 4, as_of: "2026-11-14", source: "TIKR", period_end: "2026-09-30" };
+  const fy = { fiscal_label: "FY2025", kind: "real", data_type: "actual", bpa: 5, as_of: "2026-02-01", source: "TIKR", period_end: "2025-12-31" };
+  assert.equal(perActual(20, "2026-11-27", [...quarters, ltm], "2026-11-28").note, "BPA LTM TIKR");
+  assert.equal(perActual(20, "2026-11-27", [...quarters, fy], "2026-11-28").value, 4);
+  assert.equal(perActual(20, "2026-11-27", [fy], "2026-11-28").note, "BPA FY2025 TIKR");
   assert.equal(perForward(20, "2026-11-27", [forward], "2026-11-28").value, 10);
   assert.equal(perForward(20, "2026-11-27", [{ ...forward, period_end: "2026-06-30" }], "2026-11-28").value, null);
 });

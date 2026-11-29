@@ -314,7 +314,7 @@ function shortOpsError(error: string | null | undefined): string | null {
 
 function SyncLog(props: { runs: SyncRun[] }) {
   const [open, setOpen] = useState<number | null>(null);
-  const [kind, setKind] = useState<"todos" | "prices" | "news" | "radar">("todos");
+  const [kind, setKind] = useState<"todos" | "prices" | "radar">("todos");
   const [ops, setOps] = useState<OpsDashboard | null>(null);
   const [opsError, setOpsError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
@@ -322,7 +322,6 @@ function SyncLog(props: { runs: SyncRun[] }) {
   const filters: { id: typeof kind; label: string }[] = [
     { id: "todos", label: "Todos" },
     { id: "prices", label: "Precios" },
-    { id: "news", label: "Noticias" },
     { id: "radar", label: "Radar" },
   ];
 
@@ -590,7 +589,7 @@ function ReferenciaInvertida(props: { value: number | null }) {
   return (
     <p className="cartera-ref" title="Referencia orientativa. No entra en los demás cálculos.">
       <span>Invertido {euroSigno(INVESTED_EUR)}</span>
-      {benefit === null || ratio === null ? null : <b className={tone}>{euroSigno(benefit, true)} · {pct(ratio)}</b>}
+      {benefit === null || ratio === null ? null : <b className={tone}>{euroSigno(benefit, true)} ({pct(ratio)})</b>}
       <span className="ref-mark">ref.</span>
     </p>
   );

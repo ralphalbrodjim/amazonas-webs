@@ -44,10 +44,17 @@ function parenPct(ratio: number | null): string {
   return ratio === null ? "" : "(" + pct(ratio) + ")";
 }
 
+/** Euro amount and percent on one line: +21.548 € (+16,8 %). */
+export function gananciaLinea(euros: number | null, ratio: number | null): string {
+  const money = euroSigno(euros, true);
+  const extra = parenPct(ratio);
+  return extra ? money + " " + extra : money;
+}
+
 function Groups(props: { model: CarteraChartModel; t: number }) {
   const width = 360;
   const height = 236;
-  const plotTop = 64;
+  const plotTop = 40;
   const plotBottom = 156;
   const amounts = props.model.bars.flatMap((bar, index) => [bar.euros, props.model.pnl[index]?.euros ?? null]);
   const known = amounts.filter((value): value is number => value !== null);
@@ -91,10 +98,8 @@ function Groups(props: { model: CarteraChartModel; t: number }) {
         return (
           <g key={bar.label}>
             {bar.hint ? <title>{bar.hint}</title> : null}
-            <text x={center} y="13" textAnchor="middle" fill={ink(bar.euros, "#3DDC97")} fontSize="11" fontWeight="800">{euroSigno(bar.euros, true)}</text>
-            <text x={center} y="26" textAnchor="middle" fill={ink(bar.ratio, "#3DDC97")} fontSize="10" fontWeight="700">{parenPct(bar.ratio)}</text>
-            <text x={center} y="41" textAnchor="middle" fill={ink(acum?.euros ?? null, "#56D3EC")} fontSize="11" fontWeight="800">{euroSigno(acum?.euros ?? null, true)}</text>
-            <text x={center} y="54" textAnchor="middle" fill={ink(acum?.ratio ?? null, "#56D3EC")} fontSize="10" fontWeight="700">{parenPct(acum?.ratio ?? null)}</text>
+            <text className="cartera-linea" x={center} y="14" textAnchor="middle" fill={ink(bar.euros, "#3DDC97")} fontSize="8" fontWeight="800">{gananciaLinea(bar.euros, bar.ratio)}</text>
+            <text className="cartera-linea" x={center} y="26" textAnchor="middle" fill={ink(acum?.euros ?? null, "#56D3EC")} fontSize="8" fontWeight="800">{gananciaLinea(acum?.euros ?? null, acum?.ratio ?? null)}</text>
             {pair.map((item, side) => {
               if (item.euros === null) return null;
               const h = Math.abs((item.euros / span) * (plotBottom - plotTop)) * grown;
@@ -139,8 +144,7 @@ export function CarteraKpi(props: { value: number | null; pnl: number | null; ra
       <div>
         <div className="cartera-kpi-k" style={{ textAlign: "right" }}>Plusvalía</div>
         <div className={"cartera-kpi-p " + klass}>
-          {euroSigno(props.pnl, true)}
-          {props.ratio === null ? null : <span>{pct(props.ratio)}</span>}
+          {gananciaLinea(props.pnl, props.ratio)}
         </div>
         {props.pending > 0 ? <div className="stamp" style={{ textAlign: "right" }}>{props.pending} pendiente</div> : null}
       </div>
