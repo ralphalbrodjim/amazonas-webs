@@ -131,6 +131,60 @@ export function resultadoDe(input: { today: string; nextDate?: string | null; re
   return estimated ? { kind: "estimated", iso: estimated } : null;
 }
 
+/** Close used when a seguimiento company has no stored Warren analysis. */
+export const CIERRE_SIN_ANALISIS = "2026-11-27";
+
+/** Latest stored close on or before `day`. A missing session falls back to the previous close. */
+export function cierreHasta(
+  quotes: { price: number | null; price_date: string; fetched_at?: string | null }[],
+  day: string,
+): { price: number; date: string } | null {
+  const limit = day.slice(0, 10);
+  const rows = quotes.filter((row) => row.price !== null && row.price > 0 && row.price_date.slice(0, 10) <= limit);
+  rows.sort((a, b) => {
+    const ad = a.price_date.slice(0, 10);
+    const bd = b.price_date.slice(0, 10);
+    if (ad !== bd) return ad < bd ? 1 : -1;
+    const af = a.fetched_at ?? "";
+    const bf = b.fetched_at ?? "";
+    return af < bf ? 1 : af > bf ? -1 : 0;
+  });
+  const top = rows[0];
+  if (!top || top.price === null) return null;
+  return { price: top.price, date: top.price_date.slice(0, 10) };
+}
+
+/** Reference price for a company that is not in the portfolio. Portfolio average prices are not touched. */
+export function referenciaSeguimiento(
+  company: { report_md?: string | null; report_json?: unknown; report_sent_on?: string | null } | null,
+  quotes: { price: number | null; price_date: string; fetched_at?: string | null }[],
+): { wanted: string; price: number | null; date: string | null } {
+  const wanted = fechaAnalisis(company) ?? CIERRE_SIN_ANALISIS;
+  const close = cierreHasta(quotes, wanted);
+  return { wanted, price: close?.price ?? null, date: close?.date ?? null };
+}
+
+/** Total euro gain divided by total euro cost. Rows without both figures stay out. */
+export function rentabilidadSobreCoste(rows: { pnl: number | null; cost: number | null }[]): number | null {
+  let pnl = 0;
+  let cost = 0;
+  let count = 0;
+  for (const row of rows) {
+    if (row.pnl === null || row.cost === null || !Number.isFinite(row.pnl) || !(row.cost > 0)) continue;
+    pnl += row.pnl;
+    cost += row.cost;
+    count += 1;
+  }
+  return count === 0 ? null : pnl / cost;
+}
+
+/** Equal-weighted mean. Missing returns stay out of the average. */
+export function mediaEquiponderada(values: (number | null)[]): number | null {
+  const known = values.filter((value): value is number => value !== null && Number.isFinite(value));
+  if (known.length === 0) return null;
+  return known.reduce((sum, value) => sum + value, 0) / known.length;
+}
+
 /** Date printed on the stored Warren analysis. `report_json.fecha` is the analysis date; `report_sent_on` is the fallback when the report exists. */
 export function fechaAnalisis(company: { report_md?: string | null; report_json?: unknown; report_sent_on?: string | null } | null): string | null {
   if (!company) return null;

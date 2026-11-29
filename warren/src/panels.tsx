@@ -6,11 +6,23 @@ import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./
 import { calendarModel, calendarRows, certaintyLabel, entrada15, entradaHit, isSoon, sessionLabel, STAR_LEGEND, weekday, type CalendarRow } from "./pendientes";
 import type { Company, EarningsRow, RadarItem } from "./types";
 
+const NAVY = "#0D1933";
 const PANEL = "#2C446C";
+const BLUE = "#479AFF";
 const INK3 = "#8FA6CF";
 const YELLOW = "#FFE14A";
 const GREEN = "#3DDC97";
 const LINE = "rgba(130,170,230,0.18)";
+
+export function FuenteToggle(props: { value: CarteraFuente; onChange: (value: CarteraFuente) => void }) {
+  return (
+    <div role="group" aria-label="Fuente del objetivo" style={{ display: "flex", width: "100%", maxWidth: 360, margin: "0 0 10px", padding: 3, borderRadius: 12, background: PANEL, border: "1px solid " + LINE }}>
+      {([["warren", "Warren"], ["tikr", "TIKR"], ["mixto", "Mixto"]] as const).map(([id, label]) => (
+        <button key={id} type="button" aria-pressed={props.value === id} title={id === "tikr" ? "TIKR (analistas)" : id === "warren" ? "Warren" : "Media de Warren y TIKR"} style={{ flex: 1, minHeight: 40, border: 0, borderRadius: 9, cursor: "pointer", fontWeight: 800, fontSize: 14, background: props.value === id ? BLUE : "transparent", color: props.value === id ? NAVY : INK3 }} onClick={() => props.onChange(id)}>{id === "tikr" ? "TIKR" : label}</button>
+      ))}
+    </div>
+  );
+}
 
 export function ValueChip(props: { children: ReactNode; tone?: "gold" | "up" | "down" | "red" | "neutral"; large?: boolean }) {
   const tone = props.tone ?? "gold";

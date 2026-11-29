@@ -17,7 +17,7 @@ export type CarteraBar = {
   hint?: string;
 };
 
-export type CarteraPoint = { label: string; euros: number | null };
+export type CarteraPoint = { label: string; euros: number | null; ratio: number | null };
 
 export type CarteraChartModel = {
   bars: CarteraBar[];
@@ -58,16 +58,16 @@ export function carteraChart(yearly: CarteraYearly): CarteraChartModel {
       { label: "Año 3", euros: yearly.y3, ratio: ratio(yearly.y3, yearly.v2) },
     ],
     value: [
-      { label: "Hoy", euros: yearly.v0 },
-      { label: "Año 1", euros: yearly.v1 },
-      { label: "Año 2", euros: yearly.v2 },
-      { label: "Año 3", euros: v3 },
+      { label: "Hoy", euros: yearly.v0, ratio: null },
+      { label: "Año 1", euros: yearly.v1, ratio: null },
+      { label: "Año 2", euros: yearly.v2, ratio: null },
+      { label: "Año 3", euros: v3, ratio: null },
     ],
     pnl: [
-      { label: "Hoy", euros: pnl0 },
-      { label: "Año 1", euros: pnl1 },
-      { label: "Año 2", euros: pnl2 },
-      { label: "Año 3", euros: pnl3 },
+      { label: "Hoy", euros: pnl0, ratio: ratio(pnl0, yearly.cost) },
+      { label: "Año 1", euros: pnl1, ratio: ratio(pnl1, yearly.cost) },
+      { label: "Año 2", euros: pnl2, ratio: ratio(pnl2, yearly.cost) },
+      { label: "Año 3", euros: pnl3, ratio: ratio(pnl3, yearly.cost) },
     ],
   };
 }

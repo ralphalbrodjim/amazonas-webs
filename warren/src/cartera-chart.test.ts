@@ -29,6 +29,8 @@ test("cartera charts reuse the yearly gains and accumulate value and plusvalía"
   assert.equal(model.bars[2].hint, "Año 2 interpolado entre 1A y 3A");
   assert.deepEqual(model.value.map((point) => point.euros), [122352, 127402, 145083, 165310]);
   assert.deepEqual(model.pnl.map((point) => point.euros), [9900, 14950, 32631, 52858]);
+  assert.ok(Math.abs((model.pnl[0].ratio ?? 0) - 9900 / 112452) < 1e-12);
+  assert.ok(Math.abs((model.pnl[3].ratio ?? 0) - 52858 / 112452) < 1e-12);
 });
 
 test("a missing step stays empty instead of inventing a total", () => {
@@ -38,5 +40,6 @@ test("a missing step stays empty instead of inventing a total", () => {
   assert.equal(model.bars[2].euros, null);
   assert.equal(model.value[3].euros, 1150);
   assert.equal(model.pnl[0].euros, null);
+  assert.equal(model.pnl[0].ratio, null);
   assert.equal(model.pnl[3].euros, null);
 });

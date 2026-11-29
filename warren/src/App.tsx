@@ -3,17 +3,18 @@ import type { CSSProperties, FormEvent, ReactNode } from "react";
 import { loadIsOwner, loadOpsDashboard, loadPhase2, loadSyncRuns, loadWarren, probeSchema, redirectTo, runHealthCheck, runSecFundamentals, saveEstimate, saveManualPrice, savePosition, saveYearBpa, supabase, watchPhase2, watchWarren } from "./db";
 import { eur, fecha, fechaDiaMes, fmt, fmtCompact, madridToday, parseInput, pct } from "./format";
 import { failureReason, latestPriceUpdate, staleTickerReason } from "./stale";
-import { cagr3, carteraFuenteTargets, portfolioWeightPct, positionValueEur, priceReturn, weightOverLimit, yearTwoPrice, type CarteraFuente } from "./math";
+import { cagr3, carteraFuenteTargets, portfolioWeightPct, positionReturn, positionValueEur, priceReturn, weightOverLimit, yearTwoPrice, type CarteraFuente } from "./math";
 import { readChoice, writeChoice } from "./pendientes";
 import { Detalle } from "./detalle";
 import { AnalysisReader } from "./markdown";
 import { BenchmarkCard, Intelligence } from "./phase2";
-import { EntradaMark, SourceCompare, Seguimiento, Stars, Tikr3A, TikrConsenso, TIKR_3A_NOTE, ValueChip } from "./panels";
+import { EntradaMark, FuenteToggle, SourceCompare, Stars, Tikr3A, TikrConsenso, TIKR_3A_NOTE, ValueChip } from "./panels";
 import { EMPTY, EMPTY_PHASE2, type Bundle, type Company, type Estimate, type OpsDashboard, type Phase2, type RadarItem, type SyncRun } from "./types";
 import { earningsOf, ProximosResultados } from "./earnings";
 import { clearRememberedOpportunity, opportunityHash, opportunityTickerFromHash, rememberedOpportunity, rememberOpportunityFromLocation } from "./opportunity";
 import { companyView, type CompanyView } from "./view";
 import { carteraChart } from "./cartera-chart";
+import { mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste } from "./detalle-model";
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
 import { seriesYears, type PeriodFilter } from "./years";
 
@@ -95,7 +96,7 @@ export default function App() {
 }
 
 function NavIcon(props: { id: Screen }) {
-  const pen = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.75, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  const pen = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
   if (props.id === "resumen") return <svg {...pen}><rect x="3" y="3" width="7.5" height="7.5" rx="1.6" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6" /></svg>;
   if (props.id === "cartera") return <svg {...pen}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7" /><path d="M3 12h18" /></svg>;
   if (props.id === "detalle") return <svg {...pen}><rect x="4" y="3.5" width="16" height="17" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>;
@@ -386,6 +387,97 @@ function SyncLog(props: { runs: SyncRun[] }) {
   );
 }
 
+const ANCHOS_BLOQUE = [176, 58, 112, 96, 100, 100, 96, 100, 96, 100, 136];
+
+function fechaCorta(iso: string | null): string {
+  const full = fecha(iso);
+  const parts = full.split("/");
+  if (parts.length !== 3) return full;
+  return parts[0] + "/" + parts[1] + "/" + parts[2].slice(2);
+}
+
+function BloqueResumen(props: {
+  titulo: string;
+  rent: number | null;
+  hint: string;
+  empresas: Company[];
+  scored: (company: Company) => {
+    view: CompanyView;
+    picked: { target1: number | null; target3: number | null };
+    ref: { wanted: string; price: number | null; date: string | null } | null;
+    rentHoy: number | null;
+    cagr: number | null;
+    rent1: number | null;
+    rent3: number | null;
+  };
+  runs: SyncRun[];
+  quotes: Bundle["quotes"];
+  earnings: Bundle["earnings"];
+  onOpen: (ticker: string) => void;
+  vacio: string;
+}) {
+  const tone = props.rent === null || props.rent === 0 ? "flat" : props.rent > 0 ? "up" : "down";
+  return (
+    <div className="bloque">
+      <h2 className="bloque-titulo">
+        {props.titulo}
+        {props.rent === null ? null : <span className={"bloque-rent " + tone} title={props.hint}>{pct(props.rent)}</span>}
+      </h2>
+      <div className="w-scroll">
+        <table className="w-table par-tabla">
+          <colgroup>{ANCHOS_BLOQUE.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>
+          <thead>
+            <tr>
+              {["Empresa", "Cart.", "P. medio", "P. hoy", "Rent. hoy", "Obj 1A", "Rent 1A", "Obj 3A", "Rent 3A", "CAGR 3A", "Próx. resultados"].map((label, index) => (
+                <th key={label} className={index === 0 ? "sticky" : ""}>
+                  {label}
+                  {label === "P. hoy" ? <span className="stamp">{updatedLabel(props.runs, props.quotes)}</span> : null}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {props.empresas.length === 0 ? <tr><td className="sticky">{props.vacio}</td><td colSpan={10} className="nd">—</td></tr> : null}
+            {props.empresas.map((company) => {
+              const { view, picked, ref, rentHoy, cagr, rent1, rent3 } = props.scored(company);
+              const medio = company.in_portfolio ? fmt(view.avg) : <PrecioReferencia refPrice={ref} />;
+              return (
+                <tr key={company.id} className="hit" onClick={() => props.onOpen(company.ticker)}>
+                  <td className="sticky"><TickerName company={company} priceDate={view.priceDate} runs={props.runs} name={company.name} /></td>
+                  <td>{company.in_portfolio ? "Sí" : "No"}</td>
+                  <td>{medio}</td>
+                  <td>{view.price === null ? <span className="nd">Pendiente</span> : fmt(view.price)}</td>
+                  <td className="chip-cell">{rentHoy === null ? <span className="nd">{company.in_portfolio ? "N/D" : "—"}</span> : signedChip(rentHoy)}</td>
+                  <td className="chip-cell">{picked.target1 === null ? <span className="nd">N/D</span> : <ValueChip>{fmt(picked.target1)}</ValueChip>}</td>
+                  <td className="chip-cell">{signedChip(rent1)}</td>
+                  <td className="chip-cell">{picked.target3 === null ? <span className="nd">N/D</span> : <ValueChip>{fmt(picked.target3)}</ValueChip>}</td>
+                  <td className="chip-cell">{signedChip(rent3)}</td>
+                  <td className="chip-cell">{cagr === null ? <span className="nd">N/D</span> : <ValueChip>{pct(cagr)}</ValueChip>}</td>
+                  <td><ProximosResultados row={earningsOf(props.earnings, company.id)} /></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function PrecioReferencia(props: { refPrice: { wanted: string; price: number | null; date: string | null } | null }) {
+  const ref = props.refPrice;
+  if (!ref || ref.price === null || !ref.date) return <span className="nd">—</span>;
+  const usada = fecha(ref.date);
+  const pedida = fecha(ref.wanted);
+  const title = ref.date === ref.wanted ? "Cierre del " + usada : "Sin cierre el " + pedida + ". Último cierre anterior: " + usada;
+  return (
+    <span className="ref-precio" title={title}>
+      <span className="chip chip-ref">{fmt(ref.price)}</span>
+      <span className="ref-fecha">{fechaCorta(ref.date)}</span>
+    </span>
+  );
+}
+
 function Resumen(props: {
   bundle: Bundle; phase2: Phase2; today: string; q: string; setQ: (q: string) => void;
   cartera: "todas" | "si" | "no"; setCartera: (v: "todas" | "si" | "no") => void;
@@ -398,7 +490,10 @@ function Resumen(props: {
     const view = companyView(props.bundle, company.id, "warren", props.today, radarTarget3Of(props.phase2.radar, company.id, company.ticker), radarTarget1Of(props.phase2.radar, company.id, company.ticker));
     const radar = radarFor(props.phase2.radar, company.id, company.ticker);
     const picked = carteraFuenteTargets(fuente, radar?.target_1a ?? null, radar?.target_1a_tikr ?? null, radar?.target_3a ?? null, radar?.target_3a_tikr ?? null);
-    return { view, picked, cagr: cagr3(picked.target3, view.price), rent1: priceReturn(picked.target1, view.price), rent3: priceReturn(picked.target3, view.price) };
+    const quotes = props.bundle.quotes.filter((quote) => quote.company_id === company.id);
+    const ref = company.in_portfolio ? null : referenciaSeguimiento(company, quotes);
+    const rentHoy = company.in_portfolio ? view.rentHoy : positionReturn(view.price, ref?.price ?? null);
+    return { view, picked, ref, rentHoy, cagr: cagr3(picked.target3, view.price), rent1: priceReturn(picked.target1, view.price), rent3: priceReturn(picked.target3, view.price) };
   };
   const rows = useMemo(() => {
     const needle = props.q.trim().toLowerCase();
@@ -414,7 +509,7 @@ function Resumen(props: {
       const va = scored(a);
       const vb = scored(b);
       if (props.sort === "ticker") return a.ticker.localeCompare(b.ticker);
-      if (props.sort === "hoy") return (vb.view.rentHoy ?? -999) - (va.view.rentHoy ?? -999);
+      if (props.sort === "hoy") return (vb.rentHoy ?? -999) - (va.rentHoy ?? -999);
       if (props.sort === "rent1") return (vb.rent1 ?? -999) - (va.rent1 ?? -999);
       return (vb.cagr ?? -999) - (va.cagr ?? -999);
     });
@@ -430,43 +525,12 @@ function Resumen(props: {
       <BenchmarkCard bundle={props.bundle} levels={props.phase2.benchmarks} />
       {props.owner ? <SyncLog runs={props.runs} /> : null}
       <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.resumen.fuente", id); }} />
-      {props.cartera !== "no" ? <h2 style={{ fontSize: 22, marginBottom: 8 }}>Mi cartera</h2> : null}
-      {props.cartera !== "no" ? <div className="w-scroll">
-        <table className="w-table">
-          <thead>
-            <tr>
-              {["Empresa", "Cart.", "P. medio", "P. hoy", "Rent. hoy", "Obj 1A", "Rent 1A", "Obj 3A", "Rent 3A", "CAGR 3A", "Próx. resultados"].map((label, index) => (
-                <th key={label} className={index === 0 ? "sticky" : ""}>
-                  {label}
-                  {label === "P. hoy" ? <span className="stamp">{updatedLabel(props.runs, props.bundle.quotes)}</span> : null}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.filter((company) => company.in_portfolio).length === 0 ? <tr><td className="sticky">Sin empresas</td><td colSpan={10} className="nd">N/D</td></tr> : null}
-            {rows.filter((company) => company.in_portfolio).map((company) => {
-              const { view, picked, cagr, rent1, rent3 } = scored(company);
-              return (
-                <tr key={company.id} className="hit" onClick={() => props.onOpen(company.ticker)}>
-                  <td className="sticky"><TickerName company={company} priceDate={view.priceDate} runs={props.runs} name={company.name} /></td>
-                  <td>{company.in_portfolio ? "Sí" : "No"}</td>
-                  <td>{fmt(view.avg)}</td>
-                  <td>{view.price === null ? <span className="nd">Pendiente</span> : fmt(view.price)}</td>
-                  <td className="chip-cell">{signedChip(view.rentHoy)}</td>
-                  <td className="chip-cell">{picked.target1 === null ? <span className="nd">N/D</span> : <ValueChip>{fmt(picked.target1)}</ValueChip>}</td>
-                  <td className="chip-cell">{signedChip(rent1)}</td>
-                  <td className="chip-cell">{picked.target3 === null ? <span className="nd">N/D</span> : <ValueChip>{fmt(picked.target3)}</ValueChip>}</td>
-                  <td className="chip-cell">{signedChip(rent3)}</td>
-                  <td className="chip-cell">{cagr === null ? <span className="nd">N/D</span> : <ValueChip>{pct(cagr)}</ValueChip>}</td>
-                  <td><ProximosResultados row={earningsOf(props.bundle.earnings, company.id)} /></td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div> : null}
-      {props.cartera !== "si" ? <Seguimiento fuente={fuente} companies={rows.filter((company) => !company.in_portfolio)} radar={props.phase2.radar} earnings={props.bundle.earnings} onOpen={props.onOpen} /> : null}
+      {props.cartera !== "no" ? <BloqueResumen titulo="En cartera" rent={rentabilidadSobreCoste(rows.filter((company) => company.in_portfolio).map((company) => {
+        const { view } = scored(company);
+        const units = view.priceCurrency === "EUR" ? null : view.fx?.units_per_eur ?? null;
+        return { pnl: view.pnlNowEur, cost: positionValueEur(view.shares, view.avg, view.priceCurrency, units) };
+      }))} hint="Plusvalía total entre el coste total" empresas={rows.filter((company) => company.in_portfolio)} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin empresas" /> : null}
+      {props.cartera !== "si" ? <BloqueResumen titulo="Seguimiento" rent={mediaEquiponderada(rows.filter((company) => !company.in_portfolio).map((company) => scored(company).rentHoy))} hint="Media equiponderada de la rentabilidad contra el precio de referencia" empresas={rows.filter((company) => !company.in_portfolio)} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin seguimiento" /> : null}
     </section>
   );
 }
@@ -586,16 +650,6 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
         </table>
       </div>
     </section>
-  );
-}
-
-function FuenteToggle(props: { value: CarteraFuente; onChange: (value: CarteraFuente) => void }) {
-  return (
-    <div role="group" aria-label="Fuente del objetivo" style={{ display: "flex", width: "100%", maxWidth: 360, margin: "0 0 10px", padding: 3, borderRadius: 12, background: PANEL, border: "1px solid " + LINE }}>
-      {([["warren", "Warren"], ["tikr", "TIKR"], ["mixto", "Mixto"]] as const).map(([id, label]) => (
-        <button key={id} type="button" aria-pressed={props.value === id} title={id === "tikr" ? "TIKR (analistas)" : id === "warren" ? "Warren" : "Media de Warren y TIKR"} style={{ flex: 1, minHeight: 40, border: 0, borderRadius: 9, cursor: "pointer", fontWeight: 800, fontSize: 14, background: props.value === id ? BLUE : "transparent", color: props.value === id ? NAVY : INK3 }} onClick={() => props.onChange(id)}>{id === "tikr" ? "TIKR" : label}</button>
-      ))}
-    </div>
   );
 }
 

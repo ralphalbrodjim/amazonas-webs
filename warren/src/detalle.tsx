@@ -3,10 +3,10 @@ import type { CSSProperties } from "react";
 import { loadCompanyNotes, saveCompanyNote, watchCompanyNotes } from "./db";
 import { earningsOf } from "./earnings";
 import { fecha, pct } from "./format";
-import { cagr3, priceReturn } from "./math";
+import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./math";
 import { AnalysisReader } from "./markdown";
-import { Stars, ValueChip } from "./panels";
-import { enCartera } from "./pendientes";
+import { FuenteToggle, Stars, ValueChip } from "./panels";
+import { enCartera, readChoice, writeChoice } from "./pendientes";
 import { analysisColor, cagrTone, compareListado, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, resultadoDe, storedReports, trackedCompanies, type ListSortKey, type Listed, type Resultado, type SortDir } from "./detalle-model";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { companyView } from "./view";
@@ -23,6 +23,7 @@ type Pane = "listado" | "notas" | "informes";
 
 export function Detalle(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; today: string; onOpen: (ticker: string) => void }) {
   const [pane, setPane] = useState<Pane>("listado");
+  const [fuente, setFuente] = useState<CarteraFuente>(() => readChoice("warren.detalle.fuente", ["tikr", "warren", "mixto"] as const, "warren"));
   const rows = useMemo(() => trackedCompanies(props.bundle.companies, props.radar), [props.bundle.companies, props.radar]);
   const reports = useMemo(() => storedReports(props.bundle.companies), [props.bundle.companies]);
   const panes: { id: Pane; label: string }[] = [
@@ -32,12 +33,13 @@ export function Detalle(props: { bundle: Bundle; radar: RadarItem[]; news: NewsI
   ];
   return (
     <section>
-      <div role="tablist" aria-label="Detalle" style={{ display: "flex", gap: 6, marginBottom: 12 }}>
+      <div role="tablist" aria-label="Detalle" style={{ display: "flex", gap: 6, marginBottom: 10 }}>
         {panes.map((item) => (
           <button key={item.id} type="button" role="tab" aria-selected={pane === item.id} style={btn(pane === item.id)} onClick={() => setPane(item.id)}>{item.label}</button>
         ))}
       </div>
-      {pane === "listado" ? <Listado bundle={props.bundle} radar={props.radar} news={props.news} today={props.today} onOpen={props.onOpen} /> : null}
+      <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.detalle.fuente", id); }} />
+      {pane === "listado" ? <Listado fuente={fuente} bundle={props.bundle} radar={props.radar} news={props.news} today={props.today} onOpen={props.onOpen} /> : null}
       {pane === "notas" ? <Notas rows={rows} /> : null}
       {pane === "informes" ? <Informes reports={reports} /> : null}
     </section>
@@ -66,20 +68,15 @@ function fechaInforme(row: { raw?: unknown } | null): string | null {
   return typeof report === "string" ? report : null;
 }
 
-function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: string): ListLine[] {
+function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: string, fuente: CarteraFuente): ListLine[] {
   return trackedCompanies(bundle.companies, radar).map((row) => {
     const item = radarOf(radar, row.company?.id ?? null, row.ticker);
-    let cagr3y: number | null = null;
-    let cagr1y: number | null = null;
-    if (row.company) {
-      const view = companyView(bundle, row.company.id, "warren", today, item?.target_3a ?? null, item?.target_1a ?? null);
-      cagr3y = view.cagr;
-      cagr1y = view.rent1;
-    } else if (item) {
-      const price = typeof item.price === "number" ? item.price : null;
-      cagr3y = cagr3(item.target_3a ?? null, price);
-      cagr1y = priceReturn(item.target_1a ?? null, price);
-    }
+    const picked = carteraFuenteTargets(fuente, item?.target_1a ?? null, item?.target_1a_tikr ?? null, item?.target_3a ?? null, item?.target_3a_tikr ?? null);
+    const price = row.company
+      ? companyView(bundle, row.company.id, "warren", today).price
+      : (typeof item?.price === "number" ? item.price : null);
+    const cagr3y = cagr3(picked.target3, price);
+    const cagr1y = priceReturn(picked.target1, price);
     const earned = row.company ? earningsOf(bundle.earnings, row.company.id) : null;
     const avisos = news.filter((item) => (item.ticker ?? "").toUpperCase() === row.ticker.toUpperCase());
     const quotes = row.company ? bundle.quotes.filter((quote) => quote.company_id === row.company!.id) : [];
@@ -94,18 +91,18 @@ function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: 
   });
 }
 
-function Listado(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; today: string; onOpen: (ticker: string) => void }) {
+function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; today: string; onOpen: (ticker: string) => void }) {
   const [sort, setSort] = useState<ListSortKey>("empresa");
   const [dir, setDir] = useState<SortDir>("asc");
   const lines = useMemo(() => {
-    const rows = listLines(props.bundle, props.radar, props.news, props.today);
+    const rows = listLines(props.bundle, props.radar, props.news, props.today, props.fuente);
     return rows.slice().sort((a, b) => compareListado(
       { ticker: a.ticker, cartera: enCartera(a.company), cagr3: a.cagr3, cagr1: a.cagr1, mtd: a.mtd, resultados: a.resultado?.iso ?? null, warren: a.warren },
       { ticker: b.ticker, cartera: enCartera(b.company), cagr3: b.cagr3, cagr1: b.cagr1, mtd: b.mtd, resultados: b.resultado?.iso ?? null, warren: b.warren },
       sort,
       dir,
     ));
-  }, [props.bundle, props.radar, props.news, props.today, sort, dir]);
+  }, [props.bundle, props.radar, props.news, props.today, props.fuente, sort, dir]);
   const analisis = lines.map((row) => row.warren).filter((iso): iso is string => Boolean(iso));
   if (lines.length === 0) return <p style={{ color: INK3 }}>No hay empresas en cartera ni en seguimiento.</p>;
   function tap(key: ListSortKey) {

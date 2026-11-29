@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, cagrTone, compareListado, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, previousMonthEnd, resultadoDe, storedReports, trackedCompanies, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, fechaAnalisis, fechasResultado, mediaEquiponderada, mtdReturn, mtdTone, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -91,4 +91,29 @@ test("informes lists only stored reports, newest date first", () => {
     company("BLANK", { report_md: "   " }),
   ]);
   assert.deepEqual(rows.map((row) => row.ticker), ["NEW", "OLD"]);
+});
+
+test("seguimiento reference uses the analysis close, or the previous close, or 27/11/2026", () => {
+  const quotes = [
+    { price: 160.21, price_date: "2026-11-11", fetched_at: "2026-11-11T20:00:00Z" },
+    { price: 159.58, price_date: "2026-11-13", fetched_at: "2026-11-13T20:00:00Z" },
+    { price: 0, price_date: "2026-11-14", fetched_at: "2026-11-14T20:00:00Z" },
+    { price: 155.34, price_date: "2026-11-27", fetched_at: "2026-11-27T20:00:00Z" },
+  ];
+  const analysed = referenciaSeguimiento({ report_json: { fecha: "2026-11-14" }, report_md: "informe", report_sent_on: "2026-11-10" }, quotes);
+  assert.equal(analysed.wanted, "2026-11-14");
+  assert.equal(analysed.date, "2026-11-13");
+  assert.equal(analysed.price, 159.58);
+  const bare = referenciaSeguimiento({ report_md: null, report_json: null, report_sent_on: null }, quotes);
+  assert.equal(bare.wanted, "2026-11-27");
+  assert.equal(bare.date, "2026-11-27");
+  assert.equal(bare.price, 155.34);
+  assert.equal(cierreHasta([{ price: null, price_date: "2026-11-27" }], "2026-11-27"), null);
+});
+
+test("block returns are cost-weighted for the portfolio and equal-weighted for seguimiento", () => {
+  assert.ok(Math.abs(rentabilidadSobreCoste([{ pnl: 9900, cost: 112452 }, { pnl: null, cost: 10 }])! - 9900 / 112452) < 1e-12);
+  assert.equal(rentabilidadSobreCoste([{ pnl: 1, cost: 0 }]), null);
+  assert.ok(Math.abs(mediaEquiponderada([0.1, null, -0.04])! - 0.03) < 1e-12);
+  assert.equal(mediaEquiponderada([null]), null);
 });
