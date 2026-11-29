@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { loadCompanyNotes, saveCompanyNote, watchCompanyNotes } from "./db";
+import { addAnalysisQueue, loadAnalysisQueue, loadCompanyNotes, removeAnalysisQueue, saveCompanyNote, watchCompanyNotes, type AnalysisQueueRow } from "./db";
 import { earningsOf } from "./earnings";
 import { fecha, fmt, pct } from "./format";
 import { cagr3, carteraFuenteTargets, priceReturn, trayectoria, type CarteraFuente } from "./math";
@@ -268,6 +268,54 @@ function ResultadoCell(props: { value: Resultado | null }) {
   return <span className={cls} title={title}>{text}</span>;
 }
 
+function ColaAnalisis(props: { rows: Listed[] }) {
+  const [queue, setQueue] = useState<AnalysisQueueRow[]>([]);
+  const [missing, setMissing] = useState(false);
+  const [ticker, setTicker] = useState("");
+  const [msg, setMsg] = useState("");
+  const analysed = new Set(props.rows.filter((row) => fechaAnalisis(row.company)).map((row) => row.ticker.toUpperCase()));
+
+  async function pull() {
+    const result = await loadAnalysisQueue();
+    setMissing(result.missing);
+    if (result.error) setMsg(result.error);
+    const stale = result.rows.filter((row) => analysed.has(row.ticker));
+    for (const row of stale) await removeAnalysisQueue(row.id);
+    setQueue(stale.length ? result.rows.filter((row) => !analysed.has(row.ticker)) : result.rows);
+  }
+
+  useEffect(() => { void pull(); }, [props.rows]);
+
+  async function add() {
+    const next = ticker.trim().toUpperCase();
+    if (!next) return;
+    if (analysed.has(next)) { setMsg(next + " ya tiene análisis."); return; }
+    const error = await addAnalysisQueue(next);
+    setMsg(error ?? "");
+    if (!error) { setTicker(""); await pull(); }
+  }
+
+  return (
+    <div className="cola">
+      <p className="stamp">Cada semana: 2 empresas nuevas y 2 actualizaciones de resultados. Si no hay actualizaciones, 3 empresas.</p>
+      {missing ? <p style={{ color: INK3 }}>La cola se guarda al aplicar supabase/migrations/20261129030000_warren_objetivo_y_cola.sql.</p> : null}
+      <div className="cola-add">
+        <input aria-label="Ticker para analizar" value={ticker} placeholder="Ticker" onChange={(event) => setTicker(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void add(); }} />
+        <button type="button" onClick={() => void add()}>Añadir</button>
+      </div>
+      <ol>
+        {queue.map((row, index) => (
+          <li key={row.id} className={index < 2 ? "proxima" : ""}>
+            <b>{row.ticker}</b>
+            <button type="button" onClick={() => void removeAnalysisQueue(row.id).then(() => pull())}>Quitar</button>
+          </li>
+        ))}
+      </ol>
+      {msg ? <p style={{ color: INK3 }}>{msg}</p> : null}
+    </div>
+  );
+}
+
 function Notas(props: { rows: Listed[] }) {
   const companies = props.rows.filter((row) => row.company);
   const [picked, setPicked] = useState(companies[0]?.company?.id ?? "");
@@ -337,6 +385,7 @@ function Notas(props: { rows: Listed[] }) {
   }
   return (
     <div>
+      <ColaAnalisis rows={props.rows} />
       {missing ? <p style={{ color: INK3 }}>Las notas se guardan cuando exista la tabla warren_company_notes. Aplica supabase/migrations/20261122010000_warren_company_notes.sql.</p> : null}
       <label style={{ display: "block", marginBottom: 8 }}>
         <span style={{ color: INK3, fontSize: 13 }}>Empresa</span>

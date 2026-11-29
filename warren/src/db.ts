@@ -208,6 +208,36 @@ export async function saveCompanyNote(companyId: string, body: string): Promise<
   return error ? error.message : null;
 }
 
+export type AnalysisQueueRow = { id: string; ticker: string; sort: number };
+
+export async function loadAnalysisQueue(): Promise<{ rows: AnalysisQueueRow[]; missing: boolean; error: string | null }> {
+  const { data, error } = await supabase.from("warren_analysis_queue").select("id,ticker,sort").order("sort").order("created_at");
+  if (error) {
+    if (migrationMissing(error)) return { rows: [], missing: true, error: null };
+    return { rows: [], missing: false, error: error.message };
+  }
+  return {
+    rows: (data ?? []).map((row) => ({ id: String(row.id), ticker: String(row.ticker).toUpperCase(), sort: Number(row.sort) || 0 })),
+    missing: false,
+    error: null,
+  };
+}
+
+export async function addAnalysisQueue(ticker: string): Promise<string | null> {
+  const { data: session } = await supabase.auth.getSession();
+  const owner = session.session?.user.id;
+  if (!owner) return "Hay que entrar para guardar la cola.";
+  const { data: top } = await supabase.from("warren_analysis_queue").select("sort").eq("owner_id", owner).order("sort", { ascending: false }).limit(1);
+  const sort = (Number(top?.[0]?.sort) || 0) + 1;
+  const { error } = await supabase.from("warren_analysis_queue").insert({ owner_id: owner, ticker: ticker.trim().toUpperCase(), sort });
+  return error ? error.message : null;
+}
+
+export async function removeAnalysisQueue(id: string): Promise<string | null> {
+  const { error } = await supabase.from("warren_analysis_queue").delete().eq("id", id);
+  return error ? error.message : null;
+}
+
 export function watchCompanyNotes(onChange: () => void): () => void {
   const channel = supabase.channel("warren-notes");
   channel.on("postgres_changes", { event: "*", schema: "public", table: "warren_company_notes" }, () => onChange());
