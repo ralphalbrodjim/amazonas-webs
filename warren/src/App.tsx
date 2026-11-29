@@ -8,13 +8,13 @@ import { readChoice, writeChoice } from "./pendientes";
 import { Detalle } from "./detalle";
 import { AnalysisReader } from "./markdown";
 import { BenchmarkCard, Intelligence } from "./phase2";
-import { EntradaMark, FuenteToggle, SourceCompare, Stars, Tikr3A, TikrConsenso, TIKR_3A_NOTE, ValueChip } from "./panels";
+import { EntradaMark, FuenteToggle, Horizonte, SourceCompare, Stars, Tikr3A, TikrConsenso, TIKR_3A_NOTE, ValueChip } from "./panels";
 import { EMPTY, EMPTY_PHASE2, type Bundle, type Company, type Estimate, type OpsDashboard, type Phase2, type RadarItem, type SyncRun } from "./types";
 import { earningsOf, ProximosResultados } from "./earnings";
 import { clearRememberedOpportunity, opportunityHash, opportunityTickerFromHash, rememberedOpportunity, rememberOpportunityFromLocation } from "./opportunity";
 import { companyView, type CompanyView } from "./view";
 import { carteraChart, euroSigno } from "./cartera-chart";
-import { compareResumen, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type ResumenSortKey, type SortDir } from "./detalle-model";
+import { compareResumen, fechaAnalisis, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type ResumenSortKey, type SortDir } from "./detalle-model";
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
 import { seriesYears, type PeriodFilter } from "./years";
 
@@ -440,6 +440,7 @@ function BloqueResumen(props: {
   earnings: Bundle["earnings"];
   onOpen: (ticker: string) => void;
   vacio: string;
+  today: string;
 }) {
   const tone = props.rent === null || props.rent === 0 ? "flat" : props.rent > 0 ? "up" : "down";
   return (
@@ -479,11 +480,11 @@ function BloqueResumen(props: {
                   <td>{medio}</td>
                   <td>{view.price === null ? <span className="nd">Pendiente</span> : fmt(view.price)}</td>
                   <td className="chip-cell">{rentHoy === null ? <span className="nd">{company.in_portfolio ? "N/D" : "—"}</span> : signedChip(rentHoy)}</td>
-                  <td className="chip-cell">{picked.target1 === null ? <span className="nd">N/D</span> : <ValueChip>{fmt(picked.target1)}</ValueChip>}</td>
-                  <td className="chip-cell">{signedChip(rent1)}</td>
-                  <td className="chip-cell">{picked.target3 === null ? <span className="nd">N/D</span> : <ValueChip>{fmt(picked.target3)}</ValueChip>}</td>
-                  <td className="chip-cell">{signedChip(rent3)}</td>
-                  <td className="chip-cell">{cagr === null ? <span className="nd">N/D</span> : <ValueChip>{pct(cagr)}</ValueChip>}</td>
+                  <td className="chip-cell">{picked.target1 === null ? <span className="nd">N/D</span> : <ValueChip>{fmt(picked.target1)}</ValueChip>}<Horizonte base={fechaAnalisis(company)} years={1} today={props.today} /></td>
+                  <td className="chip-cell">{signedChip(rent1)}<Horizonte base={fechaAnalisis(company)} years={1} today={props.today} /></td>
+                  <td className="chip-cell">{picked.target3 === null ? <span className="nd">N/D</span> : <ValueChip>{fmt(picked.target3)}</ValueChip>}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
+                  <td className="chip-cell">{signedChip(rent3)}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
+                  <td className="chip-cell">{cagr === null ? <span className="nd">N/D</span> : <ValueChip>{pct(cagr)}</ValueChip>}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
                   <td><ProximosResultados row={earningsOf(props.earnings, company.id)} /></td>
                 </tr>
               );
@@ -574,8 +575,8 @@ function Resumen(props: {
         const { view } = scored(company);
         const units = view.priceCurrency === "EUR" ? null : view.fx?.units_per_eur ?? null;
         return { pnl: view.pnlNowEur, cost: positionValueEur(view.shares, view.avg, view.priceCurrency, units) };
-      }))} hint="Plusvalía total entre el coste total" sort={sort} dir={dir} onSort={tap} empresas={held} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin empresas" />
-      <BloqueResumen titulo="Seguimiento" rent={mediaEquiponderada(watch.map((company) => scored(company).rentHoy))} hint="Media equiponderada de la rentabilidad contra el precio de referencia" sort={sort} dir={dir} onSort={tap} empresas={watch} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin seguimiento" />
+      }))} hint="Plusvalía total entre el coste total" sort={sort} dir={dir} onSort={tap} empresas={held} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin empresas" today={props.today} />
+      <BloqueResumen titulo="Seguimiento" rent={mediaEquiponderada(watch.map((company) => scored(company).rentHoy))} hint="Media equiponderada de la rentabilidad contra el precio de referencia" sort={sort} dir={dir} onSort={tap} empresas={watch} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin seguimiento" today={props.today} />
     </section>
   );
 }
@@ -666,7 +667,7 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
       <CarteraKpi value={valueNow.sum} pnl={pnlNow.sum} ratio={chart?.bars[0]?.ratio ?? null} pending={valueNow.pending} />
       <p className="stamp">FX BCE: {fxDates.length ? fecha(fxDates.sort().at(-1) ?? null) : "N/D"}{views.some((row) => row.company.currency !== "EUR" && !row.view.fx) ? " · falta el cambio de alguna divisa" : ""}</p>
       <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.cartera.fuente", id); }} />
-      {chart ? <CarteraCharts key={fuente} model={chart} /> : null}
+      {chart ? <CarteraCharts key={fuente} model={chart} today={props.today} /> : null}
       <div className="w-scroll">
         <table className="w-table">
           <thead>
@@ -695,11 +696,11 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
                 <td className="sticky"><TickerName company={company} priceDate={view.priceDate} runs={props.runs} /></td>
                 <td>{view.price === null ? <span className="nd">Pendiente</span> : fmt(view.price)}</td>
                 <td>{view.pnlNowEur === null ? <span className="nd">N/D</span> : eur(view.pnlNowEur)}</td>
-                <td className={oneParts ? "col-yellow" : "nd"}>{oneParts ? <span className="precio-pill"><span className="precio-rent">{oneParts.pct}</span><span className="precio-px">{oneParts.price}</span>{oneMark ? <span className="stamp">{oneMark}</span> : null}</span> : "Pendiente"}</td>
-                <td className={one.kind === "target" ? tone(one.pnl, "blue") : one.kind === "pending" ? "nd" : undefined}>{one.kind === "pending" ? "Pendiente" : eur(one.pnl)}{oneMark ? <span className="stamp"> {oneMark}</span> : null}</td>
-                <td className={three.kind === "pending" ? "nd" : threeReturn !== null && threeReturn !== 0 ? tone(threeReturn, "plain") : undefined}>{three.kind === "pending" ? "Pendiente" : rentYPrecio(threePrice, view.price)}{threeMark ? <span className="stamp"> {threeMark}</span> : null}</td>
-                <td className={three.kind === "target" ? tone(three.pnl, "plain") : three.kind === "pending" ? "nd" : undefined}>{three.kind === "pending" ? "Pendiente" : eur(three.pnl)}{threeMark ? <span className="stamp"> {threeMark}</span> : null}</td>
-                <td className="chip-cell">{cagr === null ? <span className="nd">N/D</span> : <ValueChip>{pct(cagr)}</ValueChip>}</td>
+                <td className={oneParts ? "col-yellow" : "nd"}>{oneParts ? <span className="precio-pill"><span className="precio-rent">{oneParts.pct}</span><span className="precio-px">{oneParts.price}</span>{oneMark ? <span className="stamp">{oneMark}</span> : null}</span> : "Pendiente"}<Horizonte base={fechaAnalisis(company)} years={1} today={props.today} /></td>
+                <td className={one.kind === "target" ? tone(one.pnl, "blue") : one.kind === "pending" ? "nd" : undefined}>{one.kind === "pending" ? "Pendiente" : eur(one.pnl)}{oneMark ? <span className="stamp"> {oneMark}</span> : null}<Horizonte base={fechaAnalisis(company)} years={1} today={props.today} /></td>
+                <td className={three.kind === "pending" ? "nd" : threeReturn !== null && threeReturn !== 0 ? tone(threeReturn, "plain") : undefined}>{three.kind === "pending" ? "Pendiente" : rentYPrecio(threePrice, view.price)}{threeMark ? <span className="stamp"> {threeMark}</span> : null}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
+                <td className={three.kind === "target" ? tone(three.pnl, "plain") : three.kind === "pending" ? "nd" : undefined}>{three.kind === "pending" ? "Pendiente" : eur(three.pnl)}{threeMark ? <span className="stamp"> {threeMark}</span> : null}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
+                <td className="chip-cell">{cagr === null ? <span className="nd">N/D</span> : <ValueChip>{pct(cagr)}</ValueChip>}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
                 <td className={heavy ? "peso-hot" : undefined}>{weight === null ? "N/D" : heavy ? <span className="peso-pill">{fmt(weight, 2) + " %"}</span> : fmt(weight, 2) + " %"}</td>
                 <td><ProximosResultados row={earningsOf(props.bundle.earnings, company.id)} /></td>
               </tr>
@@ -718,10 +719,10 @@ function signedChip(value: number | null) {
   return <ValueChip tone={tone}>{pct(value)}</ValueChip>;
 }
 
-function Kpi(props: { label: string; value: string; mark?: string | null; detail?: string | null; compact?: boolean; goldDetail?: boolean; chip?: ReactNode }) {
+function Kpi(props: { label: string; value: string; mark?: string | null; detail?: string | null; compact?: boolean; goldDetail?: boolean; chip?: ReactNode; hint?: ReactNode }) {
   return (
     <div style={{ ...card, padding: props.compact ? 12 : 16 }}>
-      <div style={{ color: INK3, fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase" }}>{props.label}</div>
+      <div style={{ color: INK3, fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase" }}>{props.label}{props.hint}</div>
       <div style={{ marginTop: props.compact ? 4 : 6, lineHeight: 1.15 }}>
         {props.chip ?? <span style={{ fontSize: props.compact ? 18 : 26, fontWeight: 800, color: CYAN, whiteSpace: props.compact ? "nowrap" : undefined }}>{props.value}</span>}
         {props.mark ? <span className="stamp"> {props.mark}</span> : null}
@@ -770,7 +771,7 @@ function Ficha(props: {
         {tabs.map((item) => <button key={item.id} type="button" style={btn(props.tab === item.id)} onClick={() => props.setTab(item.id)}>{item.label}</button>)}
       </div>
       {props.tab === "evo" ? <Evolucion view={props.view} missing={props.missing} owner={props.owner} onSaved={props.onSaved} /> : null}
-      {props.tab === "val" ? <Valoracion view={props.view} companyId={props.companyId} currency={props.currency} today={props.today} missing={props.missing} radar={props.radar} onSaved={props.onSaved} /> : null}
+      {props.tab === "val" ? <Valoracion view={props.view} company={props.company} companyId={props.companyId} currency={props.currency} today={props.today} missing={props.missing} radar={props.radar} onSaved={props.onSaved} /> : null}
       {props.tab === "rent" ? <Rentabilidad view={props.view} currency={props.currency} companyId={props.companyId} today={props.today} missing={props.missing} company={props.company} radar={props.radar} onSaved={props.onSaved} /> : null}
       {report ? <AnalysisReader ticker={props.ticker} name={props.companyName} sentOn={props.company.report_sent_on} source={analysis} reportJson={props.company.report_json} onClose={() => setReport(false)} /> : null}
       {props.notes ? <p style={{ color: INK3 }}>{props.notes}</p> : null}
@@ -871,7 +872,7 @@ function Evolucion(props: { view: CompanyView; missing: boolean; owner: boolean;
   );
 }
 
-function Valoracion(props: { view: CompanyView; companyId: string; currency: string; today: string; missing: boolean; radar: RadarItem | null; onSaved: () => void }) {
+function Valoracion(props: { view: CompanyView; company: Company; companyId: string; currency: string; today: string; missing: boolean; radar: RadarItem | null; onSaved: () => void }) {
   const warren = props.view.warren3;
   const methods = warren.methods;
   const multiple = warren.row?.per ?? null;
@@ -886,11 +887,15 @@ function Valoracion(props: { view: CompanyView; companyId: string; currency: str
   return (
     <div>
       <h2 style={{ fontSize: 18, margin: "0 0 4px" }}>TIKR y Warren</h2>
-      <SourceCompare price={props.radar?.price ?? props.view.price} tikr1={props.radar?.target_1a_tikr ?? props.view.tikr1.price} warren1={props.radar?.target_1a_warren ?? null} tikr3={props.radar?.target_3a_tikr ?? null} warren3={props.view.target3} />
+      <SourceCompare price={props.radar?.price ?? props.view.price} tikr1={props.radar?.target_1a_tikr ?? props.view.tikr1.price} warren1={props.radar?.target_1a_warren ?? null} tikr3={props.radar?.target_3a_tikr ?? null} warren3={props.view.target3} base={fechaAnalisis(props.company)} today={props.today} />
       <p style={{ color: INK3 }}>En esta ficha el objetivo es el de Warren. Resumen y Mi cartera siguen el selector.</p>
       <div className="w-scroll">
         <table className="w-table">
-          <thead><tr>{["Método", "Múltiplo", "Año 1", "Año 2", "Año 3"].map((label, index) => <th key={label} className={index === 0 ? "sticky" : index === 1 ? "col-blue" : ""}>{label}</th>)}</tr></thead>
+          <thead><tr>
+            <th className="sticky">Método</th>
+            <th className="col-blue">Múltiplo</th>
+            {[1, 2, 3].map((year) => <th key={year}>Año {year}<Horizonte base={fechaAnalisis(props.company)} years={year} today={props.today} /></th>)}
+          </tr></thead>
           <tbody>
             {rows.map((row) => (
               <tr key={row.label}>
@@ -997,20 +1002,21 @@ function Rentabilidad(props: { view: CompanyView; currency: string; companyId: s
   const [price, setPrice] = useState("");
   const [date, setDate] = useState(props.today);
   const [msg, setMsg] = useState("");
-  const cards = [
-    ["Precio actual", money(props.view.price, props.view.priceCurrency)],
-    ["Objetivo 1A", money(props.view.target1, props.currency)],
-    ["Objetivo 3A", money(props.view.target3, props.currency)],
-    ["Rentabilidad 1A", pct(props.view.rent1)],
-    ["Rentabilidad 3A", pct(props.view.rent3)],
-    ["CAGR 3A", pct(props.view.cagr)],
+  const base = fechaAnalisis(props.company);
+  const cards: { label: string; value: string; years: number | null }[] = [
+    { label: "Precio actual", value: money(props.view.price, props.view.priceCurrency), years: null },
+    { label: "Objetivo 1A", value: money(props.view.target1, props.currency), years: 1 },
+    { label: "Objetivo 3A", value: money(props.view.target3, props.currency), years: 3 },
+    { label: "Rentabilidad 1A", value: pct(props.view.rent1), years: 1 },
+    { label: "Rentabilidad 3A", value: pct(props.view.rent3), years: 3 },
+    { label: "CAGR 3A", value: pct(props.view.cagr), years: 3 },
   ];
   return (
     <div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
-        {cards.map(([label, value]) => <Kpi key={label} label={label} value={value} chip={label === "CAGR 3A" && props.view.cagr !== null ? <ValueChip>{value}</ValueChip> : undefined} />)}
+        {cards.map((card) => <Kpi key={card.label} label={card.label} value={card.value} hint={card.years === null ? null : <Horizonte base={base} years={card.years} today={props.today} />} chip={card.label === "CAGR 3A" && props.view.cagr !== null ? <ValueChip>{card.value}</ValueChip> : undefined} />)}
       </div>
-      <p style={{ color: INK3 }}>TIKR (analistas): <TikrConsenso value={props.radar?.target_1a_tikr} price={props.view.price} /> · 3A <Tikr3A value={props.radar?.target_3a_tikr} price={props.view.price} /></p>
+      <p style={{ color: INK3 }}>TIKR (analistas): <TikrConsenso value={props.radar?.target_1a_tikr} price={props.view.price} /> <Horizonte base={base} years={1} today={props.today} /> · 3A <Tikr3A value={props.radar?.target_3a_tikr} price={props.view.price} /> <Horizonte base={base} years={3} today={props.today} /></p>
       <p className="stamp" style={{ color: INK3, fontWeight: 500 }}>{TIKR_3A_NOTE}</p>
       <div style={{ ...card, marginTop: 12, background: "#1F7A5A" }}>
         <div style={{ letterSpacing: "0.06em", fontSize: 13 }}>ENTRADA 15 %</div>

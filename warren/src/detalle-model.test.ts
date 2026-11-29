@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, fechaAnalisis, fechasResultado, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, perActual, perForward, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, fechaAnalisis, fechaHorizonte, fechasResultado, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, perActual, perForward, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -44,6 +44,11 @@ test("cagr chips and warren date use stored figures only", () => {
   assert.equal(cagrTone(0.149), "neutral");
   assert.equal(cagrTone(0), "neutral");
   assert.equal(cagrTone(-0.02), "red");
+  assert.equal(fechaHorizonte("2026-11-14", 1, "2026-11-29"), "1a · nov 2027");
+  assert.equal(fechaHorizonte("2026-11-14", 2, "2026-11-29"), "2a · nov 2028");
+  assert.equal(fechaHorizonte("2026-11-14", 3, "2026-11-29"), "3a · nov 2029");
+  assert.equal(fechaHorizonte(null, 1, "2026-11-29"), "1a · nov 2027");
+  assert.equal(fechaHorizonte("2024-02-29", 1, "2026-11-29"), "1a · feb 2025");
   assert.equal(fechaAnalisis({ report_json: { fecha: "2026-11-14" }, report_sent_on: "2026-11-10", report_md: "informe" }), "2026-11-14");
   assert.equal(fechaAnalisis({ report_md: "informe", report_sent_on: "2026-11-10" }), "2026-11-10");
   assert.equal(fechaAnalisis({ report_sent_on: "2026-11-20" }), null);

@@ -5,7 +5,7 @@ import { earningsOf } from "./earnings";
 import { fecha, fmt, pct } from "./format";
 import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./math";
 import { AnalysisReader } from "./markdown";
-import { FuenteToggle, Stars, ValueChip } from "./panels";
+import { FuenteToggle, Horizonte, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
 import { analysisColor, cagrTone, compareListado, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, pasaCagr, perActual, perForward, resultadoDe, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
@@ -161,8 +161,8 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
                 </span>
               </span>
             </td>
-            <td style={{ textAlign: "right" }}>{row.cagr3 === null ? "—" : <ValueChip tone={cagrTone(row.cagr3)}>{pct(row.cagr3)}</ValueChip>}</td>
-            <td style={{ textAlign: "right" }}>{row.cagr1 === null ? "—" : <ValueChip tone={cagrTone(row.cagr1)}>{pct(row.cagr1)}</ValueChip>}</td>
+            <td style={{ textAlign: "right" }}>{row.cagr3 === null ? "—" : <ValueChip tone={cagrTone(row.cagr3)}>{pct(row.cagr3)}</ValueChip>}<Horizonte base={row.warren} years={3} today={props.today} /></td>
+            <td style={{ textAlign: "right" }}>{row.cagr1 === null ? "—" : <ValueChip tone={cagrTone(row.cagr1)}>{pct(row.cagr1)}</ValueChip>}<Horizonte base={row.warren} years={1} today={props.today} /></td>
             <td style={{ textAlign: "right" }}><PerCell lectura={row.per} /></td>
             <td style={{ textAlign: "right" }}><PerCell lectura={row.per1} /></td>
             <td style={{ textAlign: "right" }}>{row.mtd === null ? "—" : <ValueChip tone={mtdTone(row.mtd)}>{pct(row.mtd)}</ValueChip>}</td>

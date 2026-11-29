@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ProximosResultados } from "./earnings";
+import { fechaHorizonte } from "./detalle-model";
 import { fecha, fmt, pct } from "./format";
 import { safeHttpUrl } from "./markdown-parse";
 import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./math";
@@ -22,6 +23,12 @@ export function FuenteToggle(props: { value: CarteraFuente; onChange: (value: Ca
       ))}
     </div>
   );
+}
+
+export function Horizonte(props: { base: string | null; years: number; today: string }) {
+  const text = fechaHorizonte(props.base, props.years, props.today);
+  if (!text) return null;
+  return <span className="hzn" title="Fecha orientativa del horizonte">{text}</span>;
 }
 
 export function ValueChip(props: { children: ReactNode; tone?: "gold" | "up" | "down" | "red" | "neutral"; large?: boolean }) {
@@ -104,7 +111,7 @@ export function TikrConsenso(props: { value: number | null | undefined; price?: 
   return <span>{fmt(value)}{rent === null ? "" : " · " + pct(rent)}</span>;
 }
 
-export function SourceCompare(props: { price: number | null; tikr1: number | null; warren1: number | null; tikr3: number | null; warren3: number | null }) {
+export function SourceCompare(props: { price: number | null; tikr1: number | null; warren1: number | null; tikr3: number | null; warren3: number | null; base: string | null; today: string }) {
   const head: CSSProperties = { textAlign: "left", color: INK3, fontSize: 12, padding: "8px 10px" };
   const cell: CSSProperties = { padding: "8px 10px", whiteSpace: "nowrap", borderTop: "1px solid " + LINE };
   return (
@@ -113,8 +120,8 @@ export function SourceCompare(props: { price: number | null; tikr1: number | nul
         <thead>
           <tr>
             <th style={head} />
-            <th style={head}>1 año</th>
-            <th style={head}>3 años</th>
+            <th style={head}>1 año<Horizonte base={props.base} years={1} today={props.today} /></th>
+            <th style={head}>3 años<Horizonte base={props.base} years={3} today={props.today} /></th>
           </tr>
         </thead>
         <tbody>

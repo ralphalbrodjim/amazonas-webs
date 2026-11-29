@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { pct } from "./format";
 import { euroSigno, type CarteraChartModel } from "./cartera-chart";
+import { fechaHorizonte } from "./detalle-model";
 
 function useReveal(): number {
   const [t, setT] = useState(0);
@@ -51,9 +52,9 @@ export function gananciaLinea(euros: number | null, ratio: number | null): strin
   return extra ? money + " " + extra : money;
 }
 
-function Groups(props: { model: CarteraChartModel; t: number }) {
+function Groups(props: { model: CarteraChartModel; t: number; today: string }) {
   const width = 360;
-  const height = 236;
+  const height = 248;
   const plotTop = 40;
   const plotBottom = 156;
   const amounts = props.model.bars.flatMap((bar, index) => [bar.euros, props.model.pnl[index]?.euros ?? null]);
@@ -109,8 +110,9 @@ function Groups(props: { model: CarteraChartModel; t: number }) {
               const y = up ? zero - h : zero;
               return <path key={side} d={roundedBar(x, y, barW, Math.max(h, 2), 5, up)} fill={item.fill} />;
             })}
-            <text x={center} y="176" textAnchor="middle" fill="#C9D6F0" fontSize="11" fontWeight="700">{bar.label}</text>
-            <text className="cartera-valor" x={center} y="196" textAnchor="middle" fill="#FFE14A" fontSize="15" fontWeight="700" fontFamily="Iowan Old Style, Palatino, Georgia, serif">{euroSigno(value?.euros ?? null)}</text>
+            <text x={center} y="174" textAnchor="middle" fill="#C9D6F0" fontSize="11" fontWeight="700">{bar.label}</text>
+            {index > 0 ? <text x={center} y="186" textAnchor="middle" fill="#8FA6CF" fontSize="8" fontWeight="600">{fechaHorizonte(null, index, props.today)}</text> : null}
+            <text className="cartera-valor" x={center} y="208" textAnchor="middle" fill="#FFE14A" fontSize="15" fontWeight="700" fontFamily="Iowan Old Style, Palatino, Georgia, serif">{euroSigno(value?.euros ?? null)}</text>
           </g>
         );
       })}
@@ -118,7 +120,7 @@ function Groups(props: { model: CarteraChartModel; t: number }) {
   );
 }
 
-export function CarteraCharts(props: { model: CarteraChartModel }) {
+export function CarteraCharts(props: { model: CarteraChartModel; today: string }) {
   const t = useReveal();
   return (
     <section className="cartera-plot">
@@ -127,7 +129,7 @@ export function CarteraCharts(props: { model: CarteraChartModel }) {
         <span><i style={{ background: "#3DDC97" }} />Año</span>
         <span><i style={{ background: "#56D3EC" }} />Acumulado</span>
       </div>
-      <Groups model={props.model} t={t} />
+      <Groups model={props.model} t={t} today={props.today} />
       <p className="cartera-note" title="Año 2 interpolado entre 1A y 3A">Año 2, entre 1A y 3A</p>
     </section>
   );

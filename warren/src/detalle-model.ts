@@ -193,6 +193,19 @@ export function mediaEquiponderada(values: (number | null)[]): number | null {
   return known.reduce((sum, value) => sum + value, 0) / known.length;
 }
 
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+/** Orientative horizon label. Analysis date plus N years, otherwise today plus N years. Month stays the calendar month. */
+export function fechaHorizonte(base: string | null, years: number, today: string): string | null {
+  const raw = (base && /^\d{4}-\d{2}-\d{2}/.test(base) ? base : today).slice(0, 10);
+  const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(raw);
+  if (!match || !Number.isInteger(years) || years < 1) return null;
+  const month = MESES[Number(match[2]) - 1];
+  const year = Number(match[1]) + years;
+  if (!month || !Number.isFinite(year)) return null;
+  return years + "a · " + month + " " + year;
+}
+
 /** Date printed on the stored Warren analysis. `report_json.fecha` is the analysis date; `report_sent_on` is the fallback when the report exists. */
 export function fechaAnalisis(company: { report_md?: string | null; report_json?: unknown; report_sent_on?: string | null } | null): string | null {
   if (!company) return null;
