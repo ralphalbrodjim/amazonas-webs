@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { fechaHorizonte } from "./detalle-model";
 import { fmt, pct } from "./format";
 import { trayectoria } from "./math";
+import { textoMultiplo, type MultiplosFuente } from "./multiplo";
 
 const COLORES = [
   { id: "warren" as const, label: "Warren", color: "#3DDC97" },
@@ -19,12 +20,13 @@ function precio(value: number | null): string {
   return fmt(value, Math.abs(value) >= 100 ? 0 : 2);
 }
 
-function Celda(props: { price: number | null; rate: number | null }) {
-  if (props.price === null && props.rate === null) return <td />;
+function Celda(props: { price: number | null; rate: number | null; multiple: string }) {
+  if (props.price === null && props.rate === null && !props.multiple) return <td />;
   return (
     <td>
       {props.price === null ? null : <span className="serif">{precio(props.price)}</span>}
       {props.rate === null ? null : <span className="tasa">{pct(props.rate)}</span>}
+      {props.multiple ? <span className="mult">{props.multiple}</span> : null}
     </td>
   );
 }
@@ -48,6 +50,8 @@ export function GraficaEmpresa(props: {
   warren3: number | null;
   tikr3: number | null;
   spot: number | null;
+  multiplos: { warren: MultiplosFuente; tikr: MultiplosFuente; mixto: MultiplosFuente };
+  nota: string;
   onClose: () => void;
 }) {
   useEffect(() => {
@@ -119,14 +123,15 @@ export function GraficaEmpresa(props: {
             <tr key={item.id}>
               <th><i style={{ display: "inline-block", width: 8, height: 8, borderRadius: 99, background: item.color, marginRight: 5 }} />{item.label}</th>
               <td>{item.path.hoy === null ? null : <span className="serif">{precio(item.path.hoy)}</span>}</td>
-              <Celda price={item.path.y1} rate={item.path.r1} />
-              <Celda price={item.path.y2} rate={item.path.r2} />
-              <Celda price={item.path.y3} rate={item.path.r3} />
+              <Celda price={item.path.y1} rate={item.path.r1} multiple={textoMultiplo(props.multiplos[item.id].y1)} />
+              <Celda price={item.path.y2} rate={item.path.r2} multiple={textoMultiplo(props.multiplos[item.id].y2)} />
+              <Celda price={item.path.y3} rate={item.path.r3} multiple={textoMultiplo(props.multiplos[item.id].y3)} />
             </tr>
           ))}
         </tbody>
       </table>
       <p className="stamp">El año 2 es el punto medio entre el objetivo a 1 año y el de 3 años. Si falta uno, el hueco se queda vacío.</p>
+      {props.nota ? <p className="stamp">{props.nota}</p> : null}
     </div>
   );
 }

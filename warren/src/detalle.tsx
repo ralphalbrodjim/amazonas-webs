@@ -3,7 +3,8 @@ import type { CSSProperties } from "react";
 import { loadCompanyNotes, saveCompanyNote, watchCompanyNotes } from "./db";
 import { earningsOf } from "./earnings";
 import { fecha, fmt, pct } from "./format";
-import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./math";
+import { cagr3, carteraFuenteTargets, priceReturn, trayectoria, type CarteraFuente } from "./math";
+import { multiplosDe } from "./multiplo";
 import { AnalysisReader } from "./markdown";
 import { FuenteToggle, Horizonte, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
@@ -196,6 +197,22 @@ function GraficaAbierta(props: { row: ListLine; radar: RadarItem[]; bundle: Bund
   const view = props.row.company ? companyView(props.bundle, props.row.company.id, "warren", props.today) : null;
   const spot = view ? view.price : (typeof item?.price === "number" ? item.price : null);
   const goals = objetivosDe(item);
+  const pathWarren = trayectoria("warren", goals.warren1, goals.tikr1, goals.warren3, goals.tikr3, spot);
+  const pathTikr = trayectoria("tikr", goals.warren1, goals.tikr1, goals.warren3, goals.tikr3, spot);
+  const companyId = props.row.company?.id ?? null;
+  const multiples = multiplosDe({
+    base: props.row.warren,
+    today: props.today,
+    warren1: goals.warren1,
+    tikr1: goals.tikr1,
+    warren3: goals.warren3,
+    tikr3: goals.tikr3,
+    y2warren: pathWarren.y2,
+    y2tikr: pathTikr.y2,
+    reportJson: props.row.company?.report_json,
+    warrenEstimates: props.bundle.estimates.filter((row) => row.company_id === companyId && row.source === "warren"),
+    tikrYears: props.bundle.years.filter((row) => row.company_id === companyId && row.source.toUpperCase() === "TIKR" && row.bpa !== null),
+  });
   return (
     <GraficaEmpresa
       name={props.row.name}
@@ -207,6 +224,8 @@ function GraficaAbierta(props: { row: ListLine; radar: RadarItem[]; bundle: Bund
       tikr1={goals.tikr1}
       warren3={goals.warren3}
       tikr3={goals.tikr3}
+      multiplos={multiples}
+      nota={multiples.nota}
       onClose={props.onClose}
     />
   );

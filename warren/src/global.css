@@ -296,6 +296,7 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
 .grafica-tabla th:first-child, .grafica-tabla td:first-child { text-align: left; }
 .grafica-tabla .serif { font-family: Iowan Old Style, Palatino, Georgia, serif; font-size: 13px; font-weight: 700; color: #FFE14A; }
 .grafica-tabla .tasa { display: block; font-size: 10px; color: #C9D6F0; }
+.grafica-tabla .mult { display: block; margin-top: 1px; color: #8FA6CF; font-size: 8px; font-weight: 700; line-height: 1.15; white-space: normal; }
 .marca-cartera, .marca-fuera { display: inline-flex; align-items: center; justify-content: center; }
 .marca-cartera { color: #FFB547; }
 .marca-fuera { color: #7ED0E4; }
