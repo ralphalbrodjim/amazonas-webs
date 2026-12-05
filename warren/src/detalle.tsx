@@ -41,7 +41,7 @@ export function Detalle(props: { bundle: Bundle; radar: RadarItem[]; news: NewsI
           <button key={item.id} type="button" role="tab" aria-selected={pane === item.id} style={btn(pane === item.id)} onClick={() => setPane(item.id)}>{item.label}</button>
         ))}
       </div>
-      <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.detalle.fuente", id); }} />
+      {pane === "listado" ? <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.detalle.fuente", id); }} /> : null}
       {pane === "listado" ? <Listado fuente={fuente} bundle={props.bundle} radar={props.radar} news={props.news} today={props.today} onOpen={props.onOpen} /> : null}
       {pane === "notas" ? <Notas rows={rows} /> : null}
       {pane === "informes" ? <Informes reports={reports} /> : null}
