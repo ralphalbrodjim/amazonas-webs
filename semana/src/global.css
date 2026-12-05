@@ -1403,8 +1403,9 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
 }
 .org-chip small { color: #3E5670; }
 .org-corto { display: none; }
-.org-fija { max-width: 132px; }
-.org-fija small { color: #17324D; font-size: 12px; font-weight: 800; }
+.org-fijas { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 112px; }
+.org-fija { max-width: 100%; }
+.org-fija small { display: block; color: #17324D; font-size: 11px; line-height: 1.3; font-weight: 800; overflow-wrap: break-word; }
 .org-table tbody td:not(.org-hoy) { background: #fff; }
 @media (max-width: 720px) {
   .org-table .org-jefe {
@@ -1420,7 +1421,7 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
   .org-largo, .org-chip small { display: none; }
   .org-corto { display: block; }
   .org-table thead th { letter-spacing: 0; font-size: 10px; white-space: normal; line-height: 1.15; }
-  .org-fija { max-width: 108px; }
+  .org-fijas { max-width: 104px; }
 }
 
 .pin-head { position: sticky; top: 0; z-index: 8; background: #F7FBFF; }

@@ -26,11 +26,12 @@ export type JefeId = (typeof JEFES)[number]["id"];
 export type TareaFija = { agente: JefeId; dia: DiaId; hora: string; tarea: string };
 
 export const TAREAS_FIJAS: TareaFija[] = [
-  { agente: "warren", dia: "miercoles", hora: "09:00", tarea: "Análisis Notas 1 y 2 + informe semanal" },
+  { agente: "warren", dia: "miercoles", hora: "09:00", tarea: "Corte Notas 1 y 2 (análisis)" },
+  { agente: "warren", dia: "miercoles", hora: "21:30", tarea: "Informe semanal (tras cierre de bolsa)" },
 ];
 
-export function tareaFija(agente: JefeId, dia: DiaId): TareaFija | null {
-  return TAREAS_FIJAS.find((item) => item.agente === agente && item.dia === dia) ?? null;
+export function tareasFijas(agente: JefeId, dia: DiaId): TareaFija[] {
+  return TAREAS_FIJAS.filter((item) => item.agente === agente && item.dia === dia);
 }
 
 export type OrganizacionCelda = {

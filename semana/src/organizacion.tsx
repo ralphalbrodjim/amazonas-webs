@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { CabeceraFija } from "./cabeceraFija";
 import { madridToday, mondayIndex } from "./dates";
 import { getOrganizacionSemana } from "./liveContent";
-import { DIAS, JEFES, tareaFija, textoCelda } from "./organizacionModel";
+import { DIAS, JEFES, tareasFijas, textoCelda } from "./organizacionModel";
 
 export function Organizacion() {
   const celdas = getOrganizacionSemana();
@@ -41,11 +41,17 @@ export function Organizacion() {
                 </th>
                 {DIAS.map((dia) => {
                   const texto = textoCelda(celdas, jefe.id, dia.id);
-                  const fija = tareaFija(jefe.id, dia.id);
+                  const fijas = tareasFijas(jefe.id, dia.id);
                   return (
                     <td key={dia.id} className={dia.id === hoyDia ? "org-hoy" : ""}>
-                      {fija ? <span className="org-fija"><b>{fija.hora}</b><small>{fija.tarea}</small></span> : null}
-                      {texto ? texto : fija ? null : <span className="org-empty">—</span>}
+                      {fijas.length ? (
+                        <span className="org-fijas">
+                          {fijas.map((fija) => (
+                            <span key={fija.hora + fija.tarea} className="org-fija"><b>{fija.hora}</b><small>{fija.tarea}</small></span>
+                          ))}
+                        </span>
+                      ) : null}
+                      {texto ? texto : fijas.length ? null : <span className="org-empty">—</span>}
                     </td>
                   );
                 })}
