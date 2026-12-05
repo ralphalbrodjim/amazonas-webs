@@ -12,7 +12,6 @@ export type DiaId = (typeof DIAS)[number]["id"];
 
 export const JEFES = [
   { id: "ralph", icono: "🏛️", nombre: "Ralph", area: "Dirección" },
-  { id: "lola", icono: "📅", nombre: "Lola", area: "Agenda" },
   { id: "warren", icono: "💼", nombre: "Warren", area: "Inversión" },
   { id: "martinez", icono: "🐔", nombre: "Señorita Martínez", area: "Pollos Hermanos" },
   { id: "chef", icono: "🍳", nombre: "El Chef de Antracita", area: "Cocina" },
@@ -23,6 +22,16 @@ export const JEFES = [
 ] as const;
 
 export type JefeId = (typeof JEFES)[number]["id"];
+
+export type TareaFija = { agente: JefeId; dia: DiaId; hora: string; tarea: string };
+
+export const TAREAS_FIJAS: TareaFija[] = [
+  { agente: "warren", dia: "miercoles", hora: "09:00", tarea: "Análisis Notas 1 y 2 + informe semanal" },
+];
+
+export function tareaFija(agente: JefeId, dia: DiaId): TareaFija | null {
+  return TAREAS_FIJAS.find((item) => item.agente === agente && item.dia === dia) ?? null;
+}
 
 export type OrganizacionCelda = {
   id: string;

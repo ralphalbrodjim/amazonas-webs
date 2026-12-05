@@ -1,5 +1,5 @@
 import { getOrganizacionSemana } from "./liveContent";
-import { DIAS, JEFES, textoCelda } from "./organizacionModel";
+import { DIAS, JEFES, tareaFija, textoCelda } from "./organizacionModel";
 
 export function Organizacion() {
   const celdas = getOrganizacionSemana();
@@ -26,7 +26,13 @@ export function Organizacion() {
                 </th>
                 {DIAS.map((dia) => {
                   const texto = textoCelda(celdas, jefe.id, dia.id);
-                  return <td key={dia.id}>{texto ? texto : <span className="org-empty">—</span>}</td>;
+                  const fija = tareaFija(jefe.id, dia.id);
+                  return (
+                    <td key={dia.id}>
+                      {fija ? <span className="org-fija"><b>{fija.hora}</b><small>{fija.tarea}</small></span> : null}
+                      {texto ? texto : fija ? null : <span className="org-empty">—</span>}
+                    </td>
+                  );
                 })}
               </tr>
             ))}
