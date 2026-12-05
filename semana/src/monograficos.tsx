@@ -1,8 +1,194 @@
+import { useEffect, useState } from "react";
+import { addTema, entrarMonograficos, loadTemas, removeTema, saveEstadoTema, saveFechaDeseada, saveTemaOrder, sesionMonograficos } from "./monograficosDb";
+import { etiquetaEstado, etiquetaFecha, moverCola, partirTemas, type EstadoTema, type InformeTema, type Tema } from "./monograficosModel";
+
+const MIGRACION = "supabase/migrations/20261205200000_semana_monograficos.sql";
+
 export function Monograficos() {
+  const [rows, setRows] = useState<Tema[]>([]);
+  const [missing, setMissing] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [titulo, setTitulo] = useState("");
+  const [drag, setDrag] = useState<number | null>(null);
+  const [abierto, setAbierto] = useState<Tema | null>(null);
+  const [sesion, setSesion] = useState<string | null>(null);
+  const partes = partirTemas(rows);
+
+  async function pull() {
+    const who = await sesionMonograficos();
+    setSesion(who);
+    const result = await loadTemas();
+    setMissing(result.missing);
+    setMsg(result.error ?? "");
+    setRows(result.rows);
+  }
+
+  useEffect(() => { void pull(); }, []);
+
+  async function crear() {
+    const error = await addTema(titulo);
+    setMsg(error ?? "");
+    if (!error) { setTitulo(""); await pull(); }
+  }
+
+  async function reordenar(from: number, to: number) {
+    const next = moverCola(partes.cola, from, to);
+    if (!next) return;
+    const ordered = next.map((item, index) => ({ ...item, sort: index + 1 }));
+    const informes = rows.filter((row) => row.estado === "informe_listo");
+    setRows([...ordered, ...informes]);
+    const error = await saveTemaOrder(next);
+    setMsg(error ?? "");
+    if (error) await pull();
+  }
+
+  async function fecha(row: Tema, value: string) {
+    const fecha_deseada = value || null;
+    setRows((current) => current.map((item) => item.id === row.id ? { ...item, fecha_deseada } : item));
+    const error = await saveFechaDeseada(row.id, fecha_deseada);
+    setMsg(error ?? "");
+    if (error) await pull();
+  }
+
+  async function estado(row: Tema, value: EstadoTema) {
+    setRows((current) => current.map((item) => item.id === row.id ? { ...item, estado: value } : item));
+    const error = await saveEstadoTema(row.id, value);
+    setMsg(error ?? "");
+    if (error) await pull();
+  }
+
+  if (abierto) return <Informe tema={abierto} onClose={() => setAbierto(null)} />;
+
   return (
     <section className="mono">
       <h2>Monográficos</h2>
-      <p>Próximamente</p>
+      <p className="mono-nota">Don Ateneo escribe dos informes por semana, los de las posiciones 1 y 2. 👤 Alberto · 🎭 Don Ateneo.</p>
+      {missing ? <p className="mono-aviso">La cola se guarda al aplicar {MIGRACION}.</p> : null}
+      {sesion ? null : <Entrada onDone={pull} />}
+      <div className="mono-add">
+        <input aria-label="Tema nuevo" value={titulo} placeholder="Nuevo tema" onChange={(event) => setTitulo(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void crear(); }} />
+        <button type="button" onClick={() => void crear()}>Añadir</button>
+      </div>
+      <ol className="mono-cola">
+        {partes.cola.map((row, index) => (
+          <li
+            key={row.id}
+            className={index < 2 ? "proxima" : ""}
+            draggable
+            onDragStart={() => setDrag(index)}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={() => { if (drag !== null) void reordenar(drag, index); setDrag(null); }}
+          >
+            <div className="mono-linea">
+              <span className="mono-pos">{index + 1}</span>
+              <button type="button" className="mono-titulo" onClick={() => setAbierto(row)}>{row.titulo}</button>
+              <span className={"mono-who " + row.added_by} title={row.added_by === "ateneo" ? "Propuesto por Don Ateneo" : "Añadido por Alberto"}>{row.added_by === "ateneo" ? "🎭 Don Ateneo" : "👤 Alberto"}</span>
+            </div>
+            {index < 2 ? <em className="mono-prox">Próximos informes de la semana</em> : null}
+            <label className="mono-fecha">
+              Fecha deseada
+              <input type="date" aria-label={"Fecha deseada de " + row.titulo} value={row.fecha_deseada ?? ""} onChange={(event) => void fecha(row, event.target.value)} />
+              <span>{etiquetaFecha(row.fecha_deseada)}</span>
+            </label>
+            <div className="mono-acciones">
+              <select aria-label={"Estado de " + row.titulo} value={row.estado} onChange={(event) => void estado(row, event.target.value as EstadoTema)}>
+                <option value="pendiente">Pendiente</option>
+                <option value="en_preparacion">En preparación</option>
+                <option value="informe_listo">Informe listo</option>
+              </select>
+              <button type="button" aria-label={"Subir " + row.titulo} disabled={index === 0} onClick={() => void reordenar(index, index - 1)}>↑</button>
+              <button type="button" aria-label={"Bajar " + row.titulo} disabled={index === partes.cola.length - 1} onClick={() => void reordenar(index, index + 1)}>↓</button>
+              <button type="button" className="mono-quitar" onClick={() => void removeTema(row.id).then(() => pull())}>Quitar</button>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <h3>Informes</h3>
+      {partes.informes.length === 0 ? <p className="mono-nota">Todavía no hay informes.</p> : (
+        <ul className="mono-informes">
+          {partes.informes.map((row) => (
+            <li key={row.id}>
+              <button type="button" onClick={() => setAbierto(row)}>
+                <b>{row.titulo}</b>
+                <span>{etiquetaFecha(row.informe?.fecha || row.fecha_deseada)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {msg ? <p className="mono-aviso">{msg}</p> : null}
     </section>
   );
+}
+
+function Entrada(props: { onDone: () => Promise<void> }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [msg, setMsg] = useState("");
+  return (
+    <form className="mono-entrada" onSubmit={(event) => {
+      event.preventDefault();
+      void entrarMonograficos(email, password).then(async (error) => {
+        setMsg(error ?? "");
+        if (!error) await props.onDone();
+      });
+    }}>
+      <input type="email" aria-label="Correo" placeholder="Correo" value={email} onChange={(event) => setEmail(event.target.value)} />
+      <input type="password" aria-label="Contraseña" placeholder="Contraseña" value={password} onChange={(event) => setPassword(event.target.value)} />
+      <button type="submit">Entrar</button>
+      {msg ? <p className="mono-aviso">{msg}</p> : <p className="mono-nota">Entra para guardar temas en tu cuenta.</p>}
+    </form>
+  );
+}
+
+function Informe(props: { tema: Tema; onClose: () => void }) {
+  const informe = props.tema.informe;
+  return (
+    <section className="mono mono-informe">
+      <button type="button" className="mono-volver" onClick={props.onClose}>← Volver</button>
+      <p className="mono-kicker">{etiquetaEstado(props.tema.estado)} · Fecha deseada {etiquetaFecha(props.tema.fecha_deseada)}</p>
+      <h2>{informe?.titulo || props.tema.titulo}</h2>
+      <p className="mono-cuando">{etiquetaFecha(informe?.fecha || null)}</p>
+      {informe ? <Cuerpo informe={informe} /> : <p className="mono-nota">Todavía no hay informe de este tema.</p>}
+    </section>
+  );
+}
+
+function Cuerpo(props: { informe: InformeTema }) {
+  const informe = props.informe;
+  return (
+    <div className="mono-cuerpo">
+      {informe.resumen ? <p className="mono-resumen">{informe.resumen}</p> : null}
+      {informe.secciones.map((item) => (
+        <article key={item.titulo + item.texto.slice(0, 24)}>
+          {item.titulo ? <h3>{item.titulo}</h3> : null}
+          {item.texto ? <p>{item.texto}</p> : null}
+        </article>
+      ))}
+      {informe.fotos.length ? (
+        <article>
+          <h3>Fotos</h3>
+          <div className="mono-fotos">
+            {informe.fotos.map((foto) => (
+              <figure key={foto.url}>
+                <img src={foto.url} alt={foto.pie || "Foto del informe"} />
+                {foto.pie ? <figcaption>{foto.pie}</figcaption> : null}
+                {foto.fuente ? <small>{foto.fuente}</small> : null}
+              </figure>
+            ))}
+          </div>
+        </article>
+      ) : null}
+      {informe.enlaces.length ? <article><h3>Enlaces</h3><ul>{informe.enlaces.map((item) => <li key={item.url}><a href={item.url} target="_blank" rel="noopener noreferrer">{item.titulo || item.url}</a></li>)}</ul></article> : null}
+      {informe.libros.length ? <article><h3>Libros</h3><ul>{informe.libros.map((item) => <li key={item.titulo}>{obra(item.titulo, item.autor, item.anio, item.enlace)}</li>)}</ul></article> : null}
+      {informe.peliculas.length ? <article><h3>Películas</h3><ul>{informe.peliculas.map((item) => <li key={item.titulo}>{obra(item.titulo, item.director, item.anio, item.enlace)}</li>)}</ul></article> : null}
+      {informe.documentales.length ? <article><h3>Documentales</h3><ul>{informe.documentales.map((item) => <li key={item.titulo}>{obra(item.titulo, item.director, item.anio, item.enlace)}</li>)}</ul></article> : null}
+      {informe.fuentes.length ? <article><h3>Fuentes</h3><ul>{informe.fuentes.map((item) => <li key={item}>{item}</li>)}</ul></article> : null}
+    </div>
+  );
+}
+
+function obra(titulo: string, quien: string, anio: number | null, enlace: string) {
+  const texto = [titulo, quien, anio ? String(anio) : ""].filter(Boolean).join(" · ");
+  return enlace ? <a href={enlace} target="_blank" rel="noopener noreferrer">{texto}</a> : texto;
 }
