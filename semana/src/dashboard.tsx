@@ -97,17 +97,17 @@ export function Dashboard(props: { hoy?: string }) {
 
   const pesoLeido = leerPeso(peso);
 
+  const icono: Record<ActividadId, string> = { run: "👟", gym: "🏋️", ingles: "🇬🇧", abdominales: "💪", cocinar: "👨‍🍳" };
   return (
     <section className="dash">
       <header className="dash-head">
-        <h2>Mi Semana</h2>
-        <p>Resumen de progreso</p>
+        <h2><span className="cal" aria-hidden="true">📅</span> Mi Semana<small>Resumen de progreso</small></h2>
+        <div className="dash-pills">
+          {ACTIVIDADES.map((item) => (
+            <button key={item.id} type="button" className={item.id === actividad ? "on" : ""} onClick={() => setActividad(item.id)}><span aria-hidden="true">{icono[item.id]}</span>{item.nombre}<small>{item.unidad}</small></button>
+          ))}
+        </div>
       </header>
-      <div className="dash-pills">
-        {ACTIVIDADES.map((item) => (
-          <button key={item.id} type="button" className={item.id === actividad ? "on" : ""} onClick={() => setActividad(item.id)}>{item.nombre}<small>{item.unidad}</small></button>
-        ))}
-      </div>
       <div className="dash-body">
         <div className="dash-switch" role="tablist">
           {([["semana", "Semana"], ["mes", "Mes"], ["ano", "Año"]] as const).map(([id, label]) => (
@@ -116,55 +116,73 @@ export function Dashboard(props: { hoy?: string }) {
         </div>
         <div className="dash-main">
           <p className="dash-kicker">Progreso {vista === "semana" ? "semanal" : vista === "mes" ? "mensual" : "anual"} · {spec.nombre} ({spec.unidad})</p>
-          <div className="dash-bar"><i style={{ width: pct + "%" }} /><b>{formatoCantidad(actividad, hecho)} {spec.unidad}</b><span>Objetivo {formatoCantidad(actividad, objetivo)} {spec.unidad}</span></div>
-          <table className="dash-table">
-            <thead>
-              <tr><th>{vista === "mes" ? "Mes" : vista === "ano" ? "Año" : "Semana"}</th><th>Real</th><th>Objetivo</th><th>%</th><th>Acumulado</th></tr>
-            </thead>
-            <tbody>
-              {filas.map((fila) => (
-                <tr key={fila.id}>
-                  <td>{fila.label}</td>
-                  <td>{formatoCantidad(actividad, fila.real)}</td>
-                  <td>{formatoCantidad(actividad, fila.objetivo)}</td>
-                  <td>{fila.pct}%</td>
-                  <td><span className="dash-acc"><i style={{ width: fila.acumulado + "%" }} /></span><small>{formatoCantidad(actividad, fila.suma)} / {formatoCantidad(actividad, fila.sumaObjetivo)}</small></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="dash-progress">
+            <div className="dash-bar"><i style={{ width: pct + "%" }} /><b>{formatoCantidad(actividad, hecho)} {spec.unidad}</b></div>
+            <div className="dash-obj"><span>Objetivo</span><b>{formatoCantidad(actividad, objetivo)} {spec.unidad}</b></div>
+          </div>
+          <div className="dash-scroll">
+            <table className="dash-table">
+              <thead>
+                <tr><th>{vista === "mes" ? "Mes" : vista === "ano" ? "Año" : "Semana"}</th><th>Real</th><th>Objetivo</th><th>%</th><th>Acumulado</th></tr>
+              </thead>
+              <tbody>
+                {filas.map((fila) => (
+                  <tr key={fila.id}>
+                    <td>{fila.label}</td>
+                    <td>{formatoCantidad(actividad, fila.real)}</td>
+                    <td>{formatoCantidad(actividad, fila.objetivo)}</td>
+                    <td><span className="dash-ring" style={{ background: "conic-gradient(#22C55E " + fila.pct + "%, #E4EEF8 0)" }}>{fila.pct}%</span></td>
+                    <td><span className="dash-acc"><i style={{ width: fila.acumulado + "%" }} /></span><small>{formatoCantidad(actividad, fila.suma)} / {formatoCantidad(actividad, fila.sumaObjetivo)}</small></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
-      <article className="dash-puntos">
-        <b>{Math.round(puntos.puntos).toLocaleString("es-ES")} pts</b>
-        <span>Puntos acumulados</span>
-        <small>Objetivo: {Math.round(puntos.objetivo).toLocaleString("es-ES")} pts</small>
-        <strong>{puntos.objetivo > 0 ? Math.round((puntos.puntos / puntos.objetivo) * 100) : 0}%</strong>
-      </article>
-      <article className="dash-plan">
-        <h3>Plan de hoy y mañana</h3>
-        {[hoy, manana].map((fecha) => (
-          <div key={fecha}>
-            <b>{fecha === hoy ? "Hoy" : "Mañana"} · {fecha.slice(8)} {MESES[Number(fecha.slice(5, 7)) - 1]}</b>
-            {ACTIVIDADES.filter((item) => tienePlan(celdaDe(weeks[weekStorageKey(lunesDe(fecha))], lunesDe(fecha), fecha, item.id))).map((item) => {
-              const celda = celdaDe(weeks[weekStorageKey(lunesDe(fecha))], lunesDe(fecha), fecha, item.id);
+      <div className="dash-low">
+        <article className="dash-puntos">
+          <span className="trofeo" aria-hidden="true">🏆</span>
+          <div>
+            <span>Puntos acumulados</span>
+            <b>{Math.round(puntos.puntos).toLocaleString("es-ES")} pts</b>
+            <small>Objetivo: {Math.round(puntos.objetivo).toLocaleString("es-ES")} pts</small>
+            <strong>{puntos.objetivo > 0 ? Math.round((puntos.puntos / puntos.objetivo) * 100) : 0}%</strong>
+          </div>
+        </article>
+        <article className="dash-plan">
+          <h3>Plan de hoy y mañana</h3>
+          <div className="dash-dias">
+            {[hoy, manana].map((fecha) => {
+              const planes = ACTIVIDADES.filter((item) => tienePlan(celdaDe(weeks[weekStorageKey(lunesDe(fecha))], lunesDe(fecha), fecha, item.id)));
               return (
-                <p key={item.id}>
-                  <span>{item.nombre}: {formatoCantidad(item.id, hechoNumero(celda) || (typeof celda.valor_planificado === "number" ? celda.valor_planificado : 0))} {item.unidad}</span>
-                  <button type="button" onClick={() => marcar(fecha, item.id)}>{celda.realizada ? "Hecho" : "Marcar hecho"}</button>
-                </p>
+                <div key={fecha} className="dash-dia">
+                  <b>{fecha === hoy ? "Hoy" : "Mañana"} · {MESES[Number(fecha.slice(5, 7)) - 1]}</b>
+                  {planes.length === 0 ? <p>Sin plan</p> : planes.map((item) => {
+                    const celda = celdaDe(weeks[weekStorageKey(lunesDe(fecha))], lunesDe(fecha), fecha, item.id);
+                    const valor = typeof celda.valor_planificado === "number" ? celda.valor_planificado : 0;
+                    return (
+                      <p key={item.id}>
+                        <span aria-hidden="true">{icono[item.id]}</span>
+                        <span>{item.nombre}: {formatoCantidad(item.id, valor)} {item.unidad}</span>
+                        <button type="button" onClick={() => marcar(fecha, item.id)}>{celda.realizada ? "✓ Hecho" : "✓ Marcar hecho"}</button>
+                      </p>
+                    );
+                  })}
+                </div>
               );
             })}
-            {ACTIVIDADES.every((item) => !tienePlan(celdaDe(weeks[weekStorageKey(lunesDe(fecha))], lunesDe(fecha), fecha, item.id))) ? <p>Sin plan</p> : null}
           </div>
-        ))}
-      </article>
-      <article className="dash-peso">
-        <h3>Mi peso</h3>
-        <Peso objetivo={pesoLeido.objetivoKg} entradas={pesoLeido.entradas} />
-        <p><span>Objetivo</span><b>{pesoLeido.objetivoKg.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg</b></p>
-        <p><span>Actual</span><b>{(pesoLeido.entradas.at(-1)?.kg ?? pesoLeido.objetivoKg).toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg</b></p>
-      </article>
+        </article>
+        <article className="dash-peso">
+          <h3>Peso</h3>
+          <Peso objetivo={pesoLeido.objetivoKg} entradas={pesoLeido.entradas} />
+          <div className="peso-cards">
+            <p className="peso-obj"><span>Objetivo</span><b>{pesoLeido.objetivoKg.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg</b></p>
+            <p className="peso-act"><span>Actual</span><b>{(pesoLeido.entradas.at(-1)?.kg ?? pesoLeido.objetivoKg).toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg</b></p>
+          </div>
+        </article>
+      </div>
     </section>
   );
 }

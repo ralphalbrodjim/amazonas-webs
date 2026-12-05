@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useSync } from "./cloud";
 import { shiftDay, shortDay, weekStart } from "./dates";
-import { ACTIVIDADES, DIAS, actividadDe, celdaDe, cumplimiento, etiqueta, formatoCantidad, guardarCelda, hechoNumero, objetivoDe, opciones, ponerHecho, ponerPlan, tienePlan, type ActividadId, type CeldaPlan, type ColumnaId } from "./planSemana";
+import { ACTIVIDADES, DIAS, actividadDe, celdaDe, cumplimiento, etiqueta, formatoCantidad, hechoNumero, objetivoDe, opciones, ponerHecho, ponerPlan, tienePlan, type ActividadId, type CeldaPlan, type ColumnaId } from "./planSemana";
 import { weekStorageKey } from "./agendaGrid";
 
-const COLUMNAS: { id: ColumnaId; titulo: string }[] = [
-  ...ACTIVIDADES.map((item) => ({ id: item.id, titulo: item.nombre + " (" + item.unidad + ")" })),
-  { id: "otros", titulo: "Otros" },
+const COLUMNAS: { id: ColumnaId; titulo: string; icono: string }[] = [
+  { id: "run", titulo: "Run (km)", icono: "👟" },
+  { id: "gym", titulo: "Gym (min)", icono: "🏋️" },
+  { id: "ingles", titulo: "Inglés (min)", icono: "🇬🇧" },
+  { id: "abdominales", titulo: "Abdominales", icono: "💪" },
+  { id: "cocinar", titulo: "Cocinar (min)", icono: "👨‍🍳" },
+  { id: "otros", titulo: "Otros", icono: "⭐" },
 ];
 
 function estado(celda: CeldaPlan): "vacia" | "pendiente" | "hecha" {
@@ -58,18 +62,6 @@ export function Planner(props: { hoy: string }) {
     publish(ponerHecho(rawRef.current, monday, fecha, id, !current.realizada, new Date().toISOString()));
   }
 
-  function restablecer() {
-    edited.current = true;
-    let next = rawRef.current;
-    for (const day of days) {
-      for (const columna of COLUMNAS) {
-        const empty: CeldaPlan = { dia: day.fecha, valor_planificado: null, realizada: false, confirmado_at: null };
-        next = guardarCelda(next, day.fecha, columna.id, empty);
-      }
-    }
-    publish(next);
-  }
-
   const hechos = ACTIVIDADES.map((item) => days.reduce((sum, day) => sum + hechoNumero(celdaDe(raw, monday, day.fecha, item.id)), 0));
   const objetivos = ACTIVIDADES.map((item) => objetivoDe(item.id, days.map((day) => day.fecha)));
   const media = Math.round(cumplimiento(hechos, objetivos) * 100);
@@ -78,7 +70,7 @@ export function Planner(props: { hoy: string }) {
   return (
     <section className="mi-semana">
       <header className="semana-top">
-        <h2>Mi Semana</h2>
+        <h2><span className="cal" aria-hidden="true">📅</span> Mi Semana</h2>
         <div className="semana-rango">
           <button type="button" aria-label="Semana anterior" onClick={() => setAnchor(shiftDay(monday, -7))}>‹</button>
           <span>{shortDay(monday)} – {shortDay(sunday)}</span>
@@ -90,7 +82,7 @@ export function Planner(props: { hoy: string }) {
           <thead>
             <tr>
               <th>Día</th>
-              {COLUMNAS.map((columna) => <th key={columna.id}>{columna.titulo}</th>)}
+              {COLUMNAS.map((columna) => <th key={columna.id}><span aria-hidden="true">{columna.icono}</span>{columna.titulo}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -140,14 +132,13 @@ export function Planner(props: { hoy: string }) {
           <b>Resumen semana</b>
           <div className="semana-totales">
             {ACTIVIDADES.map((item, index) => (
-              <span key={item.id}><small>{item.nombre}</small><b>{formatoCantidad(item.id, hechos[index])} / {formatoCantidad(item.id, objetivos[index])} {item.unidad}</b></span>
+              <span key={item.id}><span aria-hidden="true">{COLUMNAS.find((columna) => columna.id === item.id)?.icono}</span><small>{item.nombre}</small><b>{formatoCantidad(item.id, hechos[index])} {item.unidad}</b></span>
             ))}
           </div>
         </div>
-        <div className="semana-aro" style={{ background: "conic-gradient(#1F8A4C " + media + "%, #E4EEF8 0)" }}>
+        <div className="semana-aro" style={{ background: "conic-gradient(#22C55E " + media + "%, #E4EEF8 0)" }}>
           <div><b>{media}%</b><small>Objetivo cumplimiento</small><span>{etiqueta(media)}</span></div>
         </div>
-        <button type="button" onClick={restablecer}>Restablecer</button>
       </footer>
     </section>
   );
