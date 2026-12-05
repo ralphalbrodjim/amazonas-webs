@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, FormEvent, ReactNode } from "react";
-import { loadIsOwner, loadOpsDashboard, loadPhase2, loadSyncRuns, loadWarren, probeSchema, redirectTo, runHealthCheck, runSecFundamentals, saveEstimate, saveManualPrice, saveObjetivoHistory, savePosition, saveYearBpa, supabase, watchPhase2, watchWarren } from "./db";
+import { loadCapitalAportado, loadIsOwner, loadOpsDashboard, loadPhase2, loadSyncRuns, loadWarren, probeSchema, redirectTo, runHealthCheck, runSecFundamentals, saveEstimate, saveManualPrice, saveObjetivoHistory, savePosition, saveYearBpa, supabase, watchPhase2, watchWarren } from "./db";
 import { eur, fecha, fechaDiaMes, fmt, fmtCompact, madridToday, parseInput, pct } from "./format";
 import { failureReason, latestPriceUpdate, staleTickerReason } from "./stale";
 import { cagr3, carteraFuenteTargets, portfolioWeightPct, positionReturn, positionValueEur, priceReturn, totalesFuente, weightOverLimit, yearTwoPrice, type CarteraFuente } from "./math";
@@ -16,8 +16,8 @@ import { companyView, type CompanyView } from "./view";
 import { carteraChart, euroSigno } from "./cartera-chart";
 import { compareResumen, fechaAnalisis, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type ResumenSortKey, type SortDir } from "./detalle-model";
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
-import { costes, filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
-import { capitalRegistrado } from "./objetivo";
+import { filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
+import { CAPITAL_BASE_EUR } from "./objetivo";
 import { seriesYears, type PeriodFilter } from "./years";
 
 function radarFor(rows: RadarItem[], companyId: string, ticker: string): RadarItem | null {
@@ -185,6 +185,7 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
   const [screen, setScreen] = useState<Screen>("detalle");
   const [ticker, setTicker] = useState<string | null>(null);
   const [tab, setTab] = useState<"evo" | "val" | "rent">("rent");
+  const [capitalAportado, setCapitalAportado] = useState(CAPITAL_BASE_EUR);
   const today = madridToday();
 
   async function reload() {
@@ -231,8 +232,9 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
   useEffect(() => { if (missing || phase2.missing) return; return watchPhase2(() => { void reload(); }); }, [missing, phase2.missing]);
   useEffect(() => {
     if (booting || missing || bundle.companies.length === 0) return;
-    void saveObjetivoHistory(fotoDeFilas(today, filasCartera(bundle, phase2.radar, today)));
-  }, [booting, missing, bundle, phase2.radar, today]);
+    void saveObjetivoHistory(fotoDeFilas(today, filasCartera(bundle, phase2.radar, today), capitalAportado));
+  }, [booting, missing, bundle, phase2.radar, today, capitalAportado]);
+  useEffect(() => { void loadCapitalAportado().then(setCapitalAportado); }, []);
 
   const company = bundle.companies.find((row) => row.ticker === ticker) ?? null;
   const view = company ? companyView(bundle, company.id, "warren", today, radarTarget3Of(phase2.radar, company.id, company.ticker), radarTarget1Of(phase2.radar, company.id, company.ticker)) : null;
@@ -265,7 +267,7 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
       {error ? <Banner>No se han podido leer los datos: {error}</Banner> : null}
       {booting ? <BootSkeleton /> : null}
       {!booting && screen === "resumen" ? <Resumen bundle={bundle} phase2={phase2} today={today} onOpen={open} owner={owner} runs={runs} /> : null}
-      {!booting && screen === "cartera" ? <Cartera bundle={bundle} radar={phase2.radar} today={today} missing={missing || phase2.missing} runs={runs} onOpen={open} onSaved={() => void reload()} /> : null}
+      {!booting && screen === "cartera" ? <Cartera bundle={bundle} radar={phase2.radar} today={today} missing={missing || phase2.missing} runs={runs} capital={capitalAportado} onOpen={open} onSaved={() => void reload()} /> : null}
       {screen === "ficha" && company && view ? <Ficha company={company} companyName={company.name} ticker={company.ticker} currency={company.currency} notes={company.notes} verdict={company.verdict} view={view} bundle={bundle} companyId={company.id} radar={phase2.radar.find((row) => row.company_id === company.id) ?? phase2.radar.find((row) => row.ticker.toUpperCase() === company.ticker.toUpperCase()) ?? null} tab={tab} setTab={setTab} today={today} missing={missing} owner={owner} backLabel={sheetFrom === "radar" ? "← Radar" : sheetFrom === "calendario" ? "← Calendario" : sheetFrom === "virtual" ? "← Cartera virtual" : sheetFrom === "detalle" ? "← Detalle" : "← Resumen"} onBack={() => setScreen(sheetFrom)} onSaved={() => void reload()} /> : null}
       {screen === "ficha" && !company ? <p style={{ color: INK3 }}>Elige una empresa en Detalle.</p> : null}
       {screen === "intelligence" ? <Intelligence phase2={phase2} owner={owner} onSaved={() => void reload()} /> : null}
@@ -591,7 +593,7 @@ function ReferenciaInvertida(props: { value: number | null; capital: number }) {
   const ratio = benefit === null ? null : benefit / props.capital;
   const tone = benefit === null || benefit === 0 ? "flat" : benefit > 0 ? "up" : "down";
   return (
-    <p className="cartera-ref" title="Coste de las posiciones. Si no hay coste, 85.000 €.">
+    <p className="cartera-ref" title="Capital que Alberto ha aportado. Ralph lo actualiza en app_state.">
       <span>Invertido {euroSigno(props.capital)}</span>
       {benefit === null || ratio === null ? null : <b className={tone}>{euroSigno(benefit, true)} ({pct(ratio)})</b>}
       <span className="ref-mark">ref.</span>
@@ -610,7 +612,7 @@ function horizonOf(view: CompanyView, target: number | null): Horizon {
   return { pnl: 0, value: view.valueEur, kind: "hoy" };
 }
 
-function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; missing: boolean; runs: SyncRun[]; onOpen: (ticker: string) => void; onSaved: () => void }) {
+function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; missing: boolean; runs: SyncRun[]; capital: number; onOpen: (ticker: string) => void; onSaved: () => void }) {
   const [fuente, setFuente] = useState<CarteraFuente>(() => readChoice("warren.cartera.fuente", ["tikr", "warren", "mixto"] as const, "warren"));
   const [objetivo, setObjetivo] = useState(false);
   const rows = props.bundle.companies.filter((company) => company.in_portfolio);
@@ -631,7 +633,7 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
   const threeYear = views.map(({ view, picked }) => horizonOf(view, picked.target3));
   const filas = filasCartera(props.bundle, props.radar, props.today);
   const bag = totalesFuente(filas, fuente);
-  const capital = capitalRegistrado(costes(filas));
+  const capital = props.capital;
   let cost = 0;
   for (const { view, picked } of views) {
     if (view.valueEur === null || view.price === null || !(view.price > 0)) continue;
@@ -669,7 +671,7 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
       <p className="stamp">FX BCE: {fxDates.length ? fecha(fxDates.sort().at(-1) ?? null) : "N/D"}{views.some((row) => row.company.currency !== "EUR" && !row.view.fx) ? " · falta el cambio de alguna divisa" : ""}</p>
       <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.cartera.fuente", id); }} />
       {chart ? <CarteraCharts key={fuente} model={chart} today={props.today} /> : null}
-      {objetivo ? <ObjetivoPantalla bundle={props.bundle} radar={props.radar} today={props.today} actualizado={actualizado} onClose={() => setObjetivo(false)} /> : null}
+      {objetivo ? <ObjetivoPantalla bundle={props.bundle} radar={props.radar} today={props.today} actualizado={actualizado} capital={capital} onClose={() => setObjetivo(false)} /> : null}
       <div className="w-scroll">
         <table className="w-table">
           <thead>

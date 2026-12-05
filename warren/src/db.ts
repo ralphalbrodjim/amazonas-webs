@@ -2,7 +2,7 @@ import { createClient, type Session } from "@supabase/supabase-js";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "../../shared/supabase.config";
 import { num } from "./format";
 import { autorCola, type AutorCola } from "./cola";
-import type { FotoObjetivo } from "./objetivo";
+import { CAPITAL_BASE_EUR, capitalConfigurado, type FotoObjetivo } from "./objetivo";
 import type { BenchmarkLevel, Bundle, Company, EarningsRow, Estimate, FxRate, NewsItem, OpsDashboard, OpsHealth, Phase2, Position, Quote, RadarItem, SyncRun, VirtualEntry, YearRow } from "./types";
 import type { IbkrRow } from "./ibkr";
 
@@ -284,6 +284,12 @@ export async function loadObjetivoHistory(): Promise<{ rows: FotoObjetivo[]; mis
     return { rows: [], missing: false, error: error.message };
   }
   return { rows: (data ?? []).map((row) => historyRow(row as Record<string, unknown>)), missing: false, error: null };
+}
+
+export async function loadCapitalAportado(): Promise<number> {
+  const { data, error } = await supabase.from("app_state").select("value").eq("site", "warren").eq("key", "warren-capital-aportado").maybeSingle();
+  if (error || !data) return CAPITAL_BASE_EUR;
+  return capitalConfigurado(data.value);
 }
 
 export async function saveObjetivoHistory(foto: FotoObjetivo): Promise<string | null> {

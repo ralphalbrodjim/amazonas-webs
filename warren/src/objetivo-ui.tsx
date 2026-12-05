@@ -4,7 +4,7 @@ import { loadObjetivoHistory } from "./db";
 import { fechaHorizonte } from "./detalle-model";
 import { fecha, pct } from "./format";
 import { totalesFuente, type FilaValor, type TotalesHorizonte } from "./math";
-import { anclaPrevia, CAPITAL_BASE_EUR, capitalRegistrado, construirFoto, desvioObjetivo, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, valorEnPrecio, type FotoObjetivo, type FuenteId } from "./objetivo";
+import { anclaPrevia, construirFoto, desvioObjetivo, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, type FotoObjetivo, type FuenteId } from "./objetivo";
 import type { Bundle, RadarItem } from "./types";
 import { companyView } from "./view";
 
@@ -39,12 +39,8 @@ export function valorActual(rows: FilaValor[]): number | null {
   return known.length === 0 ? null : known.reduce((sum, value) => sum + value, 0);
 }
 
-export function costes(rows: FilaValor[]): (number | null)[] {
-  return rows.map((row) => valorEnPrecio(row.shares, row.avg, row.currency, row.units));
-}
-
-export function fotoDeFilas(today: string, rows: FilaValor[]): FotoObjetivo {
-  return construirFoto(today, capitalRegistrado(costes(rows)), valorActual(rows), totalesFuente(rows, "mixto"), totalesFuente(rows, "tikr"), totalesFuente(rows, "warren"));
+export function fotoDeFilas(today: string, rows: FilaValor[], capital: number): FotoObjetivo {
+  return construirFoto(today, capital, valorActual(rows), totalesFuente(rows, "mixto"), totalesFuente(rows, "tikr"), totalesFuente(rows, "warren"));
 }
 
 function mes(base: string, years: number): string {
@@ -65,11 +61,12 @@ export function ObjetivoPantalla(props: {
   radar: RadarItem[];
   today: string;
   actualizado: string | null;
+  capital: number;
   onClose: () => void;
 }) {
   const filas = filasCartera(props.bundle, props.radar, props.today);
   const actual = valorActual(filas);
-  const capital = capitalRegistrado(costes(filas));
+  const capital = props.capital;
   const gain = actual === null ? null : actual - capital;
   const rent = rentabilidadSobreCapital(actual, capital);
   const [vista, setVista] = useState<"hoy" | "hist">("hoy");
@@ -87,7 +84,6 @@ export function ObjetivoPantalla(props: {
   const previa = anclaPrevia(historial, props.today);
   const inicio = previa ?? { fecha: props.today, valor: actual ?? 0 };
   const fechas = [1, 2, 3].map((year) => plusYears(inicio.fecha, year));
-  const fallback = capital === CAPITAL_BASE_EUR && costes(filas).every((cost) => cost === null || !(cost > 0));
   if (vista === "hist") return <Historico rows={historial} aviso={aviso} onBack={() => setVista("hoy")} onClose={props.onClose} />;
   return (
     <div className="obj-modal" role="dialog" aria-modal="true" aria-label="Objetivos de patrimonio">
@@ -106,7 +102,6 @@ export function ObjetivoPantalla(props: {
           <b>{actual === null ? "—" : euroSigno(actual)}</b>
         </div>
       </header>
-      <p className="stamp">{fallback ? "Sin coste registrado: se usa la base de 85.000 €." : "El capital aportado es el coste de las posiciones."}</p>
       {FUENTES.map((fuente) => {
         const totales: TotalesHorizonte = totalesFuente(filas, fuente.id);
         const hecho = pctDelObjetivo(actual, totales.v3);

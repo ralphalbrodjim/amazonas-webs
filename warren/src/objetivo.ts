@@ -10,6 +10,12 @@ function yearTwoStored(target1: number | null, target3: number | null): number |
   return null;
 }
 
+/** Out-of-pocket capital. A missing or invalid setting stays at 85.000 €. */
+export function capitalConfigurado(value: unknown): number {
+  const parsed = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : Number.NaN;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : CAPITAL_BASE_EUR;
+}
+
 /** Registered cost of the positions. The 85.000 € base is only the fallback. */
 export function capitalRegistrado(costs: (number | null)[]): number {
   let sum = 0;
