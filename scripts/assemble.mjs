@@ -1,8 +1,13 @@
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 
 mkdirSync("dist", { recursive: true });
 copyFileSync("index.html", "dist/index.html");
+
 mkdirSync("dist/ingles", { recursive: true });
-copyFileSync("ingles/index.html", "dist/ingles/index.html");
-copyFileSync("ingles/bank.js", "dist/ingles/bank.js");
-copyFileSync("ingles/cloud.js", "dist/ingles/cloud.js");
+for (const name of readdirSync("ingles")) {
+  if (name.endsWith(".test.mjs")) continue;
+  const from = join("ingles", name);
+  if (!statSync(from).isFile()) continue;
+  copyFileSync(from, join("dist/ingles", name));
+}
