@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { totalesFuente } from "./math.ts";
-import { anclaPrevia, capitalConfigurado, capitalRegistrado, construirFoto, desvioObjetivo, objetivoEnFecha, rentabilidadSobreCapital } from "./objetivo.ts";
+import { anclaPrevia, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, objetivosIguales, rentabilidadSobreCapital } from "./objetivo.ts";
 
 test("targets match the cartera euro sums and capital falls back to 85.000", () => {
   assert.equal(capitalRegistrado([]), 85000);
@@ -46,6 +46,19 @@ test("configured capital stays at 85.000 until Ralph stores another amount", () 
   assert.equal(capitalConfigurado("no"), 85000);
   assert.equal(capitalConfigurado("85000"), 85000);
   assert.equal(capitalConfigurado(90000), 90000);
+});
+
+test("history keeps the baseline, target changes and the newest row", () => {
+  const base = construirFoto("2026-11-30", 85000, 100000, { v1: 110000, v2: 120000, v3: 130000 }, { v1: 110000, v2: 120000, v3: 140000 }, { v1: 110000, v2: 120000, v3: 150000 });
+  const same = construirFoto("2026-12-01", 85000, 101000, { v1: 110000, v2: 120000, v3: 130000 }, { v1: 110000, v2: 120000, v3: 140000 }, { v1: 110000, v2: 120000, v3: 150000 });
+  const changed = construirFoto("2026-12-02", 85000, 102000, { v1: 110000, v2: 120000, v3: 131000 }, { v1: 110000, v2: 120000, v3: 140000 }, { v1: 110000, v2: 120000, v3: 150000 });
+  const newest = construirFoto("2026-12-05", 85000, 104000, { v1: 110000, v2: 120000, v3: 131000 }, { v1: 110000, v2: 120000, v3: 140000 }, { v1: 110000, v2: 120000, v3: 150000 });
+  assert.equal(objetivosIguales(base, same), true);
+  assert.equal(objetivosIguales(base, changed), false);
+  assert.deepEqual(filasParaHistorico([newest, same, base, changed]).map((row) => row.as_of), ["2026-11-30", "2026-12-02", "2026-12-05"]);
+  assert.equal(desvioDeFila(base, base, "mixto"), 0);
+  const later = desvioDeFila(base, newest, "mixto");
+  assert.ok(later !== null && later > 0);
 });
 
 test("objetivo hoy shows the percent gap versus the plan", () => {

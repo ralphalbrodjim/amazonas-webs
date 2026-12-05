@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, FormEvent, ReactNode } from "react";
-import { loadCapitalAportado, loadIsOwner, loadOpsDashboard, loadPhase2, loadSyncRuns, loadWarren, probeSchema, redirectTo, runHealthCheck, runSecFundamentals, saveEstimate, saveManualPrice, saveObjetivoHistory, savePosition, saveYearBpa, supabase, watchPhase2, watchWarren } from "./db";
+import { loadCapitalAportado, loadIsOwner, loadObjetivoHistory, loadOpsDashboard, loadPhase2, loadSyncRuns, loadWarren, probeSchema, redirectTo, runHealthCheck, runSecFundamentals, saveEstimate, saveManualPrice, saveObjetivoHistory, savePosition, saveYearBpa, supabase, watchPhase2, watchWarren } from "./db";
 import { eur, fecha, fechaDiaMes, fmt, fmtCompact, madridToday, parseInput, pct } from "./format";
 import { failureReason, latestPriceUpdate, staleTickerReason } from "./stale";
 import { cagr3, carteraFuenteTargets, portfolioWeightPct, positionReturn, positionValueEur, priceReturn, totalesFuente, weightOverLimit, yearTwoPrice, type CarteraFuente } from "./math";
@@ -18,7 +18,7 @@ import { compareResumen, fechaAnalisis, mediaEquiponderada, referenciaSeguimient
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
 import { filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
 import { RealizadosPantalla } from "./realizados-ui";
-import { CAPITAL_BASE_EUR } from "./objetivo";
+import { CAPITAL_BASE_EUR, objetivosIguales } from "./objetivo";
 import { seriesYears, type PeriodFilter } from "./years";
 
 function radarFor(rows: RadarItem[], companyId: string, ticker: string): RadarItem | null {
@@ -233,7 +233,15 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
   useEffect(() => { if (missing || phase2.missing) return; return watchPhase2(() => { void reload(); }); }, [missing, phase2.missing]);
   useEffect(() => {
     if (booting || missing || bundle.companies.length === 0) return;
-    void saveObjetivoHistory(fotoDeFilas(today, filasCartera(bundle, phase2.radar, today), capitalAportado));
+    let cancel = false;
+    const foto = fotoDeFilas(today, filasCartera(bundle, phase2.radar, today), capitalAportado);
+    void loadObjetivoHistory().then((loaded) => {
+      if (cancel || loaded.missing || loaded.error) return;
+      const last = loaded.rows[0];
+      if (last && objetivosIguales(last, foto)) return;
+      void saveObjetivoHistory(foto);
+    });
+    return () => { cancel = true; };
   }, [booting, missing, bundle, phase2.radar, today, capitalAportado]);
   useEffect(() => { void loadCapitalAportado().then(setCapitalAportado); }, []);
 

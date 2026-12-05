@@ -131,6 +131,50 @@ export function desvioObjetivo(actual: number | null, objetivoHoy: number | null
   return actual / objetivoHoy - 1;
 }
 
+const OBJETIVOS: (keyof FotoObjetivo)[] = [
+  "mixto_1y", "mixto_2y", "mixto_3y",
+  "tikr_1y", "tikr_2y", "tikr_3y",
+  "warren_1y", "warren_2y", "warren_3y",
+];
+
+function mismoImporte(left: number | null, right: number | null): boolean {
+  if (left === null || right === null) return left === right;
+  return Math.round(left * 100) === Math.round(right * 100);
+}
+
+/** True when every method's 1, 2 and 3 year euro targets match. */
+export function objetivosIguales(left: FotoObjetivo, right: FotoObjetivo): boolean {
+  return OBJETIVOS.every((key) => mismoImporte(left[key] as number | null, right[key] as number | null));
+}
+
+/** Baseline, each later row whose targets differ from the last shown row, and the newest row. */
+export function filasParaHistorico(rows: FotoObjetivo[]): FotoObjetivo[] {
+  const ordered = rows.slice().sort((a, b) => a.as_of < b.as_of ? -1 : a.as_of > b.as_of ? 1 : 0);
+  if (ordered.length <= 1) return ordered;
+  const kept: FotoObjetivo[] = [ordered[0]];
+  for (let index = 1; index < ordered.length - 1; index += 1) {
+    if (!objetivosIguales(ordered[index], kept[kept.length - 1])) kept.push(ordered[index]);
+  }
+  const newest = ordered[ordered.length - 1];
+  if (kept[kept.length - 1].as_of !== newest.as_of) kept.push(newest);
+  return kept;
+}
+
+/** Deviation of one stored day versus the plan that starts on the first saved row. */
+export function desvioDeFila(base: FotoObjetivo, row: FotoObjetivo, metodo: "mixto" | "tikr" | "warren"): number | null {
+  if (base.valor_actual === null || !(base.valor_actual > 0)) return null;
+  const points = [1, 2, 3].flatMap((year) => {
+    const value = row[metodo + "_" + year + "y" as keyof FotoObjetivo];
+    const iso = row[metodo + "_" + year + "y_on" as keyof FotoObjetivo];
+    if (typeof value !== "number" || !(value > 0)) return [];
+    const date = typeof iso === "string" && iso ? iso : fechaMasAnos(row.as_of, year);
+    return [{ iso: date, value }];
+  });
+  if (points.length === 0) return null;
+  const plan = objetivoEnFecha(base.as_of, base.valor_actual, row.as_of, points);
+  return desvioObjetivo(row.valor_actual, plan);
+}
+
 export type PosicionObjetivo = {
   ahora: number | null;
   warren1: number | null;
