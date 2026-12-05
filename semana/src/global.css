@@ -1166,3 +1166,55 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
 @media (min-width: 900px) {
   .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: start; }
 }
+
+.hoy-badge {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFE56A, #F5A300);
+  color: #3A2500;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 0 #C47A00;
+}
+.semana-table tr.hoy th,
+.semana-table tr.hoy td,
+.org-table th.org-hoy,
+.org-table td.org-hoy,
+.day.today,
+.week-day.is-today,
+.dash-dia.hoy {
+  background: linear-gradient(180deg, #FFF8D6, #FFE14A);
+  color: #3A2500;
+  box-shadow: inset 0 0 0 3px #F5B400, 0 8px 0 #D99200, 0 14px 18px rgba(217, 146, 0, 0.35);
+  animation: hoy-pulso 2.2s ease-in-out infinite;
+}
+.semana-table tr.hoy th { position: sticky; }
+.org-table thead th.org-hoy { color: #3A2500; }
+.ws-day.is-today, .hoy-tag {
+  color: #8A5A00;
+  font-weight: 900;
+  background: #FFE14A;
+  border-radius: 999px;
+  padding: 2px 8px;
+  box-shadow: 0 3px 0 #D99200;
+}
+@keyframes hoy-pulso {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .semana-table tr.hoy th,
+  .semana-table tr.hoy td,
+  .org-table th.org-hoy,
+  .org-table td.org-hoy,
+  .day.today,
+  .week-day.is-today,
+  .dash-dia.hoy,
+  .hoy-badge {
+    animation: none;
+  }
+}

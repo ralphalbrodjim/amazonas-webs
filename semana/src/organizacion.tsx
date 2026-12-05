@@ -1,8 +1,10 @@
+import { madridToday, mondayIndex } from "./dates";
 import { getOrganizacionSemana } from "./liveContent";
 import { DIAS, JEFES, tareaFija, textoCelda } from "./organizacionModel";
 
 export function Organizacion() {
   const celdas = getOrganizacionSemana();
+  const hoyDia = DIAS[mondayIndex(madridToday())]?.id;
   return (
     <section>
       <div className="kicker">Organización</div>
@@ -12,7 +14,7 @@ export function Organizacion() {
           <thead>
             <tr>
               <th className="org-jefe">Jefe</th>
-              {DIAS.map((dia) => <th key={dia.id}>{dia.label}</th>)}
+              {DIAS.map((dia) => <th key={dia.id} className={dia.id === hoyDia ? "org-hoy" : ""}>{dia.label}{dia.id === hoyDia ? <em className="hoy-badge">HOY</em> : null}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -28,7 +30,7 @@ export function Organizacion() {
                   const texto = textoCelda(celdas, jefe.id, dia.id);
                   const fija = tareaFija(jefe.id, dia.id);
                   return (
-                    <td key={dia.id}>
+                    <td key={dia.id} className={dia.id === hoyDia ? "org-hoy" : ""}>
                       {fija ? <span className="org-fija"><b>{fija.hora}</b><small>{fija.tarea}</small></span> : null}
                       {texto ? texto : fija ? null : <span className="org-empty">—</span>}
                     </td>

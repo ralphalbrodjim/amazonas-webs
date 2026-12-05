@@ -95,7 +95,8 @@ export function Planner(props: { hoy: string }) {
                     <span className={diaHecho ? "dia-check on" : "dia-check"} aria-hidden="true">{diaHecho ? "✓" : ""}</span>
                     <span>
                       <b>{day.label}</b>
-                      <small>{shortDay(day.fecha)}{day.fecha === props.hoy ? " · HOY" : ""}</small>
+                      <small>{shortDay(day.fecha)}</small>
+                      {day.fecha === props.hoy ? <em className="hoy-badge">HOY</em> : null}
                     </span>
                   </th>
                   {COLUMNAS.map((columna) => {
