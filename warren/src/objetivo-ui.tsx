@@ -86,14 +86,14 @@ export function ObjetivoPantalla(props: {
   const fechas = [1, 2, 3].map((year) => plusYears(inicio.fecha, year));
   if (vista === "hist") return <Historico rows={historial} aviso={aviso} capital={capital} onBack={() => setVista("hoy")} onClose={props.onClose} />;
   return (
-    <div className="obj-modal" role="dialog" aria-modal="true" aria-label="Hoja de ruta patrimonial">
+    <div className="obj-modal" role="dialog" aria-modal="true" aria-label="Dashboard">
       <div className="obj-top">
         <button type="button" className="grafica-cerrar" onClick={props.onClose} aria-label="Cerrar">×</button>
         <button type="button" className="obj-hist" onClick={() => setVista("hist")}>Histórico</button>
       </div>
       <header className="obj-head">
         <div>
-          <h2>Hoja de ruta patrimonial</h2>
+          <h2>Dashboard</h2>
           <p>Actualizado {fecha(props.actualizado ?? props.today)}</p>
           <p>Base aportada: <b>{euroSigno(capital)}</b></p>
           <p className="obj-rent">Rentabilidad: <b className={rent !== null && rent < 0 ? "down" : "up"}>{rent === null ? "—" : pct(rent)}</b></p>
