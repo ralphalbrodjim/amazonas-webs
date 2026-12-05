@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, FormEvent, ReactNode } from "react";
-import { loadIsOwner, loadOpsDashboard, loadPhase2, loadSyncRuns, loadWarren, probeSchema, redirectTo, runHealthCheck, runSecFundamentals, saveEstimate, saveManualPrice, savePosition, saveYearBpa, supabase, watchPhase2, watchWarren } from "./db";
+import { loadIsOwner, loadOpsDashboard, loadPhase2, loadSyncRuns, loadWarren, probeSchema, redirectTo, runHealthCheck, runSecFundamentals, saveEstimate, saveManualPrice, saveObjetivoHistory, savePosition, saveYearBpa, supabase, watchPhase2, watchWarren } from "./db";
 import { eur, fecha, fechaDiaMes, fmt, fmtCompact, madridToday, parseInput, pct } from "./format";
 import { failureReason, latestPriceUpdate, staleTickerReason } from "./stale";
 import { cagr3, carteraFuenteTargets, portfolioWeightPct, positionReturn, positionValueEur, priceReturn, totalesFuente, weightOverLimit, yearTwoPrice, type CarteraFuente } from "./math";
@@ -16,7 +16,7 @@ import { companyView, type CompanyView } from "./view";
 import { carteraChart, euroSigno } from "./cartera-chart";
 import { compareResumen, fechaAnalisis, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type ResumenSortKey, type SortDir } from "./detalle-model";
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
-import { costes, filasCartera, ObjetivoPantalla } from "./objetivo-ui";
+import { costes, filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
 import { capitalRegistrado } from "./objetivo";
 import { seriesYears, type PeriodFilter } from "./years";
 
@@ -229,6 +229,10 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
     setScreen(next);
   }
   useEffect(() => { if (missing || phase2.missing) return; return watchPhase2(() => { void reload(); }); }, [missing, phase2.missing]);
+  useEffect(() => {
+    if (booting || missing || bundle.companies.length === 0) return;
+    void saveObjetivoHistory(fotoDeFilas(today, filasCartera(bundle, phase2.radar, today)));
+  }, [booting, missing, bundle, phase2.radar, today]);
 
   const company = bundle.companies.find((row) => row.ticker === ticker) ?? null;
   const view = company ? companyView(bundle, company.id, "warren", today, radarTarget3Of(phase2.radar, company.id, company.ticker), radarTarget1Of(phase2.radar, company.id, company.ticker)) : null;

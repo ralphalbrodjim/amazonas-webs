@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { totalesFuente } from "./math.ts";
-import { capitalRegistrado, objetivoEnFecha, rentabilidadSobreCapital } from "./objetivo.ts";
+import { anclaPrevia, capitalRegistrado, construirFoto, objetivoEnFecha, rentabilidadSobreCapital } from "./objetivo.ts";
 
 test("targets match the cartera euro sums and capital falls back to 85.000", () => {
   assert.equal(capitalRegistrado([]), 85000);
@@ -20,4 +20,21 @@ test("targets match the cartera euro sums and capital falls back to 85.000", () 
   assert.equal(objetivoEnFecha("2026-11-29", 100, "2026-11-29", [{ iso: "2027-11-29", value: 120 }]), 100);
   const halfway = objetivoEnFecha("2026-01-01", 100, "2026-07-02", [{ iso: "2027-01-01", value: 200 }]);
   assert.ok(halfway > 140 && halfway < 160);
+});
+
+test("a history row stores each method and the path starts from the previous close", () => {
+  const foto = construirFoto("2026-12-05", 85000, 100000,
+    { v1: 110000, v2: 120000, v3: 130000 },
+    { v1: null, v2: null, v3: null },
+    { v1: 90000, v2: 95000, v3: 99000 });
+  assert.equal(foto.as_of, "2026-12-05");
+  assert.equal(foto.mixto_3y, 130000);
+  assert.equal(foto.mixto_1y_on, "2027-12-05");
+  assert.equal(foto.tikr_1y_on, null);
+  assert.equal(foto.warren_2y, 95000);
+  assert.equal(anclaPrevia([
+    { as_of: "2026-12-05", valor_actual: 100000 },
+    { as_of: "2026-12-04", valor_actual: 99000 },
+  ], "2026-12-05")?.valor, 99000);
+  assert.equal(anclaPrevia([{ as_of: "2026-12-05", valor_actual: 100000 }], "2026-12-05"), null);
 });

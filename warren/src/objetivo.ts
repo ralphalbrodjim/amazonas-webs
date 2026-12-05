@@ -23,6 +23,71 @@ export function capitalRegistrado(costs: (number | null)[]): number {
   return any ? sum : CAPITAL_BASE_EUR;
 }
 
+export function fechaMasAnos(iso: string, years: number): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!match) return iso;
+  const date = new Date(Date.UTC(Number(match[1]) + years, Number(match[2]) - 1, Number(match[3])));
+  return date.getUTCFullYear() + "-" + String(date.getUTCMonth() + 1).padStart(2, "0") + "-" + String(date.getUTCDate()).padStart(2, "0");
+}
+
+export type Horizontes = { v1: number | null; v2: number | null; v3: number | null };
+
+export type FotoObjetivo = {
+  as_of: string;
+  capital_aportado: number;
+  valor_actual: number | null;
+  mixto_1y: number | null;
+  mixto_2y: number | null;
+  mixto_3y: number | null;
+  mixto_1y_on: string | null;
+  mixto_2y_on: string | null;
+  mixto_3y_on: string | null;
+  tikr_1y: number | null;
+  tikr_2y: number | null;
+  tikr_3y: number | null;
+  tikr_1y_on: string | null;
+  tikr_2y_on: string | null;
+  tikr_3y_on: string | null;
+  warren_1y: number | null;
+  warren_2y: number | null;
+  warren_3y: number | null;
+  warren_1y_on: string | null;
+  warren_2y_on: string | null;
+  warren_3y_on: string | null;
+};
+
+function fechasDe(asOf: string, row: Horizontes): [string | null, string | null, string | null] {
+  return [row.v1 === null ? null : fechaMasAnos(asOf, 1), row.v2 === null ? null : fechaMasAnos(asOf, 2), row.v3 === null ? null : fechaMasAnos(asOf, 3)];
+}
+
+/** One history row. Target dates are counted from this snapshot's day. */
+export function construirFoto(asOf: string, capital: number, valor: number | null, mixto: Horizontes, tikr: Horizontes, warren: Horizontes): FotoObjetivo {
+  const [m1, m2, m3] = fechasDe(asOf, mixto);
+  const [t1, t2, t3] = fechasDe(asOf, tikr);
+  const [w1, w2, w3] = fechasDe(asOf, warren);
+  return {
+    as_of: asOf.slice(0, 10),
+    capital_aportado: capital,
+    valor_actual: valor,
+    mixto_1y: mixto.v1, mixto_2y: mixto.v2, mixto_3y: mixto.v3,
+    mixto_1y_on: m1, mixto_2y_on: m2, mixto_3y_on: m3,
+    tikr_1y: tikr.v1, tikr_2y: tikr.v2, tikr_3y: tikr.v3,
+    tikr_1y_on: t1, tikr_2y_on: t2, tikr_3y_on: t3,
+    warren_1y: warren.v1, warren_2y: warren.v2, warren_3y: warren.v3,
+    warren_1y_on: w1, warren_2y_on: w2, warren_3y_on: w3,
+  };
+}
+
+/** Latest saved value before today. The path starts there, not at 85.000 €. */
+export function anclaPrevia(rows: { as_of: string; valor_actual: number | null }[], today: string): { fecha: string; valor: number } | null {
+  const day = today.slice(0, 10);
+  const prev = rows.filter((row) => row.as_of.slice(0, 10) < day && row.valor_actual !== null && Number.isFinite(row.valor_actual));
+  prev.sort((a, b) => a.as_of < b.as_of ? -1 : 1);
+  const last = prev[prev.length - 1];
+  if (!last || last.valor_actual === null) return null;
+  return { fecha: last.as_of.slice(0, 10), valor: last.valor_actual };
+}
+
 /** Where the plan says the portfolio should be on `today`, starting from today's value on the update date. */
 export function objetivoEnFecha(startIso: string, startValue: number, today: string, points: { iso: string; value: number }[]): number {
   const stamp = (iso: string) => Date.parse(iso.slice(0, 10) + "T00:00:00Z");

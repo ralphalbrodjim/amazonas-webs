@@ -1,6 +1,7 @@
 import { createClient, type Session } from "@supabase/supabase-js";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "../../shared/supabase.config";
 import { num } from "./format";
+import type { FotoObjetivo } from "./objetivo";
 import type { BenchmarkLevel, Bundle, Company, EarningsRow, Estimate, FxRate, NewsItem, OpsDashboard, OpsHealth, Phase2, Position, Quote, RadarItem, SyncRun, VirtualEntry, YearRow } from "./types";
 import type { IbkrRow } from "./ibkr";
 
@@ -235,6 +236,52 @@ export async function addAnalysisQueue(ticker: string): Promise<string | null> {
 
 export async function removeAnalysisQueue(id: string): Promise<string | null> {
   const { error } = await supabase.from("warren_analysis_queue").delete().eq("id", id);
+  return error ? error.message : null;
+}
+
+const HISTORY_SELECT = "as_of,capital_aportado,valor_actual,mixto_1y,mixto_2y,mixto_3y,mixto_1y_on,mixto_2y_on,mixto_3y_on,tikr_1y,tikr_2y,tikr_3y,tikr_1y_on,tikr_2y_on,tikr_3y_on,warren_1y,warren_2y,warren_3y,warren_1y_on,warren_2y_on,warren_3y_on";
+
+function money(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+function day(value: unknown): string | null {
+  return typeof value === "string" && value.length >= 10 ? value.slice(0, 10) : null;
+}
+
+function historyRow(row: Record<string, unknown>): FotoObjetivo {
+  return {
+    as_of: day(row.as_of) ?? "",
+    capital_aportado: money(row.capital_aportado) ?? 0,
+    valor_actual: money(row.valor_actual),
+    mixto_1y: money(row.mixto_1y), mixto_2y: money(row.mixto_2y), mixto_3y: money(row.mixto_3y),
+    mixto_1y_on: day(row.mixto_1y_on), mixto_2y_on: day(row.mixto_2y_on), mixto_3y_on: day(row.mixto_3y_on),
+    tikr_1y: money(row.tikr_1y), tikr_2y: money(row.tikr_2y), tikr_3y: money(row.tikr_3y),
+    tikr_1y_on: day(row.tikr_1y_on), tikr_2y_on: day(row.tikr_2y_on), tikr_3y_on: day(row.tikr_3y_on),
+    warren_1y: money(row.warren_1y), warren_2y: money(row.warren_2y), warren_3y: money(row.warren_3y),
+    warren_1y_on: day(row.warren_1y_on), warren_2y_on: day(row.warren_2y_on), warren_3y_on: day(row.warren_3y_on),
+  };
+}
+
+export async function loadObjetivoHistory(): Promise<{ rows: FotoObjetivo[]; missing: boolean; error: string | null }> {
+  const { data, error } = await supabase.from("warren_objetivo_history").select(HISTORY_SELECT).order("as_of", { ascending: false });
+  if (error) {
+    if (migrationMissing(error)) return { rows: [], missing: true, error: null };
+    return { rows: [], missing: false, error: error.message };
+  }
+  return { rows: (data ?? []).map((row) => historyRow(row as Record<string, unknown>)), missing: false, error: null };
+}
+
+export async function saveObjetivoHistory(foto: FotoObjetivo): Promise<string | null> {
+  const { data: session } = await supabase.auth.getSession();
+  const owner = session.session?.user.id;
+  if (!owner) return null;
+  const { error } = await supabase.from("warren_objetivo_history").upsert({ ...foto, owner_id: owner, updated_at: new Date().toISOString() }, { onConflict: "owner_id,as_of" });
   return error ? error.message : null;
 }
 

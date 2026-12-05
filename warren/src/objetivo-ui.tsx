@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import { euroSigno } from "./cartera-chart";
+import { loadObjetivoHistory } from "./db";
 import { fechaHorizonte } from "./detalle-model";
 import { fecha, pct } from "./format";
 import { totalesFuente, type FilaValor, type TotalesHorizonte } from "./math";
-import { CAPITAL_BASE_EUR, capitalRegistrado, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, valorEnPrecio, type FuenteId } from "./objetivo";
+import { anclaPrevia, CAPITAL_BASE_EUR, capitalRegistrado, construirFoto, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, valorEnPrecio, type FotoObjetivo, type FuenteId } from "./objetivo";
 import type { Bundle, RadarItem } from "./types";
 import { companyView } from "./view";
 
@@ -41,6 +43,10 @@ export function costes(rows: FilaValor[]): (number | null)[] {
   return rows.map((row) => valorEnPrecio(row.shares, row.avg, row.currency, row.units));
 }
 
+export function fotoDeFilas(today: string, rows: FilaValor[]): FotoObjetivo {
+  return construirFoto(today, capitalRegistrado(costes(rows)), valorActual(rows), totalesFuente(rows, "mixto"), totalesFuente(rows, "tikr"), totalesFuente(rows, "warren"));
+}
+
 function mes(base: string, years: number): string {
   return fechaHorizonte(base, years, base)?.split(" · ")[1]?.replace(" ", ". ") ?? "";
 }
@@ -60,22 +66,34 @@ export function ObjetivoPantalla(props: {
   today: string;
   actualizado: string | null;
   onClose: () => void;
-  onHistory?: () => void;
-  inicio?: { fecha: string; valor: number } | null;
 }) {
   const filas = filasCartera(props.bundle, props.radar, props.today);
   const actual = valorActual(filas);
   const capital = capitalRegistrado(costes(filas));
   const gain = actual === null ? null : actual - capital;
   const rent = rentabilidadSobreCapital(actual, capital);
-  const inicio = props.inicio ?? { fecha: props.today, valor: actual ?? 0 };
+  const [vista, setVista] = useState<"hoy" | "hist">("hoy");
+  const [historial, setHistorial] = useState<FotoObjetivo[]>([]);
+  const [aviso, setAviso] = useState<string | null>(null);
+  useEffect(() => {
+    let stop = false;
+    void loadObjetivoHistory().then((loaded) => {
+      if (stop) return;
+      setHistorial(loaded.rows);
+      setAviso(loaded.missing ? "Falta la tabla de histórico." : loaded.error);
+    });
+    return () => { stop = true; };
+  }, [props.today, props.bundle, props.radar]);
+  const previa = anclaPrevia(historial, props.today);
+  const inicio = previa ?? { fecha: props.today, valor: actual ?? 0 };
   const fechas = [1, 2, 3].map((year) => plusYears(inicio.fecha, year));
   const fallback = capital === CAPITAL_BASE_EUR && costes(filas).every((cost) => cost === null || !(cost > 0));
+  if (vista === "hist") return <Historico rows={historial} aviso={aviso} onBack={() => setVista("hoy")} onClose={props.onClose} />;
   return (
     <div className="obj-modal" role="dialog" aria-modal="true" aria-label="Objetivos de patrimonio">
       <div className="obj-top">
         <button type="button" className="grafica-cerrar" onClick={props.onClose} aria-label="Cerrar">×</button>
-        {props.onHistory ? <button type="button" className="obj-hist" onClick={props.onHistory}>Histórico</button> : null}
+        <button type="button" className="obj-hist" onClick={() => setVista("hist")}>Histórico</button>
       </div>
       <header className="obj-head">
         <div>
@@ -152,4 +170,33 @@ function mensaje(filas: FilaValor[], inicio: { fecha: string; valor: number }, t
   if (estados.every((item) => item === "delante" || item === "línea")) return "Vas por delante del objetivo temporal en los tres bloques.";
   if (estados.every((item) => item === "detrás" || item === "línea")) return "Vas por detrás del objetivo temporal en los tres bloques.";
   return "Vas por delante en unos bloques y por detrás en otros.";
+}
+
+function celda(value: number | null, iso: string | null): string {
+  if (value === null) return "—";
+  return euroSigno(value) + (iso ? " (" + fecha(iso) + ")" : "");
+}
+
+function Historico(props: { rows: FotoObjetivo[]; aviso: string | null; onBack: () => void; onClose: () => void }) {
+  return (
+    <div className="obj-modal" role="dialog" aria-modal="true" aria-label="Histórico de objetivos">
+      <div className="obj-top">
+        <button type="button" className="grafica-cerrar" onClick={props.onClose} aria-label="Cerrar">×</button>
+        <button type="button" className="obj-hist" onClick={props.onBack}>Volver</button>
+      </div>
+      <h2>Histórico</h2>
+      <p className="stamp">Un día, una fila: capital aportado, valor y el objetivo a 1, 2 y 3 años de cada método.</p>
+      {props.aviso ? <p className="obj-msg">{props.aviso}</p> : null}
+      {props.rows.length === 0 && !props.aviso ? <p className="stamp">Todavía no hay días guardados.</p> : null}
+      {props.rows.map((row) => (
+        <article key={row.as_of} className="obj-block hist">
+          <b>{fecha(row.as_of)}</b>
+          <p>Capital aportado {euroSigno(row.capital_aportado)} · Valor {row.valor_actual === null ? "—" : euroSigno(row.valor_actual)}</p>
+          <p><span className="mixto">Mixto</span> {celda(row.mixto_1y, row.mixto_1y_on)} · {celda(row.mixto_2y, row.mixto_2y_on)} · {celda(row.mixto_3y, row.mixto_3y_on)}</p>
+          <p><span className="tikr">TIKR</span> {celda(row.tikr_1y, row.tikr_1y_on)} · {celda(row.tikr_2y, row.tikr_2y_on)} · {celda(row.tikr_3y, row.tikr_3y_on)}</p>
+          <p><span className="warren">Warren</span> {celda(row.warren_1y, row.warren_1y_on)} · {celda(row.warren_2y, row.warren_2y_on)} · {celda(row.warren_3y, row.warren_3y_on)}</p>
+        </article>
+      ))}
+    </div>
+  );
 }
