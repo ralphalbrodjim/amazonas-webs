@@ -8,10 +8,10 @@ import { anclaPrevia, construirFoto, desvioObjetivo, objetivoEnFecha, pctDelObje
 import type { Bundle, RadarItem } from "./types";
 import { companyView } from "./view";
 
-const FUENTES: { id: FuenteId; label: string; color: string; soft: string }[] = [
-  { id: "mixto", label: "Mixto", color: "#FFE14A", soft: "rgba(255,225,74,0.22)" },
-  { id: "tikr", label: "TIKR", color: "#56D3EC", soft: "rgba(86,211,236,0.22)" },
-  { id: "warren", label: "Warren", color: "#C084FC", soft: "rgba(192,132,252,0.22)" },
+const FUENTES: { id: FuenteId; label: string; color: string; soft: string; wash: string }[] = [
+  { id: "mixto", label: "Mixto", color: "#FFE14A", soft: "rgba(255,225,74,0.22)", wash: "rgba(255,225,74,0.28)" },
+  { id: "tikr", label: "TIKR", color: "#56D3EC", soft: "rgba(86,211,236,0.22)", wash: "rgba(86,211,236,0.28)" },
+  { id: "warren", label: "Warren", color: "#C084FC", soft: "rgba(192,132,252,0.22)", wash: "rgba(192,132,252,0.30)" },
 ];
 
 export function filasCartera(bundle: Bundle, radar: RadarItem[], today: string): FilaValor[] {
@@ -86,16 +86,17 @@ export function ObjetivoPantalla(props: {
   const fechas = [1, 2, 3].map((year) => plusYears(inicio.fecha, year));
   if (vista === "hist") return <Historico rows={historial} aviso={aviso} onBack={() => setVista("hoy")} onClose={props.onClose} />;
   return (
-    <div className="obj-modal" role="dialog" aria-modal="true" aria-label="Objetivos de patrimonio">
+    <div className="obj-modal" role="dialog" aria-modal="true" aria-label="Hoja de ruta patrimonial">
       <div className="obj-top">
         <button type="button" className="grafica-cerrar" onClick={props.onClose} aria-label="Cerrar">×</button>
         <button type="button" className="obj-hist" onClick={() => setVista("hist")}>Histórico</button>
       </div>
       <header className="obj-head">
         <div>
-          <h2>Objetivos de patrimonio</h2>
+          <h2>Hoja de ruta patrimonial</h2>
           <p>Actualizado {fecha(props.actualizado ?? props.today)}</p>
-          <p>Base aportada: <b>{euroSigno(capital)}</b> · Rentabilidad: <b className={rent !== null && rent < 0 ? "down" : "up"}>{rent === null ? "—" : pct(rent)}</b></p>
+          <p>Base aportada: <b>{euroSigno(capital)}</b></p>
+          <p className="obj-rent">Rentabilidad: <b className={rent !== null && rent < 0 ? "down" : "up"}>{rent === null ? "—" : pct(rent)}</b></p>
         </div>
         <div className="obj-pill">
           <span>Capital actual</span>
@@ -134,7 +135,10 @@ export function ObjetivoPantalla(props: {
               </div>
               <b>{totales.v3 === null ? "—" : euroSigno(totales.v3)}</b>
             </div>
-            <p className="obj-hoy" style={{ color: fuente.color }}>Objetivo hoy: {hoyPlan === null ? "—" : euroSigno(hoyPlan)}{desvio === null ? null : <b className={tono}> · {pct(tono === "flat" ? 0 : desvio)}</b>}</p>
+            <div className="obj-spot" style={{ background: fuente.wash, borderColor: fuente.color }}>
+              <p className="obj-hoy">Objetivo hoy: {hoyPlan === null ? "—" : euroSigno(hoyPlan)}{desvio === null ? null : <b className={tono}> · {pct(tono === "flat" ? 0 : desvio)}</b>}</p>
+              <p>Rentabilidad: <b className={rent !== null && rent < 0 ? "down" : "up"}>{rent === null ? "—" : pct(rent)}</b></p>
+            </div>
           </article>
         );
       })}
