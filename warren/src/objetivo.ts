@@ -10,10 +10,37 @@ function yearTwoStored(target1: number | null, target3: number | null): number |
   return null;
 }
 
-/** Extra euros on top of the 85.000 € base. Negatives and blanks stay at zero. */
-export function capitalAportado(extraEur: number | null): number {
-  const extra = extraEur !== null && Number.isFinite(extraEur) && extraEur > 0 ? extraEur : 0;
-  return CAPITAL_BASE_EUR + extra;
+/** Registered cost of the positions. The 85.000 € base is only the fallback. */
+export function capitalRegistrado(costs: (number | null)[]): number {
+  let sum = 0;
+  let any = false;
+  for (const cost of costs) {
+    if (cost !== null && Number.isFinite(cost) && cost > 0) {
+      sum += cost;
+      any = true;
+    }
+  }
+  return any ? sum : CAPITAL_BASE_EUR;
+}
+
+/** Where the plan says the portfolio should be on `today`, starting from today's value on the update date. */
+export function objetivoEnFecha(startIso: string, startValue: number, today: string, points: { iso: string; value: number }[]): number {
+  const stamp = (iso: string) => Date.parse(iso.slice(0, 10) + "T00:00:00Z");
+  const knots = [{ t: stamp(startIso), v: startValue }, ...points.map((point) => ({ t: stamp(point.iso), v: point.value }))]
+    .filter((point) => Number.isFinite(point.t) && Number.isFinite(point.v))
+    .sort((a, b) => a.t - b.t);
+  if (knots.length === 0) return startValue;
+  const now = stamp(today);
+  if (!Number.isFinite(now) || now <= knots[0].t) return knots[0].v;
+  for (let index = 1; index < knots.length; index += 1) {
+    if (now <= knots[index].t) {
+      const span = knots[index].t - knots[index - 1].t;
+      if (span <= 0) return knots[index].v;
+      const fraction = (now - knots[index - 1].t) / span;
+      return knots[index - 1].v + (knots[index].v - knots[index - 1].v) * fraction;
+    }
+  }
+  return knots[knots.length - 1].v;
 }
 
 /** Gain versus money put in. The contribution itself is not a return. */

@@ -1,15 +1,23 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { capitalAportado, crecimientoFuente, objetivoCapital, pctDelObjetivo, rentabilidadSobreCapital } from "./objetivo.ts";
+import { totalesFuente } from "./math.ts";
+import { capitalRegistrado, objetivoEnFecha, rentabilidadSobreCapital } from "./objetivo.ts";
 
-test("extra capital scales every target and is not counted as return", () => {
-  assert.equal(capitalAportado(null), 85000);
-  assert.equal(capitalAportado(10000), 95000);
-  const rows = [{ ahora: 100, warren1: 120, tikr1: 110, warren3: 150, tikr3: null }];
-  const warren = crecimientoFuente(rows, "warren", 1);
-  assert.equal(objetivoCapital(warren.ratio, 85000), 102000);
-  assert.equal(objetivoCapital(warren.ratio, 95000), 114000);
-  assert.equal(rentabilidadSobreCapital(100000, 95000), (100000 - 95000) / 95000);
-  assert.equal(crecimientoFuente(rows, "mixto", 3).ratio, null);
-  assert.equal(pctDelObjetivo(100000, 114000), 100000 / 114000);
+test("targets match the cartera euro sums and capital falls back to 85.000", () => {
+  assert.equal(capitalRegistrado([]), 85000);
+  assert.equal(capitalRegistrado([1000, null]), 1000);
+  const rows = [{
+    valueEur: 100, price: 10, shares: 10, avg: 8, currency: "EUR", units: null,
+    warren1: 12, tikr1: 11, warren3: 15, tikr3: 16,
+  }];
+  const warren = totalesFuente(rows, "warren");
+  assert.equal(warren.v0, 100);
+  assert.equal(warren.v1, 120);
+  assert.equal(warren.v3, 150);
+  assert.ok(warren.v2 !== null && warren.v2 > 120 && warren.v2 < 150);
+  assert.equal(totalesFuente(rows, "tikr").v1, 110);
+  assert.equal(rentabilidadSobreCapital(120, 100), 0.2);
+  assert.equal(objetivoEnFecha("2026-11-29", 100, "2026-11-29", [{ iso: "2027-11-29", value: 120 }]), 100);
+  const halfway = objetivoEnFecha("2026-01-01", 100, "2026-07-02", [{ iso: "2027-01-01", value: 200 }]);
+  assert.ok(halfway > 140 && halfway < 160);
 });

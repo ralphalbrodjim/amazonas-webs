@@ -102,6 +102,46 @@ export function yearTwoPrice(target1: number | null, target3: number | null, pri
   return price !== null && price > 0 ? price : null;
 }
 
+export type FilaValor = {
+  valueEur: number | null;
+  price: number | null;
+  shares: number | null;
+  avg: number | null;
+  currency: string;
+  units: number | null;
+  warren1: number | null;
+  tikr1: number | null;
+  warren3: number | null;
+  tikr3: number | null;
+};
+
+export type TotalesHorizonte = { v0: number | null; v1: number | null; v2: number | null; v3: number | null };
+
+/** Same euro sums Mi cartera draws under Actual / Año 1 / Año 2 / Año 3 for one source. */
+export function totalesFuente(rows: FilaValor[], fuente: CarteraFuente): TotalesHorizonte {
+  let v0 = 0;
+  let v1 = 0;
+  let v2 = 0;
+  let v3 = 0;
+  let steps = 0;
+  for (const row of rows) {
+    if (row.valueEur === null || row.price === null || !(row.price > 0)) continue;
+    const picked = carteraFuenteTargets(fuente, row.warren1, row.tikr1, row.warren3, row.tikr3);
+    const mid = yearTwoPrice(picked.target1, picked.target3, row.price);
+    const value1 = positionValueEur(row.shares, picked.target1 ?? row.price, row.currency, row.units);
+    const value2 = positionValueEur(row.shares, mid, row.currency, row.units);
+    const value3 = positionValueEur(row.shares, picked.target3 ?? row.price, row.currency, row.units);
+    if (value1 === null || value2 === null || value3 === null) continue;
+    v0 += row.valueEur;
+    v1 += value1;
+    v2 += value2;
+    v3 += value3;
+    steps += 1;
+  }
+  if (steps === 0) return { v0: null, v1: null, v2: null, v3: null };
+  return { v0, v1, v2, v3 };
+}
+
 /** Main 1-year price: the radar figure (Warren, or TIKR only when Warren has none), else Warren's estimate, else TIKR. */
 export function warrenTarget1(radar: number | null | undefined, warren: number | null, tikr: number | null): number | null {
   if (typeof radar === "number" && Number.isFinite(radar)) return radar;

@@ -3,7 +3,7 @@ import type { CSSProperties, FormEvent, ReactNode } from "react";
 import { loadIsOwner, loadOpsDashboard, loadPhase2, loadSyncRuns, loadWarren, probeSchema, redirectTo, runHealthCheck, runSecFundamentals, saveEstimate, saveManualPrice, savePosition, saveYearBpa, supabase, watchPhase2, watchWarren } from "./db";
 import { eur, fecha, fechaDiaMes, fmt, fmtCompact, madridToday, parseInput, pct } from "./format";
 import { failureReason, latestPriceUpdate, staleTickerReason } from "./stale";
-import { cagr3, carteraFuenteTargets, portfolioWeightPct, positionReturn, positionValueEur, priceReturn, weightOverLimit, yearTwoPrice, type CarteraFuente } from "./math";
+import { cagr3, carteraFuenteTargets, portfolioWeightPct, positionReturn, positionValueEur, priceReturn, totalesFuente, weightOverLimit, yearTwoPrice, type CarteraFuente } from "./math";
 import { readChoice, writeChoice } from "./pendientes";
 import { Detalle } from "./detalle";
 import { AnalysisReader } from "./markdown";
@@ -16,7 +16,8 @@ import { companyView, type CompanyView } from "./view";
 import { carteraChart, euroSigno } from "./cartera-chart";
 import { compareResumen, fechaAnalisis, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type ResumenSortKey, type SortDir } from "./detalle-model";
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
-import { ObjetivoPantalla } from "./objetivo-ui";
+import { costes, filasCartera, ObjetivoPantalla } from "./objetivo-ui";
+import { capitalRegistrado } from "./objetivo";
 import { seriesYears, type PeriodFilter } from "./years";
 
 function radarFor(rows: RadarItem[], companyId: string, ticker: string): RadarItem | null {
@@ -30,9 +31,6 @@ function radarTarget3Of(rows: RadarItem[], companyId: string, ticker: string): n
 function radarTarget1Of(rows: RadarItem[], companyId: string, ticker: string): number | null {
   return radarFor(rows, companyId, ticker)?.target_1a ?? null;
 }
-
-/** Orientative amount Alberto treats as the money put into the real portfolio. */
-const INVESTED_EUR = 85000;
 
 const NAVY = "#0D1933";
 const PANEL = "#2C446C";
@@ -584,13 +582,13 @@ function Resumen(props: {
 
 type Horizon = { pnl: number | null; value: number | null; kind: "target" | "hoy" | "pending" };
 
-function ReferenciaInvertida(props: { value: number | null }) {
-  const benefit = props.value === null ? null : props.value - INVESTED_EUR;
-  const ratio = benefit === null ? null : benefit / INVESTED_EUR;
+function ReferenciaInvertida(props: { value: number | null; capital: number }) {
+  const benefit = props.value === null ? null : props.value - props.capital;
+  const ratio = benefit === null ? null : benefit / props.capital;
   const tone = benefit === null || benefit === 0 ? "flat" : benefit > 0 ? "up" : "down";
   return (
-    <p className="cartera-ref" title="Referencia orientativa. No entra en los demás cálculos.">
-      <span>Invertido {euroSigno(INVESTED_EUR)}</span>
+    <p className="cartera-ref" title="Coste de las posiciones. Si no hay coste, 85.000 €.">
+      <span>Invertido {euroSigno(props.capital)}</span>
       {benefit === null || ratio === null ? null : <b className={tone}>{euroSigno(benefit, true)} ({pct(ratio)})</b>}
       <span className="ref-mark">ref.</span>
     </p>
@@ -627,12 +625,10 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
   const pnlNow = part((view) => view.pnlNowEur);
   const oneYear = views.map(({ view, picked }) => horizonOf(view, picked.target1));
   const threeYear = views.map(({ view, picked }) => horizonOf(view, picked.target3));
-  let v0 = 0;
-  let v1 = 0;
-  let v2 = 0;
-  let v3 = 0;
+  const filas = filasCartera(props.bundle, props.radar, props.today);
+  const bag = totalesFuente(filas, fuente);
+  const capital = capitalRegistrado(costes(filas));
   let cost = 0;
-  let steps = 0;
   for (const { view, picked } of views) {
     if (view.valueEur === null || view.price === null || !(view.price > 0)) continue;
     const units = view.priceCurrency === "EUR" ? null : view.fx?.units_per_eur ?? null;
@@ -641,24 +637,20 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
     const value2 = positionValueEur(view.shares, mid, view.priceCurrency, units);
     const value3 = positionValueEur(view.shares, picked.target3 ?? view.price, view.priceCurrency, units);
     if (value1 === null || value2 === null || value3 === null) continue;
-    v0 += view.valueEur;
-    v1 += value1;
-    v2 += value2;
-    v3 += value3;
-    steps += 1;
     const bought = positionValueEur(view.shares, view.avg, view.priceCurrency, units);
     if (bought !== null) cost += bought;
   }
-  const yearly = steps === 0 ? null : {
+  const yearly = bag.v0 === null || bag.v1 === null || bag.v2 === null || bag.v3 === null ? null : {
     actual: pnlNow.sum,
-    y1: v1 - v0,
-    y2: v2 - v1,
-    y3: v3 - v2,
+    y1: bag.v1 - bag.v0,
+    y2: bag.v2 - bag.v1,
+    y3: bag.v3 - bag.v2,
     cost,
-    v0,
-    v1,
-    v2,
+    v0: bag.v0,
+    v1: bag.v1,
+    v2: bag.v2,
   };
+  const actualizado = views.map((row) => row.view.priceDate).filter((value): value is string => Boolean(value)).sort().at(-1) ?? null;
   const portfolioEur = views.reduce((sum, row) => row.view.valueEur === null ? sum : sum + row.view.valueEur, 0);
   const portfolioBase = views.some((row) => row.view.valueEur !== null) && portfolioEur > 0 ? portfolioEur : null;
   const chart = yearly ? carteraChart(yearly) : null;
@@ -668,12 +660,12 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
         <h1 style={{ fontSize: 28, marginBottom: 6 }}>Mi cartera real</h1>
         <button type="button" className="objetivo-btn" onClick={() => setObjetivo(true)}>Objetivo</button>
       </div>
-      <ReferenciaInvertida value={valueNow.sum} />
+      <ReferenciaInvertida value={valueNow.sum} capital={capital} />
       <CarteraKpi value={valueNow.sum} pnl={pnlNow.sum} ratio={chart?.bars[0]?.ratio ?? null} pending={valueNow.pending} />
       <p className="stamp">FX BCE: {fxDates.length ? fecha(fxDates.sort().at(-1) ?? null) : "N/D"}{views.some((row) => row.company.currency !== "EUR" && !row.view.fx) ? " · falta el cambio de alguna divisa" : ""}</p>
       <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.cartera.fuente", id); }} />
       {chart ? <CarteraCharts key={fuente} model={chart} today={props.today} /> : null}
-      {objetivo ? <ObjetivoPantalla bundle={props.bundle} radar={props.radar} today={props.today} valorHoy={valueNow.sum} onClose={() => setObjetivo(false)} /> : null}
+      {objetivo ? <ObjetivoPantalla bundle={props.bundle} radar={props.radar} today={props.today} actualizado={actualizado} onClose={() => setObjetivo(false)} /> : null}
       <div className="w-scroll">
         <table className="w-table">
           <thead>
