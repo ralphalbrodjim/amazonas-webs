@@ -1,29 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { AGENDA_FILAS, HORAS_OPCIONES, LABORABLES, conCelda, conHoras, etiquetaHoras, filaDe, horasDe, parseHoras, parseWeekGrid, semanaGuardada, sugerido, textoVisible, totalHoras, weekStorageKey, type DiaId, type FilaId, type Horas, type HorasMap, type PlanItem, type WeekGrid } from "./agendaGrid";
 import { useSync } from "./cloud";
-import { Estadisticas } from "./estadisticas";
 import { shiftDay, shortDay, weekStart } from "./dates";
-import { getAgenda, getCultura, getDeporte, getIngles } from "./liveContent";
+import { ACTIVIDADES, DIAS, actividadDe, celdaDe, cumplimiento, etiqueta, formatoCantidad, guardarCelda, hechoNumero, objetivoDe, opciones, ponerHecho, ponerPlan, tienePlan, type ActividadId, type CeldaPlan, type ColumnaId } from "./planSemana";
+import { weekStorageKey } from "./agendaGrid";
 
-function planDeLaSemana(fechas: Set<string>): PlanItem[] {
-  const items: PlanItem[] = [];
-  const add = (fecha: string | null | undefined, fila: FilaId | "cultura", texto: string) => {
-    if (!fecha || !fechas.has(fecha) || !texto.trim() || fila === "cultura") return;
-    items.push({ fecha, fila, texto: texto.trim() });
-  };
-  for (const cita of getAgenda().citas) add(cita.fecha, filaDe(cita.tipo), [cita.hora, cita.titulo].filter(Boolean).join(" · "));
-  const deporte = getDeporte();
-  for (const run of deporte.running.octubre_2026.no_hechas) add(run.fecha, "deporte", run.plan);
-  for (const run of deporte.running.noviembre_2026.plan) add(run.fecha, "deporte", [run.km + " km", run.tipo].filter(Boolean).join(" · "));
-  for (const run of [...deporte.running.octubre_2026.registros, ...deporte.running.noviembre_2026.registros]) {
-    const bits = [run.km != null ? run.km.toLocaleString("es-ES", { maximumFractionDigits: 2 }) + " km" : "", "tiempo" in run ? run.tiempo : "", run.nota].filter(Boolean);
-    add(run.fecha, "deporte", bits.join(" · "));
-  }
-  for (const sesion of deporte.gimnasio.planificadas_noviembre.sesiones) add(sesion.fecha, "deporte", sesion.contenido);
-  for (const sesion of deporte.gimnasio.no_hechas) add(sesion.fecha, "deporte", sesion.plan);
-  for (const clase of getIngles().clases_programadas) add(clase.fecha, "ingles", [clase.hora, clase.profesor, clase.destreza].filter(Boolean).join(" · "));
-  for (const pieza of getCultura()) add(pieza.fecha, "cultura", pieza.titulo);
-  return items;
+const COLUMNAS: { id: ColumnaId; titulo: string }[] = [
+  ...ACTIVIDADES.map((item) => ({ id: item.id, titulo: item.nombre + " (" + item.unidad + ")" })),
+  { id: "otros", titulo: "Otros" },
+];
+
+function estado(celda: CeldaPlan): "vacia" | "pendiente" | "hecha" {
+  if (celda.realizada) return "hecha";
+  return tienePlan(celda) ? "pendiente" : "vacia";
 }
 
 export function Planner(props: { hoy: string }) {
@@ -31,30 +19,21 @@ export function Planner(props: { hoy: string }) {
   const [anchor, setAnchor] = useState(props.hoy);
   const monday = weekStart(anchor);
   const key = weekStorageKey(monday);
-  const days = LABORABLES.map((dia, index) => ({ ...dia, fecha: shiftDay(monday, index) }));
-  const [grid, setGrid] = useState<WeekGrid>({});
-  const [horas, setHoras] = useState<HorasMap>({});
-  const horasRef = useRef<HorasMap>({});
-  const gridRef = useRef<WeekGrid>({});
+  const days = DIAS.map((dia, index) => ({ ...dia, fecha: shiftDay(monday, index) }));
+  const [raw, setRaw] = useState<unknown>({});
+  const rawRef = useRef<unknown>({});
   const [ready, setReady] = useState(false);
-  const [stats, setStats] = useState(false);
   const edited = useRef(false);
 
   useEffect(() => {
     edited.current = false;
     setReady(false);
-    setGrid({});
-    setHoras({});
-    gridRef.current = {};
-    horasRef.current = {};
+    setRaw({});
+    rawRef.current = {};
     const offKey = sync.onKey(key, (value) => {
       if (!edited.current) {
-        const next = parseWeekGrid(value);
-        const hours = parseHoras(value);
-        gridRef.current = next;
-        horasRef.current = hours;
-        setGrid(next);
-        setHoras(hours);
+        rawRef.current = value ?? {};
+        setRaw(value ?? {});
       }
       setReady(true);
     });
@@ -62,105 +41,114 @@ export function Planner(props: { hoy: string }) {
     return () => { offKey(); offReady(); };
   }, [key, sync]);
 
-  function publish(nextGrid: WeekGrid, nextHoras: HorasMap) {
-    gridRef.current = nextGrid;
-    horasRef.current = nextHoras;
-    sync.push(key, semanaGuardada(nextGrid, nextHoras));
+  function publish(next: unknown) {
+    rawRef.current = next;
+    setRaw(next);
+    sync.push(key, next);
   }
 
-  function edit(fila: FilaId, dia: DiaId, texto: string) {
+  function cambiarPlan(fecha: string, id: ColumnaId, valor: number | string | null) {
     edited.current = true;
-    setGrid((current) => {
-      const next = conCelda(current, fila, dia, texto);
-      publish(next, horasRef.current);
-      return next;
-    });
+    publish(ponerPlan(rawRef.current, monday, fecha, id, valor));
   }
 
-  function elegirHoras(fila: FilaId, dia: DiaId, value: Horas) {
+  function cambiarHecho(fecha: string, id: ColumnaId) {
     edited.current = true;
-    setHoras((current) => {
-      const next = conHoras(current, fila, dia, value);
-      publish(gridRef.current, next);
-      return next;
-    });
+    const current = celdaDe(rawRef.current, monday, fecha, id);
+    publish(ponerHecho(rawRef.current, monday, fecha, id, !current.realizada, new Date().toISOString()));
   }
 
-  const fechas = new Set(days.map((dia) => dia.fecha));
-  const planes = planDeLaSemana(fechas);
+  function restablecer() {
+    edited.current = true;
+    let next = rawRef.current;
+    for (const day of days) {
+      for (const columna of COLUMNAS) {
+        const empty: CeldaPlan = { dia: day.fecha, valor_planificado: null, realizada: false, confirmado_at: null };
+        next = guardarCelda(next, day.fecha, columna.id, empty);
+      }
+    }
+    publish(next);
+  }
 
-  if (stats) return <Estadisticas hoy={props.hoy} onClose={() => setStats(false)} />;
+  const hechos = ACTIVIDADES.map((item) => days.reduce((sum, day) => sum + hechoNumero(celdaDe(raw, monday, day.fecha, item.id)), 0));
+  const objetivos = ACTIVIDADES.map((item) => objetivoDe(item.id, days.map((day) => day.fecha)));
+  const media = Math.round(cumplimiento(hechos, objetivos) * 100);
+  const sunday = shiftDay(monday, 6);
 
   return (
-    <section>
-      <div className="kicker">Agenda</div>
-      <h2>Tu semana</h2>
-      <div className="nav agenda-nav">
-        <button className="tap" type="button" onClick={() => setAnchor(shiftDay(monday, -7))} aria-label="Semana anterior">◀</button>
-        <div className="grow">Semana del {shortDay(monday)}</div>
-        <button className="tap" type="button" onClick={() => setAnchor(props.hoy)}>Hoy</button>
-        <button className="tap" type="button" onClick={() => setAnchor(shiftDay(monday, 7))} aria-label="Semana siguiente">▶</button>
-      </div>
-      <button type="button" className="agenda-stats-btn" onClick={() => setStats(true)}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2" /></svg>
-        Estadísticas
-      </button>
-      <div className="org-scroll agenda-scroll">
-        <table className="org-table agenda-table">
+    <section className="mi-semana">
+      <header className="semana-top">
+        <h2>Mi Semana</h2>
+        <div className="semana-rango">
+          <button type="button" aria-label="Semana anterior" onClick={() => setAnchor(shiftDay(monday, -7))}>‹</button>
+          <span>{shortDay(monday)} – {shortDay(sunday)}</span>
+          <button type="button" aria-label="Semana siguiente" onClick={() => setAnchor(shiftDay(monday, 7))}>›</button>
+        </div>
+      </header>
+      <div className="semana-scroll">
+        <table className="semana-table">
           <thead>
             <tr>
-              <th className="org-jefe">Día</th>
-              {AGENDA_FILAS.map((fila) => (
-                <th key={fila.id}>
-                  <span className="org-chip agenda-head"><span aria-hidden="true">{fila.icono}</span><span>{fila.nombre}</span></span>
-                </th>
-              ))}
+              <th>Día</th>
+              {COLUMNAS.map((columna) => <th key={columna.id}>{columna.titulo}</th>)}
             </tr>
           </thead>
           <tbody>
-            {days.map((dia) => (
-              <tr key={dia.id} className={dia.fecha === props.hoy ? "hoy" : ""}>
-                <th className="org-jefe" scope="row">
-                  <span className="agenda-day">{dia.label}</span>
-                  <span className="org-date">{shortDay(dia.fecha)}</span>
-                </th>
-                {AGENDA_FILAS.map((fila) => {
-                  const propuesto = sugerido(planes, dia.fecha, fila.id);
-                  const valor = textoVisible(grid, fila.id, dia.id, propuesto);
-                  const hours = horasDe(horas, fila.id, dia.id);
-                  const activo = hours > 0;
-                  return (
-                    <td key={fila.id} className={activo ? "hecho" : ""}>
-                      <div className="agenda-cell">
-                        <textarea
-                          className={activo ? "org-cell done-text" : "org-cell"}
-                          lang="es"
-                          aria-label={dia.label + ", " + fila.nombre}
-                          rows={2}
-                          value={valor}
-                          disabled={!ready}
-                          placeholder="—"
-                          onChange={(event) => edit(fila.id, dia.id, event.target.value)}
-                        />
-                        <select
-                          className={activo ? "agenda-horas on" : "agenda-horas"}
-                          aria-label={"Horas de " + fila.nombre + ", " + dia.label}
-                          value={String(hours)}
-                          disabled={!ready}
-                          onChange={(event) => elegirHoras(fila.id, dia.id, Number(event.target.value) as Horas)}
-                        >
-                          {HORAS_OPCIONES.map((opcion) => <option key={opcion} value={String(opcion)}>{etiquetaHoras(opcion)}</option>)}
-                        </select>
-                      </div>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
+            {days.map((day) => {
+              const celdas = COLUMNAS.map((columna) => celdaDe(raw, monday, day.fecha, columna.id));
+              const diaHecho = celdas.some((celda) => celda.realizada);
+              return (
+                <tr key={day.fecha} className={day.fecha === props.hoy ? "hoy" : ""}>
+                  <th scope="row">
+                    <span className={diaHecho ? "dia-check on" : "dia-check"} aria-hidden="true">{diaHecho ? "✓" : ""}</span>
+                    <span>
+                      <b>{day.label}</b>
+                      <small>{shortDay(day.fecha)}{day.fecha === props.hoy ? " · HOY" : ""}</small>
+                    </span>
+                  </th>
+                  {COLUMNAS.map((columna) => {
+                    const id = columna.id;
+                    const act: ActividadId | null = id === "otros" ? null : id;
+                    const celda = celdaDe(raw, monday, day.fecha, id);
+                    const modo = estado(celda);
+                    const spec = act ? actividadDe(act) : null;
+                    return (
+                      <td key={id}>
+                        <div className="semana-celda">
+                          <button type="button" className={"mini-check " + modo} aria-label={(modo === "hecha" ? "Desmarcar " : "Marcar hecho ") + columna.titulo + " " + day.label} disabled={!ready} onClick={() => cambiarHecho(day.fecha, id)}>{modo === "hecha" || modo === "pendiente" ? "✓" : ""}</button>
+                          {spec ? (
+                            <select aria-label={columna.titulo + ", " + day.label} value={String(typeof celda.valor_planificado === "number" ? celda.valor_planificado : 0)} disabled={!ready} onChange={(event) => { if (act) cambiarPlan(day.fecha, act, Number(event.target.value) || null); }}>
+                              {opciones(spec.paso, spec.max).map((opcion) => (
+                                <option key={opcion} value={String(opcion)}>{opcion === 0 || !act ? "—" : formatoCantidad(act, opcion)}</option>
+                              ))}
+                            </select>
+                          ) : (
+                            <input aria-label={"Otros, " + day.label} value={typeof celda.valor_planificado === "string" ? celda.valor_planificado : ""} disabled={!ready} onChange={(event) => cambiarPlan(day.fecha, "otros", event.target.value.trim() ? event.target.value : null)} />
+                          )}
+                        </div>
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
-      {totalHoras(horas) > 0 ? <p className="agenda-total">Esta semana: {totalHoras(horas).toLocaleString("es-ES", { maximumFractionDigits: 1 })} h</p> : null}
+      <footer className="semana-resumen">
+        <div>
+          <b>Resumen semana</b>
+          <div className="semana-totales">
+            {ACTIVIDADES.map((item, index) => (
+              <span key={item.id}><small>{item.nombre}</small><b>{formatoCantidad(item.id, hechos[index])} / {formatoCantidad(item.id, objetivos[index])} {item.unidad}</b></span>
+            ))}
+          </div>
+        </div>
+        <div className="semana-aro" style={{ background: "conic-gradient(#1F8A4C " + media + "%, #E4EEF8 0)" }}>
+          <div><b>{media}%</b><small>Objetivo cumplimiento</small><span>{etiqueta(media)}</span></div>
+        </div>
+        <button type="button" onClick={restablecer}>Restablecer</button>
+      </footer>
     </section>
   );
 }

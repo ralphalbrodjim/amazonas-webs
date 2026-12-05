@@ -95,6 +95,36 @@ button { -webkit-tap-highlight-color: transparent; }
 .icon-tabs .tab:active { transform: scale(0.94); }
 .icon-tabs .tab[data-tab="agenda"] { background: #fff1d2; color: #C47A12; }
 .icon-tabs .tab[data-tab="deporte"] { background: #e5f6ee; color: #1C8A5A; }
+.mi-semana { background: #F4F8FD; border: 1px solid #D5E4F5; border-radius: 16px; padding: 8px; color: #173D69; }
+.semana-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.semana-top h2 { margin: 0; font-size: 20px; }
+.semana-rango { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.semana-rango button { width: 28px; height: 28px; border: 0; border-radius: 8px; background: #1F6FEB; color: #fff; font-size: 18px; }
+.semana-scroll { overflow: hidden; }
+.semana-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; font-size: 9px; }
+.semana-table th, .semana-table td { padding: 2px; text-align: center; vertical-align: middle; }
+.semana-table thead th { color: #1F6FEB; font-size: 8px; line-height: 1.1; }
+.semana-table tbody th { text-align: left; width: 62px; }
+.semana-table tbody th b, .semana-table tbody th small { display: block; line-height: 1.1; }
+.semana-table tbody th small { color: #6B7C93; font-weight: 600; }
+.semana-table tr.hoy { outline: 1px solid #1F6FEB; background: #E7F1FF; }
+.semana-celda { display: flex; align-items: center; gap: 1px; min-width: 0; }
+.semana-celda select, .semana-celda input { width: 100%; min-width: 0; height: 22px; border: 1px solid #D5E4F5; border-radius: 6px; background: #fff; color: #173D69; font-size: 9px; padding: 0 1px; }
+.mini-check, .dia-check { width: 14px; height: 14px; flex: 0 0 14px; border-radius: 99px; border: 1px solid #C5D0DE; background: #fff; color: transparent; font-size: 9px; line-height: 12px; padding: 0; }
+.mini-check.pendiente { color: #8AA0B8; }
+.mini-check.hecha, .dia-check.on { background: #1F8A4C; border-color: #1F8A4C; color: #fff; }
+.dia-check { display: inline-block; margin-right: 2px; text-align: center; vertical-align: top; }
+.semana-resumen { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.semana-totales { display: flex; flex-wrap: wrap; gap: 4px; }
+.semana-totales span { background: #fff; border-radius: 8px; padding: 3px 5px; }
+.semana-totales small, .semana-totales b { display: block; }
+.semana-totales small { color: #6B7C93; font-size: 8px; }
+.semana-totales b { font-size: 9px; }
+.semana-aro { width: 72px; height: 72px; flex: 0 0 72px; border-radius: 99px; display: grid; place-items: center; }
+.semana-aro div { width: 56px; height: 56px; border-radius: 99px; background: #fff; display: grid; place-items: center; text-align: center; }
+.semana-aro b { font-size: 14px; }
+.semana-aro small, .semana-aro span { display: block; font-size: 7px; line-height: 1.1; }
+.semana-resumen > button { border: 0; background: transparent; color: #1F6FEB; font-size: 11px; font-weight: 700; }
 .icon-tabs .tab[data-tab="cultura"] { background: #fde8f2; color: #C43B78; }
 .icon-tabs .tab[data-tab="organizacion"] { background: #e6f3fb; color: #1D6FA8; }
 .icon-tabs .tab[data-tab="performance"] { background: #fff4cc; color: #C47A12; }
