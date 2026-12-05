@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BLOQUES, BLOQUES_CERRADOS, actividadHecha, bloqueAbierto, resumen, sumarDias } from "./curso-model.mjs";
+import { BLOQUES, BLOQUES_CERRADOS, actividadHecha, bloqueAbierto, fechaAvance, fraccionAvance, mesesDelCamino, posicionTiempo, resumen, sumarDias } from "./curso-model.mjs";
 
 test("la semana 1 son los siete días posteriores al 6 de diciembre de 2026", () => {
   assert.equal(BLOQUES_CERRADOS[0].desde, "2026-12-14");
@@ -43,6 +43,29 @@ test("un listening sin audio real no cuenta como hecho", () => {
   const attempts = {};
   listening.codes.forEach((code) => { attempts[code] = { status: "correct", counts: false }; });
   assert.equal(actividadHecha(listening, { attempts }), false);
+});
+
+test("la línea de tiempo va de diciembre de 2026 a diciembre de 2027 y solo avanza con lo hecho", () => {
+  const meses = mesesDelCamino();
+  assert.equal(meses[0].etiqueta, "dic");
+  assert.equal(meses.at(-1).etiqueta, "dic 2027");
+  assert.equal(meses.length, 13);
+  assert.equal(posicionTiempo("2026-12-06"), 0);
+  assert.equal(fraccionAvance({ attempts: {}, writings: [], speakings: [] }), 0);
+  const attempts = {};
+  for (const actividad of BLOQUES[0].actividades) {
+    if (actividad.codes) actividad.codes.forEach((code) => { attempts[code] = { status: "correct", counts: true }; });
+  }
+  const parcial = { attempts, writings: [], speakings: [] };
+  assert.equal(fechaAvance(parcial), null);
+  const completo = {
+    attempts,
+    writings: [{ prompt_code: "b0-writing", body: "Texto real del examen." }],
+    speakings: [{ turns: [{ activity: "b0-speaking", text: "Una respuesta." }] }],
+  };
+  assert.equal(fechaAvance(completo), "2026-12-06");
+  assert.ok(fraccionAvance(completo) > 0);
+  assert.ok(fraccionAvance(completo) < 0.02);
 });
 
 test("pasar la fecha del examen sin hacerlo es retraso", () => {

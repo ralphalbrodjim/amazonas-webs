@@ -1,4 +1,4 @@
-import { BLOQUES, BLOQUES_CERRADOS, actividadHecha, bloqueAbierto, bloqueCompleto, buscarActividad, estadoActividad, fechaCorta, fechaLarga, rango, resumen } from "./curso-model.mjs";
+import { BLOQUES, BLOQUES_CERRADOS, actividadHecha, bloqueAbierto, bloqueCompleto, buscarActividad, estadoActividad, fechaCorta, fechaLarga, fraccionAvance, mesesDelCamino, posicionTiempo, rango, resumen } from "./curso-model.mjs";
 
 const root = document.getElementById("curso-root");
 const audioAbierto = {};
@@ -50,10 +50,14 @@ function ejercicio(code) {
   return null;
 }
 
-function cuenta() {
+function conSesion() {
   const session = window.chCloud && window.chCloud.session;
-  if (session && session.user) return '<p class="aviso">' + escapeHtml(session.user.email) + ' · <button type="button" id="curso-salir">Salir</button></p>';
-  return '<form class="cuenta" id="curso-cuenta"><input id="curso-email" type="email" placeholder="Correo" autocomplete="username"><input id="curso-pass" type="password" placeholder="Contraseña" autocomplete="current-password"><button type="submit">Entrar</button><button type="button" id="curso-crear">Crear cuenta</button><p class="aviso" id="curso-msg">Entra para que el progreso se guarde en tu cuenta.</p></form>';
+  return !!(session && session.user);
+}
+
+function engancharSalir() {
+  const salir = document.getElementById("curso-salir");
+  if (salir) salir.onclick = () => { window.chCloud.signOut(); render(); };
 }
 
 function pintarCuenta() {
@@ -77,8 +81,9 @@ function pintarCuenta() {
     const msg = document.getElementById("curso-msg");
     try {
       const text = await window.chCloud.signUp(document.getElementById("curso-email").value.trim(), document.getElementById("curso-pass").value);
-      if (msg) msg.textContent = text;
       render();
+      const aviso = document.getElementById("curso-msg");
+      if (aviso && !conSesion()) aviso.textContent = text;
     } catch (error) {
       if (msg) msg.textContent = error.message;
     }
@@ -86,7 +91,23 @@ function pintarCuenta() {
 }
 
 function cabecera() {
-  return '<header class="camino-top"><div class="emblema" aria-hidden="true"><div>CH<small>HOUSE</small></div></div><div class="marca"><b>The Cambridge House</b><span>Tu camino de B2 a C1 · Aprende. Practica. Avanza.</span></div><div class="objetivo"><b>Objetivo</b><span>C1 en 12 meses</span><span>45 min al día</span></div><svg class="skyline" viewBox="0 0 280 78" aria-hidden="true"><path fill="#16386a" d="M0 78V48h18v-16h10v16h14V30h22v48h16V22h8v-14h6v14h8v56h20V36h28v42h12V18h10V6h8v12h10v60h16V40h24v38h18V28h20v50z"/><circle cx="214" cy="28" r="5" fill="#9fd0ff"/></svg></header>';
+  return '<header class="camino-top"><div class="emblema" aria-hidden="true"><div>CH<small>HOUSE</small></div></div><div class="marca"><b>The Cambridge House</b><span>Tu camino de B2 a C1 · Aprende. Practica. Avanza.</span></div><div class="objetivo"><b>Objetivo</b><span>C1 en 12 meses</span><span>45 min al día</span><button type="button" class="salir" id="curso-salir">Salir</button></div><svg class="skyline" viewBox="0 0 280 78" aria-hidden="true"><path fill="#16386a" d="M0 78V48h18v-16h10v16h14V30h22v48h16V22h8v-14h6v14h8v56h20V36h28v42h12V18h10V6h8v12h10v60h16V40h24v38h18V28h20v50z"/><circle cx="214" cy="28" r="5" fill="#9fd0ff"/></svg></header>';
+}
+
+function lineaTiempo(datos) {
+  const hoy = datos.hoy || "";
+  const hecho = Math.round(fraccionAvance(datos) * 1000) / 10;
+  const hoyPct = hoy ? Math.round(posicionTiempo(hoy) * 1000) / 10 : 0;
+  const meses = mesesDelCamino().map((mes) => {
+    const left = Math.round(posicionTiempo(mes.iso) * 1000) / 10;
+    return '<span style="left:' + left + '%">' + mes.etiqueta + "</span>";
+  }).join("");
+  const claseHoy = hoyPct < 8 ? "tiempo-hoy inicio" : "tiempo-hoy";
+  return '<div class="tiempo-scroll"><div class="tiempo" role="img" aria-label="De diciembre de 2026 a diciembre de 2027"><div class="tiempo-barra"><i style="width:' + hecho + '%"></i><b class="' + claseHoy + '" style="left:' + hoyPct + '%">Hoy</b></div><div class="tiempo-meses">' + meses + "</div></div></div>";
+}
+
+function botonAnexos() {
+  return '<button type="button" class="anexos-btn" id="curso-anexos-btn"><span aria-hidden="true">📎</span> Anexos <b id="curso-anexos-n" hidden></b></button>';
 }
 
 function bloqueCero(datos, vista) {
@@ -125,12 +146,34 @@ function pies(vista) {
   return '<section class="pies"><article class="panel"><span>📅</span><span>Próxima recomendación</span><b>' + fecha + "</b><small>" + cual + '</small></article><article class="panel"><span>⏳</span><span>Seguimiento de fechas</span>' + plazo + '</article><article class="panel"><span>⭐</span><span>Tu plan semanal</span><b>45 min diarios</b><small>5 días por semana</small></article></section>';
 }
 
-async function pintarAnexos() {
-  const host = document.getElementById("curso-anexos");
-  if (!host || !window.chCloud || !window.chCloud.listAnexos) { if (host) host.innerHTML = "<p>Aún no hay anexos.</p>"; return; }
+async function leerAnexos() {
+  if (!window.chCloud || !window.chCloud.listAnexos) return [];
   const rows = await window.chCloud.listAnexos();
-  if (!rows.length) { host.innerHTML = "<p>Aún no hay anexos.</p>"; return; }
-  host.innerHTML = rows.map((row) => '<article><b>' + escapeHtml(row.titulo) + "</b><p>" + escapeHtml(row.cuerpo || "") + "</p>" + (row.url ? '<a href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer">Abrir</a>' : "") + "</article>").join("");
+  return Array.isArray(rows) ? rows : [];
+}
+
+function htmlAnexos(rows) {
+  if (!rows.length) return "<p>Aún no hay anexos.</p>";
+  return rows.map((row) => '<article class="anexo"><b>' + escapeHtml(row.titulo) + "</b><p>" + escapeHtml(row.cuerpo || "") + "</p>" + (row.url ? '<a href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer">Abrir</a>' : "") + "</article>").join("");
+}
+
+async function marcarCuentaAnexos() {
+  const marca = document.getElementById("curso-anexos-n");
+  if (!marca) return;
+  const rows = await leerAnexos();
+  if (!rows.length) return;
+  marca.hidden = false;
+  marca.textContent = String(rows.length);
+}
+
+function pintarAnexosPagina() {
+  root.innerHTML = '<div class="camino"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><h1>Anexos</h1><div id="curso-anexos"><p>Aún no hay anexos.</p></div></div></div>';
+  document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
+  engancharSalir();
+  void leerAnexos().then((rows) => {
+    const host = document.getElementById("curso-anexos");
+    if (host) host.innerHTML = htmlAnexos(rows);
+  });
 }
 
 function pintarCamino() {
@@ -141,16 +184,17 @@ function pintarCamino() {
     : vista.siguiente
       ? "Sigue con " + vista.siguiente.titulo + " para desbloquear el siguiente bloque."
       : "Has completado los bloques que ya están abiertos.";
-  root.innerHTML = '<div class="camino"><div class="camino-wrap">' + cabecera() +
+  root.innerHTML = '<div class="camino"><div class="camino-wrap">' + cabecera() + lineaTiempo(datos) + botonAnexos() +
     '<section class="fila"><article class="panel progreso">' + anillo(vista.pct, "") + '<div><b>Progreso general</b><span>' + vista.hechas + " de " + vista.total + ' actividades completadas</span><div class="barra"><i style="width:' + vista.pct + '%"></i></div></div></article><article class="panel reco"><div class="bombilla" aria-hidden="true">💡</div><div><b>Recomendación de la semana</b><span>' + escapeHtml(texto) + "</span></div></article></section>" +
     bloqueCero(datos, vista) + bloqueUno(datos) + cerrados() +
-    '<article class="panel anexos"><b>ANEXOS</b><div id="curso-anexos"><p>Aún no hay anexos.</p></div></article>' +
-    pies(vista) + cuenta() + '<button class="academia" type="button" id="curso-academia">Resto de la academia</button></div></div>';
+    pies(vista) + '<button class="academia" type="button" id="curso-academia">Resto de la academia</button></div></div>';
   root.querySelectorAll("[data-ir]").forEach((button) => { button.onclick = () => { location.hash = "#/actividad/" + button.dataset.ir; }; });
+  const anexos = document.getElementById("curso-anexos-btn");
+  if (anexos) anexos.onclick = () => { location.hash = "#/anexos"; };
   const academia = document.getElementById("curso-academia");
   if (academia) academia.onclick = () => { if (window.go) window.go("home"); };
-  pintarCuenta();
-  pintarAnexos();
+  engancharSalir();
+  void marcarCuentaAnexos();
 }
 
 function preguntaHtml(item) {
@@ -187,9 +231,9 @@ function pintarActividad(id) {
     cuerpo = (actividad.codes || []).map((code) => preguntaHtml(ejercicio(code))).join("") || "<p class=\"aviso\">Material próximamente.</p>";
   }
   const hecha = actividadHecha(actividad, progreso()) ? '<p class="chip hecho">Completado</p>' : "";
-  root.innerHTML = '<div class="camino actividad"><div class="camino-wrap"><button class="volver" type="button" id="curso-volver">← Volver</button><p class="kicker">' + escapeHtml(found.bloque.kicker) + " · " + fechaLarga(actividad.fecha) + "</p><h1>" + escapeHtml(actividad.titulo) + "</h1>" + hecha + cuerpo + cuenta() + "</div></div>";
+  root.innerHTML = '<div class="camino actividad"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><p class="kicker">' + escapeHtml(found.bloque.kicker) + " · " + fechaLarga(actividad.fecha) + "</p><h1>" + escapeHtml(actividad.titulo) + "</h1>" + hecha + cuerpo + "</div></div>";
   document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
-  pintarCuenta();
+  engancharSalir();
   root.querySelectorAll("[data-audio]").forEach((link) => { link.addEventListener("click", () => { audioAbierto[link.dataset.audio] = true; }); });
   root.querySelectorAll("[data-enviar]").forEach((button) => { button.onclick = () => enviarEjercicio(button.dataset.enviar); });
   const writing = document.getElementById("curso-writing");
@@ -229,20 +273,24 @@ async function enviarSpeaking(actividad) {
   if (!(data && data.pending)) render();
 }
 
+function pintarEntrada() {
+  root.innerHTML = '<div class="camino"><div class="camino-wrap entrada-pantalla"><div class="emblema" aria-hidden="true"><div>CH<small>HOUSE</small></div></div><h1>The Cambridge House</h1><p>Tu camino de B2 a C1 · Aprende. Practica. Avanza.</p><form class="cuenta" id="curso-cuenta"><input id="curso-email" type="email" placeholder="Correo" autocomplete="username"><input id="curso-pass" type="password" placeholder="Contraseña" autocomplete="current-password"><button type="submit">Entrar</button><button type="button" id="curso-crear">Crear cuenta</button><p class="aviso" id="curso-msg"></p></form></div></div>';
+  pintarCuenta();
+}
+
 function render() {
   const hash = location.hash || "";
+  const delCurso = !hash || hash === "#/camino" || hash === "#camino" || hash === "#/anexos" || hash.startsWith("#/actividad/");
+  if (!delCurso) { ocultar(); return; }
+  mostrar();
+  if (!conSesion()) { pintarEntrada(); return; }
+  if (hash === "#/anexos") { pintarAnexosPagina(); window.scrollTo(0, 0); return; }
   if (hash.startsWith("#/actividad/")) {
-    mostrar();
     pintarActividad(decodeURIComponent(hash.slice("#/actividad/".length)));
     window.scrollTo(0, 0);
     return;
   }
-  if (!hash || hash === "#/camino" || hash === "#camino") {
-    mostrar();
-    pintarCamino();
-    return;
-  }
-  ocultar();
+  pintarCamino();
 }
 
 window.chCursoRefresh = render;

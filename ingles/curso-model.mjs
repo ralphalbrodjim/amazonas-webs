@@ -117,3 +117,55 @@ export function buscarActividad(id) {
   }
   return null;
 }
+
+export const TIMELINE_INICIO = EXAMEN;
+export const TIMELINE_FIN = "2027-12-31";
+const CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+function instante(iso) {
+  return Date.parse(iso + "T00:00:00Z");
+}
+
+export function posicionTiempo(iso) {
+  const inicio = instante(TIMELINE_INICIO);
+  const fin = instante(TIMELINE_FIN);
+  const marca = instante(iso);
+  if (!(fin > inicio)) return 0;
+  return Math.min(1, Math.max(0, (marca - inicio) / (fin - inicio)));
+}
+
+export function mesesDelCamino() {
+  const meses = [];
+  let cursor = "2026-12-01";
+  while (cursor <= "2027-12-01") {
+    const [year, month] = cursor.split("-").map(Number);
+    const iso = cursor < TIMELINE_INICIO ? TIMELINE_INICIO : cursor;
+    const nombre = CORTOS[month - 1];
+    meses.push({ iso, etiqueta: year === 2027 && month === 12 ? nombre + " 2027" : nombre });
+    cursor = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10);
+  }
+  return meses;
+}
+
+export function fechaAvance(progreso) {
+  const actividades = BLOQUES.flatMap((bloque) => bloque.actividades).slice().sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id.localeCompare(b.id));
+  let ultima = null;
+  let grupo = null;
+  let grupoHecho = true;
+  for (const actividad of actividades) {
+    if (grupo !== null && actividad.fecha !== grupo) {
+      if (!grupoHecho) break;
+      ultima = grupo;
+      grupoHecho = true;
+    }
+    grupo = actividad.fecha;
+    if (!actividadHecha(actividad, progreso)) grupoHecho = false;
+  }
+  if (grupo !== null && grupoHecho) ultima = grupo;
+  return ultima;
+}
+
+export function fraccionAvance(progreso) {
+  const fecha = fechaAvance(progreso);
+  return fecha ? posicionTiempo(sumarDias(fecha, 1)) : 0;
+}
