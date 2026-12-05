@@ -1537,7 +1537,8 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
 }
 .dash .dash-pills button:active,
 .dash .dash-switch button:active { transform: translateY(2px); }
-.dash .dash-pills button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; }
+.dash .dash-pills { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.dash .dash-pills button { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; padding: 6px 2px; }
 .act-ico {
   width: 32px;
   height: 32px;
