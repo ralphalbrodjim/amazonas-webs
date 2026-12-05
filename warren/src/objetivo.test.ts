@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { totalesFuente } from "./math.ts";
-import { anclaPrevia, capitalRegistrado, construirFoto, objetivoEnFecha, rentabilidadSobreCapital } from "./objetivo.ts";
+import { anclaPrevia, capitalRegistrado, construirFoto, desvioObjetivo, objetivoEnFecha, rentabilidadSobreCapital } from "./objetivo.ts";
 
 test("targets match the cartera euro sums and capital falls back to 85.000", () => {
   assert.equal(capitalRegistrado([]), 85000);
@@ -37,4 +37,12 @@ test("a history row stores each method and the path starts from the previous clo
     { as_of: "2026-12-04", valor_actual: 99000 },
   ], "2026-12-05")?.valor, 99000);
   assert.equal(anclaPrevia([{ as_of: "2026-12-05", valor_actual: 100000 }], "2026-12-05"), null);
+});
+
+test("objetivo hoy shows the percent gap versus the plan", () => {
+  assert.equal(Math.round((desvioObjetivo(102.3, 100) ?? 0) * 1000), 23);
+  assert.equal(Math.round((desvioObjetivo(98.5, 100) ?? 0) * 1000), -15);
+  assert.equal(desvioObjetivo(100, 100), 0);
+  assert.equal(desvioObjetivo(100, 0), null);
+  assert.equal(desvioObjetivo(null, 100), null);
 });

@@ -4,7 +4,7 @@ import { loadObjetivoHistory } from "./db";
 import { fechaHorizonte } from "./detalle-model";
 import { fecha, pct } from "./format";
 import { totalesFuente, type FilaValor, type TotalesHorizonte } from "./math";
-import { anclaPrevia, CAPITAL_BASE_EUR, capitalRegistrado, construirFoto, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, valorEnPrecio, type FotoObjetivo, type FuenteId } from "./objetivo";
+import { anclaPrevia, CAPITAL_BASE_EUR, capitalRegistrado, construirFoto, desvioObjetivo, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, valorEnPrecio, type FotoObjetivo, type FuenteId } from "./objetivo";
 import type { Bundle, RadarItem } from "./types";
 import { companyView } from "./view";
 
@@ -117,7 +117,8 @@ export function ObjetivoPantalla(props: {
           totales.v3 === null ? null : { iso: fechas[2], value: totales.v3 },
         ].filter((point): point is { iso: string; value: number } => point !== null);
         const hoyPlan = actual === null ? null : objetivoEnFecha(inicio.fecha, inicio.valor, props.today, knots);
-        const delta = actual !== null && hoyPlan !== null ? actual - hoyPlan : null;
+        const desvio = desvioObjetivo(actual, hoyPlan);
+        const tono = desvio === null ? "" : Math.abs(desvio) < 0.0005 ? "flat" : desvio > 0 ? "up" : "down";
         return (
           <article key={fuente.id} className={"obj-block " + fuente.id} style={{ borderColor: fuente.color, boxShadow: "0 0 18px " + fuente.soft }}>
             <div className="obj-name" style={{ color: fuente.color }}>{fuente.label}</div>
@@ -138,7 +139,7 @@ export function ObjetivoPantalla(props: {
               </div>
               <b>{totales.v3 === null ? "—" : euroSigno(totales.v3)}</b>
             </div>
-            <p className="obj-hoy" style={{ color: fuente.color }}>Objetivo hoy: {hoyPlan === null ? "—" : euroSigno(hoyPlan)}{delta === null ? "" : Math.abs(delta) < 0.5 ? " · en línea" : delta > 0 ? " · por delante" : " · por detrás"}</p>
+            <p className="obj-hoy" style={{ color: fuente.color }}>Objetivo hoy: {hoyPlan === null ? "—" : euroSigno(hoyPlan)}{desvio === null ? null : <b className={tono}> · {pct(tono === "flat" ? 0 : desvio)}</b>}</p>
           </article>
         );
       })}

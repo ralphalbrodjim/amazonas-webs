@@ -119,6 +119,12 @@ export function pctDelObjetivo(valorHoy: number | null, objetivo: number | null)
   return valorHoy / objetivo;
 }
 
+/** (valor actual / objetivo hoy) − 1. Missing when the plan has no positive value. */
+export function desvioObjetivo(actual: number | null, objetivoHoy: number | null): number | null {
+  if (actual === null || objetivoHoy === null || !(objetivoHoy > 0) || !Number.isFinite(actual)) return null;
+  return actual / objetivoHoy - 1;
+}
+
 export type PosicionObjetivo = {
   ahora: number | null;
   warren1: number | null;
