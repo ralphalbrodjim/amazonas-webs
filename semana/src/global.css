@@ -1461,6 +1461,7 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
 .mono-who { border-radius: 999px; padding: 3px 8px; font-size: 12px; font-weight: 800; }
 .mono-who.alberto { background: #E7F1FF; color: #1D4ED8; }
 .mono-who.ateneo { background: #F3E8FF; color: #6D28D9; }
+.mono-who.warren { background: #E7F8EE; color: #166534; }
 .mono-prox { display: block; margin: 6px 0; color: #6D28D9; font-size: 12px; font-weight: 900; font-style: normal; }
 .mono-fecha { margin-top: 6px; font-size: 12px; font-weight: 800; color: #5C7290; }
 .mono-fecha span { color: #17324D; }
@@ -1494,4 +1495,91 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
   .icon-tabs { gap: 4px; }
   .icon-tabs .tab { min-height: 48px; padding: 6px 2px; border-radius: 16px; }
   .icon-tabs .tab svg { width: 22px; height: 22px; }
+}
+.icon-tabs .tab[data-tab="finanzas"] {
+  background: linear-gradient(180deg, #BBF7D0, #34D399 55%, #059669);
+  color: #fff;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 0 #047857, 0 10px 14px rgba(4, 120, 87, .32);
+}
+.icon-tabs .tab[data-tab="finanzas"][aria-selected="true"] {
+  background: linear-gradient(180deg, #ECFDF5, #6EE7B7 42%, #10B981);
+  box-shadow: inset 0 2px 0 #fff, 0 8px 0 #047857, 0 14px 18px rgba(5, 150, 105, .4);
+}
+@media (max-width: 420px) {
+  .icon-tabs { gap: 3px; }
+  .icon-tabs .tab { min-height: 46px; padding: 4px 1px; border-radius: 14px; }
+  .icon-tabs .tab svg { width: 20px; height: 20px; }
+}
+
+.dash .dash-pills button,
+.dash .dash-switch button {
+  position: relative;
+  color: #fff;
+  border: 0;
+  border-radius: 16px;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 0 rgba(15, 40, 80, .35), 0 8px 12px rgba(15, 40, 80, .18);
+}
+.dash .dash-pills button small,
+.dash .dash-pills button.on small { color: #fff; }
+.dash .dash-pills button[data-act="run"] { background: linear-gradient(180deg, #93C5FD, #2563EB 55%, #1D4ED8); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 0 #1E3A8A, 0 8px 12px rgba(29, 78, 216, .28); }
+.dash .dash-pills button[data-act="gym"] { background: linear-gradient(180deg, #FDBA74, #F97316 55%, #EA580C); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 0 #9A3412, 0 8px 12px rgba(234, 88, 12, .28); }
+.dash .dash-pills button[data-act="ingles"] { background: linear-gradient(180deg, #F9A8D4, #EC4899 55%, #DB2777); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 0 #9D174D, 0 8px 12px rgba(219, 39, 119, .28); }
+.dash .dash-pills button[data-act="abdominales"] { background: linear-gradient(180deg, #FDE68A, #F59E0B 55%, #D97706); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 0 #92400E, 0 8px 12px rgba(217, 119, 6, .28); }
+.dash .dash-pills button[data-act="cocinar"] { background: linear-gradient(180deg, #86EFAC, #22C55E 55%, #16A34A); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 0 #166534, 0 8px 12px rgba(22, 163, 74, .28); }
+.dash .dash-switch button { background: linear-gradient(180deg, #93C5FD, #3B82F6 55%, #1D4ED8); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 0 #1E3A8A, 0 8px 12px rgba(29, 78, 216, .25); }
+.dash .dash-pills button.on,
+.dash .dash-switch button.on {
+  transform: translateY(-2px);
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+  filter: saturate(1.12) brightness(1.06);
+}
+.dash .dash-pills button:active,
+.dash .dash-switch button:active { transform: translateY(2px); }
+
+.pin-head,
+.pin-track,
+.pin-head table,
+.pin-head thead,
+.pin-head tr,
+.pin-head th {
+  background-color: #1A56D6;
+  opacity: 1;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.pin-head {
+  z-index: 40;
+  box-shadow: 0 8px 16px rgba(8, 24, 64, .35);
+}
+.pin-head th {
+  color: #fff;
+  background-color: #1A56D6;
+  background-image: none;
+}
+.pin-head .org-table thead th,
+.pin-head .org-table thead th.org-jefe,
+.pin-head .semana-table thead th {
+  color: #fff;
+  background-color: #1A56D6;
+  background-image: none;
+}
+.semana-table tbody th,
+.org-table tbody th.org-jefe {
+  background-color: #fff;
+  opacity: 1;
+  z-index: 4;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.semana-table tr.hoy th {
+  background-color: #B9D4FF;
+  background-image: none;
+  color: #102A4C;
+  filter: none;
+  animation: none;
+  opacity: 1;
+  z-index: 5;
+  box-shadow: inset 0 0 0 3px #1D4ED8, 4px 0 8px rgba(16, 42, 76, .12);
 }

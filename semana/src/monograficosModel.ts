@@ -1,5 +1,5 @@
 export type EstadoTema = "pendiente" | "en_preparacion" | "informe_listo";
-export type AutorTema = "alberto" | "ateneo";
+export type AutorTema = "alberto" | "ateneo" | "warren";
 
 export type SeccionInforme = { titulo: string; texto: string };
 export type FotoInforme = { url: string; pie: string; fuente: string };
@@ -34,7 +34,8 @@ export type Tema = {
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
 export function autorTema(value: unknown): AutorTema {
-  return value === "ateneo" ? "ateneo" : "alberto";
+  if (value === "ateneo" || value === "warren") return value;
+  return "alberto";
 }
 
 export function estadoTema(value: unknown): EstadoTema {

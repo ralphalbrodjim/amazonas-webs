@@ -35,42 +35,73 @@ export async function entrarMonograficos(email: string, password: string): Promi
   return error ? error.message : null;
 }
 
+const SELECT = "id,sort,titulo,estado,added_by,fecha_deseada,informe,created_at";
+type TablaCola = "semana_monograficos" | "semana_finanzas";
+
+export type ColaOps = ReturnType<typeof ops>;
+
+function ops(tabla: TablaCola) {
+  return {
+    async loadTemas(): Promise<{ rows: Tema[]; missing: boolean; error: string | null }> {
+      const { data, error } = await supabase.from(tabla).select(SELECT).order("sort").order("created_at");
+      if (error) return faltaTabla(error) ? { rows: [], missing: true, error: null } : { rows: [], missing: false, error: error.message };
+      return { rows: (data ?? []).map((row) => fila(row as Record<string, unknown>)), missing: false, error: null };
+    },
+    async addTema(titulo: string): Promise<string | null> {
+      const owner = await sesionMonograficos();
+      if (!owner) return "Hay que entrar para guardar la cola.";
+      const limpio = titulo.trim();
+      if (!limpio) return "Escribe un tema.";
+      const { data: top } = await supabase.from(tabla).select("sort").eq("owner_id", owner).order("sort", { ascending: false }).limit(1);
+      const sort = (Number(top?.[0]?.sort) || 0) + 1;
+      const { error } = await supabase.from(tabla).insert({ owner_id: owner, titulo: limpio, sort, estado: "pendiente", added_by: "alberto", fecha_deseada: null, informe: null });
+      return error ? error.message : null;
+    },
+    async saveTemaOrder(rows: { id: string }[]): Promise<string | null> {
+      for (let index = 0; index < rows.length; index += 1) {
+        const { error } = await supabase.from(tabla).update({ sort: index + 1 }).eq("id", rows[index].id);
+        if (error) return error.message;
+      }
+      return null;
+    },
+    async saveFechaDeseada(id: string, fecha: string | null): Promise<string | null> {
+      const { error } = await supabase.from(tabla).update({ fecha_deseada: fecha }).eq("id", id);
+      return error ? error.message : null;
+    },
+    async saveEstadoTema(id: string, estado: EstadoTema): Promise<string | null> {
+      const { error } = await supabase.from(tabla).update({ estado }).eq("id", id);
+      return error ? error.message : null;
+    },
+    async removeTema(id: string): Promise<string | null> {
+      const { error } = await supabase.from(tabla).delete().eq("id", id);
+      return error ? error.message : null;
+    },
+  };
+}
+
+export const colaMonograficos = ops("semana_monograficos");
+export const colaFinanzas = ops("semana_finanzas");
+
 export async function loadTemas(): Promise<{ rows: Tema[]; missing: boolean; error: string | null }> {
-  const { data, error } = await supabase.from("semana_monograficos").select("id,sort,titulo,estado,added_by,fecha_deseada,informe,created_at").order("sort").order("created_at");
-  if (error) return faltaTabla(error) ? { rows: [], missing: true, error: null } : { rows: [], missing: false, error: error.message };
-  return { rows: (data ?? []).map((row) => fila(row as Record<string, unknown>)), missing: false, error: null };
+  return colaMonograficos.loadTemas();
 }
 
 export async function addTema(titulo: string): Promise<string | null> {
-  const owner = await sesionMonograficos();
-  if (!owner) return "Hay que entrar para guardar la cola.";
-  const limpio = titulo.trim();
-  if (!limpio) return "Escribe un tema.";
-  const { data: top } = await supabase.from("semana_monograficos").select("sort").eq("owner_id", owner).order("sort", { ascending: false }).limit(1);
-  const sort = (Number(top?.[0]?.sort) || 0) + 1;
-  const { error } = await supabase.from("semana_monograficos").insert({ owner_id: owner, titulo: limpio, sort, estado: "pendiente", added_by: "alberto", fecha_deseada: null, informe: null });
-  return error ? error.message : null;
+  return colaMonograficos.addTema(titulo);
 }
 
 export async function saveTemaOrder(rows: { id: string }[]): Promise<string | null> {
-  for (let index = 0; index < rows.length; index += 1) {
-    const { error } = await supabase.from("semana_monograficos").update({ sort: index + 1 }).eq("id", rows[index].id);
-    if (error) return error.message;
-  }
-  return null;
+  return colaMonograficos.saveTemaOrder(rows);
 }
 
 export async function saveFechaDeseada(id: string, fecha: string | null): Promise<string | null> {
-  const { error } = await supabase.from("semana_monograficos").update({ fecha_deseada: fecha }).eq("id", id);
-  return error ? error.message : null;
+  return colaMonograficos.saveFechaDeseada(id, fecha);
 }
 
 export async function saveEstadoTema(id: string, estado: EstadoTema): Promise<string | null> {
-  const { error } = await supabase.from("semana_monograficos").update({ estado }).eq("id", id);
-  return error ? error.message : null;
+  return colaMonograficos.saveEstadoTema(id, estado);
 }
 
 export async function removeTema(id: string): Promise<string | null> {
-  const { error } = await supabase.from("semana_monograficos").delete().eq("id", id);
-  return error ? error.message : null;
+  return colaMonograficos.removeTema(id);
 }

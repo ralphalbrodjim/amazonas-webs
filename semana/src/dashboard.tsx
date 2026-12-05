@@ -104,7 +104,7 @@ export function Dashboard(props: { hoy?: string }) {
         <h2><span className="cal" aria-hidden="true">📅</span> Mi Semana<small>Resumen de progreso</small></h2>
         <div className="dash-pills">
           {ACTIVIDADES.map((item) => (
-            <button key={item.id} type="button" className={item.id === actividad ? "on" : ""} onClick={() => setActividad(item.id)}><span aria-hidden="true">{icono[item.id]}</span>{item.nombre}<small>{item.unidad}</small></button>
+            <button key={item.id} type="button" data-act={item.id} className={item.id === actividad ? "on" : ""} onClick={() => setActividad(item.id)}><span aria-hidden="true">{icono[item.id]}</span>{item.nombre}<small>{item.unidad}</small></button>
           ))}
         </div>
       </header>

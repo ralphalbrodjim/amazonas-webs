@@ -7,9 +7,9 @@ import { Cultura } from "./cultura";
 import { Organizacion } from "./organizacion";
 import { Dashboard } from "./dashboard";
 import { Planner } from "./planner";
-import { Monograficos } from "./monograficos";
+import { Finanzas, Monograficos } from "./monograficos";
 
-type Tab = "dashboard" | "agenda" | "cultura" | "organizacion" | "monograficos";
+type Tab = "dashboard" | "agenda" | "cultura" | "organizacion" | "monograficos" | "finanzas";
 
 function tabFromHash(): Tab {
   return location.hash === "#agenda" ? "agenda" : "dashboard";
@@ -21,6 +21,7 @@ function TabIcon(props: { id: Tab }) {
   if (props.id === "agenda") return <svg {...pen}><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 9.5h17M8 3.5V6.5M16 3.5V6.5" /></svg>;
   if (props.id === "cultura") return <svg {...pen}><path d="M4 14c2.2-4 4.2-6 8-6s5.8 2 8 6" /><path d="M8 14c1-2 2.2-3 4-3s3 1 4 3" /><path d="M9 18.5c.8-1.4 1.8-2 3-2s2.2.6 3 2" /></svg>;
   if (props.id === "organizacion") return <svg {...pen}><circle cx="8" cy="8" r="2.2" /><circle cx="16" cy="9" r="2" /><path d="M3.5 18.5c.4-2.2 2-3.4 4.5-3.4s4 1.2 4.5 3.4M12.5 18.2c.4-1.8 1.6-2.8 3.5-2.8 1.8 0 3 .9 3.5 2.6" /></svg>;
+  if (props.id === "finanzas") return <svg {...pen}><path d="M4 16l5-5 3 3 7-7" /><path d="M14 7h5v5" /></svg>;
   return <svg {...pen}><path d="M4.5 5.5h8.2A2.2 2.2 0 0 1 15 7.7V19H7.2A2.7 2.7 0 0 1 4.5 16.3z" /><path d="M4.5 5.5A2.6 2.6 0 0 1 7.1 8H15" /><circle cx="16.2" cy="15.2" r="2.1" /><path d="M17.8 16.8 20 19" /></svg>;
 }
 
@@ -53,6 +54,7 @@ export default function App() {
             ["cultura", "Cultura"],
             ["organizacion", "Organización semana"],
             ["monograficos", "Monográficos"],
+            ["finanzas", "Finanzas"],
           ] as const).map(([id, label]) => (
             <button key={id} className="tab" role="tab" data-tab={id} aria-label={label} title={label} aria-selected={tab === id} onClick={() => openTab(id)}>
               <TabIcon id={id} />
@@ -64,6 +66,7 @@ export default function App() {
         {tab === "cultura" ? <Cultura /> : null}
         {tab === "organizacion" ? <Organizacion /> : null}
         {tab === "monograficos" ? <Monograficos /> : null}
+        {tab === "finanzas" ? <Finanzas /> : null}
       </main>
     </div>
     </CloudSync>
