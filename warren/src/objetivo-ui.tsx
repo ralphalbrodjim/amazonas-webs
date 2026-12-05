@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { euroSigno } from "./cartera-chart";
 import { loadObjetivoHistory } from "./db";
 import { fechaHorizonte } from "./detalle-model";
-import { fecha, pct } from "./format";
+import { fecha, fechaCorta, pct } from "./format";
 import { totalesFuente, type FilaValor, type TotalesHorizonte } from "./math";
-import { anclaPrevia, construirFoto, desvioObjetivo, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, type FotoObjetivo, type FuenteId } from "./objetivo";
+import { anclaPrevia, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, type FotoObjetivo, type FuenteId } from "./objetivo";
 import type { Bundle, RadarItem } from "./types";
 import { companyView } from "./view";
 
@@ -84,7 +84,7 @@ export function ObjetivoPantalla(props: {
   const previa = anclaPrevia(historial, props.today);
   const inicio = previa ?? { fecha: props.today, valor: actual ?? 0 };
   const fechas = [1, 2, 3].map((year) => plusYears(inicio.fecha, year));
-  if (vista === "hist") return <Historico rows={historial} aviso={aviso} onBack={() => setVista("hoy")} onClose={props.onClose} />;
+  if (vista === "hist") return <Historico rows={historial} aviso={aviso} capital={capital} onBack={() => setVista("hoy")} onClose={props.onClose} />;
   return (
     <div className="obj-modal" role="dialog" aria-modal="true" aria-label="Hoja de ruta patrimonial">
       <div className="obj-top">
@@ -172,31 +172,99 @@ function mensaje(filas: FilaValor[], inicio: { fecha: string; valor: number }, t
   return "Vas por delante en unos bloques y por detrás en otros.";
 }
 
-function celda(value: number | null, iso: string | null): string {
-  if (value === null) return "—";
-  return euroSigno(value) + (iso ? " (" + fecha(iso) + ")" : "");
+function miles(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return "—";
+  const sign = value < 0 ? "-" : "";
+  const abs = Math.abs(value);
+  if (abs < 1000) return sign + Math.round(abs).toString();
+  const text = (abs / 1000).toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return sign + text + "k";
 }
 
-function Historico(props: { rows: FotoObjetivo[]; aviso: string | null; onBack: () => void; onClose: () => void }) {
+function calor(desvio: number | null): string {
+  if (desvio === null || Math.abs(desvio) < 0.0005) return "#12264A";
+  const fuerza = Math.min(1, Math.abs(desvio) / 0.05);
+  const alpha = (0.35 + fuerza * 0.6).toFixed(2);
+  return desvio > 0 ? "rgba(22,163,74," + alpha + ")" : "rgba(220,38,38," + alpha + ")";
+}
+
+function flecha(actual: number | null, previo: number | null): string {
+  if (actual === null || previo === null) return "";
+  if (Math.round(actual) > Math.round(previo)) return "↑";
+  if (Math.round(actual) < Math.round(previo)) return "↓";
+  return "";
+}
+
+function Historico(props: { rows: FotoObjetivo[]; aviso: string | null; capital: number; onBack: () => void; onClose: () => void }) {
+  const [abierta, setAbierta] = useState<string | null>(null);
+  const cronologico = props.rows.slice().sort((a, b) => a.as_of < b.as_of ? -1 : a.as_of > b.as_of ? 1 : 0);
+  const base = cronologico[0];
+  const visibles = filasParaHistorico(props.rows);
+  const filas = visibles.slice().reverse();
+  const metodos: FuenteId[] = ["mixto", "tikr", "warren"];
   return (
-    <div className="obj-modal" role="dialog" aria-modal="true" aria-label="Histórico de objetivos">
+    <div className="obj-modal" role="dialog" aria-modal="true" aria-label="Histórico">
       <div className="obj-top">
         <button type="button" className="grafica-cerrar" onClick={props.onClose} aria-label="Cerrar">×</button>
         <button type="button" className="obj-hist" onClick={props.onBack}>Volver</button>
       </div>
       <h2>Histórico</h2>
-      <p className="stamp">Un día, una fila: capital aportado, valor y el objetivo a 1, 2 y 3 años de cada método.</p>
+      <p className="hist-sub">Desvío frente al «Objetivo hoy» de cada método</p>
       {props.aviso ? <p className="obj-msg">{props.aviso}</p> : null}
       {props.rows.length === 0 && !props.aviso ? <p className="stamp">Todavía no hay días guardados.</p> : null}
-      {props.rows.map((row) => (
-        <article key={row.as_of} className="obj-block hist">
-          <b>{fecha(row.as_of)}</b>
-          <p>Capital aportado {euroSigno(row.capital_aportado)} · Valor {row.valor_actual === null ? "—" : euroSigno(row.valor_actual)}</p>
-          <p><span className="mixto">Mixto</span> {celda(row.mixto_1y, row.mixto_1y_on)} · {celda(row.mixto_2y, row.mixto_2y_on)} · {celda(row.mixto_3y, row.mixto_3y_on)}</p>
-          <p><span className="tikr">TIKR</span> {celda(row.tikr_1y, row.tikr_1y_on)} · {celda(row.tikr_2y, row.tikr_2y_on)} · {celda(row.tikr_3y, row.tikr_3y_on)}</p>
-          <p><span className="warren">Warren</span> {celda(row.warren_1y, row.warren_1y_on)} · {celda(row.warren_2y, row.warren_2y_on)} · {celda(row.warren_3y, row.warren_3y_on)}</p>
-        </article>
-      ))}
+      {filas.length > 0 ? (
+        <table className="hist-heat">
+          <colgroup>
+            <col className="f" /><col className="v" /><col className="r" /><col /><col /><col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Fecha</th><th>Valor</th><th>Rent.</th>
+              <th className="mixto">Mixto</th><th className="tikr">TIKR</th><th className="warren">Warren</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filas.map((row) => {
+              const puesto = visibles.findIndex((item) => item.as_of === row.as_of);
+              const previo = puesto > 0 ? visibles[puesto - 1] : null;
+              const rent = rentabilidadSobreCapital(row.valor_actual, props.capital);
+              return (
+                <Fragment key={row.as_of}>
+                  <tr onClick={() => setAbierta(abierta === row.as_of ? null : row.as_of)}>
+                    <td>{fechaCorta(row.as_of)}</td>
+                    <td>{row.valor_actual === null ? "—" : euroSigno(row.valor_actual)}</td>
+                    <td className={rent === null ? "" : rent < 0 ? "down" : "up"}>{rent === null ? "—" : pct(rent)}</td>
+                    {metodos.map((metodo) => {
+                      const desvio = base ? desvioDeFila(base, row, metodo) : null;
+                      const tono = desvio === null ? "" : Math.abs(desvio) < 0.0005 ? "flat" : desvio > 0 ? "up" : "down";
+                      const objetivo = row[metodo + "_3y" as keyof FotoObjetivo] as number | null;
+                      const anterior = previo ? previo[metodo + "_3y" as keyof FotoObjetivo] as number | null : null;
+                      return (
+                        <td key={metodo} className="hist-met" style={{ background: calor(desvio) }}>
+                          <b className={tono}>{desvio === null ? "—" : pct(tono === "flat" ? 0 : desvio)}</b>
+                          <span>{miles(objetivo)}{flecha(objetivo, anterior)}</span>
+                          <span className="hist-fecha">{fechaCorta(row.as_of)}</span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                  {abierta === row.as_of ? (
+                    <tr className="hist-open">
+                      <td colSpan={6}>
+                        {metodos.map((metodo) => (
+                          <span key={metodo}>{metodo === "mixto" ? "Mixto" : metodo === "tikr" ? "TIKR" : "Warren"} {miles(row[metodo + "_1y" as keyof FotoObjetivo] as number | null)} · {miles(row[metodo + "_2y" as keyof FotoObjetivo] as number | null)} · {miles(row[metodo + "_3y" as keyof FotoObjetivo] as number | null)} </span>
+                        ))}
+                      </td>
+                    </tr>
+                  ) : null}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      ) : null}
+      <p className="hist-leyenda"><span>Por detrás</span><i /><span>Por delante</span></p>
+      <p className="hist-note">Abajo, en pequeño: objetivo a 3 años de ese día (↑↓ si cambió). Toca una fila para ver 1, 2 y 3 años.</p>
     </div>
   );
 }
