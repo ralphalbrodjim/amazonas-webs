@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { PENDIENTE, formatEs, type ReportJson, type ReportTable } from "./report";
+import type { ResumenEstructurado } from "./resumen";
+import { ResumenFinalBloque } from "./resumen-final";
 
 const NAVY = "#173D69";
 const BLUE = "#2D6597";
@@ -157,7 +159,7 @@ const PROFILE = [
   ["Actividad", "actividad"],
 ] as const;
 
-export function ReportDocument(props: { doc: ReportJson; ticker: string; name?: string | null; date?: string | null; resumen?: string | null }) {
+export function ReportDocument(props: { doc: ReportJson; ticker: string; name?: string | null; date?: string | null; resumen?: string | null; bloque?: ResumenEstructurado | null }) {
   const doc = props.doc;
   const ticker = props.ticker;
   const date = doc.fecha?.trim() || props.date || "";
@@ -208,7 +210,7 @@ export function ReportDocument(props: { doc: ReportJson; ticker: string; name?: 
       <Page n={3} total={total} kicker="01" title="Negocio y moat" ticker={ticker} date={date}>
         {(doc.negocio?.parrafos ?? []).length === 0 ? <Pendiente /> : doc.negocio?.parrafos?.map((paragraph, index) => <p key={index} style={{ margin: "8px 0" }}>{paragraph?.trim() || <Pendiente />}</p>)}
         <ListBlock items={doc.negocio?.puntos} />
-        {props.resumen ? (
+        {props.bloque ? <ResumenFinalBloque datos={props.bloque} /> : props.resumen ? (
           <section aria-label="Resumen final" style={{ background: "#E7F0FA", borderRadius: 12, padding: 12, marginTop: 14 }}>
             <div style={{ fontSize: 12, letterSpacing: "0.08em", fontWeight: 800, color: BLUE }}>RESUMEN FINAL</div>
             <p style={{ margin: "6px 0 0" }}>{props.resumen}</p>

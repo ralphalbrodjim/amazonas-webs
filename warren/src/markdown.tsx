@@ -4,7 +4,8 @@ import { fecha } from "./format";
 import { parseMarkdown, safeHttpUrl, type Inline } from "./markdown-parse";
 import { asReport } from "./report";
 import { ReportDocument } from "./report-view";
-import { resumenFinal } from "./resumen";
+import { resumenEstructurado, resumenFinal } from "./resumen";
+import { ResumenFinalBloque } from "./resumen-final";
 
 const NAVY = "#0D1933";
 const PANEL = "#2C446C";
@@ -90,7 +91,8 @@ export function MarkdownDoc(props: { source: string }) {
 export function AnalysisReader(props: { ticker: string; name?: string | null; sentOn?: string | null; source: string | null; reportJson?: unknown; onClose: () => void }) {
   const report = props.source?.trim() ?? "";
   const structured = asReport(props.reportJson);
-  const resumen = resumenFinal(props.reportJson, props.source);
+  const bloque = resumenEstructurado(props.reportJson);
+  const resumen = bloque ? null : resumenFinal(props.reportJson, props.source);
   const sent = props.sentOn ? fecha(props.sentOn.slice(0, 10)) : null;
   const dated = sent && sent !== "N/D" ? sent : null;
   const light = Boolean(structured);
@@ -112,12 +114,12 @@ export function AnalysisReader(props: { ticker: string; name?: string | null; se
         <div style={{ position: "sticky", top: 0, background: light ? "#F1F4F7" : NAVY, paddingBottom: 10, zIndex: 2 }}>
           <button type="button" style={{ ...btn(false), width: "100%", minHeight: 52, fontSize: 17, ...(light ? { color: "#173D69", borderColor: "#173D69" } : {}) }} onClick={props.onClose}>← Cerrar</button>
         </div>
-        {structured ? <ReportDocument doc={structured} ticker={props.ticker} name={props.name} date={dated} resumen={resumen} /> : (
+        {structured ? <ReportDocument doc={structured} ticker={props.ticker} name={props.name} date={dated} resumen={resumen} bloque={bloque} /> : (
           <>
             <p style={{ background: PANEL, letterSpacing: "0.08em", fontWeight: 800, padding: "12px 14px", borderRadius: 12 }}>WARREN • {props.ticker}{dated ? " • " + dated : ""}</p>
             <h2 style={{ fontSize: 22, margin: "8px 0 4px" }}>{props.ticker}{props.name ? " · " + props.name : ""}{dated ? " · análisis del " + dated : ""}</h2>
             {props.source === null ? <p style={{ color: INK3 }}>Cargando…</p> : report ? <MarkdownDoc source={report} /> : <p style={{ color: INK3 }}>Este análisis no está disponible.</p>}
-            {resumen ? (
+            {bloque ? <ResumenFinalBloque datos={bloque} /> : resumen ? (
               <section aria-label="Resumen final" style={{ background: PANEL, borderRadius: 12, padding: 12, marginTop: 14 }}>
                 <div style={{ letterSpacing: "0.08em", fontWeight: 800 }}>RESUMEN FINAL</div>
                 <p style={{ margin: "6px 0 0" }}>{resumen}</p>
