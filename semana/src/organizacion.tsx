@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { CabeceraFija } from "./cabeceraFija";
 import { madridToday, mondayIndex } from "./dates";
 import { getOrganizacionSemana } from "./liveContent";
 import { DIAS, JEFES, tareaFija, textoCelda } from "./organizacionModel";
@@ -5,18 +7,25 @@ import { DIAS, JEFES, tareaFija, textoCelda } from "./organizacionModel";
 export function Organizacion() {
   const celdas = getOrganizacionSemana();
   const hoyDia = DIAS[mondayIndex(madridToday())]?.id;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const cabecera = (
+    <tr>
+      <th className="org-jefe">Jefe</th>
+      {DIAS.map((dia) => <th key={dia.id} className={dia.id === hoyDia ? "org-hoy" : ""}>{dia.label}{dia.id === hoyDia ? <em className="hoy-badge">HOY</em> : null}</th>)}
+    </tr>
+  );
   return (
     <section>
       <div className="kicker">Organización</div>
       <h2>Organización semana</h2>
-      <div className="org-scroll">
+      <CabeceraFija scrollRef={scrollRef}>
         <table className="org-table">
-          <thead>
-            <tr>
-              <th className="org-jefe">Jefe</th>
-              {DIAS.map((dia) => <th key={dia.id} className={dia.id === hoyDia ? "org-hoy" : ""}>{dia.label}{dia.id === hoyDia ? <em className="hoy-badge">HOY</em> : null}</th>)}
-            </tr>
-          </thead>
+          <thead>{cabecera}</thead>
+        </table>
+      </CabeceraFija>
+      <div className="org-scroll" ref={scrollRef}>
+        <table className="org-table">
+          <thead>{cabecera}</thead>
           <tbody>
             {JEFES.map((jefe) => (
               <tr key={jefe.id}>

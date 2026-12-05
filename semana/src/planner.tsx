@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { CabeceraFija } from "./cabeceraFija";
 import { useSync } from "./cloud";
 import { shiftDay, shortDay, weekStart } from "./dates";
 import { ACTIVIDADES, DIAS, actividadDe, celdaDe, cumplimiento, etiqueta, formatoCantidad, hechoNumero, objetivoDe, opciones, ponerHecho, ponerPlan, tienePlan, type ActividadId, type CeldaPlan, type ColumnaId } from "./planSemana";
@@ -62,6 +63,13 @@ export function Planner(props: { hoy: string }) {
     publish(ponerHecho(rawRef.current, monday, fecha, id, !current.realizada, new Date().toISOString()));
   }
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const cabecera = (
+    <tr>
+      <th>Día</th>
+      {COLUMNAS.map((columna) => <th key={columna.id}><span aria-hidden="true">{columna.icono}</span>{columna.titulo}</th>)}
+    </tr>
+  );
   const hechos = ACTIVIDADES.map((item) => days.reduce((sum, day) => sum + hechoNumero(celdaDe(raw, monday, day.fecha, item.id)), 0));
   const objetivos = ACTIVIDADES.map((item) => objetivoDe(item.id, days.map((day) => day.fecha)));
   const media = Math.round(cumplimiento(hechos, objetivos) * 100);
@@ -77,14 +85,14 @@ export function Planner(props: { hoy: string }) {
           <button type="button" aria-label="Semana siguiente" onClick={() => setAnchor(shiftDay(monday, 7))}>›</button>
         </div>
       </header>
-      <div className="semana-scroll">
+      <CabeceraFija scrollRef={scrollRef}>
         <table className="semana-table">
-          <thead>
-            <tr>
-              <th>Día</th>
-              {COLUMNAS.map((columna) => <th key={columna.id}><span aria-hidden="true">{columna.icono}</span>{columna.titulo}</th>)}
-            </tr>
-          </thead>
+          <thead>{cabecera}</thead>
+        </table>
+      </CabeceraFija>
+      <div className="semana-scroll" ref={scrollRef}>
+        <table className="semana-table">
+          <thead>{cabecera}</thead>
           <tbody>
             {days.map((day) => {
               const celdas = COLUMNAS.map((columna) => celdaDe(raw, monday, day.fecha, columna.id));

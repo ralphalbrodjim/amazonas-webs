@@ -74,7 +74,6 @@ button { -webkit-tap-highlight-color: transparent; }
   max-width: 980px;
   margin: 0 auto;
   padding: 16px 16px 56px;
-  overflow-x: clip;
 }
 
 .tabs, .subtabs {
@@ -1213,7 +1212,7 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
 .tap:active, .dash-plan button:active, .dash-pills button:active, .dash-switch button:active, .semana-rango button:active { transform: translateY(3px); }
 .dash-bar i, .dash-acc i { background: linear-gradient(180deg, #86EFAC, #16A34A); transform-origin: left center; animation: llena .7s ease both; }
 .mini-check.hecha, .dia-check.on { animation: pop .28s cubic-bezier(.2, 1.5, .4, 1); }
-@keyframes entra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes entra { from { opacity: 0; } to { opacity: 1; } }
 @keyframes llena { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes pop { 0% { transform: scale(.55); } 70% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
@@ -1230,13 +1229,13 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
   margin-top: 2px;
   padding: 2px 7px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #FFE56A, #F5A300);
-  color: #3A2500;
+  background: linear-gradient(180deg, #7EB6FF, #1D4ED8);
+  color: #fff;
   font-size: 12px;
   font-style: normal;
   font-weight: 900;
   letter-spacing: 0.08em;
-  box-shadow: inset 0 1px 0 #fff, 0 3px 0 #C47A00;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 3px 0 #163E9C;
 }
 .semana-table tr.hoy th,
 .semana-table tr.hoy td,
@@ -1245,20 +1244,20 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
 .day.today,
 .week-day.is-today,
 .dash-dia.hoy {
-  background: linear-gradient(180deg, #FFF8D6, #FFE14A);
-  color: #3A2500;
-  box-shadow: inset 0 0 0 3px #F5B400, 0 8px 0 #D99200, 0 14px 18px rgba(217, 146, 0, 0.35);
+  background: linear-gradient(180deg, #F4F9FF, #C5DEFF);
+  color: #102A4C;
+  box-shadow: inset 0 0 0 3px #1D4ED8, 0 8px 0 #163E9C, 0 14px 18px rgba(29, 78, 216, 0.32);
   animation: hoy-pulso 2.2s ease-in-out infinite;
 }
-.semana-table tr.hoy th { position: sticky; }
-.org-table thead th.org-hoy { color: #3A2500; }
+.semana-table tr.hoy th { position: sticky; left: 0; }
+.org-table thead th.org-hoy { color: #102A4C; background: linear-gradient(180deg, #E7F2FF, #B9D6FF); }
 .ws-day.is-today, .hoy-tag {
-  color: #8A5A00;
+  color: #fff;
   font-weight: 900;
-  background: #FFE14A;
+  background: #1D4ED8;
   border-radius: 999px;
   padding: 2px 8px;
-  box-shadow: 0 3px 0 #D99200;
+  box-shadow: 0 3px 0 #163E9C;
 }
 @keyframes hoy-pulso {
   0%, 100% { filter: brightness(1); }
@@ -1422,4 +1421,37 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
   .org-corto { display: block; }
   .org-table thead th { letter-spacing: 0; font-size: 10px; white-space: normal; line-height: 1.15; }
   .org-fija { max-width: 108px; }
+}
+
+.pin-head { position: sticky; top: 0; z-index: 8; background: #F7FBFF; }
+.pin-track { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.pin-track::-webkit-scrollbar { height: 0; display: none; }
+.pin-head .semana-table,
+.pin-head .org-table { margin-bottom: 0; }
+.icon-tabs .tab[data-tab="monograficos"] {
+  background: linear-gradient(180deg, #F3E8FF, #C084FC 55%, #7C3AED);
+  color: #fff;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 0 #5B21B6, 0 10px 14px rgba(91, 33, 182, .32);
+}
+.mono h2 { margin: 0 0 6px; }
+.mono p { margin: 0; font-size: 16px; font-weight: 800; color: #5C7290; }
+.icon-tabs .tab[data-tab="monograficos"][aria-selected="true"] {
+  background: linear-gradient(180deg, #F7F0FF, #D8B4FE 42%, #8B5CF6);
+  box-shadow: inset 0 2px 0 #fff, 0 8px 0 #5B21B6, 0 14px 18px rgba(124, 58, 237, .4);
+}
+.semana-scroll thead th,
+.semana-scroll thead th.org-hoy,
+.org-scroll thead th,
+.org-scroll thead th.org-hoy {
+  color: transparent;
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+}
+.semana-scroll thead .hoy-badge,
+.org-scroll thead .hoy-badge { visibility: hidden; }
+@media (max-width: 720px) {
+  .icon-tabs { gap: 4px; }
+  .icon-tabs .tab { min-height: 48px; padding: 6px 2px; border-radius: 16px; }
+  .icon-tabs .tab svg { width: 22px; height: 22px; }
 }

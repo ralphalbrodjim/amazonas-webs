@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSync } from "./cloud";
-import { madridToday, shiftDay } from "./dates";
+import { formatDay, madridToday, shiftDay } from "./dates";
 import { mondayOfIsoWeek, weekStorageKey } from "./agendaGrid";
 import { ACTIVIDADES, INICIO, actividadDe, celdaDe, desplazar, fechasDelMes, fechasEntre, formatoCantidad, hechoNumero, lunesDe, objetivoAnio, objetivoDe, ponerHecho, puntosDe, ratio, tienePlan, type ActividadId } from "./planSemana";
 
@@ -163,7 +163,7 @@ export function Dashboard(props: { hoy?: string }) {
               const planes = ACTIVIDADES.filter((item) => tienePlan(celdaDe(weeks[weekStorageKey(lunesDe(fecha))], lunesDe(fecha), fecha, item.id)));
               return (
                 <div key={fecha} className={fecha === hoy ? "dash-dia hoy" : "dash-dia"}>
-                  <b>{fecha === hoy ? <em className="hoy-badge">HOY</em> : "Mañana"} · {MESES[Number(fecha.slice(5, 7)) - 1]}</b>
+                  <b>{fecha === hoy ? <em className="hoy-badge">HOY</em> : "Mañana"} · {formatDay(fecha).replace(",", "").replace(/^./, (letra) => letra.toLowerCase())}</b>
                   {planes.length === 0 ? <p>Sin plan</p> : planes.map((item) => {
                     const celda = celdaDe(weeks[weekStorageKey(lunesDe(fecha))], lunesDe(fecha), fecha, item.id);
                     const valor = typeof celda.valor_planificado === "number" ? celda.valor_planificado : 0;
