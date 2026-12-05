@@ -137,7 +137,6 @@ export function ObjetivoPantalla(props: {
             </div>
             <div className="obj-spot" style={{ background: fuente.wash, borderColor: fuente.color }}>
               <p className="obj-hoy">Objetivo hoy: {hoyPlan === null ? "—" : euroSigno(hoyPlan)}{desvio === null ? null : <b className={tono}> · {pct(tono === "flat" ? 0 : desvio)}</b>}</p>
-              <p>Rentabilidad: <b className={rent !== null && rent < 0 ? "down" : "up"}>{rent === null ? "—" : pct(rent)}</b></p>
             </div>
           </article>
         );
