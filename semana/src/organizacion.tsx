@@ -20,10 +20,14 @@ export function Organizacion() {
           <tbody>
             {JEFES.map((jefe) => (
               <tr key={jefe.id}>
-                <th className="org-jefe" scope="row">
-                  <span className="org-chip">
+                <th className="org-jefe" scope="row" aria-label={jefe.nombre + ", " + jefe.area}>
+                  <span className="org-chip" title={jefe.nombre + " · " + jefe.area}>
                     <span aria-hidden="true">{jefe.icono}</span>
-                    <span>{jefe.nombre}<small>{jefe.area}</small></span>
+                    <span className="org-nombre">
+                      <b className="org-largo">{jefe.nombre}</b>
+                      <b className="org-corto">{jefe.corto}</b>
+                      <small>{jefe.area}</small>
+                    </span>
                   </span>
                 </th>
                 {DIAS.map((dia) => {

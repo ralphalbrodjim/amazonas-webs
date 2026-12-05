@@ -11,14 +11,14 @@ export const DIAS = [
 export type DiaId = (typeof DIAS)[number]["id"];
 
 export const JEFES = [
-  { id: "ralph", icono: "🏛️", nombre: "Ralph", area: "Dirección" },
-  { id: "warren", icono: "💼", nombre: "Warren", area: "Inversión" },
-  { id: "martinez", icono: "🐔", nombre: "Señorita Martínez", area: "Pollos Hermanos" },
-  { id: "chef", icono: "🍳", nombre: "El Chef de Antracita", area: "Cocina" },
-  { id: "ateneo", icono: "🎭", nombre: "Don Ateneo", area: "Cultura" },
-  { id: "rocky", icono: "🏃", nombre: "Rocky", area: "Running/Gym" },
-  { id: "edward", icono: "🎓", nombre: "Sir Edward", area: "Inglés · Cambridge House" },
-  { id: "vito", icono: "🏛️", nombre: "Don Vito", area: "Eficiencia" },
+  { id: "ralph", icono: "🏛️", nombre: "Ralph", corto: "Ralph", area: "Dirección" },
+  { id: "warren", icono: "💼", nombre: "Warren", corto: "Warren", area: "Inversión" },
+  { id: "martinez", icono: "🐔", nombre: "Señorita Martínez", corto: "Martínez", area: "Pollos Hermanos" },
+  { id: "chef", icono: "🍳", nombre: "El Chef de Antracita", corto: "Chef", area: "Cocina" },
+  { id: "ateneo", icono: "🎭", nombre: "Don Ateneo", corto: "Ateneo", area: "Cultura" },
+  { id: "rocky", icono: "🏃", nombre: "Rocky", corto: "Rocky", area: "Running/Gym" },
+  { id: "edward", icono: "🎓", nombre: "Sir Edward", corto: "Edward", area: "Inglés · Cambridge House" },
+  { id: "vito", icono: "🏛️", nombre: "Don Vito", corto: "Vito", area: "Eficiencia" },
 ] as const;
 
 export type JefeId = (typeof JEFES)[number]["id"];

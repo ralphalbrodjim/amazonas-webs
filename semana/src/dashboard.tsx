@@ -117,7 +117,10 @@ export function Dashboard(props: { hoy?: string }) {
         <div className="dash-main">
           <p className="dash-kicker">Progreso {vista === "semana" ? "semanal" : vista === "mes" ? "mensual" : "anual"} · {spec.nombre} ({spec.unidad})</p>
           <div className="dash-progress">
-            <div className="dash-bar"><i style={{ width: pct + "%" }} /><b>{formatoCantidad(actividad, hecho)} {spec.unidad}</b></div>
+            <div className={"dash-bar" + (pct >= 28 ? " lleno" : "")}>
+              <i style={{ width: pct + "%" }} />
+              <b>{formatoCantidad(actividad, hecho)} {spec.unidad}<em>{pct}%</em></b>
+            </div>
             <div className="dash-obj"><span>Objetivo</span><b>{formatoCantidad(actividad, objetivo)} {spec.unidad}</b></div>
           </div>
           <div className="dash-scroll">
@@ -131,8 +134,8 @@ export function Dashboard(props: { hoy?: string }) {
                     <td>{fila.label}</td>
                     <td>{formatoCantidad(actividad, fila.real)}</td>
                     <td>{formatoCantidad(actividad, fila.objetivo)}</td>
-                    <td><span className="dash-ring" style={{ background: "conic-gradient(#22C55E " + fila.pct + "%, #E4EEF8 0)" }}>{fila.pct}%</span></td>
-                    <td><span className="dash-acc"><i style={{ width: fila.acumulado + "%" }} /></span><small>{formatoCantidad(actividad, fila.suma)} / {formatoCantidad(actividad, fila.sumaObjetivo)}</small></td>
+                    <td><span className="dash-ring" style={{ background: "conic-gradient(#22C55E " + fila.pct + "%, #D5E6DA 0)" }}><span>{fila.pct}%</span></span></td>
+                    <td className="dash-acum"><span className="dash-acc"><i style={{ width: fila.acumulado + "%" }} /></span><small>{formatoCantidad(actividad, fila.suma)} / {formatoCantidad(actividad, fila.sumaObjetivo)}</small></td>
                   </tr>
                 ))}
               </tbody>
@@ -147,7 +150,10 @@ export function Dashboard(props: { hoy?: string }) {
             <span>Puntos acumulados</span>
             <b>{Math.round(puntos.puntos).toLocaleString("es-ES")} pts</b>
             <small>Objetivo: {Math.round(puntos.objetivo).toLocaleString("es-ES")} pts</small>
-            <strong>{puntos.objetivo > 0 ? Math.round((puntos.puntos / puntos.objetivo) * 100) : 0}%</strong>
+            <div className="dash-puntos-bar">
+              <span className="dash-acc"><i style={{ width: (puntos.objetivo > 0 ? Math.min(100, Math.round((puntos.puntos / puntos.objetivo) * 100)) : 0) + "%" }} /></span>
+              <strong>{puntos.objetivo > 0 ? Math.round((puntos.puntos / puntos.objetivo) * 100) : 0}%</strong>
+            </div>
           </div>
         </article>
         <article className="dash-plan">
