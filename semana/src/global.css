@@ -124,7 +124,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .dia-check { display: inline-grid; place-items: center; margin-right: 4px; }
 .semana-resumen { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .semana-totales { display: flex; flex-wrap: wrap; gap: 6px; }
-.semana-totales span { background: #fff; border: 1px solid #E3EEF8; border-radius: 12px; padding: 4px 6px; box-shadow: 0 4px 10px rgba(23,61,105,0.06); min-width: 72px; }
+.semana-total { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #E3EEF8; border-radius: 12px; padding: 4px 8px 4px 4px; box-shadow: 0 4px 10px rgba(23,61,105,0.06); min-width: 72px; }
 .semana-totales small, .semana-totales b { display: block; }
 .semana-totales b { font-size: 13px; }
 .semana-aro { width: 84px; height: 84px; border-radius: 99px; display: grid; place-items: center; box-shadow: 0 6px 14px rgba(22,163,74,0.25); }
@@ -1537,6 +1537,21 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
 }
 .dash .dash-pills button:active,
 .dash .dash-switch button:active { transform: translateY(2px); }
+.dash .dash-pills button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; }
+.act-ico {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff, #eef3f8);
+  font-size: 20px;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 0 rgba(15, 40, 80, .16), 0 4px 8px rgba(0, 0, 0, .2);
+}
+.dash .dash-pills button .act-nombre { font-size: 12px; line-height: 1.05; text-align: left; }
+.dash .dash-pills button .act-nombre small { font-size: 9px; }
 
 .pin-head,
 .pin-track,

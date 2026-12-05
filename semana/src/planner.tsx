@@ -141,7 +141,7 @@ export function Planner(props: { hoy: string }) {
           <b>Resumen semana</b>
           <div className="semana-totales">
             {ACTIVIDADES.map((item, index) => (
-              <span key={item.id}><span aria-hidden="true">{COLUMNAS.find((columna) => columna.id === item.id)?.icono}</span><small>{item.nombre}</small><b>{formatoCantidad(item.id, hechos[index])} {item.unidad}</b></span>
+              <span className="semana-total" key={item.id}><span className="act-ico" aria-hidden="true">{COLUMNAS.find((columna) => columna.id === item.id)?.icono}</span><span><small>{item.nombre}</small><b>{formatoCantidad(item.id, hechos[index])} {item.unidad}</b></span></span>
             ))}
           </div>
         </div>
