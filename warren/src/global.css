@@ -202,6 +202,11 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
   color: #C9D6F0;
   font-weight: 700;
 }
+.detalle-list td.cagr-cell .chip:not(.chip-red):not(.chip-neutral) {
+  background: #FFD60A;
+  box-shadow: none;
+  color: #1A1400;
+}
 .detalle-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; border: 1px solid rgba(190, 210, 235, 0.4); border-radius: 14px; background: #2C446C; }
 .detalle-list { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; background: #2C446C; }
 .detalle-list th { background: #3A5788; }

@@ -170,8 +170,8 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
                 </span>
               </span>
             </td>
-            <td style={{ textAlign: "right" }}>{row.cagr3 === null ? "—" : <ValueChip tone={cagrTone(row.cagr3)}>{pct(row.cagr3)}</ValueChip>}<Horizonte base={row.warren} years={3} today={props.today} /></td>
-            <td style={{ textAlign: "right" }}>{row.cagr1 === null ? "—" : <ValueChip tone={cagrTone(row.cagr1)}>{pct(row.cagr1)}</ValueChip>}<Horizonte base={row.warren} years={1} today={props.today} /></td>
+            <td className="cagr-cell" style={{ textAlign: "right" }}>{row.cagr3 === null ? "—" : <ValueChip tone={cagrTone(row.cagr3)}>{pct(row.cagr3)}</ValueChip>}<Horizonte base={row.warren} years={3} today={props.today} /></td>
+            <td className="cagr-cell" style={{ textAlign: "right" }}>{row.cagr1 === null ? "—" : <ValueChip tone={cagrTone(row.cagr1)}>{pct(row.cagr1)}</ValueChip>}<Horizonte base={row.warren} years={1} today={props.today} /></td>
             <td style={{ textAlign: "right" }}><PerCell lectura={row.per} /></td>
             <td style={{ textAlign: "right" }}><PerCell lectura={row.per1} /></td>
             <td style={{ textAlign: "right" }}>{row.mtd === null ? "—" : <ValueChip tone={mtdTone(row.mtd)}>{pct(row.mtd)}</ValueChip>}</td>
