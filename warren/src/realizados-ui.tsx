@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { loadRealizados } from "./db";
-import { centimos, euroCentimos, nombreEmpresa, ordenPorFecha, porAnio, porEmpresa, sumaTipo, type Realizado } from "./realizados";
+import { centimos, euroCentimos, nombreEmpresa, ordenPorFecha, pesoTexto, porAnio, porEmpresa, sumaTipo, type Realizado } from "./realizados";
 
 const TRIMESTRES = ["1T", "2T", "3T", "4T"];
 const COLOR: Record<string, string> = { "1T": "#56D3EC", "2T": "#479AFF", "3T": "#C084FC", "4T": "#FFE14A" };
@@ -23,6 +23,8 @@ export function RealizadosPantalla(props: { onClose: () => void }) {
   const maxCompany = Math.max(1, ...companies.map((company) => company.total));
   const ventas = sumaTipo(rows, "venta");
   const dividendos = sumaTipo(rows, "dividendo");
+  const total = centimos(rows) / 100;
+  const importe = (valor: number) => <span className="rea-importe">{euroCentimos(valor)} <span className="rea-peso">· {pesoTexto(valor, total)}</span></span>;
   return (
     <div className="obj-modal" role="dialog" aria-modal="true" aria-label="Euros realizados">
       <div className="obj-top">
@@ -56,7 +58,7 @@ export function RealizadosPantalla(props: { onClose: () => void }) {
                   <i key={quarter.trimestre} style={{ width: ((quarter.venta + quarter.dividendo) / maxYear) * 100 + "%", background: COLOR[quarter.trimestre] ?? "#fff" }} />
                 ))}
               </div>
-              <b>{euroCentimos(year.total)}</b>
+              <b>{importe(year.total)}</b>
             </div>
           ))}
           <p className="rea-leyenda">{TRIMESTRES.map((quarter) => <span key={quarter}><i style={{ background: COLOR[quarter] }} />{quarter}</span>)}</p>
@@ -67,7 +69,7 @@ export function RealizadosPantalla(props: { onClose: () => void }) {
           <b>Por empresa</b>
           {companies.map((company) => (
             <div key={company.nombre} className="rea-company">
-              <div className="rea-name"><b>{company.nombre}</b><span>{euroCentimos(company.total)}</span></div>
+              <div className="rea-name"><b>{company.nombre}</b>{importe(company.total)}</div>
               <div className="rea-track">
                 {company.venta > 0 ? <i style={{ width: (company.venta / maxCompany) * 100 + "%", background: "#56D3EC" }} /> : null}
                 {company.dividendo > 0 ? <i style={{ width: (company.dividendo / maxCompany) * 100 + "%", background: "#FFE14A" }} /> : null}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { centimos, euroCentimos, nombreEmpresa, ordenPorFecha, porEmpresa, sumaTipo, tipoDe, type Realizado } from "./realizados.ts";
+import { centimos, euroCentimos, nombreEmpresa, ordenPorFecha, pesoTexto, porEmpresa, sumaTipo, tipoDe, type Realizado } from "./realizados.ts";
 
 const csv = `2024,4T,Broadcom,720.08
 2025,1T,Sap,88.53
@@ -45,4 +45,6 @@ test("the attached book is 22 rows and 24.512,97 euros", () => {
   assert.equal(nombreEmpresa("Zegona Div."), "Zegona");
   assert.equal(ordenPorFecha(rows)[0].empresa, "Duolingo");
   assert.equal(ordenPorFecha(rows)[0].anio, 2026);
+  assert.equal(pesoTexto(zegona?.total ?? 0, centimos(rows) / 100), "51,8 %");
+  assert.equal(pesoTexto(0, 0), "—");
 });

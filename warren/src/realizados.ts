@@ -30,6 +30,14 @@ export function centimos(rows: Realizado[]): number {
   return rows.reduce((sum, row) => sum + Math.round(row.beneficioEur * 100), 0);
 }
 
+/** Share of the grand total, one Spanish decimal: 51,8 %. */
+export function pesoTexto(parte: number, total: number): string {
+  const base = Math.round(total * 100);
+  if (!(base > 0) || !Number.isFinite(parte)) return "—";
+  const value = (Math.round(parte * 100) / base) * 100;
+  return value.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %";
+}
+
 function trimestreNumero(value: string): number {
   const parsed = Number(value.replace(/\D/g, ""));
   return Number.isFinite(parsed) ? parsed : 0;
