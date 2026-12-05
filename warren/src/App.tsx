@@ -17,6 +17,7 @@ import { carteraChart, euroSigno } from "./cartera-chart";
 import { compareResumen, fechaAnalisis, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type ResumenSortKey, type SortDir } from "./detalle-model";
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
 import { filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
+import { RealizadosPantalla } from "./realizados-ui";
 import { CAPITAL_BASE_EUR } from "./objetivo";
 import { seriesYears, type PeriodFilter } from "./years";
 
@@ -615,6 +616,7 @@ function horizonOf(view: CompanyView, target: number | null): Horizon {
 function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; missing: boolean; runs: SyncRun[]; capital: number; onOpen: (ticker: string) => void; onSaved: () => void }) {
   const [fuente, setFuente] = useState<CarteraFuente>(() => readChoice("warren.cartera.fuente", ["tikr", "warren", "mixto"] as const, "warren"));
   const [objetivo, setObjetivo] = useState(false);
+  const [realizados, setRealizados] = useState(false);
   const rows = props.bundle.companies.filter((company) => company.in_portfolio);
   const views = rows.map((company) => {
     const view = companyView(props.bundle, company.id, "warren", props.today, radarTarget3Of(props.radar, company.id, company.ticker), radarTarget1Of(props.radar, company.id, company.ticker));
@@ -664,7 +666,10 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
     <section>
       <div className="cartera-primero">
         <h1 style={{ fontSize: 28, marginBottom: 6 }}>Mi cartera real</h1>
-        <button type="button" className="objetivo-btn" onClick={() => setObjetivo(true)}>Objetivo</button>
+        <div className="cartera-acciones">
+          <button type="button" className="realizados-btn" onClick={() => { setRealizados(true); setObjetivo(false); }}>€ realizados</button>
+          <button type="button" className="objetivo-btn" onClick={() => { setObjetivo(true); setRealizados(false); }}>Objetivo</button>
+        </div>
       </div>
       <ReferenciaInvertida value={valueNow.sum} capital={capital} />
       <CarteraKpi value={valueNow.sum} pnl={pnlNow.sum} ratio={chart?.bars[0]?.ratio ?? null} pending={valueNow.pending} />
@@ -672,6 +677,7 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
       <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.cartera.fuente", id); }} />
       {chart ? <CarteraCharts key={fuente} model={chart} today={props.today} /> : null}
       {objetivo ? <ObjetivoPantalla bundle={props.bundle} radar={props.radar} today={props.today} actualizado={actualizado} capital={capital} onClose={() => setObjetivo(false)} /> : null}
+      {realizados ? <RealizadosPantalla onClose={() => setRealizados(false)} /> : null}
       <div className="w-scroll">
         <table className="w-table">
           <thead>

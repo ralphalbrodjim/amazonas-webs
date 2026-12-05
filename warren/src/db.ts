@@ -3,6 +3,7 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "../../shared/supabase.co
 import { num } from "./format";
 import { autorCola, type AutorCola } from "./cola";
 import { CAPITAL_BASE_EUR, capitalConfigurado, type FotoObjetivo } from "./objetivo";
+import { tipoDe, type Realizado, type TipoRealizado } from "./realizados";
 import type { BenchmarkLevel, Bundle, Company, EarningsRow, Estimate, FxRate, NewsItem, OpsDashboard, OpsHealth, Phase2, Position, Quote, RadarItem, SyncRun, VirtualEntry, YearRow } from "./types";
 import type { IbkrRow } from "./ibkr";
 
@@ -284,6 +285,30 @@ export async function loadObjetivoHistory(): Promise<{ rows: FotoObjetivo[]; mis
     return { rows: [], missing: false, error: error.message };
   }
   return { rows: (data ?? []).map((row) => historyRow(row as Record<string, unknown>)), missing: false, error: null };
+}
+
+export async function loadRealizados(): Promise<{ rows: Realizado[]; missing: boolean; error: string | null }> {
+  const { data, error } = await supabase.from("warren_realizados").select("id,anio,trimestre,empresa,beneficio_eur,tipo").order("anio").order("trimestre");
+  if (error) {
+    if (migrationMissing(error)) return { rows: [], missing: true, error: null };
+    return { rows: [], missing: false, error: error.message };
+  }
+  return {
+    rows: (data ?? []).map((row) => {
+      const tipo: TipoRealizado = row.tipo === "dividendo" || row.tipo === "venta" ? row.tipo : tipoDe(String(row.empresa ?? ""));
+      const beneficio = typeof row.beneficio_eur === "number" ? row.beneficio_eur : Number(row.beneficio_eur);
+      return {
+        id: String(row.id),
+        anio: Number(row.anio),
+        trimestre: String(row.trimestre),
+        empresa: String(row.empresa),
+        beneficioEur: Number.isFinite(beneficio) ? beneficio : 0,
+        tipo,
+      };
+    }),
+    missing: false,
+    error: null,
+  };
 }
 
 export async function loadCapitalAportado(): Promise<number> {

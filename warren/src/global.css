@@ -500,8 +500,24 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
   .w-nav button { transition: none; }
 }
 
-.cartera-primero { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.objetivo-btn { flex: 0 0 auto; min-height: 28px; padding: 4px 10px; border: 0; border-radius: 999px; background: #12B85A; color: #fff; font-size: 12px; font-weight: 800; box-shadow: 0 0 10px rgba(18, 184, 90, 0.7); cursor: pointer; }
+.cartera-primero { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.cartera-primero h1 { min-width: 0; }
+.cartera-acciones { display: flex; gap: 6px; flex: 0 0 auto; }
+.objetivo-btn, .realizados-btn { flex: 0 0 auto; min-height: 28px; padding: 4px 10px; border: 0; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+.objetivo-btn { background: #12B85A; box-shadow: 0 0 10px rgba(18, 184, 90, 0.7); }
+.realizados-btn { background: #1A4E8A; box-shadow: 0 0 10px rgba(71, 154, 255, 0.55); }
+.rea-row, .rea-company { margin-top: 8px; }
+.rea-row { display: grid; grid-template-columns: 42px 1fr auto; gap: 6px; align-items: center; }
+.rea-name { display: flex; justify-content: space-between; gap: 8px; }
+.rea-track { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: #1C3358; }
+.rea-track i { display: block; height: 100%; }
+.rea-company p { margin: 3px 0 0; color: #C9D6F0; font-size: 12px; }
+.rea-leyenda { display: flex; gap: 8px; margin: 8px 0 0; color: #C9D6F0; font-size: 11px; }
+.rea-leyenda i { display: inline-block; width: 8px; height: 8px; border-radius: 99px; margin-right: 3px; }
+.rea-table { overflow-x: auto; margin-top: 12px; }
+.rea-table table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.rea-table th, .rea-table td { text-align: left; padding: 6px 4px; border-bottom: 1px solid rgba(190, 210, 235, 0.22); }
+.rea-table th:last-child, .rea-table td:last-child { text-align: right; }
 .obj-modal { position: fixed; inset: 0; z-index: 40; overflow: auto; background: #0D1933; color: #fff; padding: 12px 12px 28px; }
 .obj-modal { font-family: inherit; }
 .obj-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
