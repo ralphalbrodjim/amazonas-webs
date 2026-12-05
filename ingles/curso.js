@@ -1,0 +1,251 @@
+import { BLOQUES, BLOQUES_CERRADOS, actividadHecha, bloqueAbierto, bloqueCompleto, buscarActividad, estadoActividad, fechaCorta, fechaLarga, rango, resumen } from "./curso-model.mjs";
+
+const root = document.getElementById("curso-root");
+const audioAbierto = {};
+
+function hoyMadrid() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+
+function progreso() {
+  const state = window.state || {};
+  return { hoy: hoyMadrid(), attempts: state.attemptByCode || {}, writings: state.writings || [], speakings: state.speakings || [] };
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char]));
+}
+
+function anillo(pct, clase) {
+  const giro = Math.max(0, Math.min(100, pct)) * 3.6;
+  return '<div class="anillo ' + clase + '" style="background:conic-gradient(#7ec8ff ' + giro + 'deg, rgba(255,255,255,.18) 0)"><i>' + pct + '%</i></div>';
+}
+
+function chip(estado) {
+  if (estado === "completado") return '<span class="chip hecho">Completado</span>';
+  if (estado === "en-curso") return '<span class="chip curso">En curso</span>';
+  if (estado === "a-medias") return '<span class="chip medias">A medias</span>';
+  if (estado === "cerrado") return '<span class="chip cerrado">🔒 Pendiente · Bloque bloqueado</span>';
+  return '<span class="chip pendiente">Pendiente</span>';
+}
+
+function mostrar() {
+  document.documentElement.classList.add("curso-boot");
+  document.body.classList.add("curso-on");
+  if (root) root.hidden = false;
+}
+
+function ocultar() {
+  document.documentElement.classList.remove("curso-boot");
+  document.body.classList.remove("curso-on");
+  if (root) { root.hidden = true; root.innerHTML = ""; }
+}
+
+function ejercicio(code) {
+  const pools = [window.CH_PROMPTS && window.CH_PROMPTS.grammar, window.CH_PROMPTS && window.CH_PROMPTS.reading, window.CH_PROMPTS && window.CH_PROMPTS.listening, window.CH_PROMPTS && window.CH_PROMPTS.vocab, window.CH_PLACEMENT];
+  for (const pool of pools) {
+    const found = (pool || []).find((item) => item.code === code);
+    if (found) return found;
+  }
+  return null;
+}
+
+function cuenta() {
+  const session = window.chCloud && window.chCloud.session;
+  if (session && session.user) return '<p class="aviso">' + escapeHtml(session.user.email) + ' · <button type="button" id="curso-salir">Salir</button></p>';
+  return '<form class="cuenta" id="curso-cuenta"><input id="curso-email" type="email" placeholder="Correo" autocomplete="username"><input id="curso-pass" type="password" placeholder="Contraseña" autocomplete="current-password"><button type="submit">Entrar</button><button type="button" id="curso-crear">Crear cuenta</button><p class="aviso" id="curso-msg">Entra para que el progreso se guarde en tu cuenta.</p></form>';
+}
+
+function pintarCuenta() {
+  const form = document.getElementById("curso-cuenta");
+  const salir = document.getElementById("curso-salir");
+  if (salir) salir.onclick = () => { window.chCloud.signOut(); location.reload(); };
+  if (!form) return;
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const msg = document.getElementById("curso-msg");
+    try {
+      await window.chCloud.signIn(document.getElementById("curso-email").value.trim(), document.getElementById("curso-pass").value);
+      if (msg) msg.textContent = "Sesión abierta.";
+      render();
+    } catch (error) {
+      if (msg) msg.textContent = error.message;
+    }
+  };
+  const crear = document.getElementById("curso-crear");
+  if (crear) crear.onclick = async () => {
+    const msg = document.getElementById("curso-msg");
+    try {
+      const text = await window.chCloud.signUp(document.getElementById("curso-email").value.trim(), document.getElementById("curso-pass").value);
+      if (msg) msg.textContent = text;
+      render();
+    } catch (error) {
+      if (msg) msg.textContent = error.message;
+    }
+  };
+}
+
+function cabecera() {
+  return '<header class="camino-top"><div class="emblema" aria-hidden="true"><div>CH<small>HOUSE</small></div></div><div class="marca"><b>The Cambridge House</b><span>Tu camino de B2 a C1 · Aprende. Practica. Avanza.</span></div><div class="objetivo"><b>Objetivo</b><span>C1 en 12 meses</span><span>45 min al día</span></div><svg class="skyline" viewBox="0 0 280 78" aria-hidden="true"><path fill="#16386a" d="M0 78V48h18v-16h10v16h14V30h22v48h16V22h8v-14h6v14h8v56h20V36h28v42h12V18h10V6h8v12h10v60h16V40h24v38h18V28h20v50z"/><circle cx="214" cy="28" r="5" fill="#9fd0ff"/></svg></header>';
+}
+
+function bloqueCero(datos, vista) {
+  const bloque = BLOQUES[0];
+  const estado = bloqueCompleto(bloque, datos) ? "completado" : vista.hechas > 0 && vista.bloque.id === "b0" ? "en-curso" : "pendiente";
+  const siguiente = bloque.actividades.find((item) => !actividadHecha(item, datos)) || bloque.actividades[0];
+  return '<article class="bloque oro"><div class="bloque-head"><div class="ico" aria-hidden="true">📋</div><div><div class="kicker">BLOQUE 0</div><h2>Examen inicial</h2><div class="cuando">📅 ' + fechaLarga(bloque.desde) + " " + chip(estado) + '</div><p>Reading, Use of English, Listening, Writing y Speaking</p></div><button class="abrir" type="button" data-ir="' + siguiente.id + '">▶ Comenzar examen</button></div></article>';
+}
+
+function bloqueUno(datos) {
+  const abierto = bloqueAbierto(1, datos);
+  const bloque = BLOQUES[1];
+  if (!abierto) {
+    return '<article class="bloque navy"><div class="bloque-head"><div class="ico" aria-hidden="true">🔒</div><div><div class="kicker">BLOQUE 1</div><h2>Semana 1 (Consolidación B2)</h2><div class="cuando">📅 ' + rango(bloque.desde, bloque.hasta) + " " + chip("cerrado") + '</div><p>Se desbloquea al completar el examen inicial.</p></div></div></article>';
+  }
+  const hechas = bloque.actividades.filter((item) => actividadHecha(item, datos)).length;
+  const total = bloque.actividades.length;
+  const pct = Math.round((hechas / total) * 100);
+  const estado = hechas === total ? "completado" : hechas ? "a-medias" : "pendiente";
+  const filas = bloque.actividades.map((item) => {
+    const hecho = actividadHecha(item, datos);
+    const parcial = estadoActividad(item, datos);
+    return '<button class="item" type="button" data-ir="' + item.id + '"><span class="tick ' + (hecho ? "on" : "") + '">' + (hecho ? "✓" : "") + '</span><span><b>' + escapeHtml(item.titulo) + "</b><small>" + fechaCorta(item.fecha) + "</small></span><span>" + (hecho ? '<span class="chip hecho">Hecho</span>' : chip(parcial)) + "</span></button>";
+  }).join("");
+  return '<article class="bloque navy"><div class="bloque-head"><div class="ico" aria-hidden="true">📘</div><div><div class="kicker">BLOQUE 1</div><h2>Semana 1 (Consolidación B2)</h2><div class="cuando">📅 ' + rango(bloque.desde, bloque.hasta) + " " + chip(estado) + "</div></div><div class=\"lado\">" + anillo(pct, "mini-anillo") + "<small>" + hechas + "/" + total + " actividades</small></div></div><div class=\"bloque-body\"><div class=\"lista\">" + filas + "</div></div></article>";
+}
+
+function cerrados() {
+  return BLOQUES_CERRADOS.map((bloque) => '<article class="bloque navy"><div class="bloque-head"><div class="ico" aria-hidden="true">🔒</div><div><div class="kicker">' + bloque.kicker + "</div><h2>" + escapeHtml(bloque.titulo) + '</h2><div class="cuando">📅 ' + rango(bloque.desde, bloque.hasta) + " " + chip("cerrado") + '</div><p>Se desbloquea al completar el bloque anterior.</p></div></div></article>').join("");
+}
+
+function pies(vista) {
+  const fecha = vista.siguiente ? fechaLarga(vista.siguiente.fecha) : "Sin pendiente";
+  const cual = vista.bloque ? vista.bloque.kicker : "";
+  const plazo = vista.retrasado ? '<b class="retraso">Retrasado</b>' : '<b class="en-plazo">En plazo</b>';
+  return '<section class="pies"><article class="panel"><span>📅</span><span>Próxima recomendación</span><b>' + fecha + "</b><small>" + cual + '</small></article><article class="panel"><span>⏳</span><span>Seguimiento de fechas</span>' + plazo + '</article><article class="panel"><span>⭐</span><span>Tu plan semanal</span><b>45 min diarios</b><small>5 días por semana</small></article></section>';
+}
+
+async function pintarAnexos() {
+  const host = document.getElementById("curso-anexos");
+  if (!host || !window.chCloud || !window.chCloud.listAnexos) { if (host) host.innerHTML = "<p>Aún no hay anexos.</p>"; return; }
+  const rows = await window.chCloud.listAnexos();
+  if (!rows.length) { host.innerHTML = "<p>Aún no hay anexos.</p>"; return; }
+  host.innerHTML = rows.map((row) => '<article><b>' + escapeHtml(row.titulo) + "</b><p>" + escapeHtml(row.cuerpo || "") + "</p>" + (row.url ? '<a href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer">Abrir</a>' : "") + "</article>").join("");
+}
+
+function pintarCamino() {
+  const datos = progreso();
+  const vista = resumen(datos);
+  const texto = vista.bloque && vista.bloque.id === "b0"
+    ? "Avanza en el Bloque 0 y completa el examen inicial."
+    : vista.siguiente
+      ? "Sigue con " + vista.siguiente.titulo + " para desbloquear el siguiente bloque."
+      : "Has completado los bloques que ya están abiertos.";
+  root.innerHTML = '<div class="camino"><div class="camino-wrap">' + cabecera() +
+    '<section class="fila"><article class="panel progreso">' + anillo(vista.pct, "") + '<div><b>Progreso general</b><span>' + vista.hechas + " de " + vista.total + ' actividades completadas</span><div class="barra"><i style="width:' + vista.pct + '%"></i></div></div></article><article class="panel reco"><div class="bombilla" aria-hidden="true">💡</div><div><b>Recomendación de la semana</b><span>' + escapeHtml(texto) + "</span></div></article></section>" +
+    bloqueCero(datos, vista) + bloqueUno(datos) + cerrados() +
+    '<article class="panel anexos"><b>ANEXOS</b><div id="curso-anexos"><p>Aún no hay anexos.</p></div></article>' +
+    pies(vista) + cuenta() + '<button class="academia" type="button" id="curso-academia">Resto de la academia</button></div></div>';
+  root.querySelectorAll("[data-ir]").forEach((button) => { button.onclick = () => { location.hash = "#/actividad/" + button.dataset.ir; }; });
+  const academia = document.getElementById("curso-academia");
+  if (academia) academia.onclick = () => { if (window.go) window.go("home"); };
+  pintarCuenta();
+  pintarAnexos();
+}
+
+function preguntaHtml(item) {
+  if (!item) return "<p class=\"aviso\">Material próximamente.</p>";
+  const audio = item.audioUrl ? '<p><a href="' + escapeHtml(item.audioUrl) + '" target="_blank" rel="noopener noreferrer" data-audio="' + item.code + '">Abrir el audio</a></p>' : "";
+  const field = item.type === "choice"
+    ? (item.answers || []).map((option) => '<label><input type="radio" name="q-' + item.code + '" value="' + escapeHtml(option) + '"> ' + escapeHtml(option) + "</label>").join("")
+    : '<input class="input" data-texto="' + item.code + '" type="text" placeholder="Tu respuesta">';
+  const hecho = ejercicioHechoLocal(item.code);
+  return '<div class="pregunta"><b>' + escapeHtml(item.q) + "</b>" + audio + field + '<div class="row"><button class="enviar" type="button" data-enviar="' + item.code + '">' + (hecho ? "Enviada" : "Enviar") + '</button></div><p class="aviso" id="aviso-' + item.code + '"></p></div>';
+}
+
+function ejercicioHechoLocal(code) {
+  const registro = (window.state && window.state.attemptByCode || {})[code];
+  return !!(registro && registro.status && registro.status !== "empty" && registro.counts !== false);
+}
+
+function pintarActividad(id) {
+  const found = buscarActividad(id);
+  if (!found) { root.innerHTML = '<div class="camino"><div class="camino-wrap"><button class="volver" type="button" id="curso-volver">← Volver</button><p>Esa actividad no está en el camino.</p></div></div>'; document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; }; return; }
+  const indice = BLOQUES.findIndex((bloque) => bloque.id === found.bloque.id);
+  if (!bloqueAbierto(indice, progreso())) {
+    root.innerHTML = '<div class="camino"><div class="camino-wrap"><button class="volver" type="button" id="curso-volver">← Volver</button><h1>Bloque bloqueado</h1><p>Se abre cuando el bloque anterior está completado.</p></div></div>';
+    document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
+    return;
+  }
+  const actividad = found.actividad;
+  let cuerpo = "";
+  if (actividad.kind === "writing") {
+    cuerpo = '<div class="pregunta"><p>' + escapeHtml(actividad.prompt) + '</p><textarea id="curso-texto" class="input" rows="8" placeholder="Escribe el ensayo"></textarea><button class="enviar" type="button" id="curso-writing">Enviar</button><p class="aviso" id="curso-writing-msg"></p></div>';
+  } else if (actividad.kind === "speaking") {
+    cuerpo = '<div class="pregunta"><p>' + escapeHtml(actividad.prompt) + '</p><textarea id="curso-habla" class="input" rows="5" placeholder="Tu respuesta en inglés"></textarea><button class="enviar" type="button" id="curso-speaking">Enviar turno</button><p class="aviso" id="curso-speaking-msg"></p></div>';
+  } else {
+    cuerpo = (actividad.codes || []).map((code) => preguntaHtml(ejercicio(code))).join("") || "<p class=\"aviso\">Material próximamente.</p>";
+  }
+  const hecha = actividadHecha(actividad, progreso()) ? '<p class="chip hecho">Completado</p>' : "";
+  root.innerHTML = '<div class="camino actividad"><div class="camino-wrap"><button class="volver" type="button" id="curso-volver">← Volver</button><p class="kicker">' + escapeHtml(found.bloque.kicker) + " · " + fechaLarga(actividad.fecha) + "</p><h1>" + escapeHtml(actividad.titulo) + "</h1>" + hecha + cuerpo + cuenta() + "</div></div>";
+  document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
+  pintarCuenta();
+  root.querySelectorAll("[data-audio]").forEach((link) => { link.addEventListener("click", () => { audioAbierto[link.dataset.audio] = true; }); });
+  root.querySelectorAll("[data-enviar]").forEach((button) => { button.onclick = () => enviarEjercicio(button.dataset.enviar); });
+  const writing = document.getElementById("curso-writing");
+  if (writing) writing.onclick = () => enviarWriting(actividad);
+  const speaking = document.getElementById("curso-speaking");
+  if (speaking) speaking.onclick = () => enviarSpeaking(actividad);
+}
+
+async function enviarEjercicio(code) {
+  const box = document.getElementById("aviso-" + code);
+  const chosen = root.querySelector('input[name="q-' + code + '"]:checked');
+  const typed = root.querySelector('[data-texto="' + code + '"]');
+  const answer = chosen ? chosen.value : typed ? typed.value : "";
+  if (!String(answer).trim()) { if (box) box.textContent = "Escribe o elige una respuesta."; return; }
+  if (box) box.textContent = "Corrigiendo…";
+  const item = ejercicio(code);
+  const data = await window.chCloud.grade(code, answer, "camino", !!(item && item.audioUrl && audioAbierto[code]) || !(item && item.audioUrl));
+  if (box) box.textContent = data.pending ? data.message : (data.status === "correct" ? "Hecho." : "Respuesta registrada.");
+}
+
+async function enviarWriting(actividad) {
+  const text = document.getElementById("curso-texto").value.trim();
+  const box = document.getElementById("curso-writing-msg");
+  const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+  if (words < 30) { box.textContent = "Escribe al menos 30 palabras."; return; }
+  const data = await window.chCloud.saveWriting({ kind: "essay", promptCode: actividad.promptCode, body: text, words });
+  box.textContent = data && data.pending ? data.message : "Ensayo guardado.";
+  if (!(data && data.pending)) render();
+}
+
+async function enviarSpeaking(actividad) {
+  const text = document.getElementById("curso-habla").value.trim();
+  const box = document.getElementById("curso-speaking-msg");
+  if (!text) { box.textContent = "Escribe un turno."; return; }
+  const data = await window.chCloud.saveSpeaking({ part: 1, duration: 45, cap: 8, turns: [{ activity: actividad.id, text }] });
+  box.textContent = data && data.pending ? data.message : "Turno guardado.";
+  if (!(data && data.pending)) render();
+}
+
+function render() {
+  const hash = location.hash || "";
+  if (hash.startsWith("#/actividad/")) {
+    mostrar();
+    pintarActividad(decodeURIComponent(hash.slice("#/actividad/".length)));
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (!hash || hash === "#/camino" || hash === "#camino") {
+    mostrar();
+    pintarCamino();
+    return;
+  }
+  ocultar();
+}
+
+window.chCursoRefresh = render;
+window.chCursoHide = () => { if (location.hash.startsWith("#/")) history.pushState(null, "", location.pathname + location.search); ocultar(); };
+window.addEventListener("hashchange", render);
+render();

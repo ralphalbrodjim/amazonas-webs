@@ -113,10 +113,13 @@
       }
     });
     const attemptsBox = { grammar: { n: 0, ok: 0 }, reading: { n: 0, ok: 0 }, listening: { n: 0, ok: 0 }, vocab: { n: 0, ok: 0 } };
+    const attemptByCode = {};
     let done = 0;
     let correct = 0;
     let points = 0;
     (attempts || []).forEach((row) => {
+      const code = (byId[row.exercise_id] || {}).code;
+      if (code && row.status && row.status !== "empty" && attemptByCode[code] === undefined) attemptByCode[code] = { status: row.status, counts: row.counts };
       if (!row.counts) return;
       const skill = (byId[row.exercise_id] || {}).skill;
       const bucket = skill === "grammar" || skill === "placement" ? "grammar" : attemptsBox[skill] ? skill : null;
@@ -136,6 +139,7 @@
       profile, errors: errors || [], vocab: (vocab || []).map((row) => row.lemma),
       attempts: attemptsBox, seconds, reported, done, correct, points, sessionCount: completed,
       activity, speakingTurns, mocks: mocks || [], writings: writings || [], speakings: speakings || [],
+      attemptByCode,
     });
     if (catalog && catalog.length && window.chRenderCatalog) window.chRenderCatalog(catalog);
     return true;
@@ -212,7 +216,7 @@
     try {
       const rows = await rest("/rest/v1/ch_writing_submissions", { method: "POST", body: {
         user_id: session.user.id, kind: payload.kind, body: payload.body, word_count: payload.words,
-        parent_id: payload.parentId || null, prompt_code: payload.kind, status: "teacher_review",
+        parent_id: payload.parentId || null, prompt_code: payload.promptCode || payload.kind, status: "teacher_review",
       } });
       const row = rows && rows[0];
       let ai = { pending: true, message: "corrección IA pendiente de activar" };
@@ -394,5 +398,13 @@
     try { await pull(); note("Sesión abierta. Los datos de la cuenta mandan."); }
     catch (error) { note(schemaMessage(error)); }
   }
-  window.chCloud = { start, grade, finishMock, submitPlacement, reportClass, savePlan, saveHomework, addVocab, setError, dropError, saveWriting, saveSpeaking, signOut, get session() { return session; }, get schemaReady() { return schemaReady; } };
+  async function listAnexos() {
+    try {
+      const rows = await rest("/rest/v1/ch_anexos?select=id,titulo,cuerpo,url,sort&published=eq.true&order=sort.asc");
+      return Array.isArray(rows) ? rows : [];
+    } catch {
+      return [];
+    }
+  }
+  window.chCloud = { start, grade, finishMock, submitPlacement, reportClass, savePlan, saveHomework, addVocab, setError, dropError, saveWriting, saveSpeaking, signIn, signUp, listAnexos, signOut, get session() { return session; }, get schemaReady() { return schemaReady; } };
 })();
