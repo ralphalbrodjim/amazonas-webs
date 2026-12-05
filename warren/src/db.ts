@@ -1,6 +1,7 @@
 import { createClient, type Session } from "@supabase/supabase-js";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "../../shared/supabase.config";
 import { num } from "./format";
+import { autorCola, type AutorCola } from "./cola";
 import type { FotoObjetivo } from "./objetivo";
 import type { BenchmarkLevel, Bundle, Company, EarningsRow, Estimate, FxRate, NewsItem, OpsDashboard, OpsHealth, Phase2, Position, Quote, RadarItem, SyncRun, VirtualEntry, YearRow } from "./types";
 import type { IbkrRow } from "./ibkr";
@@ -209,29 +210,37 @@ export async function saveCompanyNote(companyId: string, body: string): Promise<
   return error ? error.message : null;
 }
 
-export type AnalysisQueueRow = { id: string; ticker: string; sort: number };
+export type AnalysisQueueRow = { id: string; ticker: string; sort: number; added_by: AutorCola };
 
 export async function loadAnalysisQueue(): Promise<{ rows: AnalysisQueueRow[]; missing: boolean; error: string | null }> {
-  const { data, error } = await supabase.from("warren_analysis_queue").select("id,ticker,sort").order("sort").order("created_at");
+  const { data, error } = await supabase.from("warren_analysis_queue").select("id,ticker,sort,added_by").order("sort").order("created_at");
   if (error) {
     if (migrationMissing(error)) return { rows: [], missing: true, error: null };
     return { rows: [], missing: false, error: error.message };
   }
   return {
-    rows: (data ?? []).map((row) => ({ id: String(row.id), ticker: String(row.ticker).toUpperCase(), sort: Number(row.sort) || 0 })),
+    rows: (data ?? []).map((row) => ({ id: String(row.id), ticker: String(row.ticker).toUpperCase(), sort: Number(row.sort) || 0, added_by: autorCola(row.added_by) })),
     missing: false,
     error: null,
   };
 }
 
-export async function addAnalysisQueue(ticker: string): Promise<string | null> {
+export async function addAnalysisQueue(ticker: string, addedBy: AutorCola = "alberto"): Promise<string | null> {
   const { data: session } = await supabase.auth.getSession();
   const owner = session.session?.user.id;
   if (!owner) return "Hay que entrar para guardar la cola.";
   const { data: top } = await supabase.from("warren_analysis_queue").select("sort").eq("owner_id", owner).order("sort", { ascending: false }).limit(1);
   const sort = (Number(top?.[0]?.sort) || 0) + 1;
-  const { error } = await supabase.from("warren_analysis_queue").insert({ owner_id: owner, ticker: ticker.trim().toUpperCase(), sort });
+  const { error } = await supabase.from("warren_analysis_queue").insert({ owner_id: owner, ticker: ticker.trim().toUpperCase(), sort, added_by: addedBy });
   return error ? error.message : null;
+}
+
+export async function saveAnalysisOrder(rows: { id: string }[]): Promise<string | null> {
+  for (let index = 0; index < rows.length; index += 1) {
+    const { error } = await supabase.from("warren_analysis_queue").update({ sort: index + 1 }).eq("id", rows[index].id);
+    if (error) return error.message;
+  }
+  return null;
 }
 
 export async function removeAnalysisQueue(id: string): Promise<string | null> {

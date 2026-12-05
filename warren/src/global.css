@@ -536,10 +536,14 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
 .cola { margin: 0 0 14px; }
 .cola-add { display: flex; gap: 6px; margin: 8px 0; }
 .cola-add input { flex: 1; min-width: 0; background: #2C446C; color: #fff; border: 1px solid rgba(190,210,235,0.4); border-radius: 10px; padding: 8px 10px; }
-.cola-add button, .cola li button { border: 0; border-radius: 999px; background: #12B85A; color: #fff; font-weight: 800; min-height: 36px; padding: 0 12px; }
+.cola-add button, .cola-quitar { border: 0; border-radius: 999px; background: #12B85A; color: #fff; font-weight: 800; min-height: 36px; padding: 0 12px; }
 .cola ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.cola li { display: flex; justify-content: space-between; align-items: center; background: #2C446C; border-radius: 12px; padding: 8px 10px; }
+.cola li { display: flex; align-items: center; gap: 6px; background: #2C446C; border-radius: 12px; padding: 8px 10px; }
 .cola li.proxima { background: #1A4E8A; color: #E7F3FF; box-shadow: inset 0 0 0 1px #479AFF; }
+.cola-who { flex: 0 0 auto; font-size: 16px; }
+.cola-ticker { flex: 1; min-width: 0; }
+.cola-move { flex: 0 0 auto; width: 32px; height: 32px; border: 0; border-radius: 8px; background: #0D1933; color: #fff; font-weight: 800; }
+.cola-move:disabled { opacity: 0.35; }
 .cartera-ref {
   display: flex;
   flex-wrap: wrap;

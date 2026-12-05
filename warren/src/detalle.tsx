@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
-import { addAnalysisQueue, loadAnalysisQueue, loadCompanyNotes, removeAnalysisQueue, saveCompanyNote, watchCompanyNotes, type AnalysisQueueRow } from "./db";
+import { moverCola } from "./cola";
+import { addAnalysisQueue, loadAnalysisQueue, removeAnalysisQueue, saveAnalysisOrder, type AnalysisQueueRow } from "./db";
 import { earningsOf } from "./earnings";
 import { fecha, fmt, pct } from "./format";
 import { cagr3, carteraFuenteTargets, priceReturn, trayectoria, type CarteraFuente } from "./math";
@@ -273,6 +274,7 @@ function ColaAnalisis(props: { rows: Listed[] }) {
   const [missing, setMissing] = useState(false);
   const [ticker, setTicker] = useState("");
   const [msg, setMsg] = useState("");
+  const [drag, setDrag] = useState<number | null>(null);
   const analysed = new Set(props.rows.filter((row) => fechaAnalisis(row.company)).map((row) => row.ticker.toUpperCase()));
 
   async function pull() {
@@ -290,24 +292,43 @@ function ColaAnalisis(props: { rows: Listed[] }) {
     const next = ticker.trim().toUpperCase();
     if (!next) return;
     if (analysed.has(next)) { setMsg(next + " ya tiene análisis."); return; }
-    const error = await addAnalysisQueue(next);
+    const error = await addAnalysisQueue(next, "alberto");
     setMsg(error ?? "");
     if (!error) { setTicker(""); await pull(); }
   }
 
+  async function reorder(from: number, to: number) {
+    const next = moverCola(queue, from, to);
+    if (!next) return;
+    setQueue(next);
+    const error = await saveAnalysisOrder(next);
+    setMsg(error ?? "");
+    if (error) await pull();
+  }
+
   return (
     <div className="cola">
-      <p className="stamp">Cada semana: 2 empresas nuevas y 2 actualizaciones de resultados. Si no hay actualizaciones, 3 empresas.</p>
-      {missing ? <p style={{ color: INK3 }}>La cola se guarda al aplicar supabase/migrations/20261129030000_warren_objetivo_y_cola.sql.</p> : null}
+      <p className="stamp">Cada semana: 2 empresas nuevas y 2 actualizaciones de resultados. Si no hay actualizaciones, 3 empresas. 👤 Alberto · 💼 Warren.</p>
+      {missing ? <p style={{ color: INK3 }}>La cola se guarda al aplicar supabase/migrations/20261205180000_warren_queue_added_by.sql.</p> : null}
       <div className="cola-add">
         <input aria-label="Ticker para analizar" value={ticker} placeholder="Ticker" onChange={(event) => setTicker(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void add(); }} />
         <button type="button" onClick={() => void add()}>Añadir</button>
       </div>
       <ol>
         {queue.map((row, index) => (
-          <li key={row.id} className={index < 2 ? "proxima" : ""}>
-            <b>{row.ticker}</b>
-            <button type="button" onClick={() => void removeAnalysisQueue(row.id).then(() => pull())}>Quitar</button>
+          <li
+            key={row.id}
+            className={index < 2 ? "proxima" : ""}
+            draggable
+            onDragStart={() => setDrag(index)}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={() => { if (drag !== null) void reorder(drag, index); setDrag(null); }}
+          >
+            <span className="cola-who" title={row.added_by === "warren" ? "Añadida por Warren" : "Añadida por Alberto"} aria-label={row.added_by === "warren" ? "Añadida por Warren" : "Añadida por Alberto"}>{row.added_by === "warren" ? "💼" : "👤"}</span>
+            <b className="cola-ticker">{row.ticker}</b>
+            <button type="button" className="cola-move" aria-label={"Subir " + row.ticker} disabled={index === 0} onClick={() => void reorder(index, index - 1)}>↑</button>
+            <button type="button" className="cola-move" aria-label={"Bajar " + row.ticker} disabled={index === queue.length - 1} onClick={() => void reorder(index, index + 1)}>↓</button>
+            <button type="button" className="cola-quitar" onClick={() => void removeAnalysisQueue(row.id).then(() => pull())}>Quitar</button>
           </li>
         ))}
       </ol>
@@ -317,86 +338,7 @@ function ColaAnalisis(props: { rows: Listed[] }) {
 }
 
 function Notas(props: { rows: Listed[] }) {
-  const companies = props.rows.filter((row) => row.company);
-  const [picked, setPicked] = useState(companies[0]?.company?.id ?? "");
-  const [text, setText] = useState("");
-  const [remote, setRemote] = useState<Record<string, string>>({});
-  const [missing, setMissing] = useState(false);
-  const [msg, setMsg] = useState("");
-  const dirty = useRef(false);
-  const pickedRef = useRef(picked);
-  const textRef = useRef(text);
-  const remoteRef = useRef(remote);
-  pickedRef.current = picked;
-  textRef.current = text;
-  remoteRef.current = remote;
-
-  useEffect(() => {
-    let cancel = false;
-    let stop = () => {};
-    async function pull() {
-      const result = await loadCompanyNotes();
-      if (cancel) return;
-      setMissing(result.missing);
-      setMsg(result.error ?? "");
-      const id = pickedRef.current || props.rows.find((row) => row.company)?.company?.id || "";
-      if (!pickedRef.current && id) {
-        pickedRef.current = id;
-        setPicked(id);
-      }
-      if (!dirty.current && id) {
-        const next = result.notes[id] ?? "";
-        const prev = remoteRef.current[id] ?? "";
-        if (textRef.current === prev || textRef.current === next) setText(next);
-      }
-      remoteRef.current = result.notes;
-      setRemote(result.notes);
-      return result;
-    }
-    void pull().then((result) => {
-      if (cancel || !result || result.missing) return;
-      stop = watchCompanyNotes(() => { void pull(); });
-    });
-    return () => { cancel = true; stop(); };
-  }, [props.rows]);
-
-  useEffect(() => {
-    if (!picked || !dirty.current || missing) return;
-    const body = text;
-    const companyId = picked;
-    const timer = window.setTimeout(() => {
-      void saveCompanyNote(companyId, body).then((error) => {
-        if (pickedRef.current === companyId && textRef.current === body) {
-          dirty.current = false;
-          setMsg(error ?? "");
-          if (!error) setRemote((prev) => ({ ...prev, [companyId]: body }));
-        }
-      });
-    }, 500);
-    return () => window.clearTimeout(timer);
-  }, [text, picked, missing]);
-
-  if (companies.length === 0) return <p style={{ color: INK3 }}>No hay empresas para anotar.</p>;
-  function choose(id: string) {
-    if (picked && dirty.current && !missing) void saveCompanyNote(picked, textRef.current);
-    dirty.current = false;
-    setPicked(id);
-    setText(remote[id] ?? "");
-  }
-  return (
-    <div>
-      <ColaAnalisis rows={props.rows} />
-      {missing ? <p style={{ color: INK3 }}>Las notas se guardan cuando exista la tabla warren_company_notes. Aplica supabase/migrations/20261122010000_warren_company_notes.sql.</p> : null}
-      <label style={{ display: "block", marginBottom: 8 }}>
-        <span style={{ color: INK3, fontSize: 13 }}>Empresa</span>
-        <select aria-label="Empresa" value={picked} onChange={(event) => choose(event.target.value)} style={{ display: "block", width: "100%", marginTop: 4, background: PANEL, color: INK, border: "1px solid rgba(190, 210, 235, 0.4)", borderRadius: 10, padding: "10px 12px" }}>
-          {companies.map((row) => <option key={row.company!.id} value={row.company!.id}>{row.ticker} · {row.name}</option>)}
-        </select>
-      </label>
-      <textarea aria-label={"Notas de " + (companies.find((row) => row.company?.id === picked)?.ticker ?? "la empresa")} value={text} disabled={missing} placeholder="" onChange={(event) => { dirty.current = true; setText(event.target.value); }} style={{ width: "100%", minHeight: 180, boxSizing: "border-box", background: PANEL, color: INK, border: "1px solid rgba(190, 210, 235, 0.4)", borderRadius: 12, padding: 12 }} />
-      {msg ? <p style={{ color: INK3 }}>{msg}</p> : null}
-    </div>
-  );
+  return <ColaAnalisis rows={props.rows} />;
 }
 
 function Informes(props: { reports: Company[] }) {
