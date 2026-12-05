@@ -1,0 +1,218 @@
+import { useEffect, useState } from "react";
+import { useSync } from "./cloud";
+import { madridToday, shiftDay } from "./dates";
+import { mondayOfIsoWeek, weekStorageKey } from "./agendaGrid";
+import { ACTIVIDADES, INICIO, actividadDe, celdaDe, desplazar, fechasDelMes, fechasEntre, formatoCantidad, hechoNumero, lunesDe, objetivoAnio, objetivoDe, ponerHecho, puntosDe, ratio, tienePlan, type ActividadId } from "./planSemana";
+
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+type Vista = "semana" | "mes" | "ano";
+
+type SemanaCargada = { monday: string; value: unknown };
+
+function semanasDe(weeks: Record<string, unknown>): SemanaCargada[] {
+  return Object.entries(weeks).flatMap(([key, value]) => {
+    const id = key.startsWith("agenda-semana-") ? key.slice("agenda-semana-".length) : "";
+    const monday = mondayOfIsoWeek(id);
+    return monday ? [{ monday, value }] : [];
+  });
+}
+
+function mondaysHasta(hoy: string): string[] {
+  const start = lunesDe(INICIO);
+  const end = lunesDe(hoy);
+  const list: string[] = [];
+  for (let day = start; day <= end; day = desplazar(day, 7)) list.push(day);
+  return list;
+}
+
+function mesesHasta(hoy: string): string[] {
+  const list: string[] = [];
+  let cursor = INICIO.slice(0, 7);
+  const last = hoy.slice(0, 7);
+  while (cursor <= last) {
+    list.push(cursor);
+    const [year, month] = cursor.split("-").map(Number);
+    const next = new Date(Date.UTC(year, month, 1));
+    cursor = next.toISOString().slice(0, 7);
+  }
+  return list;
+}
+
+function aniosHasta(hoy: string): number[] {
+  const list: number[] = [];
+  for (let year = 2026; year <= Number(hoy.slice(0, 4)); year += 1) list.push(year);
+  return list;
+}
+
+function diasAnio(year: number): string[] {
+  const from = year === 2026 ? INICIO : year + "-01-01";
+  const to = year + "-12-31";
+  return fechasEntre(from, to);
+}
+
+function etiquetaSemana(monday: string, hoy: string): string {
+  const sunday = desplazar(monday, 6);
+  const actual = lunesDe(hoy) === monday ? " (Actual)" : "";
+  return monday.slice(8) + "–" + sunday.slice(8) + " " + MESES[Number(sunday.slice(5, 7)) - 1].slice(0, 3) + actual;
+}
+
+export function Dashboard(props: { hoy?: string }) {
+  const hoy = props.hoy ?? madridToday();
+  const sync = useSync();
+  const [weeks, setWeeks] = useState<Record<string, unknown>>({});
+  const [peso, setPeso] = useState<unknown>(null);
+  const [vista, setVista] = useState<Vista>("semana");
+  const [actividad, setActividad] = useState<ActividadId>("run");
+  useEffect(() => sync.onPrefix("agenda-semana-", (key, value) => {
+    setWeeks((current) => current[key] === value ? current : { ...current, [key]: value });
+  }), [sync]);
+  useEffect(() => sync.onKey("semana-peso", setPeso), [sync]);
+  const cargadas = semanasDe(weeks);
+  const spec = actividadDe(actividad);
+  const manana = shiftDay(hoy, 1);
+
+  function fechasVista(): string[] {
+    if (vista === "semana") return fechasEntre(lunesDe(hoy), desplazar(lunesDe(hoy), 6)).filter((day) => day >= INICIO);
+    if (vista === "mes") return fechasDelMes(hoy.slice(0, 7));
+    return diasAnio(Number(hoy.slice(0, 4)));
+  }
+  const periodo = fechasVista();
+  const hecho = cargadas.reduce((sum, week) => sum + periodo.reduce((inner, fecha) => lunesDe(fecha) === week.monday ? inner + hechoNumero(celdaDe(week.value, week.monday, fecha, actividad)) : inner, 0), 0);
+  const objetivo = vista === "ano" ? objetivoAnio(actividad, Number(hoy.slice(0, 4))) : objetivoDe(actividad, periodo);
+  const pct = Math.round(Math.min(1, ratio(hecho, objetivo)) * 100);
+  const puntos = puntosDe(cargadas, periodo);
+
+  const filas = filasDe(vista, hoy, actividad, cargadas);
+
+  function marcar(fecha: string, id: ActividadId) {
+    const monday = lunesDe(fecha);
+    const key = weekStorageKey(monday);
+    const raw = weeks[key];
+    const celda = celdaDe(raw, monday, fecha, id);
+    const next = ponerHecho(raw, monday, fecha, id, !celda.realizada, new Date().toISOString());
+    sync.push(key, next);
+    setWeeks((current) => ({ ...current, [key]: next }));
+  }
+
+  const pesoLeido = leerPeso(peso);
+
+  return (
+    <section className="dash">
+      <header className="dash-head">
+        <h2>Mi Semana</h2>
+        <p>Resumen de progreso</p>
+      </header>
+      <div className="dash-pills">
+        {ACTIVIDADES.map((item) => (
+          <button key={item.id} type="button" className={item.id === actividad ? "on" : ""} onClick={() => setActividad(item.id)}>{item.nombre}<small>{item.unidad}</small></button>
+        ))}
+      </div>
+      <div className="dash-body">
+        <div className="dash-switch" role="tablist">
+          {([["semana", "Semana"], ["mes", "Mes"], ["ano", "Año"]] as const).map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={vista === id} className={vista === id ? "on" : ""} onClick={() => setVista(id)}>{label}</button>
+          ))}
+        </div>
+        <div className="dash-main">
+          <p className="dash-kicker">Progreso {vista === "semana" ? "semanal" : vista === "mes" ? "mensual" : "anual"} · {spec.nombre} ({spec.unidad})</p>
+          <div className="dash-bar"><i style={{ width: pct + "%" }} /><b>{formatoCantidad(actividad, hecho)} {spec.unidad}</b><span>Objetivo {formatoCantidad(actividad, objetivo)} {spec.unidad}</span></div>
+          <table className="dash-table">
+            <thead>
+              <tr><th>{vista === "mes" ? "Mes" : vista === "ano" ? "Año" : "Semana"}</th><th>Real</th><th>Objetivo</th><th>%</th><th>Acumulado</th></tr>
+            </thead>
+            <tbody>
+              {filas.map((fila) => (
+                <tr key={fila.id}>
+                  <td>{fila.label}</td>
+                  <td>{formatoCantidad(actividad, fila.real)}</td>
+                  <td>{formatoCantidad(actividad, fila.objetivo)}</td>
+                  <td>{fila.pct}%</td>
+                  <td><span className="dash-acc"><i style={{ width: fila.acumulado + "%" }} /></span><small>{formatoCantidad(actividad, fila.suma)} / {formatoCantidad(actividad, fila.sumaObjetivo)}</small></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <article className="dash-puntos">
+        <b>{Math.round(puntos.puntos).toLocaleString("es-ES")} pts</b>
+        <span>Puntos acumulados</span>
+        <small>Objetivo: {Math.round(puntos.objetivo).toLocaleString("es-ES")} pts</small>
+        <strong>{puntos.objetivo > 0 ? Math.round((puntos.puntos / puntos.objetivo) * 100) : 0}%</strong>
+      </article>
+      <article className="dash-plan">
+        <h3>Plan de hoy y mañana</h3>
+        {[hoy, manana].map((fecha) => (
+          <div key={fecha}>
+            <b>{fecha === hoy ? "Hoy" : "Mañana"} · {fecha.slice(8)} {MESES[Number(fecha.slice(5, 7)) - 1]}</b>
+            {ACTIVIDADES.filter((item) => tienePlan(celdaDe(weeks[weekStorageKey(lunesDe(fecha))], lunesDe(fecha), fecha, item.id))).map((item) => {
+              const celda = celdaDe(weeks[weekStorageKey(lunesDe(fecha))], lunesDe(fecha), fecha, item.id);
+              return (
+                <p key={item.id}>
+                  <span>{item.nombre}: {formatoCantidad(item.id, hechoNumero(celda) || (typeof celda.valor_planificado === "number" ? celda.valor_planificado : 0))} {item.unidad}</span>
+                  <button type="button" onClick={() => marcar(fecha, item.id)}>{celda.realizada ? "Hecho" : "Marcar hecho"}</button>
+                </p>
+              );
+            })}
+            {ACTIVIDADES.every((item) => !tienePlan(celdaDe(weeks[weekStorageKey(lunesDe(fecha))], lunesDe(fecha), fecha, item.id))) ? <p>Sin plan</p> : null}
+          </div>
+        ))}
+      </article>
+      <article className="dash-peso">
+        <h3>Mi peso</h3>
+        <Peso objetivo={pesoLeido.objetivoKg} entradas={pesoLeido.entradas} />
+        <p><span>Objetivo</span><b>{pesoLeido.objetivoKg.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg</b></p>
+        <p><span>Actual</span><b>{(pesoLeido.entradas.at(-1)?.kg ?? pesoLeido.objetivoKg).toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg</b></p>
+      </article>
+    </section>
+  );
+}
+
+function filasDe(vista: Vista, hoy: string, id: ActividadId, weeks: SemanaCargada[]) {
+  const rows = vista === "semana"
+    ? mondaysHasta(hoy).map((monday) => ({ id: monday, label: etiquetaSemana(monday, hoy), fechas: fechasEntre(monday, desplazar(monday, 6)).filter((day) => day >= INICIO) }))
+    : vista === "mes"
+      ? mesesHasta(hoy).map((mes) => ({ id: mes, label: MESES[Number(mes.slice(5, 7)) - 1], fechas: fechasDelMes(mes) }))
+      : aniosHasta(hoy).map((year) => ({ id: String(year), label: String(year), fechas: diasAnio(year) }));
+  let suma = 0;
+  let sumaObjetivo = 0;
+  return rows.map((row) => {
+    const real = weeks.reduce((total, week) => total + row.fechas.reduce((inner, fecha) => lunesDe(fecha) === week.monday ? inner + hechoNumero(celdaDe(week.value, week.monday, fecha, id)) : inner, 0), 0);
+    const objetivo = vista === "ano" ? objetivoAnio(id, Number(row.id)) : objetivoDe(id, row.fechas);
+    suma += real;
+    sumaObjetivo += objetivo;
+    return { ...row, real, objetivo, pct: Math.round(Math.min(1, ratio(real, objetivo)) * 100), suma, sumaObjetivo, acumulado: sumaObjetivo > 0 ? Math.round(Math.min(1, suma / sumaObjetivo) * 100) : 0 };
+  }).reverse();
+}
+
+export function leerPeso(value: unknown): { objetivoKg: number; entradas: { fecha: string; kg: number }[] } {
+  const semilla = { objetivoKg: 82.5, entradas: [{ fecha: "2026-12-05", kg: 86 }] };
+  if (!value || typeof value !== "object" || Array.isArray(value)) return semilla;
+  const bag = value as { objetivo_kg?: unknown; entradas?: unknown };
+  const objetivo = typeof bag.objetivo_kg === "number" ? bag.objetivo_kg : semilla.objetivoKg;
+  const entradas = Array.isArray(bag.entradas) ? bag.entradas.flatMap((row) => {
+    if (!row || typeof row !== "object") return [];
+    const item = row as { fecha?: unknown; kg?: unknown };
+    return typeof item.fecha === "string" && typeof item.kg === "number" ? [{ fecha: item.fecha, kg: item.kg }] : [];
+  }).sort((a, b) => a.fecha.localeCompare(b.fecha)) : [];
+  return { objetivoKg: objetivo, entradas: entradas.length ? entradas : semilla.entradas };
+}
+
+function Peso(props: { objetivo: number; entradas: { fecha: string; kg: number }[] }) {
+  const width = 280;
+  const height = 120;
+  const values = props.entradas.map((item) => item.kg).concat(props.objetivo);
+  const min = Math.min(...values) - 1;
+  const max = Math.max(...values) + 1;
+  const x = (index: number) => props.entradas.length <= 1 ? width / 2 : (index / (props.entradas.length - 1)) * (width - 16) + 8;
+  const y = (kg: number) => height - 16 - ((kg - min) / (max - min)) * (height - 28);
+  const line = props.entradas.map((item, index) => (index === 0 ? "M" : "L") + x(index) + " " + y(item.kg)).join(" ");
+  return (
+    <svg viewBox={"0 0 " + width + " " + height} role="img" aria-label="Mi peso frente al objetivo">
+      <line x1="8" x2={width - 8} y1={y(props.objetivo)} y2={y(props.objetivo)} stroke="#1F8A4C" strokeDasharray="4 3" />
+      <path d={line} fill="none" stroke="#1F6FEB" strokeWidth="2" />
+      {props.entradas.map((item, index) => <circle key={item.fecha} cx={x(index)} cy={y(item.kg)} r="3" fill="#1F6FEB" />)}
+    </svg>
+  );
+}

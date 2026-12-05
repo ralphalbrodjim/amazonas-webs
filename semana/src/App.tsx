@@ -5,19 +5,19 @@ import { madridToday } from "./dates";
 import { CloudSync } from "./cloud";
 import { Cultura } from "./cultura";
 import { Organizacion } from "./organizacion";
-import { Performance } from "./performance";
+import { Dashboard } from "./dashboard";
 import { Planner } from "./planner";
 
-type Tab = "agenda" | "performance" | "cultura" | "organizacion";
+type Tab = "dashboard" | "agenda" | "cultura" | "organizacion";
 
 function tabFromHash(): Tab {
-  return location.hash === "#performance" ? "performance" : "agenda";
+  return location.hash === "#agenda" ? "agenda" : "dashboard";
 }
 
 function TabIcon(props: { id: Tab }) {
   const pen = { width: 28, height: 28, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.75, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  if (props.id === "dashboard") return <svg {...pen}><path d="M4 19V10M10 19V5M16 19v-7M22 19H2" /></svg>;
   if (props.id === "agenda") return <svg {...pen}><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 9.5h17M8 3.5V6.5M16 3.5V6.5" /></svg>;
-  if (props.id === "performance") return <svg {...pen}><path d="M8 20h8" /><path d="M12 16v4" /><path d="M7 4h10v3a5 5 0 0 1-10 0V4z" /><path d="M7 6H5.5A2.5 2.5 0 0 0 7 10" /><path d="M17 6h1.5A2.5 2.5 0 0 1 17 10" /></svg>;
   if (props.id === "cultura") return <svg {...pen}><path d="M4 14c2.2-4 4.2-6 8-6s5.8 2 8 6" /><path d="M8 14c1-2 2.2-3 4-3s3 1 4 3" /><path d="M9 18.5c.8-1.4 1.8-2 3-2s2.2.6 3 2" /></svg>;
   return <svg {...pen}><circle cx="8" cy="8" r="2.2" /><circle cx="16" cy="9" r="2" /><path d="M3.5 18.5c.4-2.2 2-3.4 4.5-3.4s4 1.2 4.5 3.4M12.5 18.2c.4-1.8 1.6-2.8 3.5-2.8 1.8 0 3 .9 3.5 2.6" /></svg>;
 }
@@ -30,8 +30,8 @@ export default function App() {
   function openTab(id: Tab) {
     setTab(id);
     const base = location.pathname + location.search;
-    if (id === "performance") location.hash = "performance";
-    else if (location.hash === "#performance") history.replaceState(null, "", base);
+    if (id === "agenda") location.hash = "agenda";
+    else if (location.hash) history.replaceState(null, "", base);
   }
 
   return (
@@ -46,8 +46,8 @@ export default function App() {
       <main className="wrap">
         <div className="tabs icon-tabs" role="tablist" aria-label="Secciones">
           {([
+            ["dashboard", "Resumen de progreso"],
             ["agenda", "Agenda"],
-            ["performance", "Mi performance"],
             ["cultura", "Cultura"],
             ["organizacion", "Organización semana"],
           ] as const).map(([id, label]) => (
@@ -56,8 +56,8 @@ export default function App() {
             </button>
           ))}
         </div>
+        {tab === "dashboard" ? <Dashboard hoy={hoy} /> : null}
         {tab === "agenda" ? <Planner hoy={hoy} /> : null}
-        {tab === "performance" ? <Performance hoy={hoy} onClose={() => openTab("agenda")} /> : null}
         {tab === "cultura" ? <Cultura /> : null}
         {tab === "organizacion" ? <Organizacion /> : null}
       </main>

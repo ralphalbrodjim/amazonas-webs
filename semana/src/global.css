@@ -128,7 +128,39 @@ button { -webkit-tap-highlight-color: transparent; }
 .icon-tabs .tab[data-tab="cultura"] { background: #fde8f2; color: #C43B78; }
 .icon-tabs .tab[data-tab="organizacion"] { background: #e6f3fb; color: #1D6FA8; }
 .icon-tabs .tab[data-tab="performance"] { background: #fff4cc; color: #C47A12; }
+.icon-tabs .tab[data-tab="dashboard"] {
+  background: linear-gradient(180deg, #D6E8FF 0%, #4C8DFF 48%, #1F5FCC 100%);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -3px 0 rgba(10,40,100,0.28), 0 6px 0 #1A4E9A, 0 9px 12px rgba(31,95,204,0.35);
+}
+.icon-tabs .tab[data-tab="dashboard"][aria-selected="true"] {
+  background: linear-gradient(180deg, #F2F7FF 0%, #8CB6FF 42%, #3D7BFF 100%);
+  box-shadow: inset 0 2px 0 #fff, 0 8px 0 #1A4E9A, 0 14px 18px rgba(61,123,255,0.45);
+}
 .icon-tabs .tab[data-tab="agenda"][aria-selected="true"] { background: linear-gradient(160deg, #F6C35B, #E0912A); color: #fff; box-shadow: 0 6px 14px rgba(224, 145, 42, 0.35); }
+.dash { background: #F4F8FD; color: #173D69; border: 1px solid #D5E4F5; border-radius: 16px; padding: 10px; }
+.dash-head h2, .dash-head p { margin: 0; }
+.dash-head p { color: #6B7C93; font-size: 13px; }
+.dash-pills, .dash-switch { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.dash-pills button, .dash-switch button { border: 0; border-radius: 12px; background: #fff; color: #173D69; font-weight: 800; font-size: 12px; padding: 6px 8px; }
+.dash-pills button small { display: block; font-size: 9px; color: #6B7C93; }
+.dash-pills button.on, .dash-switch button.on { background: #1F6FEB; color: #fff; }
+.dash-pills button.on small { color: #D6E8FF; }
+.dash-kicker { font-size: 12px; font-weight: 800; }
+.dash-bar { position: relative; height: 28px; border-radius: 999px; background: #E4EEF8; overflow: hidden; }
+.dash-bar i { display: block; height: 100%; background: #1F8A4C; }
+.dash-bar b, .dash-bar span { position: absolute; top: 5px; font-size: 12px; }
+.dash-bar b { left: 10px; color: #fff; }
+.dash-bar span { right: 8px; }
+.dash-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; font-variant-numeric: tabular-nums; margin-top: 8px; }
+.dash-table th, .dash-table td { padding: 4px 2px; text-align: right; }
+.dash-table th:first-child, .dash-table td:first-child { text-align: left; }
+.dash-acc { display: block; height: 8px; border-radius: 99px; background: #E4EEF8; overflow: hidden; }
+.dash-acc i { display: block; height: 100%; background: #1F8A4C; }
+.dash-puntos, .dash-plan, .dash-peso { background: #fff; border-radius: 14px; padding: 10px; margin-top: 8px; }
+.dash-plan p, .dash-peso p { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dash-plan button { border: 0; border-radius: 999px; background: #1F8A4C; color: #fff; font-weight: 800; min-height: 32px; padding: 0 10px; }
+.dash-peso svg { width: 100%; height: auto; }
 .icon-tabs .tab[data-tab="deporte"][aria-selected="true"] { background: linear-gradient(160deg, #3DDC97, #14915A); color: #fff; box-shadow: 0 6px 14px rgba(20, 145, 90, 0.3); }
 .icon-tabs .tab[data-tab="cultura"][aria-selected="true"] { background: linear-gradient(160deg, #F7A0C4, #D23B78); color: #fff; box-shadow: 0 6px 14px rgba(210, 59, 120, 0.3); }
 .icon-tabs .tab[data-tab="organizacion"][aria-selected="true"] { background: linear-gradient(160deg, #7EC8F0, #1D6FA8); color: #fff; box-shadow: 0 6px 14px rgba(29, 111, 168, 0.3); }
@@ -938,6 +970,9 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
 }
 .org-chip small { display: block; color: #E6D27A; font-weight: 600; font-size: 11px; }
 .org-empty { color: #8FA6CF; }
+.org-fija { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; max-width: 140px; }
+.org-fija b { display: inline-block; background: #1F6FEB; color: #fff; border-radius: 999px; padding: 1px 6px; font-size: 11px; }
+.org-fija small { color: #E7F3FF; font-size: 11px; line-height: 1.25; font-weight: 650; }
 .org-date { display: block; margin-top: 2px; color: #E6D27A; font-size: 11px; letter-spacing: 0; text-transform: none; font-weight: 700; }
 .org-table th.org-today, .org-table td.org-today { background: rgba(255, 214, 10, 0.1); }
 .org-cell {

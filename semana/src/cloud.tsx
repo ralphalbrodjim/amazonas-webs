@@ -13,6 +13,7 @@ const sync = createSync("semana", [
   { key: "semana-cultura-v1", isEmpty: bagEmpty },
   { key: "semana-deporte-v1", isEmpty: isEmptyValue },
   { prefix: "agenda-semana-", authoritative: true },
+  { key: "semana-peso", authoritative: true },
 ]);
 
 const SyncContext = createContext<SiteSync>(sync);
