@@ -18,6 +18,7 @@ import { compareResumen, fechaAnalisis, mediaEquiponderada, referenciaSeguimient
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
 import { filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
 import { RealizadosPantalla } from "./realizados-ui";
+import { urlExcel } from "./excel-url";
 import { CAPITAL_BASE_EUR, objetivosIguales } from "./objetivo";
 import { seriesYears, type PeriodFilter } from "./years";
 
@@ -772,13 +773,20 @@ function Ficha(props: {
   const tabs = [{ id: "evo" as const, label: "Evolución financiera" }, { id: "val" as const, label: "Valoración" }, { id: "rent" as const, label: "Rentabilidad" }];
   const extras = props.bundle.estimates.filter((row) => row.company_id === props.companyId && (row.source === "excel_bajista" || row.source === "excel_optimista") && row.horizon_years === 3);
   const analysis = props.company.report_md?.trim() ?? "";
+  const excel = urlExcel(props.company);
+  const accion: CSSProperties = { ...btn(false), width: "100%", minHeight: 52, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, textDecoration: "none", boxSizing: "border-box" };
+  const apagado: CSSProperties = { ...accion, opacity: 0.45, cursor: "default", color: INK3 };
   return (
     <section>
       <button type="button" style={btn(false)} onClick={props.onBack}>{props.backLabel ?? "← Resumen"}</button>
       <h1 style={{ fontSize: 28, marginBottom: 4 }}>{props.ticker} · {props.companyName}</h1>
       <p style={{ marginTop: 0 }}><Stars stars={props.company.opportunity_stars} note={props.company.opportunity_stars_note} at={props.company.opportunity_stars_at} emphasize={!props.company.in_portfolio} /></p>
       {props.company.origin === "warren_proposal" ? <p className="stamp">Propuesta Warren</p> : null}
-      {analysis ? <button type="button" style={{ ...btn(false), width: "100%", minHeight: 52, marginBottom: 12 }} onClick={() => setReport(true)}>Ver análisis</button> : null}
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
+        {analysis ? <button type="button" style={accion} onClick={() => setReport(true)}>Ver análisis</button> : null}
+        {excel ? <a href={excel} target="_blank" rel="noopener noreferrer" style={accion}>Ver Excel Warren</a> : <button type="button" disabled style={apagado}>Ver Excel Warren <span className="stamp">Pendiente</span></button>}
+        <button type="button" disabled style={apagado}>Interno <span className="stamp">Próximamente</span></button>
+      </div>
       <p style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
         <Stamp source={props.view.priceManual ? "Manual" : props.view.priceSource} date={props.view.priceDate} old={props.view.priceOld} />
         <Stamp source="Estados financieros" date={props.view.financeAsOf} old={props.view.financeOld} />
