@@ -1,4 +1,4 @@
-import { BLOQUES, BLOQUES_CERRADOS, actividadHecha, bloqueAbierto, bloqueCompleto, buscarActividad, estadoActividad, fechaCorta, fechaLarga, fraccionAvance, mesesDelCamino, posicionTiempo, rango, resumen } from "./curso-model.mjs";
+import { BLOQUES, BLOQUES_CERRADOS, actividadHecha, bloqueAbierto, bloqueCompleto, buscarActividad, estadoActividad, fechaCorta, fechaLarga, fraccionAvance, mesesDelCamino, posicionTiempo, rango, resumen } from "./curso-model.mjs?v=20261205c";
 
 const root = document.getElementById("curso-root");
 const audioAbierto = {};
@@ -278,10 +278,16 @@ function pintarEntrada() {
   pintarCuenta();
 }
 
+function esRutaCurso(hash) {
+  return !hash || hash === "#/camino" || hash === "#camino" || hash === "#/anexos" || hash.startsWith("#/actividad/");
+}
+
 function render() {
   const hash = location.hash || "";
-  const delCurso = !hash || hash === "#/camino" || hash === "#camino" || hash === "#/anexos" || hash.startsWith("#/actividad/");
-  if (!delCurso) { ocultar(); return; }
+  if (!esRutaCurso(hash)) {
+    location.replace(location.pathname + location.search + "#/camino");
+    return;
+  }
   mostrar();
   if (!conSesion()) { pintarEntrada(); return; }
   if (hash === "#/anexos") { pintarAnexosPagina(); window.scrollTo(0, 0); return; }
