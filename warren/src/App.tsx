@@ -14,7 +14,7 @@ import { earningsOf, ProximosResultados } from "./earnings";
 import { clearRememberedOpportunity, opportunityHash, opportunityTickerFromHash, rememberedOpportunity, rememberOpportunityFromLocation } from "./opportunity";
 import { companyView, type CompanyView } from "./view";
 import { carteraChart, euroSigno } from "./cartera-chart";
-import { compareResumen, fechaAnalisis, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type ResumenSortKey, type SortDir } from "./detalle-model";
+import { compareResumen, fechaAnalisis, isInformeSemanal, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type ResumenSortKey, type SortDir } from "./detalle-model";
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
 import { filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
 import { RealizadosPantalla } from "./realizados-ui";
@@ -233,7 +233,7 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
   }
   useEffect(() => { if (missing || phase2.missing) return; return watchPhase2(() => { void reload(); }); }, [missing, phase2.missing]);
   useEffect(() => {
-    if (booting || missing || bundle.companies.length === 0) return;
+    if (booting || missing || bundle.companies.every(isInformeSemanal)) return;
     let cancel = false;
     const foto = fotoDeFilas(today, filasCartera(bundle, phase2.radar, today), capitalAportado);
     void loadObjetivoHistory().then((loaded) => {
@@ -246,7 +246,7 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
   }, [booting, missing, bundle, phase2.radar, today, capitalAportado]);
   useEffect(() => { void loadCapitalAportado().then(setCapitalAportado); }, []);
 
-  const company = bundle.companies.find((row) => row.ticker === ticker) ?? null;
+  const company = bundle.companies.find((row) => row.ticker === ticker && !isInformeSemanal(row)) ?? null;
   const view = company ? companyView(bundle, company.id, "warren", today, radarTarget3Of(phase2.radar, company.id, company.ticker), radarTarget1Of(phase2.radar, company.id, company.ticker)) : null;
 
   const [sheetFrom, setSheetFrom] = useState<Screen>("detalle");
@@ -547,7 +547,7 @@ function Resumen(props: {
     else { setSort(key); setDir("desc"); }
   }
   const rows = useMemo(() => {
-    const list = props.bundle.companies.slice();
+    const list = props.bundle.companies.filter((company) => !isInformeSemanal(company));
     list.sort((a, b) => {
       const left = scored(a);
       const right = scored(b);
@@ -626,7 +626,7 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
   const [fuente, setFuente] = useState<CarteraFuente>(() => readChoice("warren.cartera.fuente", ["tikr", "warren", "mixto"] as const, "warren"));
   const [objetivo, setObjetivo] = useState(false);
   const [realizados, setRealizados] = useState(false);
-  const rows = props.bundle.companies.filter((company) => company.in_portfolio);
+  const rows = props.bundle.companies.filter((company) => company.in_portfolio && !isInformeSemanal(company));
   const views = rows.map((company) => {
     const view = companyView(props.bundle, company.id, "warren", props.today, radarTarget3Of(props.radar, company.id, company.ticker), radarTarget1Of(props.radar, company.id, company.ticker));
     const radar = radarFor(props.radar, company.id, company.ticker);

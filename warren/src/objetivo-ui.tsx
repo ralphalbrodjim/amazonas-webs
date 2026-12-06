@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { euroSigno } from "./cartera-chart";
 import { loadObjetivoHistory } from "./db";
-import { fechaHorizonte } from "./detalle-model";
+import { fechaHorizonte, isInformeSemanal } from "./detalle-model";
 import { fecha, fechaCorta, pct } from "./format";
 import { totalesFuente, type FilaValor, type TotalesHorizonte } from "./math";
 import { anclaPrevia, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, type FotoObjetivo, type FuenteId } from "./objetivo";
@@ -15,7 +15,7 @@ const FUENTES: { id: FuenteId; label: string; color: string; soft: string; wash:
 ];
 
 export function filasCartera(bundle: Bundle, radar: RadarItem[], today: string): FilaValor[] {
-  return bundle.companies.filter((company) => company.in_portfolio).map((company) => {
+  return bundle.companies.filter((company) => company.in_portfolio && !isInformeSemanal(company)).map((company) => {
     const view = companyView(bundle, company.id, "warren", today);
     const item = radar.find((row) => row.company_id === company.id) ?? radar.find((row) => row.ticker.toUpperCase() === company.ticker.toUpperCase());
     const units = view.priceCurrency === "EUR" ? null : view.fx?.units_per_eur ?? null;

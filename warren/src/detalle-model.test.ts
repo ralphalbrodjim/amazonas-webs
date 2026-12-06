@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, fechaAnalisis, fechaHorizonte, fechasResultado, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, perActual, perForward, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, fechaAnalisis, fechaHorizonte, fechasResultado, isInformeSemanal, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, perActual, perForward, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -86,6 +86,15 @@ test("MTD uses the last close of the previous month and the latest price", () =>
   assert.equal(mtdTone(0.1), "up");
   assert.equal(mtdTone(-0.02), "red");
   assert.equal(mtdTone(0), "neutral");
+});
+
+test("a weekly report is not a company, but it stays in informes", () => {
+  const weekly = company("SEMANAL 05/12", { classification: "informe_semanal", report_md: "semana", report_sent_on: "2026-12-05" });
+  const meta = company("META", { name: "Meta", in_portfolio: true, report_md: "meta", report_sent_on: "2026-11-01" });
+  assert.equal(isInformeSemanal(weekly), true);
+  assert.equal(isInformeSemanal(meta), false);
+  assert.deepEqual(trackedCompanies([weekly, meta], []).map((row) => row.ticker), ["META"]);
+  assert.deepEqual(storedReports([weekly, meta]).map((row) => row.ticker), ["SEMANAL 05/12", "META"]);
 });
 
 test("informes lists only stored reports, newest date first", () => {

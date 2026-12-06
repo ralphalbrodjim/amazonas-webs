@@ -13,10 +13,15 @@ function hasStoredReport(company: Company): boolean {
 
 export type Listed = { ticker: string; name: string; where: "Cartera" | "Seguimiento" | "Radar"; company: Company | null };
 
+export function isInformeSemanal(company: { classification?: string | null }): boolean {
+  return company.classification === "informe_semanal";
+}
+
 export function trackedCompanies(companies: Company[], radar: RadarItem[]): Listed[] {
-  const byTicker = new Set(companies.map((company) => company.ticker.toUpperCase()));
-  const byId = new Set(companies.map((company) => company.id));
-  const rows: Listed[] = companies.map((company) => ({
+  const listed = companies.filter((company) => !isInformeSemanal(company));
+  const byTicker = new Set(listed.map((company) => company.ticker.toUpperCase()));
+  const byId = new Set(listed.map((company) => company.id));
+  const rows: Listed[] = listed.map((company) => ({
     ticker: company.ticker,
     name: company.name,
     where: company.in_portfolio ? "Cartera" : "Seguimiento",

@@ -1,3 +1,4 @@
+import { isInformeSemanal } from "./detalle-model";
 import { isOld, methodPrices, warrenTarget1, warrenTarget3, positionReturn, positionValueEur, priceReturn, cagr3, maxPriceForCagr, futurePnlEur, type MethodPrices, type SourceMode } from "./math";
 import type { Bundle, Estimate, FxRate, Position, Quote, YearRow } from "./types";
 
@@ -14,13 +15,13 @@ export function quoteAsOf(bundle: Bundle, companyId: string, day: string): Quote
 }
 
 export function portfolioEurOn(bundle: Bundle, day: string): number | null {
-  const held = bundle.positions.filter((row) => row.shares !== null && bundle.companies.some((company) => company.id === row.company_id && company.in_portfolio));
+  const held = bundle.positions.filter((row) => row.shares !== null && bundle.companies.some((company) => company.id === row.company_id && company.in_portfolio && !isInformeSemanal(company)));
   if (held.length === 0) return null;
   let total = 0;
   for (const position of held) {
     const company = bundle.companies.find((row) => row.id === position.company_id);
     const quote = quoteAsOf(bundle, position.company_id, day);
-    if (!company || !quote || quote.price === null) return null;
+    if (!company || isInformeSemanal(company) || !quote || quote.price === null) return null;
     const fx = company.currency === "EUR" ? null : bundle.fx.filter((row) => row.quote === company.currency && row.rate_date <= day && row.units_per_eur !== null).sort((a, b) => (a.rate_date < b.rate_date ? 1 : -1))[0];
     const value = positionValueEur(position.shares, quote.price, company.currency, fx?.units_per_eur ?? null);
     if (value === null) return null;

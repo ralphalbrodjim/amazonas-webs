@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ProximosResultados } from "./earnings";
-import { fechaHorizonte } from "./detalle-model";
+import { fechaHorizonte, isInformeSemanal } from "./detalle-model";
 import { fecha, fmt, pct } from "./format";
 import { safeHttpUrl } from "./markdown-parse";
 import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./math";
@@ -143,7 +143,7 @@ export function SourceCompare(props: { price: number | null; tikr1: number | nul
 }
 
 export function Seguimiento(props: { fuente: CarteraFuente; companies: Company[]; radar: RadarItem[]; earnings: EarningsRow[]; onOpen: (ticker: string) => void }) {
-  const rows = props.companies.filter((company) => !company.in_portfolio);
+  const rows = props.companies.filter((company) => !company.in_portfolio && !isInformeSemanal(company));
   return (
     <section style={{ marginTop: 18 }}>
       <h2 style={{ fontSize: 22, marginBottom: 4 }}>Seguimiento (no en cartera)</h2>

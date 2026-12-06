@@ -1,3 +1,4 @@
+import { isInformeSemanal } from "./detalle-model";
 import type { Company, EarningsRow, RadarItem, VirtualEntry } from "./types";
 
 function priceReturn(target: number | null, price: number | null): number | null {
@@ -151,7 +152,7 @@ export function certaintyLabel(value: string | null): string | null {
 }
 
 export function calendarRows(companies: Company[], earnings: EarningsRow[]): CalendarRow[] {
-  return companies.map((company) => {
+  return companies.filter((company) => !isInformeSemanal(company)).map((company) => {
     const row = earnings.filter((item) => item.company_id === company.id).sort((a, b) => (b.updated_at ?? "").localeCompare(a.updated_at ?? ""))[0] ?? null;
     return {
       companyId: company.id,
@@ -207,7 +208,7 @@ export function virtualLines(companies: Company[], radar: RadarItem[], virtuals:
   const lines: VirtualLine[] = [];
   for (const item of radar) {
     const company = companies.find((row) => row.id === item.company_id) ?? companies.find((row) => row.ticker.toUpperCase() === item.ticker.toUpperCase()) ?? null;
-    if (!company || company.in_portfolio) continue;
+    if (!company || company.in_portfolio || isInformeSemanal(company)) continue;
     const entry = virtuals.find((row) => row.company_id === company.id) ?? virtuals.find((row) => row.ticker.toUpperCase() === company.ticker.toUpperCase()) ?? null;
     const price = finite(item.price);
     const buy = finite(entry?.entry_price);
