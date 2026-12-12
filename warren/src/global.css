@@ -207,16 +207,31 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
   box-shadow: none;
   color: #1A1400;
 }
-.detalle-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; border: 1px solid rgba(190, 210, 235, 0.4); border-radius: 14px; background: #2C446C; }
+.detalle-scroll {
+  overflow: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 332px);
+  max-height: max(220px, calc(100dvh - 332px));
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid rgba(190, 210, 235, 0.4);
+  border-radius: 14px;
+  background: #2C446C;
+}
 .detalle-list { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; background: #2C446C; }
 .detalle-list th { background: #3A5788; }
+.detalle-list thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #3A5788;
+}
 .detalle-list th, .detalle-list td { padding: 4px 6px; vertical-align: middle; white-space: nowrap; font-size: 11px; }
 .detalle-list th.col-cartera, .detalle-list td.col-cartera {
   position: sticky; left: 0; z-index: 2; box-sizing: border-box;
   width: 24px; min-width: 24px; max-width: 24px; padding: 2px 0;
   text-align: center; background: #2C446C; box-shadow: none;
 }
-.detalle-list thead th.col-cartera { z-index: 4; background: #3A5788; }
+.detalle-list thead th.col-cartera { top: 0; z-index: 6; background: #3A5788; }
 .detalle-list th.col-cartera button {
   text-align: center; min-height: 32px; padding: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; color: #C9D6F0;
@@ -228,7 +243,7 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
   white-space: normal; min-width: 120px; max-width: 148px;
   box-shadow: 8px 0 10px rgba(13, 25, 51, 0.45);
 }
-.detalle-list thead th.col-empresa { z-index: 4; background: #3A5788; }
+.detalle-list thead th.col-empresa { top: 0; z-index: 6; background: #3A5788; }
 .detalle-list th:not(.col-cartera):not(.col-empresa),
 .detalle-list td:not(.col-cartera):not(.col-empresa) { min-width: 62px; }
 .detalle-list th button {
