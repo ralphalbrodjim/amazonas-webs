@@ -46,6 +46,50 @@
   function rpc(name, args) {
     return rest("/rest/v1/rpc/" + name, { method: "POST", body: args });
   }
+  async function loadBankModule() {
+    if (window.chBankLive && window.chBankLive.hydrateExerciseLists) return window.chBankLive;
+    const mod = await import("./bank-live.mjs?v=20261212a");
+    window.chBankLive = mod;
+    return mod;
+  }
+  async function fetchExerciseBank() {
+    const mod = await loadBankModule();
+    const rows = await rest(mod.exerciseBankPath());
+    const list = Array.isArray(rows) ? rows : [];
+    if (list.length && window.CH_PROMPTS && window.CH_MOCKS && window.CH_PLACEMENT) {
+      let blocks = [];
+      try {
+        const model = await import("./curso-model.mjs?v=20261212a");
+        blocks = model.BLOQUES || [];
+      } catch { blocks = []; }
+      mod.hydrateExerciseLists({
+        prompts: window.CH_PROMPTS,
+        placement: window.CH_PLACEMENT,
+        mocks: window.CH_MOCKS,
+        blocks,
+        muestra: window.CH_MUESTRA || [],
+      }, list);
+      window.CH_BY_CODE = mod.exerciseIndex({
+        prompts: window.CH_PROMPTS,
+        placement: window.CH_PLACEMENT,
+        muestra: window.CH_MUESTRA,
+      });
+      window.CH_BANK_LIVE = true;
+    }
+    if (window.chRefreshExercises) window.chRefreshExercises();
+    return list;
+  }
+  function renderQuestion(item, show, options) {
+    const mod = window.chBankLive;
+    if (mod && mod.questionBlockHtml) return mod.questionBlockHtml(item, show, options);
+    if (!item) return "";
+    const field = item.type === "choice"
+      ? (item.answers || []).map((option) => '<label><input type="radio" name="' + options.name + '" value="' + String(option).replace(/"/g, "&quot;") + '"> ' + option + "</label>").join("")
+      : '<input class="input" type="text" ' + (options.textAttribute || "data-texto") + '="' + item.code + '" placeholder="' + (options.placeholder || "Tu respuesta") + '">';
+    const audio = item.audioUrl ? '<p class="audio-episodio"><a href="' + item.audioUrl + '" target="_blank" rel="noopener noreferrer">Abrir el episodio</a></p>' : "";
+    const texto = show && item.texto ? '<div class="texto-lectura">' + item.texto + "</div>" : "";
+    return texto + '<b class="enunciado">' + (item.q || "") + "</b>" + audio + field;
+  }
   function pending(message) {
     return { pending: true, message: message };
   }
@@ -84,8 +128,8 @@
     }
   }
   async function pull() {
+    const bank = await fetchExerciseBank();
     await ensureProfile();
-    const bank = await rest("/rest/v1/ch_exercise_bank?select=id,code,skill,part&order=sort");
     schemaReady = true;
     const byId = {};
     bank.forEach((row) => { byId[row.id] = row; });
@@ -278,6 +322,7 @@
   }
   function signOut() { saveAuth(null); schemaReady = false; }
   function findPrompt(code) {
+    if (window.CH_BY_CODE && window.CH_BY_CODE[code]) return window.CH_BY_CODE[code];
     const pools = [window.CH_PROMPTS && window.CH_PROMPTS.grammar, window.CH_PROMPTS && window.CH_PROMPTS.reading, window.CH_PROMPTS && window.CH_PROMPTS.listening, window.CH_PROMPTS && window.CH_PROMPTS.vocab, window.CH_PLACEMENT, window.CH_MUESTRA];
     for (const pool of pools) {
       const found = (pool || []).find((item) => item.code === code);
@@ -302,30 +347,40 @@
       host.innerHTML = '<div class="info">Un simulacro por destreza pide al menos 45 minutos.</div>';
       return;
     }
-    const codes = kind === "mini" ? window.CH_MOCKS.mini : kind === "full" ? window.CH_MOCKS.full : window.CH_MOCKS[window.state.mockSkill || "grammar"];
+    function currentCodes(which) {
+      const mocks = window.CH_MOCKS || {};
+      if (which === "mini") return (mocks.mini || []).slice();
+      if (which === "full") return (mocks.full || []).slice();
+      const skill = window.state && window.state.mockSkill || "grammar";
+      return (mocks[skill] || []).slice();
+    }
     host.innerHTML = '<p class="mini">' + (kind === "mini" ? "Mini simulacro real · 45 min · partes originales, no un examen oficial." : kind === "full" ? "Simulacro completo · 60 min." : "Simulacro por destreza.") + '</p>' +
-      (kind === "skill" ? '<div class="pillset" id="mock-skill"><button data-skillmock="grammar" class="active">Use of English</button><button data-skillmock="reading">Reading</button><button data-skillmock="listening">Listening</button></div>' : "") +
+      (kind === "skill" ? '<div class="pillset" id="mock-skill"><button data-skillmock="grammar"' + ((window.state && window.state.mockSkill || "grammar") === "grammar" ? ' class="active"' : "") + '>Use of English</button><button data-skillmock="reading"' + ((window.state && window.state.mockSkill) === "reading" ? ' class="active"' : "") + '>Reading</button><button data-skillmock="listening"' + ((window.state && window.state.mockSkill) === "listening" ? ' class="active"' : "") + ">Listening</button></div>" : "") +
       '<div class="split"><b id="mock-timer">' + (kind === "mini" ? "45:00" : kind === "full" ? "60:00" : "45:00") + '</b><button class="btn primary" id="mock-start" type="button">Iniciar</button></div><div id="mock-questions"></div><div id="mock-result" class="feedback"></div>';
     host.querySelectorAll("[data-skillmock]").forEach((button) => button.onclick = () => {
       window.state.mockSkill = button.dataset.skillmock;
       renderMock("skill");
     });
-    $("mock-start").onclick = () => startMock(kind, codes);
+    $("mock-start").onclick = () => startMock(kind, currentCodes(kind));
   }
   let mockTicker = null;
-  function startMock(kind, codes) {
+  async function startMock(kind, codes) {
+    try { await loadBankModule(); } catch { /* The offline renderer still shows the fallback prompts. */ }
     const seconds = kind === "full" ? 3600 : 2700;
     const end = Date.now() + seconds * 1000;
     const started = new Date().toISOString();
     const questions = $("mock-questions");
-    questions.innerHTML = codes.map((code) => {
-      const item = findPrompt(code);
+    if (!questions) return;
+    const prompts = codes.map((code) => findPrompt(code));
+    const shows = window.chBankLive && window.chBankLive.passageShows ? window.chBankLive.passageShows(prompts) : prompts.map((item) => !!(item && item.texto));
+    questions.innerHTML = prompts.map((item, index) => {
       if (!item) return "";
-      const field = item.type === "choice"
-        ? item.answers.map((option) => '<label><input type="radio" name="mock-' + code + '" value="' + option.replace(/"/g, "&quot;") + '"> ' + option + "</label>").join("")
-        : '<input class="input" data-mock-text="' + code + '" placeholder="Type your answer">';
-      const audio = item.audioUrl ? '<p><a href="' + item.audioUrl + '" target="_blank" rel="noopener noreferrer" data-mock-audio="' + code + '">Abrir audio real</a></p>' : "";
-      return '<div class="exam-q"><b>' + item.q + "</b>" + audio + field + "</div>";
+      return '<div class="exam-q">' + renderQuestion(item, shows[index], {
+        name: "mock-" + item.code,
+        textAttribute: "data-mock-text",
+        placeholder: "Type your answer",
+        audioAttrs: 'data-mock-audio="' + item.code + '"',
+      }) + "</div>";
     }).join("") + '<button class="btn primary" id="mock-finish" type="button">Finalizar</button>';
     const audioOpened = {};
     questions.querySelectorAll("[data-mock-audio]").forEach((link) => link.onclick = () => { audioOpened[link.dataset.mockAudio] = true; });
@@ -394,7 +449,11 @@
     paintAccount();
     bind();
     renderMock("mini");
-    if (!session) return;
+    if (!session) {
+      try { await fetchExerciseBank(); }
+      catch (error) { note(schemaMessage(error)); }
+      return;
+    }
     try { await pull(); note("Sesión abierta. Los datos de la cuenta mandan."); }
     catch (error) { note(schemaMessage(error)); }
   }
@@ -406,5 +465,5 @@
       return [];
     }
   }
-  window.chCloud = { start, grade, finishMock, submitPlacement, reportClass, savePlan, saveHomework, addVocab, setError, dropError, saveWriting, saveSpeaking, signIn, signUp, listAnexos, signOut, get session() { return session; }, get schemaReady() { return schemaReady; } };
+  window.chCloud = { start, grade, finishMock, submitPlacement, reportClass, savePlan, saveHomework, addVocab, setError, dropError, saveWriting, saveSpeaking, signIn, signUp, listAnexos, signOut, renderMock, get session() { return session; }, get schemaReady() { return schemaReady; } };
 })();

@@ -253,3 +253,19 @@ body.curso-on .app { display: none; }
 .entrada-pantalla button { color: #fff; background: linear-gradient(180deg, #7eb0ff, #1f6feb); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 4px 0 #1a4e9a; cursor: pointer; }
 .anexo { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(180, 210, 255, .25); }
 .anexo a { color: #9fd0ff; font-weight: 800; }
+.texto-lectura {
+  white-space: pre-wrap;
+  margin: 0 0 .8rem;
+  padding: .8rem;
+  border-left: 3px solid #c9a227;
+  font-size: .95em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.enunciado { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.audio-episodio { margin: .6rem 0 0; }
+.audio-episodio a.btn { display: inline-block; text-decoration: none; }
+@media (max-width: 720px) {
+  .texto-lectura { font-size: .92em; padding: .7rem; }
+}

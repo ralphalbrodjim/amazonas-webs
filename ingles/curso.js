@@ -1,4 +1,5 @@
-import { BLOQUES, BLOQUES_CERRADOS, actividadHecha, bloqueAbierto, bloqueCompleto, buscarActividad, estadoActividad, fechaCorta, fechaLarga, fraccionAvance, mesesDelCamino, posicionTiempo, rango, resumen } from "./curso-model.mjs?v=20261205c";
+import { BLOQUES, BLOQUES_CERRADOS, actividadHecha, bloqueAbierto, bloqueCompleto, buscarActividad, estadoActividad, fechaCorta, fechaLarga, fraccionAvance, mesesDelCamino, posicionTiempo, rango, resumen } from "./curso-model.mjs?v=20261212a";
+import { answersFieldHtml, audioEpisodioHtml, enunciadoHtml, passageShows, textoLecturaHtml } from "./bank-live.mjs?v=20261212a";
 
 const root = document.getElementById("curso-root");
 const audioAbierto = {};
@@ -42,6 +43,7 @@ function ocultar() {
 }
 
 function ejercicio(code) {
+  if (window.CH_BY_CODE && window.CH_BY_CODE[code]) return window.CH_BY_CODE[code];
   const pools = [window.CH_PROMPTS && window.CH_PROMPTS.grammar, window.CH_PROMPTS && window.CH_PROMPTS.reading, window.CH_PROMPTS && window.CH_PROMPTS.listening, window.CH_PROMPTS && window.CH_PROMPTS.vocab, window.CH_PLACEMENT];
   for (const pool of pools) {
     const found = (pool || []).find((item) => item.code === code);
@@ -197,14 +199,13 @@ function pintarCamino() {
   void marcarCuentaAnexos();
 }
 
-function preguntaHtml(item) {
+function preguntaHtml(item, showTexto) {
   if (!item) return "<p class=\"aviso\">Material próximamente.</p>";
-  const audio = item.audioUrl ? '<p><a href="' + escapeHtml(item.audioUrl) + '" target="_blank" rel="noopener noreferrer" data-audio="' + item.code + '">Abrir el audio</a></p>' : "";
-  const field = item.type === "choice"
-    ? (item.answers || []).map((option) => '<label><input type="radio" name="q-' + item.code + '" value="' + escapeHtml(option) + '"> ' + escapeHtml(option) + "</label>").join("")
-    : '<input class="input" data-texto="' + item.code + '" type="text" placeholder="Tu respuesta">';
+  const texto = showTexto ? textoLecturaHtml(item.texto) : "";
+  const audio = audioEpisodioHtml(item, 'data-audio="' + escapeHtml(item.code) + '"');
+  const field = answersFieldHtml(item, { name: "q-" + item.code, textAttribute: "data-texto", placeholder: "Tu respuesta" });
   const hecho = ejercicioHechoLocal(item.code);
-  return '<div class="pregunta"><b>' + escapeHtml(item.q) + "</b>" + audio + field + '<div class="row"><button class="enviar" type="button" data-enviar="' + item.code + '">' + (hecho ? "Enviada" : "Enviar") + '</button></div><p class="aviso" id="aviso-' + item.code + '"></p></div>';
+  return '<div class="pregunta">' + texto + enunciadoHtml(item.q) + audio + field + '<div class="row"><button class="enviar" type="button" data-enviar="' + item.code + '">' + (hecho ? "Enviada" : "Enviar") + '</button></div><p class="aviso" id="aviso-' + item.code + '"></p></div>';
 }
 
 function ejercicioHechoLocal(code) {
@@ -228,7 +229,9 @@ function pintarActividad(id) {
   } else if (actividad.kind === "speaking") {
     cuerpo = '<div class="pregunta"><p>' + escapeHtml(actividad.prompt) + '</p><textarea id="curso-habla" class="input" rows="5" placeholder="Tu respuesta en inglés"></textarea><button class="enviar" type="button" id="curso-speaking">Enviar turno</button><p class="aviso" id="curso-speaking-msg"></p></div>';
   } else {
-    cuerpo = (actividad.codes || []).map((code) => preguntaHtml(ejercicio(code))).join("") || "<p class=\"aviso\">Material próximamente.</p>";
+    const items = (actividad.codes || []).map((code) => ejercicio(code));
+    const shows = passageShows(items);
+    cuerpo = items.some(Boolean) ? items.map((item, index) => preguntaHtml(item, shows[index])).join("") : "<p class=\"aviso\">Material próximamente.</p>";
   }
   const hecha = actividadHecha(actividad, progreso()) ? '<p class="chip hecho">Completado</p>' : "";
   root.innerHTML = '<div class="camino actividad"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><p class="kicker">' + escapeHtml(found.bloque.kicker) + " · " + fechaLarga(actividad.fecha) + "</p><h1>" + escapeHtml(actividad.titulo) + "</h1>" + hecha + cuerpo + "</div></div>";
