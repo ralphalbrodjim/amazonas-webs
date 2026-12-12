@@ -1553,6 +1553,56 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
 }
 .dash .dash-pills button .act-nombre { font-size: 12px; line-height: 1.05; text-align: left; }
 .dash .dash-pills button .act-nombre small { font-size: 9px; }
+.dash .act-slot { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; }
+.dash .act-meter { display: flex; align-items: center; gap: 3px; width: 100%; min-width: 0; }
+.dash .act-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 8px;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #E4EEF8;
+  box-shadow: inset 0 1px 2px rgba(23, 50, 77, .14);
+}
+.dash .act-track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  transition: width .45s ease;
+}
+.dash .act-pct {
+  position: relative;
+  flex: 0 0 auto;
+  color: #102A43;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+  white-space: nowrap;
+}
+.dash .act-meter[data-act="run"] .act-track { background: #DBEAFE; }
+.dash .act-meter[data-act="run"] .act-track i { background: linear-gradient(90deg, #93C5FD, #1D4ED8); }
+.dash .act-meter[data-act="gym"] .act-track { background: #FFEDD5; }
+.dash .act-meter[data-act="gym"] .act-track i { background: linear-gradient(90deg, #FDBA74, #C2410C); }
+.dash .act-meter[data-act="ingles"] .act-track { background: #FCE7F3; }
+.dash .act-meter[data-act="ingles"] .act-track i { background: linear-gradient(90deg, #F9A8D4, #BE185D); }
+.dash .act-meter[data-act="abdominales"] .act-track { background: #FEF3C7; }
+.dash .act-meter[data-act="abdominales"] .act-track i { background: linear-gradient(90deg, #FDE68A, #B45309); }
+.dash .act-meter[data-act="cocinar"] .act-track { background: #DCFCE7; }
+.dash .act-meter[data-act="cocinar"] .act-track i { background: linear-gradient(90deg, #86EFAC, #15803D); }
+@media (max-width: 420px) {
+  .dash .dash-pills { gap: 4px; }
+  .dash .act-slot { gap: 6px; }
+  .dash .act-meter { gap: 2px; }
+  .dash .act-pct { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash .act-track i { transition: none; }
+}
 
 .pin-head,
 .pin-track,

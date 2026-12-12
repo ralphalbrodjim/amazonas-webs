@@ -83,6 +83,12 @@ export function Dashboard(props: { hoy?: string }) {
   const pct = Math.round(Math.min(1, ratio(hecho, objetivo)) * 100);
   const puntos = puntosDe(cargadas, periodo);
 
+  function porcentajeActividad(id: ActividadId): number {
+    const hechoId = cargadas.reduce((sum, week) => sum + periodo.reduce((inner, fecha) => lunesDe(fecha) === week.monday ? inner + hechoNumero(celdaDe(week.value, week.monday, fecha, id)) : inner, 0), 0);
+    const objetivoId = vista === "ano" ? objetivoAnio(id, Number(hoy.slice(0, 4))) : objetivoDe(id, periodo);
+    return Math.round(Math.min(1, ratio(hechoId, objetivoId)) * 100);
+  }
+
   const filas = filasDe(vista, hoy, actividad, cargadas);
 
   function marcar(fecha: string, id: ActividadId) {
@@ -103,9 +109,18 @@ export function Dashboard(props: { hoy?: string }) {
       <header className="dash-head">
         <h2><span className="cal" aria-hidden="true">📅</span> Mi Semana<small>Resumen de progreso</small></h2>
         <div className="dash-pills">
-          {ACTIVIDADES.map((item) => (
-            <button key={item.id} type="button" data-act={item.id} className={item.id === actividad ? "on" : ""} aria-label={item.nombre + " (" + item.unidad + ")"} title={item.nombre + " (" + item.unidad + ")"} onClick={() => setActividad(item.id)}><span className="act-ico" aria-hidden="true">{icono[item.id]}</span></button>
-          ))}
+          {ACTIVIDADES.map((item) => {
+            const avance = porcentajeActividad(item.id);
+            return (
+              <div key={item.id} className="act-slot">
+                <button type="button" data-act={item.id} className={item.id === actividad ? "on" : ""} aria-label={item.nombre + " (" + item.unidad + ")"} title={item.nombre + " (" + item.unidad + ")"} onClick={() => setActividad(item.id)}><span className="act-ico" aria-hidden="true">{icono[item.id]}</span></button>
+                <span className="act-meter" data-act={item.id}>
+                  <span className="act-track" aria-hidden="true"><i style={{ width: avance + "%" }} /></span>
+                  <span className="act-pct"><span className="sr">{item.nombre}: </span>{avance}%</span>
+                </span>
+              </div>
+            );
+          })}
         </div>
       </header>
       <div className="dash-body">
