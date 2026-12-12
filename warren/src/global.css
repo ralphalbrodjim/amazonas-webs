@@ -269,9 +269,9 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
   line-height: 1;
 }
 .detalle-list .per-low {
-  color: #1d4ed8;
-  background: #dbeafe;
-  font-weight: 600;
+  color: #ffffff;
+  background: #2563eb;
+  font-weight: 700;
 }
 .detalle-list .emp { display: block; width: 100%; padding: 2px 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
 .detalle-list .emp-top { display: flex; align-items: flex-start; gap: 4px; }
