@@ -3,6 +3,10 @@ import { useSync } from "./cloud";
 import { formatDay, madridToday, shiftDay } from "./dates";
 import { mondayOfIsoWeek, weekStorageKey } from "./agendaGrid";
 import { ACTIVIDADES, INICIO, actividadDe, celdaDe, desplazar, fechasDelMes, fechasEntre, formatoCantidad, hechoNumero, lunesDe, objetivoAnio, objetivoDe, ponerHecho, puntosDe, ratio, tienePlan, type ActividadId } from "./planSemana";
+import { leerPeso } from "./resumenModelo";
+import { PuntosPorMes } from "./puntosMes";
+import { PesoEvolucion } from "./pesoEvolucion";
+import { RockyPlan } from "./rockyPlan";
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
@@ -195,14 +199,12 @@ export function Dashboard(props: { hoy?: string }) {
             })}
           </div>
         </article>
+        <PuntosPorMes weeks={cargadas} hoy={hoy} />
         <article className="dash-peso">
-          <h3>Peso</h3>
-          <Peso objetivo={pesoLeido.objetivoKg} entradas={pesoLeido.entradas} />
-          <div className="peso-cards">
-            <p className="peso-obj"><span>Objetivo</span><b>{pesoLeido.objetivoKg.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg</b></p>
-            <p className="peso-act"><span>Actual</span><b>{(pesoLeido.entradas.at(-1)?.kg ?? pesoLeido.objetivoKg).toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg</b></p>
-          </div>
+          <h3>Peso – Evolución</h3>
+          <PesoEvolucion objetivo={pesoLeido.objetivoKg} entradas={pesoLeido.entradas} />
         </article>
+        <RockyPlan weeks={cargadas} peso={peso} hoy={hoy} />
       </div>
     </section>
   );
@@ -225,33 +227,4 @@ function filasDe(vista: Vista, hoy: string, id: ActividadId, weeks: SemanaCargad
   }).reverse();
 }
 
-export function leerPeso(value: unknown): { objetivoKg: number; entradas: { fecha: string; kg: number }[] } {
-  const semilla = { objetivoKg: 82.5, entradas: [{ fecha: "2026-12-05", kg: 86 }] };
-  if (!value || typeof value !== "object" || Array.isArray(value)) return semilla;
-  const bag = value as { objetivo_kg?: unknown; entradas?: unknown };
-  const objetivo = typeof bag.objetivo_kg === "number" ? bag.objetivo_kg : semilla.objetivoKg;
-  const entradas = Array.isArray(bag.entradas) ? bag.entradas.flatMap((row) => {
-    if (!row || typeof row !== "object") return [];
-    const item = row as { fecha?: unknown; kg?: unknown };
-    return typeof item.fecha === "string" && typeof item.kg === "number" ? [{ fecha: item.fecha, kg: item.kg }] : [];
-  }).sort((a, b) => a.fecha.localeCompare(b.fecha)) : [];
-  return { objetivoKg: objetivo, entradas: entradas.length ? entradas : semilla.entradas };
-}
-
-function Peso(props: { objetivo: number; entradas: { fecha: string; kg: number }[] }) {
-  const width = 280;
-  const height = 120;
-  const values = props.entradas.map((item) => item.kg).concat(props.objetivo);
-  const min = Math.min(...values) - 1;
-  const max = Math.max(...values) + 1;
-  const x = (index: number) => props.entradas.length <= 1 ? width / 2 : (index / (props.entradas.length - 1)) * (width - 16) + 8;
-  const y = (kg: number) => height - 16 - ((kg - min) / (max - min)) * (height - 28);
-  const line = props.entradas.map((item, index) => (index === 0 ? "M" : "L") + x(index) + " " + y(item.kg)).join(" ");
-  return (
-    <svg viewBox={"0 0 " + width + " " + height} role="img" aria-label="Mi peso frente al objetivo">
-      <line x1="8" x2={width - 8} y1={y(props.objetivo)} y2={y(props.objetivo)} stroke="#1F8A4C" strokeDasharray="4 3" />
-      <path d={line} fill="none" stroke="#1F6FEB" strokeWidth="2" />
-      {props.entradas.map((item, index) => <circle key={item.fecha} cx={x(index)} cy={y(item.kg)} r="3" fill="#1F6FEB" />)}
-    </svg>
-  );
-}
+export { leerPeso } from "./resumenModelo";

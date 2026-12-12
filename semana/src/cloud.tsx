@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { SyncBadge } from "../../shared/SyncBadge";
 import { createSync, isEmptyValue, type SiteSync, type SyncStatus } from "../../shared/sync";
+import { notaRockyVacia } from "./resumenModelo";
 
 function bagEmpty(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return true;
@@ -14,6 +15,7 @@ const sync = createSync("semana", [
   { key: "semana-deporte-v1", isEmpty: isEmptyValue },
   { prefix: "agenda-semana-", authoritative: true },
   { key: "semana-peso", authoritative: true },
+  { key: "semana-rocky", isEmpty: notaRockyVacia },
 ]);
 
 const SyncContext = createContext<SiteSync>(sync);
