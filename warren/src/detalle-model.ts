@@ -261,9 +261,9 @@ export type PerYear = {
   period_end?: string | null;
 };
 
-export type PerLectura = { value: number | null; asOf: string | null; note: string | null };
+export type PerLectura = { value: number | null; asOf: string | null; note: string | null; negativeEps: boolean };
 
-const EMPTY_PER: PerLectura = { value: null, asOf: null, note: null };
+const EMPTY_PER: PerLectura = { value: null, asOf: null, note: null, negativeEps: false };
 
 const QUARTER = /Q[1-4]$/i;
 
@@ -288,11 +288,18 @@ function positiveEps(year: PerYear): boolean {
   return year.bpa !== null && year.bpa > 0;
 }
 
-function isReportedActual(year: PerYear): boolean {
-  if (!positiveEps(year)) return false;
+function finiteEps(year: PerYear): boolean {
+  return year.bpa !== null && Number.isFinite(year.bpa);
+}
+
+function isReportedKind(year: PerYear): boolean {
   const kind = year.kind.toLowerCase();
   const data = (year.data_type ?? "").toLowerCase();
   return kind === "real" || kind === "historico" || data === "actual";
+}
+
+function isReportedActual(year: PerYear): boolean {
+  return positiveEps(year) && isReportedKind(year);
 }
 
 function isTikrActual(year: PerYear): boolean {
@@ -304,7 +311,29 @@ function isYahooActual(year: PerYear): boolean {
 }
 
 function fromBpa(price: number, priceDate: string | null, bpa: number, asOf: string | null | undefined, note: string): PerLectura {
-  return { value: price / bpa, asOf: latestDate([priceDate, asOf]), note };
+  return { value: price / bpa, asOf: latestDate([priceDate, asOf]), note, negativeEps: false };
+}
+
+function negativePer(priceDate: string | null, asOf: string | null | undefined, note: string): PerLectura {
+  return { value: null, asOf: latestDate([priceDate, asOf]), note, negativeEps: true };
+}
+
+/** Positive PER strictly under 15. Fifteen itself stays neutral. */
+export function perBajo(value: number | null): boolean {
+  return value !== null && value > 0 && value < 15;
+}
+
+function negativeActual(priceDate: string | null, years: PerYear[], day: string, vendor: string): PerLectura | null {
+  const rows = years.filter((year) => isReportedKind(year) && finiteEps(year));
+  const ltm = rows
+    .filter((year) => /^(LTM|TTM)$/i.test(year.fiscal_label.trim()))
+    .sort((a, b) => (a.as_of ?? "") < (b.as_of ?? "") ? 1 : -1)[0];
+  if (ltm && !positiveEps(ltm)) return negativePer(priceDate, ltm.as_of, "BPA LTM " + vendor);
+  const closed = rows
+    .filter((year) => /^(FY)?\d{4}$/i.test(year.fiscal_label.trim()) && (!year.period_end || year.period_end.slice(0, 10) < day))
+    .sort((a, b) => (a.period_end ?? a.fiscal_label) < (b.period_end ?? b.fiscal_label) ? 1 : -1)[0];
+  if (closed && !positiveEps(closed)) return negativePer(priceDate, closed.as_of, "BPA " + closed.fiscal_label.trim() + " " + vendor);
+  return null;
 }
 
 function lecturaActual(price: number, priceDate: string | null, actuals: PerYear[], day: string, vendor: string): PerLectura | null {
@@ -332,30 +361,44 @@ export function perActual(price: number | null, priceDate: string | null, years:
     .slice()
     .sort((a, b) => (a.period_end! < b.period_end! ? 1 : a.period_end! > b.period_end! ? -1 : 0));
   const four = quarters.slice(0, 4);
-  if (four.length < 4 || !four[0].period_end || !four[3].period_end) return EMPTY_PER;
-  const newest = four[0].period_end;
-  const oldest = four[3].period_end;
-  if (daysBetween(today, newest) > 450 || daysBetween(newest, oldest) > 400) return EMPTY_PER;
-  const ttm = four.reduce((sum, year) => sum + (year.bpa ?? 0), 0);
-  if (!(ttm > 0)) return EMPTY_PER;
-  return { value: price / ttm, asOf: latestDate([priceDate, ...four.map((year) => year.as_of)]), note: "BPA ttm SEC" };
+  const newest = four[0]?.period_end;
+  const oldest = four[3]?.period_end;
+  const fresh = Boolean(four.length >= 4 && newest && oldest && daysBetween(today, newest) <= 450 && daysBetween(newest, oldest) <= 400);
+  const ttm = fresh ? four.reduce((sum, year) => sum + (year.bpa ?? 0), 0) : null;
+  if (ttm !== null && ttm > 0) return fromBpa(price, priceDate, ttm, latestDate(four.map((year) => year.as_of)), "BPA ttm SEC");
+  const tikrLoss = negativeActual(priceDate, years.filter(isTikr), day, "TIKR");
+  if (tikrLoss) return tikrLoss;
+  const yahooLoss = negativeActual(priceDate, years.filter((year) => sourceIs(year, "YAHOO")), day, "Yahoo");
+  if (yahooLoss) return yahooLoss;
+  if (ttm !== null && Number.isFinite(ttm) && ttm <= 0) return negativePer(priceDate, latestDate(four.map((year) => year.as_of)), "BPA ttm SEC");
+  return EMPTY_PER;
 }
 
 function nextOpenEstimate(years: PerYear[], source: string, day: string): PerYear | undefined {
-  return years
-    .filter((year) => year.kind === "estimado" && sourceIs(year, source) && positiveEps(year) && year.period_end && year.period_end.slice(0, 10) >= day)
-    .slice()
-    .sort((a, b) => (a.period_end! < b.period_end! ? -1 : a.period_end! > b.period_end! ? 1 : 0))[0];
+  return openEstimates(years, source, day).find((year) => positiveEps(year));
 }
 
-/** Forward one-year PER = latest price / EPS of the first estimated year that has not closed yet. TIKR wins; Yahoo consensus is the fallback. */
+function openEstimates(years: PerYear[], source: string, day: string): PerYear[] {
+  return years
+    .filter((year) => year.kind === "estimado" && sourceIs(year, source) && finiteEps(year) && year.period_end && year.period_end.slice(0, 10) >= day)
+    .slice()
+    .sort((a, b) => (a.period_end! < b.period_end! ? -1 : a.period_end! > b.period_end! ? 1 : 0));
+}
+
+/** Forward one-year PER = latest price / EPS of the first estimated year that has not closed yet. TIKR wins; Yahoo consensus is the fallback.
+ *  A non-positive EPS on that year is a negative reading, not missing data. */
 export function perForward(price: number | null, priceDate: string | null, years: PerYear[], today: string): PerLectura {
   if (price === null || !(price > 0)) return EMPTY_PER;
   const day = today.slice(0, 10);
   const next = nextOpenEstimate(years, "TIKR", day) ?? nextOpenEstimate(years, "YAHOO", day);
-  if (!next || !positiveEps(next)) return EMPTY_PER;
-  const vendor = sourceIs(next, "YAHOO") ? "Yahoo" : "TIKR";
-  return { value: price / next.bpa!, asOf: latestDate([priceDate, next.as_of]), note: "BPA " + next.fiscal_label + " " + vendor + " consenso" };
+  if (next && positiveEps(next)) {
+    const vendor = sourceIs(next, "YAHOO") ? "Yahoo" : "TIKR";
+    return fromBpa(price, priceDate, next.bpa!, next.as_of, "BPA " + next.fiscal_label + " " + vendor + " consenso");
+  }
+  const loss = openEstimates(years, "TIKR", day).find((year) => !positiveEps(year)) ?? openEstimates(years, "YAHOO", day).find((year) => !positiveEps(year));
+  if (!loss || loss.bpa === null) return EMPTY_PER;
+  const vendor = sourceIs(loss, "YAHOO") ? "Yahoo" : "TIKR";
+  return negativePer(priceDate, loss.as_of, "BPA " + loss.fiscal_label + " " + vendor + " consenso");
 }
 
 export type ListSortKey = "cartera" | "empresa" | "cagr3" | "cagr1" | "per" | "per1" | "mtd" | "resultados" | "warren";

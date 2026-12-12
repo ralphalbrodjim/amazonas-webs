@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, fechaAnalisis, fechaHorizonte, fechasResultado, isInformeSemanal, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, perActual, perForward, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, fechaAnalisis, fechaHorizonte, fechasResultado, isInformeSemanal, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, perActual, perBajo, perForward, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -149,6 +149,58 @@ test("trailing PER uses four recent quarters and forward PER uses the next open 
   assert.equal(perActual(20, "2026-11-27", [fy], "2026-11-28").note, "BPA FY2025 TIKR");
   assert.equal(perForward(20, "2026-11-27", [forward], "2026-11-28").value, 10);
   assert.equal(perForward(20, "2026-11-27", [{ ...forward, period_end: "2026-06-30" }], "2026-11-28").value, null);
+  assert.equal(perActual(20, "2026-11-27", quarters, "2026-11-28").negativeEps, false);
+  assert.equal(perActual(20, "2026-11-27", quarters.slice(0, 3), "2026-11-28").negativeEps, false);
+  assert.equal(perBajo(14.9), true);
+  assert.equal(perBajo(15), false);
+  assert.equal(perBajo(0), false);
+  assert.equal(perBajo(null), false);
+});
+
+test("negative EPS is a PER reading and a missing EPS row stays empty", () => {
+  const ltm = { fiscal_label: "LTM", kind: "real", data_type: "actual", bpa: -0.42, as_of: "2026-11-14", source: "TIKR", period_end: "2026-09-30" };
+  const loss = perActual(20, "2026-11-27", [ltm], "2026-11-28");
+  assert.equal(loss.value, null);
+  assert.equal(loss.negativeEps, true);
+  assert.equal(loss.note, "BPA LTM TIKR");
+  assert.equal(perActual(20, "2026-11-27", [{ ...ltm, bpa: 0 }], "2026-11-28").negativeEps, true);
+  assert.equal(perActual(null, null, [ltm], "2026-11-28").negativeEps, false);
+  const fy = { fiscal_label: "FY2025", kind: "real", data_type: "actual", bpa: 5, as_of: "2026-02-01", source: "TIKR", period_end: "2025-12-31" };
+  assert.equal(perActual(20, "2026-11-27", [ltm, fy], "2026-11-28").value, 4);
+  assert.equal(perActual(20, "2026-11-27", [{ ...fy, bpa: -2 }], "2026-11-28").negativeEps, true);
+  const yahoo = { ...ltm, bpa: 2, source: "Yahoo" };
+  const yahooPer = perActual(20, "2026-11-27", [ltm, yahoo], "2026-11-28");
+  assert.equal(yahooPer.value, 10);
+  assert.equal(yahooPer.negativeEps, false);
+  assert.equal(yahooPer.note, "BPA LTM Yahoo");
+  const yahooLoss = perActual(20, "2026-11-27", [{ ...yahoo, bpa: -1 }], "2026-11-28");
+  assert.equal(yahooLoss.negativeEps, true);
+  assert.equal(yahooLoss.note, "BPA LTM Yahoo");
+  const quarters = [1, 2, 3, 4].map((quarter) => ({
+    fiscal_label: "2026Q" + quarter, kind: "historico", bpa: quarter === 4 ? -10 : 1, as_of: "2026-11-01", source: "SEC", period_end: "2026-0" + quarter + "-28",
+  }));
+  const ttm = perActual(20, "2026-11-27", quarters, "2026-11-28");
+  assert.equal(ttm.value, null);
+  assert.equal(ttm.negativeEps, true);
+  assert.equal(ttm.note, "BPA ttm SEC");
+  const stale = quarters.map((row, index) => ({ ...row, period_end: "2024-0" + (index + 1) + "-28" }));
+  assert.equal(perActual(20, "2026-11-27", stale, "2026-11-28").negativeEps, false);
+  const forward = { fiscal_label: "2027", kind: "estimado", bpa: -1.2, as_of: "2026-11-14", source: "TIKR", period_end: "2027-12-31" };
+  const next = perForward(20, "2026-11-27", [forward], "2026-11-28");
+  assert.equal(next.value, null);
+  assert.equal(next.negativeEps, true);
+  assert.equal(next.note, "BPA 2027 TIKR consenso");
+  assert.equal(perForward(20, "2026-11-27", [], "2026-11-28").negativeEps, false);
+  assert.equal(perForward(20, "2026-11-27", [{ ...forward, period_end: "2026-06-30" }], "2026-11-28").negativeEps, false);
+  const later = { ...forward, fiscal_label: "2028", bpa: 2, period_end: "2028-12-31" };
+  assert.equal(perForward(20, "2026-11-27", [forward, later], "2026-11-28").value, 10);
+  const yahooForward = { ...forward, source: "Yahoo", bpa: 4 };
+  const mixed = perForward(20, "2026-11-27", [forward, yahooForward], "2026-11-28");
+  assert.equal(mixed.value, 5);
+  assert.equal(mixed.note, "BPA 2027 Yahoo consenso");
+  const onlyYahoo = perForward(20, "2026-11-27", [{ ...yahooForward, bpa: -0.5 }], "2026-11-28");
+  assert.equal(onlyYahoo.negativeEps, true);
+  assert.equal(onlyYahoo.note, "BPA 2027 Yahoo consenso");
 });
 
 test("cagr chips keep only rows at or above 15 percent, and both filters apply together", () => {

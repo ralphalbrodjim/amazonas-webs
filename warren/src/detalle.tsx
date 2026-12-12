@@ -9,7 +9,7 @@ import { multiplosDe } from "./multiplo";
 import { AnalysisReader } from "./markdown";
 import { FuenteToggle, Horizonte, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
-import { analysisColor, cagrTone, compareListado, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, pasaCagr, perActual, perForward, resultadoDe, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
+import { analysisColor, cagrTone, compareListado, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, pasaCagr, perActual, perBajo, perForward, resultadoDe, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { GraficaEmpresa, objetivosDe } from "./grafica";
 import { companyView } from "./view";
@@ -233,9 +233,11 @@ function GraficaAbierta(props: { row: ListLine; radar: RadarItem[]; bundle: Bund
 }
 
 function PerCell(props: { lectura: PerLectura }) {
+  if (props.lectura.negativeEps) return <span className="per-neg" title="BPA negativo" aria-label="BPA negativo">—</span>;
   if (props.lectura.value === null) return null;
   const when = props.lectura.asOf ? " · " + fecha(props.lectura.asOf) : "";
-  return <span title={(props.lectura.note ?? "PER") + when}>{fmt(props.lectura.value, 1)}</span>;
+  const low = perBajo(props.lectura.value);
+  return <span className={low ? "per-low" : undefined} title={(props.lectura.note ?? "PER") + when}>{fmt(props.lectura.value, 1)}</span>;
 }
 
 function MarcaIcono(props: { held: boolean }) {
