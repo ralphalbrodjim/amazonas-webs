@@ -1,4 +1,4 @@
-export const CAPITAL_BASE_EUR = 85000;
+export const CAPITAL_BASE_EUR = 95000;
 
 function mixto(warren: number | null, tikr: number | null): number | null {
   if (warren === null || tikr === null || !(warren > 0) || !(tikr > 0)) return null;
@@ -10,13 +10,13 @@ function yearTwoStored(target1: number | null, target3: number | null): number |
   return null;
 }
 
-/** Out-of-pocket capital. A missing or invalid setting stays at 85.000 €. */
+/** Out-of-pocket capital. A missing or invalid setting stays at 95.000 €. */
 export function capitalConfigurado(value: unknown): number {
   const parsed = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : Number.NaN;
   return Number.isFinite(parsed) && parsed > 0 ? parsed : CAPITAL_BASE_EUR;
 }
 
-/** Registered cost of the positions. The 85.000 € base is only the fallback. */
+/** Registered cost of the positions. The 95.000 € base is only the fallback. */
 export function capitalRegistrado(costs: (number | null)[]): number {
   let sum = 0;
   let any = false;
@@ -84,14 +84,46 @@ export function construirFoto(asOf: string, capital: number, valor: number | nul
   };
 }
 
-/** Latest saved value before today. The path starts there, not at 85.000 €. */
-export function anclaPrevia(rows: { as_of: string; valor_actual: number | null }[], today: string): { fecha: string; valor: number } | null {
+type FilaAncla = { as_of: string; valor_actual: number | null; capital_aportado?: number | null };
+
+/**
+ * Cash that can be compared across days.
+ * Missing or non-positive figures are ignored.
+ * Before capital tracking was normalized, 2026-12-05 stored the portfolio NAV
+ * (113648.95) in capital_aportado. A figure with cents at or above 100.000 €
+ * is that legacy NAV, not a deposit, and must not move the objective path.
+ */
+function capitalAportadoComparable(capital: number | null | undefined): number | null {
+  if (typeof capital !== "number" || !Number.isFinite(capital) || !(capital > 0)) return null;
+  const cents = Math.abs(capital - Math.round(capital));
+  if (cents > 0.001 && capital >= 100_000) return null;
+  return capital;
+}
+
+/** Anchor close plus net cash added since that day. The deposit itself is not a gain. */
+function valorAnclaConAportacion(valorAncla: number, capitalAncla: number | null | undefined, capitalActual: number | null | undefined): number {
+  const desde = capitalAportadoComparable(capitalAncla);
+  const hasta = capitalAportadoComparable(capitalActual);
+  if (desde === null || hasta === null) return valorAncla;
+  return valorAncla + (hasta - desde);
+}
+
+function capitalDelDia(rows: FilaAncla[], day: string, capitalHoy?: number | null): number | null | undefined {
+  if (capitalHoy !== undefined) return capitalHoy;
+  const coinciden = rows.filter((row) => row.as_of.slice(0, 10) === day);
+  coinciden.sort((a, b) => a.as_of < b.as_of ? -1 : 1);
+  return coinciden.length === 0 ? null : coinciden[coinciden.length - 1].capital_aportado;
+}
+
+/** Latest saved close before today. New cash since that close is added to the start, so a deposit is not a gain. The path does not start at 95.000 €. */
+export function anclaPrevia(rows: FilaAncla[], today: string, capitalHoy?: number | null): { fecha: string; valor: number } | null {
   const day = today.slice(0, 10);
   const prev = rows.filter((row) => row.as_of.slice(0, 10) < day && row.valor_actual !== null && Number.isFinite(row.valor_actual));
   prev.sort((a, b) => a.as_of < b.as_of ? -1 : 1);
   const last = prev[prev.length - 1];
   if (!last || last.valor_actual === null) return null;
-  return { fecha: last.as_of.slice(0, 10), valor: last.valor_actual };
+  const valor = valorAnclaConAportacion(last.valor_actual, last.capital_aportado, capitalDelDia(rows, day, capitalHoy));
+  return { fecha: last.as_of.slice(0, 10), valor };
 }
 
 /** Where the plan says the portfolio should be on `today`, starting from today's value on the update date. */
@@ -160,7 +192,7 @@ export function filasParaHistorico(rows: FotoObjetivo[]): FotoObjetivo[] {
   return kept;
 }
 
-/** Deviation of one stored day versus the plan that starts on the first saved row. */
+/** Deviation of one stored day versus the plan that starts on the first saved row. Cash added since that row is not part of the deviation. */
 export function desvioDeFila(base: FotoObjetivo, row: FotoObjetivo, metodo: "mixto" | "tikr" | "warren"): number | null {
   if (base.valor_actual === null || !(base.valor_actual > 0)) return null;
   const points = [1, 2, 3].flatMap((year) => {
@@ -171,7 +203,8 @@ export function desvioDeFila(base: FotoObjetivo, row: FotoObjetivo, metodo: "mix
     return [{ iso: date, value }];
   });
   if (points.length === 0) return null;
-  const plan = objetivoEnFecha(base.as_of, base.valor_actual, row.as_of, points);
+  const partida = valorAnclaConAportacion(base.valor_actual, base.capital_aportado, row.capital_aportado);
+  const plan = objetivoEnFecha(base.as_of, partida, row.as_of, points);
   return desvioObjetivo(row.valor_actual, plan);
 }
 
@@ -233,9 +266,9 @@ export type VariacionObjetivo = {
   objetivoHoy: number | null;
 };
 
-/** Where the objective screen starts the plan: the previous saved close, or today when none exists. */
-export function arranqueObjetivo(rows: FotoObjetivo[], today: string, actual: number | null): { fecha: string; valor: number } {
-  return anclaPrevia(rows, today) ?? { fecha: today, valor: actual ?? 0 };
+/** Where the objective screen starts the plan: the previous saved close, adjusted for cash added since then, or today when none exists. */
+export function arranqueObjetivo(rows: FotoObjetivo[], today: string, actual: number | null, capitalHoy?: number | null): { fecha: string; valor: number } {
+  return anclaPrevia(rows, today, capitalHoy) ?? { fecha: today, valor: actual ?? 0 };
 }
 
 /**

@@ -151,7 +151,7 @@ export function Inicio(props: {
   const filas = filasCartera(props.bundle, props.radar, props.today);
   const actual = valorActual(filas);
   const totales = totalesFuente(filas, fuente);
-  const ancla = historial === null ? null : arranqueObjetivo(historial, props.today, actual);
+  const ancla = historial === null ? null : arranqueObjetivo(historial, props.today, actual, props.capital);
   const variacion = ancla === null
     ? { desvio: null, euros: null, objetivoHoy: null }
     : variacionRespectoObjetivo(actual, ancla, props.today, totales);
@@ -206,7 +206,7 @@ export function Inicio(props: {
           <div className="home-card-inner">
             <div className="home-b1">
               <Ring value={variacion.desvio} />
-              <div className={"home-var " + tono(variacion.euros, true)}>{euroSigno(mostrado(variacion.euros, true), true)}</div>
+              <div className={"home-var " + tono(variacion.euros, true)}><span className="home-var-num">{euroSigno(mostrado(variacion.euros, true), true)}</span></div>
               <div className="home-sources" role="group" aria-label="Fuente de valoración">
                 {fuentes.map((item) => (
                   <button key={item.id} type="button" className={fuente === item.id ? "home-src on" : "home-src"} aria-pressed={fuente === item.id} onClick={() => setFuente(item.id)}>

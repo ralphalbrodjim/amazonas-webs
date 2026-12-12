@@ -81,7 +81,7 @@ export function ObjetivoPantalla(props: {
     });
     return () => { stop = true; };
   }, [props.today, props.bundle, props.radar]);
-  const previa = anclaPrevia(historial, props.today);
+  const previa = anclaPrevia(historial, props.today, capital);
   const inicio = previa ?? { fecha: props.today, valor: actual ?? 0 };
   const fechas = [1, 2, 3].map((year) => plusYears(inicio.fecha, year));
   if (vista === "hist") return <Historico rows={historial} aviso={aviso} capital={capital} onBack={() => setVista("hoy")} onClose={props.onClose} />;
