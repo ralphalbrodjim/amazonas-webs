@@ -20,7 +20,10 @@ export function ColaTemas(props: ColaProps) {
   const [drag, setDrag] = useState<number | null>(null);
   const [abierto, setAbierto] = useState<Tema | null>(null);
   const [sesion, setSesion] = useState<string | null>(null);
+  const [listo, setListo] = useState(false);
+  const [pedirEntrada, setPedirEntrada] = useState(false);
   const partes = partirTemas(rows);
+  const edita = !!sesion;
 
   async function pull() {
     const who = await sesionMonograficos();
@@ -29,6 +32,7 @@ export function ColaTemas(props: ColaProps) {
     setMissing(result.missing);
     setMsg(result.error ?? "");
     setRows(result.rows);
+    setListo(true);
   }
 
   useEffect(() => { void pull(); }, []);
@@ -72,20 +76,21 @@ export function ColaTemas(props: ColaProps) {
       <h2>{props.titulo}</h2>
       <p className="mono-nota">{props.nota}</p>
       {missing ? <p className="mono-aviso">La cola se guarda al aplicar {props.migracion}.</p> : null}
-      {sesion ? null : <Entrada onDone={pull} />}
-      <div className="mono-add">
-        <input aria-label="Tema nuevo" value={titulo} placeholder="Nuevo tema" onChange={(event) => setTitulo(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void crear(); }} />
-        <button type="button" onClick={() => void crear()}>Añadir</button>
-      </div>
+      {edita ? (
+        <div className="mono-add">
+          <input aria-label="Tema nuevo" value={titulo} placeholder="Nuevo tema" onChange={(event) => setTitulo(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void crear(); }} />
+          <button type="button" onClick={() => void crear()}>Añadir</button>
+        </div>
+      ) : null}
       <ol className="mono-cola">
         {partes.cola.map((row, index) => (
           <li
             key={row.id}
             className={index < 2 ? "proxima" : ""}
-            draggable
-            onDragStart={() => setDrag(index)}
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={() => { if (drag !== null) void reordenar(drag, index); setDrag(null); }}
+            draggable={edita}
+            onDragStart={() => { if (edita) setDrag(index); }}
+            onDragOver={(event) => { if (edita) event.preventDefault(); }}
+            onDrop={() => { if (edita && drag !== null) void reordenar(drag, index); setDrag(null); }}
           >
             <div className="mono-linea">
               <span className="mono-pos">{index + 1}</span>
@@ -93,27 +98,33 @@ export function ColaTemas(props: ColaProps) {
               <span className={"mono-who " + row.added_by} title={row.added_by === props.autor ? props.autorTitulo : "Añadido por Alberto"}>{row.added_by === props.autor ? props.autorEtiqueta : "👤 Alberto"}</span>
             </div>
             {index < 2 ? <em className="mono-prox">Próximos informes de la semana</em> : null}
-            <label className="mono-fecha">
-              Fecha deseada
-              <input type="date" aria-label={"Fecha deseada de " + row.titulo} value={row.fecha_deseada ?? ""} onChange={(event) => void fecha(row, event.target.value)} />
-              <span>{etiquetaFecha(row.fecha_deseada)}</span>
-            </label>
-            <div className="mono-acciones">
-              <select aria-label={"Estado de " + row.titulo} value={row.estado} onChange={(event) => void estado(row, event.target.value as EstadoTema)}>
-                <option value="pendiente">Pendiente</option>
-                <option value="en_preparacion">En preparación</option>
-                <option value="informe_listo">Informe listo</option>
-              </select>
-              <button type="button" aria-label={"Subir " + row.titulo} disabled={index === 0} onClick={() => void reordenar(index, index - 1)}>↑</button>
-              <button type="button" aria-label={"Bajar " + row.titulo} disabled={index === partes.cola.length - 1} onClick={() => void reordenar(index, index + 1)}>↓</button>
-              <button type="button" className="mono-quitar" onClick={() => void props.cola.removeTema(row.id).then(() => pull())}>Quitar</button>
-            </div>
+            {edita ? (
+              <>
+                <label className="mono-fecha">
+                  Fecha deseada
+                  <input type="date" aria-label={"Fecha deseada de " + row.titulo} value={row.fecha_deseada ?? ""} onChange={(event) => void fecha(row, event.target.value)} />
+                  <span>{etiquetaFecha(row.fecha_deseada)}</span>
+                </label>
+                <div className="mono-acciones">
+                  <select aria-label={"Estado de " + row.titulo} value={row.estado} onChange={(event) => void estado(row, event.target.value as EstadoTema)}>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="en_preparacion">En preparación</option>
+                    <option value="informe_listo">Informe listo</option>
+                  </select>
+                  <button type="button" aria-label={"Subir " + row.titulo} disabled={index === 0} onClick={() => void reordenar(index, index - 1)}>↑</button>
+                  <button type="button" aria-label={"Bajar " + row.titulo} disabled={index === partes.cola.length - 1} onClick={() => void reordenar(index, index + 1)}>↓</button>
+                  <button type="button" className="mono-quitar" onClick={() => void props.cola.removeTema(row.id).then(() => pull())}>Quitar</button>
+                </div>
+              </>
+            ) : (
+              <p className="mono-fecha">{etiquetaEstado(row.estado)} <span>Fecha deseada {etiquetaFecha(row.fecha_deseada)}</span></p>
+            )}
           </li>
         ))}
       </ol>
-      {partes.cola.length === 0 && !missing ? <p className="mono-nota">Todavía no hay temas. Añade el primero cuando quieras.</p> : null}
+      {listo && partes.cola.length === 0 && !missing ? <p className="mono-nota">{edita ? "Todavía no hay temas. Añade el primero cuando quieras." : "Todavía no hay temas."}</p> : null}
       <h3>Informes</h3>
-      {partes.informes.length === 0 ? <p className="mono-nota">Todavía no hay informes.</p> : (
+      {!listo ? null : partes.informes.length === 0 ? <p className="mono-nota">Todavía no hay informes.</p> : (
         <ul className="mono-informes">
           {partes.informes.map((row) => (
             <li key={row.id}>
@@ -125,6 +136,7 @@ export function ColaTemas(props: ColaProps) {
           ))}
         </ul>
       )}
+      {listo && !edita ? (pedirEntrada ? <Entrada onDone={pull} /> : <button type="button" className="mono-editar" onClick={() => setPedirEntrada(true)}>Entrar para editar</button>) : null}
       {msg ? <p className="mono-aviso">{msg}</p> : null}
     </section>
   );

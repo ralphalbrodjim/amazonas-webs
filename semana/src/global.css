@@ -1440,6 +1440,19 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
 .mono-aviso { color: #9A3412; font-weight: 800; }
 .mono-add, .mono-entrada, .mono-linea, .mono-acciones, .mono-fecha { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .mono-add, .mono-entrada { margin: 8px 0; }
+button.mono-editar {
+  display: inline;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #5C7290;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+  min-height: 0;
+}
 .mono-add input, .mono-entrada input, .mono-fecha input, .mono-acciones select {
   border: 1px solid #C5D7EE; border-radius: 12px; min-height: 36px; padding: 6px 8px; background: #fff; color: #17324D; font-weight: 700;
 }
