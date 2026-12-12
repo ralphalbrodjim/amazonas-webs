@@ -17,6 +17,7 @@ import { carteraChart, euroSigno } from "./cartera-chart";
 import { compareResumen, fechaAnalisis, isInformeSemanal, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type ResumenSortKey, type SortDir } from "./detalle-model";
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
 import { Inicio, InicioHeader } from "./inicio";
+import { destinoDeInicio } from "./inicio-nav";
 import { filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
 import { RealizadosPantalla } from "./realizados-ui";
 import { urlExcel } from "./excel-url";
@@ -322,9 +323,10 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
       {error ? <Banner>No se han podido leer los datos: {error}</Banner> : null}
       {booting && !enInicio ? <BootSkeleton /> : null}
       {enInicio ? <Inicio bundle={bundle} radar={phase2.radar} today={today} capital={capitalAportado} runs={runs} booting={booting} onReload={reload} onOpen={(id) => {
-        if (id === "detalle") openDetalle("listado");
-        else if (id === "informes") openDetalle("informes");
-        else go(id as Screen);
+        const destino = destinoDeInicio(id);
+        if (!destino) return;
+        if (destino.screen === "detalle") openDetalle(destino.pane);
+        else go(destino.screen);
       }} /> : null}
       {!booting && screen === "resumen" ? <Resumen bundle={bundle} phase2={phase2} today={today} onOpen={open} owner={owner} runs={runs} /> : null}
       {!booting && screen === "cartera" ? <Cartera bundle={bundle} radar={phase2.radar} today={today} missing={missing || phase2.missing} runs={runs} capital={capitalAportado} onOpen={open} onSaved={() => void reload()} /> : null}
