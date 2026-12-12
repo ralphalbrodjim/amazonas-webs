@@ -62,6 +62,12 @@ function mostrado(value: number | null, euros = false): number | null {
   return tono(value, euros) === "flat" ? 0 : value;
 }
 
+function pctFino(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return "N/D";
+  const text = (value * 100).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (value > 0 ? "+" : "") + text + " %";
+}
+
 function Pill(props: { value: number | null }) {
   const kind = tono(props.value);
   return <span className={"home-pill " + kind}>{pct(mostrado(props.value))}</span>;
@@ -69,7 +75,7 @@ function Pill(props: { value: number | null }) {
 
 function Ring(props: { value: number | null }) {
   const kind = props.value === null ? "nd" : tono(props.value);
-  const text = pct(mostrado(props.value));
+  const text = pctFino(mostrado(props.value));
   const r = 34;
   const c = 2 * Math.PI * r;
   const gap = c * 0.11;
