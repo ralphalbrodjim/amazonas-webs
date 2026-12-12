@@ -3,7 +3,7 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "../../shared/supabase.co
 import { num } from "./format";
 import { autorCola, type AutorCola } from "./cola";
 import { CAPITAL_BASE_EUR, capitalConfigurado, type FotoObjetivo } from "./objetivo";
-import { tipoDe, type Realizado, type TipoRealizado } from "./realizados";
+import { tipoDe, type Realizado, type RentabilidadAnual, type TipoRealizado } from "./realizados";
 import type { BenchmarkLevel, Bundle, Company, EarningsRow, Estimate, FxRate, NewsItem, OpsDashboard, OpsHealth, Phase2, Position, Quote, RadarItem, SyncRun, VirtualEntry, YearRow } from "./types";
 import type { IbkrRow } from "./ibkr";
 
@@ -309,6 +309,52 @@ export async function loadRealizados(): Promise<{ rows: Realizado[]; missing: bo
     missing: false,
     error: null,
   };
+}
+
+function pctCampo(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+export async function loadAnnualReturns(): Promise<{ rows: RentabilidadAnual[]; missing: boolean; error: string | null }> {
+  const { data, error } = await supabase.from("warren_annual_returns").select("year,ibkr_pct,sp500_pct,nasdaq_pct,closed").order("year");
+  if (error) {
+    if (migrationMissing(error)) return { rows: [], missing: true, error: null };
+    return { rows: [], missing: false, error: error.message };
+  }
+  return {
+    rows: (data ?? []).flatMap((row) => {
+      const year = Number(row.year);
+      if (!Number.isInteger(year)) return [];
+      return [{
+        year,
+        ibkrPct: pctCampo(row.ibkr_pct),
+        sp500Pct: pctCampo(row.sp500_pct),
+        nasdaqPct: pctCampo(row.nasdaq_pct),
+        closed: row.closed === true,
+      }];
+    }),
+    missing: false,
+    error: null,
+  };
+}
+
+export async function saveAnnualReturn(row: RentabilidadAnual): Promise<string | null> {
+  if (!Number.isInteger(row.year) || row.year < 2000 || row.year > 2100) return "El año tiene que estar entre 2000 y 2100.";
+  if (!await loadIsOwner()) return "Solo el propietario puede guardar las rentabilidades.";
+  const owner = await ownerId();
+  if (!owner) return "Sin sesión";
+  const { error } = await supabase.from("warren_annual_returns").upsert({
+    owner_id: owner,
+    year: row.year,
+    ibkr_pct: row.ibkrPct,
+    sp500_pct: row.sp500Pct,
+    nasdaq_pct: row.nasdaqPct,
+    closed: row.closed,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "owner_id,year" });
+  return error ? error.message : null;
 }
 
 export async function loadCapitalAportado(): Promise<number> {

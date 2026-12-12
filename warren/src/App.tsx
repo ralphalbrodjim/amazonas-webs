@@ -333,7 +333,7 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
       {screen === "intelligence" ? <Intelligence phase2={phase2} owner={owner} onSaved={() => void reload()} /> : null}
       {!booting && screen === "detalle" ? <Detalle key={detallePane} initialPane={detallePane} bundle={bundle} radar={phase2.radar} news={phase2.news} today={today} onOpen={(ticker) => open(ticker, "detalle")} /> : null}
       {!booting && screen === "objetivo" ? <ObjetivoPantalla bundle={bundle} radar={phase2.radar} today={today} actualizado={precioMasReciente(bundle, today)} capital={capitalAportado} onClose={() => go("inicio")} /> : null}
-      {!booting && screen === "realizados" ? <RealizadosPantalla onClose={() => go("inicio")} /> : null}
+      {!booting && screen === "realizados" ? <RealizadosPantalla capital={capitalAportado} onClose={() => go("inicio")} /> : null}
       {enInicio ? null : <p style={{ color: INK3, fontSize: 12, marginTop: 22 }}>Cierres diarios, sin dividendos. En Resumen y en Mi cartera el objetivo sigue el selector. En el resto, el de 1 año es el de Warren y el de 3 años es el de Warren.</p>}
       {enInicio ? null : <button type="button" style={{ ...btn(false), marginTop: 8 }} onClick={() => download(bundle)}>Exportar copia JSON</button>}
     </Frame>
@@ -743,7 +743,7 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
       <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.cartera.fuente", id); }} />
       {chart ? <CarteraCharts key={fuente} model={chart} today={props.today} /> : null}
       {objetivo ? <ObjetivoPantalla bundle={props.bundle} radar={props.radar} today={props.today} actualizado={actualizado} capital={capital} onClose={() => setObjetivo(false)} /> : null}
-      {realizados ? <RealizadosPantalla onClose={() => setRealizados(false)} /> : null}
+      {realizados ? <RealizadosPantalla capital={capital} onClose={() => setRealizados(false)} /> : null}
       <div className="w-scroll">
         <table className="w-table">
           <thead>

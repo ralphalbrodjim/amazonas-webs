@@ -86,3 +86,93 @@ export function porEmpresa(rows: Realizado[]): EmpresaRealizada[] {
 export function sumaTipo(rows: Realizado[], tipo: TipoRealizado): number {
   return centimos(rows.filter((row) => row.tipo === tipo)) / 100;
 }
+
+export type ClaveRentabilidad = "ibkrPct" | "sp500Pct" | "nasdaqPct";
+
+export type RentabilidadAnual = {
+  year: number;
+  ibkrPct: number | null;
+  sp500Pct: number | null;
+  nasdaqPct: number | null;
+  closed: boolean;
+};
+
+/** Compound annual growth of percent returns. One closed year is enough. Null when a series has no rate. */
+export function cagr(rates: readonly number[]): number | null {
+  if (rates.length < 1) return null;
+  if (rates.length === 1) return Number.isFinite(rates[0]) ? rates[0] : null;
+  let product = 1;
+  for (const rate of rates) {
+    if (!Number.isFinite(rate)) return null;
+    product *= 1 + rate / 100;
+  }
+  if (product < 0) return null;
+  const value = (Math.pow(product, 1 / rates.length) - 1) * 100;
+  return Number.isFinite(value) ? value : null;
+}
+
+export function tasasCerradas(rows: readonly RentabilidadAnual[], clave: ClaveRentabilidad): number[] {
+  return rows
+    .filter((row) => row.closed)
+    .sort((a, b) => a.year - b.year)
+    .map((row) => row[clave])
+    .filter((value): value is number => value !== null && Number.isFinite(value));
+}
+
+export function cagrDe(rows: readonly RentabilidadAnual[], clave: ClaveRentabilidad): number | null {
+  return cagr(tasasCerradas(rows, clave));
+}
+
+/** Closed years that actually contribute a return to at least one column. */
+export function aniosCerrados(rows: readonly RentabilidadAnual[]): number[] {
+  return rows
+    .filter((row) => row.closed && [row.ibkrPct, row.sp500Pct, row.nasdaqPct].some((value) => value !== null && Number.isFinite(value)))
+    .map((row) => row.year)
+    .sort((a, b) => a - b);
+}
+
+export function tituloCagr(rows: readonly RentabilidadAnual[]): string {
+  const years = aniosCerrados(rows);
+  if (years.length === 0) return "CAGR";
+  const first = years[0];
+  const last = years[years.length - 1];
+  return first === last ? "CAGR (" + first + ")" : "CAGR (" + first + "\u2013" + last + ")";
+}
+
+export function aniosVisibles(realizados: readonly number[], rentabilidades: readonly number[]): number[] {
+  const years = new Set<number>();
+  for (const year of [...realizados, ...rentabilidades]) {
+    if (Number.isInteger(year)) years.add(year);
+  }
+  return [...years].sort((a, b) => a - b);
+}
+
+/** Realized cash over initial capital, in percent. Null when the capital is missing. */
+export function rentabilidadTotal(realizado: number, inversion: number): number | null {
+  if (!Number.isFinite(realizado) || !Number.isFinite(inversion) || !(inversion > 0)) return null;
+  return (realizado / inversion) * 100;
+}
+
+/** One Spanish decimal. Null stays an em dash and is never shown as 0 %. */
+export function pctPuntos(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "\u2014";
+  const tenths = Math.round(Math.abs(value) * 10);
+  const text = Math.floor(tenths / 10).toLocaleString("es-ES") + "," + String(tenths % 10);
+  if (tenths === 0) return "0,0 %";
+  return (value < 0 ? "-" : "+") + text + " %";
+}
+
+export function textoPct(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return "";
+  return String(Math.round(value * 10000) / 10000).replace(".", ",");
+}
+
+/** Empty means unknown. A lone minus or any other fragment is not a number. */
+export function parsePctInput(text: string): { ok: true; value: number | null } | { ok: false } {
+  const trimmed = text.trim().replace(/%/g, "").replace(/\s/g, "");
+  if (trimmed === "" || trimmed === "\u2014") return { ok: true, value: null };
+  const normalized = trimmed.replace(",", ".");
+  if (!/^[+-]?\d+(\.\d+)?$/.test(normalized)) return { ok: false };
+  const value = Number(normalized);
+  return Number.isFinite(value) ? { ok: true, value } : { ok: false };
+}
