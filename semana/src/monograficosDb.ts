@@ -1,10 +1,5 @@
-import { createClient } from "@supabase/supabase-js";
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "../../shared/supabase.config";
 import { autorTema, estadoTema, leerInforme, type EstadoTema, type Tema } from "./monograficosModel";
-
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-});
+import { supabase } from "./supabaseClient";
 
 function faltaTabla(error: { message?: string; code?: string } | null): boolean {
   if (!error) return false;
