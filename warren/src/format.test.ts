@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { eur, fechaCorta, fechaDiaMes, fechaHoraMadrid, mostCommonDate } from "./format.ts";
+import { eur, fechaActualizado, fechaCorta, fechaDiaMes, fechaHoraMadrid, mostCommonDate } from "./format.ts";
 import { parseIbkrCsv } from "./ibkr.ts";
 
 test("the usual close is the most common date, and a tie keeps the first", () => {
@@ -20,6 +20,9 @@ test("the usual close is the most common date, and a tie keeps the first", () =>
   assert.equal(fechaDiaMes("2026-01-05T12:00:00Z"), "05ene");
   assert.equal(fechaHoraMadrid("2026-11-09T20:37:25Z"), "09/11/2026 21:37");
   assert.equal(fechaHoraMadrid(null), null);
+  assert.equal(fechaActualizado("2026-12-08T17:53:00Z"), "08 dic 2026 · 18:53");
+  assert.equal(fechaActualizado("2026-11-09T20:37:25Z"), "09 nov 2026 · 21:37");
+  assert.equal(fechaActualizado(null), null);
 });
 
 test("IBKR positions CSV keeps blanks as missing", () => {

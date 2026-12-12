@@ -226,3 +226,34 @@ export function valorEnPrecio(shares: number | null, price: number | null, curre
   if (unitsPerEur === null || !(unitsPerEur > 0)) return null;
   return amount / unitsPerEur;
 }
+
+export type VariacionObjetivo = {
+  desvio: number | null;
+  euros: number | null;
+  objetivoHoy: number | null;
+};
+
+/** Where the objective screen starts the plan: the previous saved close, or today when none exists. */
+export function arranqueObjetivo(rows: FotoObjetivo[], today: string, actual: number | null): { fecha: string; valor: number } {
+  return anclaPrevia(rows, today) ?? { fecha: today, valor: actual ?? 0 };
+}
+
+/**
+ * Variation versus the plan for one source.
+ * Same knots as the objective screen: year 1, 2 and 3 totals dated from the anchor,
+ * then desvioObjetivo(actual, objetivoEnFecha(...)). Euros are actual − objetivo hoy.
+ */
+export function variacionRespectoObjetivo(
+  actual: number | null,
+  inicio: { fecha: string; valor: number },
+  today: string,
+  totales: { v1: number | null; v2: number | null; v3: number | null },
+): VariacionObjetivo {
+  const knots = [totales.v1, totales.v2, totales.v3]
+    .map((value, index) => value === null ? null : { iso: fechaMasAnos(inicio.fecha, index + 1), value })
+    .filter((point): point is { iso: string; value: number } => point !== null);
+  const objetivoHoy = actual === null ? null : objetivoEnFecha(inicio.fecha, inicio.valor, today, knots);
+  const desvio = desvioObjetivo(actual, objetivoHoy);
+  const euros = actual !== null && objetivoHoy !== null ? actual - objetivoHoy : null;
+  return { desvio, euros, objetivoHoy };
+}

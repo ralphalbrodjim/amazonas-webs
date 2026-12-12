@@ -16,6 +16,7 @@ import { companyView, type CompanyView } from "./view";
 import { carteraChart, euroSigno } from "./cartera-chart";
 import { compareResumen, fechaAnalisis, isInformeSemanal, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type ResumenSortKey, type SortDir } from "./detalle-model";
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
+import { Inicio, InicioHeader } from "./inicio";
 import { filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
 import { RealizadosPantalla } from "./realizados-ui";
 import { urlExcel } from "./excel-url";
@@ -48,7 +49,8 @@ const card: CSSProperties = { background: PANEL, border: "1px solid rgba(190, 21
 const inputS: CSSProperties = { background: NAVY, color: INK, border: "1px solid " + LINE, borderRadius: 10, padding: "10px 12px", width: "100%", boxSizing: "border-box" };
 const btn = (on: boolean): CSSProperties => ({ cursor: "pointer", minHeight: 44, padding: "8px 14px", borderRadius: 999, border: "1px solid " + (on ? BLUE : LINE), background: on ? BLUE : "transparent", color: on ? NAVY : INK, fontWeight: 700 });
 
-type Screen = "resumen" | "cartera" | "ficha" | "intelligence" | "virtual" | "radar" | "calendario" | "detalle";
+type Screen = "inicio" | "resumen" | "cartera" | "ficha" | "intelligence" | "virtual" | "radar" | "calendario" | "detalle" | "objetivo" | "realizados";
+type DetallePane = "listado" | "informes";
 function BootSkeleton() {
   return (
     <div className="boot-skel" aria-busy="true" aria-label="Cargando">
@@ -112,13 +114,30 @@ function NavIcon(props: { id: Screen }) {
   return null;
 }
 
-function Frame(props: { email: string | null; onExit?: () => void; children: ReactNode }) {
+function LogoMark(props: { onHome?: () => void }) {
+  const style: CSSProperties = {
+    width: 36, height: 36, borderRadius: 10, background: "linear-gradient(135deg," + BLUE + "," + CYAN + ")",
+    color: NAVY, fontWeight: 900, display: "grid", placeItems: "center", border: 0, padding: 0,
+    cursor: props.onHome ? "pointer" : "default", flex: "0 0 auto", lineHeight: 1,
+  };
+  if (!props.onHome) return <div style={style}>W</div>;
+  return <button type="button" style={style} aria-label="Inicio" onClick={props.onHome}>W</button>;
+}
+
+function Frame(props: { email: string | null; onExit?: () => void; onHome?: () => void; home?: boolean; children: ReactNode }) {
+  if (props.home) {
+    return (
+      <div className="home-shell">
+        <div className="home-wrap">{props.children}</div>
+      </div>
+    );
+  }
   return (
     <div style={{ background: NAVY, color: INK, minHeight: "100vh", padding: "16px 14px 48px", boxSizing: "border-box", fontFamily: "Inter, -apple-system, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" }}>
       <div style={{ maxWidth: 1180, margin: "0 auto" }}>
         <header style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", marginBottom: 18 }}>
           <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: "linear-gradient(135deg," + BLUE + "," + CYAN + ")", color: NAVY, fontWeight: 900, display: "grid", placeItems: "center" }}>W</div>
+            <LogoMark onHome={props.onHome} />
             <div>
               <div style={{ fontWeight: 900, letterSpacing: "0.14em" }}>WARREN</div>
               <div style={{ fontSize: 10, letterSpacing: "0.16em", color: INK3 }}>INVESTMENT INTELLIGENCE</div>
@@ -184,7 +203,8 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [owner, setOwner] = useState(false);
   const [runs, setRuns] = useState<SyncRun[]>([]);
-  const [screen, setScreen] = useState<Screen>("detalle");
+  const [screen, setScreen] = useState<Screen>("inicio");
+  const [detallePane, setDetallePane] = useState<DetallePane>("listado");
   const [ticker, setTicker] = useState<string | null>(null);
   const [tab, setTab] = useState<"evo" | "val" | "rent">("rent");
   const [capitalAportado, setCapitalAportado] = useState(CAPITAL_BASE_EUR);
@@ -224,12 +244,21 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
     return () => window.removeEventListener("hashchange", openLinkedReport);
   }, []);
 
-  function go(next: Screen) {
+  function leaveHash() {
     clearRememberedOpportunity();
     if (opportunityTickerFromHash(window.location.hash)) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
+  }
+  function go(next: Screen) {
+    leaveHash();
+    if (next === "detalle" && screen !== "detalle") setDetallePane("listado");
     setScreen(next);
+  }
+  function openDetalle(pane: DetallePane) {
+    leaveHash();
+    setDetallePane(pane);
+    setScreen("detalle");
   }
   useEffect(() => { if (missing || phase2.missing) return; return watchPhase2(() => { void reload(); }); }, [missing, phase2.missing]);
   useEffect(() => {
@@ -245,6 +274,17 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
     return () => { cancel = true; };
   }, [booting, missing, bundle, phase2.radar, today, capitalAportado]);
   useEffect(() => { void loadCapitalAportado().then(setCapitalAportado); }, []);
+  useEffect(() => {
+    if (screen !== "inicio") return;
+    document.body.classList.add("home-body");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const previous = meta?.getAttribute("content");
+    if (meta) meta.setAttribute("content", "#0B1428");
+    return () => {
+      document.body.classList.remove("home-body");
+      if (meta && previous) meta.setAttribute("content", previous);
+    };
+  }, [screen]);
 
   const company = bundle.companies.find((row) => row.ticker === ticker && !isInformeSemanal(row)) ?? null;
   const view = company ? companyView(bundle, company.id, "warren", today, radarTarget3Of(phase2.radar, company.id, company.ticker), radarTarget1Of(phase2.radar, company.id, company.ticker)) : null;
@@ -264,28 +304,45 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
     { id: "cartera", label: "Mi cartera" },
   ];
 
+  const enInicio = screen === "inicio";
+  const tapa = screen === "objetivo" || screen === "realizados";
   return (
-    <Frame email={props.email} onExit={() => void supabase.auth.signOut()}>
-      <nav className="w-nav" aria-label="Secciones">
-        {nav.map((item) => (
-          <button key={item.id} type="button" data-tab={item.id} className={screen === item.id ? "on" : undefined} aria-label={item.label} title={item.label} onClick={() => go(item.id)}>
-            <NavIcon id={item.id} />
-          </button>
-        ))}
-      </nav>
+    <Frame home={enInicio} email={props.email} onExit={() => void supabase.auth.signOut()} onHome={enInicio ? undefined : () => go("inicio")}>
+      {enInicio ? <InicioHeader onExit={() => void supabase.auth.signOut()} /> : null}
+      {!enInicio && !tapa ? (
+        <nav className="w-nav" aria-label="Secciones">
+          {nav.map((item) => (
+            <button key={item.id} type="button" data-tab={item.id} className={screen === item.id ? "on" : undefined} aria-label={item.label} title={item.label} onClick={() => go(item.id)}>
+              <NavIcon id={item.id} />
+            </button>
+          ))}
+        </nav>
+      ) : null}
       {missing ? <Banner>Migración pendiente. No hay tablas de Warren todavía, así que todo sale en N/D y no se guarda nada. Ejecuta <b>supabase/warren_phase1.sql</b>.</Banner> : null}
       {error ? <Banner>No se han podido leer los datos: {error}</Banner> : null}
-      {booting ? <BootSkeleton /> : null}
+      {booting && !enInicio ? <BootSkeleton /> : null}
+      {enInicio ? <Inicio bundle={bundle} radar={phase2.radar} today={today} capital={capitalAportado} runs={runs} booting={booting} onReload={reload} onOpen={(id) => {
+        if (id === "detalle") openDetalle("listado");
+        else if (id === "informes") openDetalle("informes");
+        else go(id as Screen);
+      }} /> : null}
       {!booting && screen === "resumen" ? <Resumen bundle={bundle} phase2={phase2} today={today} onOpen={open} owner={owner} runs={runs} /> : null}
       {!booting && screen === "cartera" ? <Cartera bundle={bundle} radar={phase2.radar} today={today} missing={missing || phase2.missing} runs={runs} capital={capitalAportado} onOpen={open} onSaved={() => void reload()} /> : null}
-      {screen === "ficha" && company && view ? <Ficha company={company} companyName={company.name} ticker={company.ticker} currency={company.currency} notes={company.notes} verdict={company.verdict} view={view} bundle={bundle} companyId={company.id} radar={phase2.radar.find((row) => row.company_id === company.id) ?? phase2.radar.find((row) => row.ticker.toUpperCase() === company.ticker.toUpperCase()) ?? null} tab={tab} setTab={setTab} today={today} missing={missing} owner={owner} backLabel={sheetFrom === "radar" ? "← Radar" : sheetFrom === "calendario" ? "← Calendario" : sheetFrom === "virtual" ? "← Cartera virtual" : sheetFrom === "detalle" ? "← Detalle" : "← Resumen"} onBack={() => setScreen(sheetFrom)} onSaved={() => void reload()} /> : null}
+      {screen === "ficha" && company && view ? <Ficha company={company} companyName={company.name} ticker={company.ticker} currency={company.currency} notes={company.notes} verdict={company.verdict} view={view} bundle={bundle} companyId={company.id} radar={phase2.radar.find((row) => row.company_id === company.id) ?? phase2.radar.find((row) => row.ticker.toUpperCase() === company.ticker.toUpperCase()) ?? null} tab={tab} setTab={setTab} today={today} missing={missing} owner={owner} backLabel={sheetFrom === "radar" ? "← Radar" : sheetFrom === "calendario" ? "← Calendario" : sheetFrom === "virtual" ? "← Cartera virtual" : sheetFrom === "detalle" ? "← Detalle" : sheetFrom === "inicio" ? "← Inicio" : "← Resumen"} onBack={() => setScreen(sheetFrom)} onSaved={() => void reload()} /> : null}
       {screen === "ficha" && !company ? <p style={{ color: INK3 }}>Elige una empresa en Detalle.</p> : null}
       {screen === "intelligence" ? <Intelligence phase2={phase2} owner={owner} onSaved={() => void reload()} /> : null}
-      {!booting && screen === "detalle" ? <Detalle bundle={bundle} radar={phase2.radar} news={phase2.news} today={today} onOpen={(ticker) => open(ticker, "detalle")} /> : null}
-      <p style={{ color: INK3, fontSize: 12, marginTop: 22 }}>Cierres diarios, sin dividendos. En Resumen y en Mi cartera el objetivo sigue el selector. En el resto, el de 1 año es el de Warren y el de 3 años es el de Warren.</p>
-      <button type="button" style={{ ...btn(false), marginTop: 8 }} onClick={() => download(bundle)}>Exportar copia JSON</button>
+      {!booting && screen === "detalle" ? <Detalle key={detallePane} initialPane={detallePane} bundle={bundle} radar={phase2.radar} news={phase2.news} today={today} onOpen={(ticker) => open(ticker, "detalle")} /> : null}
+      {!booting && screen === "objetivo" ? <ObjetivoPantalla bundle={bundle} radar={phase2.radar} today={today} actualizado={precioMasReciente(bundle, today)} capital={capitalAportado} onClose={() => go("inicio")} /> : null}
+      {!booting && screen === "realizados" ? <RealizadosPantalla onClose={() => go("inicio")} /> : null}
+      {enInicio ? null : <p style={{ color: INK3, fontSize: 12, marginTop: 22 }}>Cierres diarios, sin dividendos. En Resumen y en Mi cartera el objetivo sigue el selector. En el resto, el de 1 año es el de Warren y el de 3 años es el de Warren.</p>}
+      {enInicio ? null : <button type="button" style={{ ...btn(false), marginTop: 8 }} onClick={() => download(bundle)}>Exportar copia JSON</button>}
     </Frame>
   );
+}
+
+function precioMasReciente(bundle: Bundle, today: string): string | null {
+  const dates = bundle.companies.filter((company) => company.in_portfolio && !isInformeSemanal(company)).map((company) => companyView(bundle, company.id, "warren", today).priceDate);
+  return dates.filter((value): value is string => Boolean(value)).sort().at(-1) ?? null;
 }
 
 function download(bundle: Bundle) {

@@ -1,4 +1,4 @@
-import { isInformeSemanal } from "./detalle-model";
+import { isInformeSemanal } from "./detalle-model.ts";
 import type { Company, EarningsRow, RadarItem, VirtualEntry } from "./types";
 
 function priceReturn(target: number | null, price: number | null): number | null {

@@ -24,8 +24,8 @@ const btn = (on: boolean): CSSProperties => ({ cursor: "pointer", minHeight: 44,
 
 type Pane = "listado" | "notas" | "informes";
 
-export function Detalle(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; today: string; onOpen: (ticker: string) => void }) {
-  const [pane, setPane] = useState<Pane>("listado");
+export function Detalle(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; today: string; onOpen: (ticker: string) => void; initialPane?: Pane }) {
+  const [pane, setPane] = useState<Pane>(props.initialPane ?? "listado");
   const [fuente, setFuente] = useState<CarteraFuente>(() => readChoice("warren.detalle.fuente", ["tikr", "warren", "mixto"] as const, "warren"));
   const rows = useMemo(() => trackedCompanies(props.bundle.companies, props.radar), [props.bundle.companies, props.radar]);
   const reports = useMemo(() => storedReports(props.bundle.companies), [props.bundle.companies]);

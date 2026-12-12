@@ -78,15 +78,31 @@ export function fechaDiaMes(iso: string | null): string | null {
   return parts.day && month ? `${parts.day}${month}` : null;
 }
 
-export function fechaHoraMadrid(iso: string | null): string | null {
-  if (!iso) return null;
+function partesMadrid(iso: string): Record<string, string> | null {
   const date = new Date(iso);
   if (!Number.isFinite(date.getTime())) return null;
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
+  return Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(date).map((part) => [part.type, part.value]));
+}
+
+export function fechaHoraMadrid(iso: string | null): string | null {
+  if (!iso) return null;
+  const parts = partesMadrid(iso);
+  if (!parts) return null;
   const hour = parts.hour === "24" ? "00" : parts.hour;
   return `${parts.day}/${parts.month}/${parts.year} ${hour}:${parts.minute}`;
+}
+
+/** Home card stamp in Madrid: 08 dic 2026 · 18:53 */
+export function fechaActualizado(iso: string | null): string | null {
+  if (!iso) return null;
+  const parts = partesMadrid(iso);
+  if (!parts) return null;
+  const month = MESES[Number(parts.month) - 1];
+  const hour = parts.hour === "24" ? "00" : parts.hour;
+  if (!parts.day || !month || !parts.year || !hour || !parts.minute) return null;
+  return `${parts.day} ${month} ${parts.year} · ${hour}:${parts.minute}`;
 }
 
 export function madridToday(): string {

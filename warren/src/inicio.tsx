@@ -1,0 +1,257 @@
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { euroSigno } from "./cartera-chart";
+import { loadObjetivoHistory } from "./db";
+import { fechaActualizado, pct } from "./format";
+import { priceReturn, totalesFuente, type CarteraFuente } from "./math";
+import { arranqueObjetivo, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo } from "./objetivo";
+import { filasCartera, valorActual } from "./objetivo-ui";
+import { latestPriceUpdate } from "./stale";
+import type { Bundle, RadarItem, SyncRun } from "./types";
+
+const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+
+function Glyph(props: { children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      {props.children}
+    </svg>
+  );
+}
+
+function IconDetalle() {
+  return <Glyph><circle {...stroke} cx="10.5" cy="10.5" r="5.4" /><path {...stroke} d="M14.8 14.8 L20 20" /></Glyph>;
+}
+
+function IconResumen() {
+  return <Glyph><rect {...stroke} x="5" y="3.2" width="14" height="17.6" rx="2" /><path {...stroke} d="M8.2 8.2h7.6M8.2 12h7.6M8.2 15.8h4.8" /></Glyph>;
+}
+
+function IconCartera() {
+  return <Glyph><rect x="3.4" y="13.2" width="4.2" height="6.6" rx="1" fill="currentColor" /><rect x="9.9" y="8.2" width="4.2" height="11.6" rx="1" fill="currentColor" /><rect x="16.4" y="4.2" width="4.2" height="15.6" rx="1" fill="currentColor" /></Glyph>;
+}
+
+function IconObjetivo() {
+  return <Glyph><circle {...stroke} cx="11" cy="13" r="6" /><circle {...stroke} cx="11" cy="13" r="2.3" /><path {...stroke} d="M14.6 9.4 L20.2 3.8M16.6 3.8h3.6V7.4" /></Glyph>;
+}
+
+function IconRealizadas() {
+  return <Glyph><rect {...stroke} x="4.2" y="3.2" width="15.6" height="17.6" rx="2" /><path {...stroke} d="M7.6 9.1l1.5 1.5 2.6-2.7M7.6 14.6l1.5 1.5 2.6-2.7M13.6 9.2h3.4M13.6 14.8h3.4" /></Glyph>;
+}
+
+function IconInformes() {
+  return <Glyph><rect x="3.2" y="12" width="3.5" height="7.6" rx="0.8" fill="currentColor" /><rect x="8.6" y="7.2" width="3.5" height="12.4" rx="0.8" fill="currentColor" /><rect x="14" y="9.4" width="3.5" height="10.2" rx="0.8" fill="currentColor" /><rect x="19.2" y="4.4" width="1.6" height="15.2" rx="0.6" fill="currentColor" /></Glyph>;
+}
+
+function IconCapas() {
+  return <Glyph><path {...stroke} d="M12 4.2 L20 8.2 L12 12.2 L4 8.2 Z" /><path {...stroke} d="M4 12 L12 16 L20 12" /><path {...stroke} d="M4 15.4 L12 19.4 L20 15.4" /></Glyph>;
+}
+
+function IconBarras() {
+  return <Glyph><path {...stroke} d="M5 16.5 V10M10 16.5 V7M15 16.5 V12M19 16.5 V5" /></Glyph>;
+}
+
+function tono(value: number | null, euros = false): string {
+  if (value === null) return "flat";
+  if (Math.abs(value) < (euros ? 0.5 : 0.0005)) return "flat";
+  return value > 0 ? "up" : "down";
+}
+
+function mostrado(value: number | null, euros = false): number | null {
+  if (value === null) return null;
+  return tono(value, euros) === "flat" ? 0 : value;
+}
+
+function Pill(props: { value: number | null }) {
+  const kind = tono(props.value);
+  return <span className={"home-pill " + kind}>{pct(mostrado(props.value))}</span>;
+}
+
+function Ring(props: { value: number | null }) {
+  const kind = props.value === null ? "nd" : tono(props.value);
+  const text = pct(mostrado(props.value));
+  const r = 34;
+  const c = 2 * Math.PI * r;
+  const gap = c * 0.11;
+  const neg = kind === "down";
+  const hue = neg ? ["#FF5570", "#FF8AA0", "#FFD0D8"] : kind === "nd" ? ["#607D9F", "#8FB0D4", "#A4BBDD"] : ["#00A876", "#3DDC97", "#C8FFD8"];
+  return (
+    <div className={"home-ring " + kind} role="img" aria-label={"Variación respecto al objetivo " + text}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="home-ring-stroke" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stopColor={hue[0]} />
+            <stop offset="58%" stopColor={hue[1]} />
+            <stop offset="100%" stopColor={hue[2]} />
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="27" fill="#071525" />
+        <circle cx="50" cy="50" r={r} fill="none" stroke="url(#home-ring-stroke)" strokeWidth="8.5" strokeLinecap="round" strokeDasharray={`${c - gap} ${gap}`} strokeDashoffset={c * 0.2} />
+      </svg>
+      <b>{text}</b>
+    </div>
+  );
+}
+
+export function InicioHeader(props: { onExit: () => void }) {
+  return (
+    <header className="home-top">
+      <div className="home-brand">
+        <div className="home-logo" aria-hidden="true">W</div>
+        <span className="home-word">Investment Intelligence</span>
+      </div>
+      <button type="button" className="home-salir" onClick={props.onExit}>Salir</button>
+    </header>
+  );
+}
+
+const MENU: { id: string; label: string; icon: () => ReactNode }[] = [
+  { id: "detalle", label: "Detalle", icon: IconDetalle },
+  { id: "resumen", label: "Resumen", icon: IconResumen },
+  { id: "cartera", label: "Mi Cartera", icon: IconCartera },
+  { id: "objetivo", label: "Objetivo", icon: IconObjetivo },
+  { id: "realizadas", label: "Realizadas", icon: IconRealizadas },
+  { id: "informes", label: "Informes", icon: IconInformes },
+];
+
+export function Inicio(props: {
+  bundle: Bundle;
+  radar: RadarItem[];
+  today: string;
+  capital: number;
+  runs: SyncRun[];
+  booting: boolean;
+  history?: FotoObjetivo[];
+  onReload: () => Promise<void>;
+  onOpen: (id: string) => void;
+}) {
+  const [fuente, setFuente] = useState<CarteraFuente>("mixto");
+  const [historial, setHistorial] = useState<FotoObjetivo[] | null>(props.history ?? null);
+  const [refreshing, setRefreshing] = useState(false);
+  const controlado = props.history !== undefined;
+
+  useEffect(() => {
+    if (controlado) {
+      setHistorial(props.history ?? []);
+      return;
+    }
+    let stop = false;
+    void loadObjetivoHistory().then((loaded) => {
+      if (!stop) setHistorial(loaded.rows);
+    });
+    return () => { stop = true; };
+  }, [controlado, props.history, props.bundle, props.radar, props.today]);
+
+  const filas = filasCartera(props.bundle, props.radar, props.today);
+  const actual = valorActual(filas);
+  const totales = totalesFuente(filas, fuente);
+  const ancla = historial === null ? null : arranqueObjetivo(historial, props.today, actual);
+  const variacion = ancla === null
+    ? { desvio: null, euros: null, objetivoHoy: null }
+    : variacionRespectoObjetivo(actual, ancla, props.today, totales);
+  const upside = priceReturn(totales.v3, actual);
+  const beneficio = actual === null ? null : actual - props.capital;
+  const rent = rentabilidadSobreCapital(actual, props.capital);
+  const stamp = fechaActualizado(latestPriceUpdate(props.runs, props.bundle.quotes)) ?? "N/D";
+  const left = MENU.slice(0, 3);
+  const right = MENU.slice(3);
+
+  async function refresh() {
+    if (refreshing) return;
+    setRefreshing(true);
+    try { await props.onReload(); }
+    finally { setRefreshing(false); }
+  }
+
+  function grupo(items: typeof MENU) {
+    return (
+      <div className="home-group">
+        {items.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button key={item.id} type="button" className={"home-btn " + item.id} onClick={() => props.onOpen(item.id)}>
+              <Icon />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  const fuentes: { id: CarteraFuente; label: string; icon: ReactNode }[] = [
+    { id: "mixto", label: "Mixto", icon: <IconCapas /> },
+    { id: "warren", label: "Warren", icon: <span className="home-src-w">W</span> },
+    { id: "tikr", label: "TIKR", icon: <IconBarras /> },
+  ];
+
+  return (
+    <>
+      <div className="home-slot">
+        <nav className="home-menu" aria-label="Secciones">
+          {grupo(left)}
+          <span className="home-sep" aria-hidden="true" />
+          {grupo(right)}
+        </nav>
+      </div>
+      {props.booting ? <div className="boot-skel" aria-busy="true" aria-label="Cargando"><i /><i /><i /><i /><i /><i /></div> : (
+        <section className="home-card" aria-label="Cartera">
+          <div className="home-card-inner">
+            <div className="home-b1">
+              <Ring value={variacion.desvio} />
+              <div className={"home-var " + tono(variacion.euros, true)}>{euroSigno(mostrado(variacion.euros, true), true)}</div>
+              <div className="home-sources" role="group" aria-label="Fuente de valoración">
+                {fuentes.map((item) => (
+                  <button key={item.id} type="button" className={fuente === item.id ? "home-src on" : "home-src"} aria-pressed={fuente === item.id} onClick={() => setFuente(item.id)}>
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <hr className="home-rule" />
+            <div className="home-b2">
+              <div>
+                <div className="home-label">Valor actual</div>
+                <div className="home-amt">{euroSigno(actual)}</div>
+              </div>
+              <div className={"home-mid " + tono(upside)}>
+                <span className="home-arrow" aria-hidden="true">→</span>
+                <Pill value={upside} />
+              </div>
+              <div className="home-right">
+                <div className="home-label">Objetivo (3 años)</div>
+                <div className="home-amt">{euroSigno(totales.v3)}</div>
+              </div>
+            </div>
+            <hr className="home-rule" />
+            <div className="home-b3">
+              <div>
+                <div className="home-label">Capital invertido</div>
+                <div className="home-amt">{euroSigno(props.capital)}</div>
+              </div>
+              <span className="home-vdiv" aria-hidden="true" />
+              <div>
+                <div className="home-label">Beneficio</div>
+                <div className="home-benefit">
+                  <b className={"home-amt " + tono(beneficio, true)}>{euroSigno(mostrado(beneficio, true), true)}</b>
+                  <Pill value={rent} />
+                </div>
+              </div>
+            </div>
+            <hr className="home-rule" />
+            <div className="home-foot">
+              <button type="button" className={refreshing ? "home-refresh spin" : "home-refresh"} aria-busy={refreshing} onClick={() => void refresh()}>
+                <svg className="home-refresh-ico" viewBox="0 0 24 24" aria-hidden="true">
+                  <path {...stroke} d="M20 12a8 8 0 1 1-2.2-5.5" />
+                  <path {...stroke} d="M20 4.5V9h-4.5" />
+                </svg>
+                <span>Actualizado: {stamp}</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
