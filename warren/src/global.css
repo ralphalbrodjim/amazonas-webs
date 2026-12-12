@@ -903,22 +903,23 @@ html:has(body.home-body) { background: #0B1428; }
   align-items: center;
   gap: 10px;
 }
-.home-ring { position: relative; width: 124px; height: 124px; flex: 0 0 auto; }
+.home-ring { position: relative; width: 140px; height: 140px; flex: 0 0 auto; overflow: visible; }
 .home-ring svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 7px rgba(85, 245, 138, 0.75)); }
 .home-ring.down svg { filter: drop-shadow(0 0 7px rgba(255, 85, 112, 0.72)); }
 .home-ring.flat svg, .home-ring.nd svg { filter: drop-shadow(0 0 6px rgba(101, 216, 255, 0.35)); }
 .home-ring b {
   position: absolute;
-  inset: 12%;
+  inset: 22%;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: visible;
   text-align: center;
   color: #F5F8FF;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -971,10 +972,24 @@ html:has(body.home-body) { background: #0B1428; }
   align-items: end;
   gap: 8px 12px;
 }
-.home-b2 { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.home-b2 { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding-bottom: 16px; }
 .home-b3 { grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1.15fr); align-items: center; }
 .home-right { text-align: right; }
-.home-mid { display: flex; align-items: center; justify-content: center; gap: 8px; padding-bottom: 4px; }
+.home-mid { display: flex; align-items: flex-end; justify-content: center; gap: 8px; }
+.home-mid-stack { position: relative; display: inline-flex; }
+.home-gap {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: #A4BBDD;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .home-arrow {
   color: #55F58A;
   font-size: 28px;
@@ -1036,8 +1051,10 @@ html:has(body.home-body) { background: #0B1428; }
 }
 @container (max-width: 460px) {
   .home-b1 { gap: 4px; }
-  .home-ring { width: 92px; height: 92px; }
+  .home-ring { width: 108px; height: 108px; }
   .home-ring b { font-size: 13px; }
+  .home-gap { font-size: 10px; }
+  .home-b2 { padding-bottom: 14px; }
   .home-var { font-size: 22px; padding: 0 4px; }
   .home-src { width: 44px; min-height: 36px; border-radius: 10px; padding: 2px 1px; }
   .home-src span { font-size: 8px; letter-spacing: -0.03em; }

@@ -76,9 +76,9 @@ function Pill(props: { value: number | null }) {
 function Ring(props: { value: number | null }) {
   const kind = props.value === null ? "nd" : tono(props.value);
   const text = pctFino(mostrado(props.value));
-  const r = 34;
+  const r = 40;
   const c = 2 * Math.PI * r;
-  const gap = c * 0.11;
+  const gap = c * 0.1;
   const neg = kind === "down";
   const hue = neg ? ["#FF5570", "#FF8AA0", "#FFD0D8"] : kind === "nd" ? ["#607D9F", "#8FB0D4", "#A4BBDD"] : ["#00A876", "#3DDC97", "#C8FFD8"];
   return (
@@ -91,8 +91,8 @@ function Ring(props: { value: number | null }) {
             <stop offset="100%" stopColor={hue[2]} />
           </linearGradient>
         </defs>
-        <circle cx="50" cy="50" r="27" fill="#071525" />
-        <circle cx="50" cy="50" r={r} fill="none" stroke="url(#home-ring-stroke)" strokeWidth="8.5" strokeLinecap="round" strokeDasharray={`${c - gap} ${gap}`} strokeDashoffset={c * 0.2} />
+        <circle cx="50" cy="50" r="36.8" fill="#071525" />
+        <circle cx="50" cy="50" r={r} fill="none" stroke="url(#home-ring-stroke)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${c - gap} ${gap}`} strokeDashoffset={c * 0.18} />
       </svg>
       <b>{text}</b>
     </div>
@@ -156,6 +156,7 @@ export function Inicio(props: {
     ? { desvio: null, euros: null, objetivoHoy: null }
     : variacionRespectoObjetivo(actual, ancla, props.today, totales);
   const upside = priceReturn(totales.v3, actual);
+  const brecha = actual !== null && totales.v3 !== null ? totales.v3 - actual : null;
   const beneficio = actual === null ? null : actual - props.capital;
   const rent = rentabilidadSobreCapital(actual, props.capital);
   const stamp = fechaActualizado(latestPriceUpdate(props.runs, props.bundle.quotes)) ?? "N/D";
@@ -223,7 +224,10 @@ export function Inicio(props: {
               </div>
               <div className={"home-mid " + tono(upside)}>
                 <span className="home-arrow" aria-hidden="true">→</span>
-                <Pill value={upside} />
+                <span className="home-mid-stack">
+                  <Pill value={upside} />
+                  <span className={"home-gap " + tono(brecha, true)}>{euroSigno(brecha, true)}</span>
+                </span>
               </div>
               <div className="home-right">
                 <div className="home-label">Objetivo (3 años)</div>
