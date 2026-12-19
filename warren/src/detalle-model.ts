@@ -60,10 +60,29 @@ export function pasaEstrellas(stars: number | null | undefined, filtro: Estrella
 
 export const UMBRAL_MIXTO_1A = 0.3;
 
+/** Compact integer percent for the gold column, e.g. +34%. */
+export function pctEnteroCompacto(value: number): string {
+  const rounded = Math.round(value * 100);
+  return (rounded > 0 ? "+" : "") + String(rounded) + "%";
+}
+
+/** Mixto 1A upside versus the current price. Missing figures stay null. */
+export function potencialMixto1a(objetivoMixto1a: number | null, precio: number | null): number | null {
+  if (objetivoMixto1a === null || precio === null || !(precio > 0) || !Number.isFinite(objetivoMixto1a) || !Number.isFinite(precio)) return null;
+  return (objetivoMixto1a - precio) / precio;
+}
+
 /** Gold mark when Mixto 1A is at least 30 % above the current price. Missing figures stay unmarked. */
 export function marcaMixto30(objetivoMixto1a: number | null, precio: number | null): boolean {
-  if (objetivoMixto1a === null || precio === null || !(precio > 0) || !Number.isFinite(objetivoMixto1a)) return false;
-  return (objetivoMixto1a - precio) / precio + 1e-12 >= UMBRAL_MIXTO_1A;
+  const potencial = potencialMixto1a(objetivoMixto1a, precio);
+  return potencial !== null && potencial + 1e-12 >= UMBRAL_MIXTO_1A;
+}
+
+/** Gold-column label. Only when Mixto 1A is at least 30 % above the current price. */
+export function etiquetaOroMixto1a(objetivoMixto1a: number | null, precio: number | null): string | null {
+  if (!marcaMixto30(objetivoMixto1a, precio)) return null;
+  const potencial = potencialMixto1a(objetivoMixto1a, precio);
+  return potencial === null ? null : pctEnteroCompacto(potencial);
 }
 
 export type CagrTone = "gold" | "red" | "neutral";
