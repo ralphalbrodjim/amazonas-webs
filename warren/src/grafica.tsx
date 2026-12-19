@@ -69,6 +69,7 @@ export function GraficaEmpresa(props: {
   const fechas = [1, 2, 3].map((year) => mes(props.base, year, props.today));
   return (
     <div className="grafica-modal" role="dialog" aria-modal="true" aria-label={"Gráfica de " + props.name}>
+      <div className="grafica-sheet">
       <div className="grafica-top">
         <h2>{props.name}</h2>
         <button type="button" className="grafica-cerrar" onClick={props.onClose}>Cerrar</button>
@@ -132,6 +133,7 @@ export function GraficaEmpresa(props: {
       </table>
       <p className="stamp">El año 2 es el punto medio entre el objetivo a 1 año y el de 3 años. Si falta uno, el hueco se queda vacío.</p>
       {props.nota ? <p className="stamp">{props.nota}</p> : null}
+      </div>
     </div>
   );
 }
