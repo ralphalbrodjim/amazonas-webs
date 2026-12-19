@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { formatDay, madridToday, shiftDay } from "./dates";
 import type { CulturaDia, CulturaPropuestaDia } from "./liveContent";
-import { emojiDe, tipoDe, type Propuesta } from "./cultura";
+import { emojiDe, mismoTipo, tipoDe, tipoVisible, type Propuesta } from "./cultura";
 
 function seguro(value: string): string {
   const limpio = value.trim();
@@ -26,6 +26,7 @@ export function propuestaDeEdicion(dia: CulturaDia, item: CulturaPropuestaDia, i
     id: idDePropuesta(dia.fecha, item.titulo, index, dia.propuestas.map((row) => row.titulo)),
     titulo: item.titulo,
     tipo: tipoDe(item.tipo),
+    tipoRaw: tipoVisible(item.tipo),
     detalle: [historia, ...extra].filter(Boolean).join("\n"),
     lugar: item.lugar,
     fecha: dia.fecha,
@@ -65,6 +66,7 @@ export function Edicion(props: {
   dia: string;
   ediciones: CulturaDia[];
   anadidas: Set<string>;
+  tipoFiltro?: string;
   onDia: (dia: string) => void;
   onAdd: (item: Propuesta) => void;
 }) {
@@ -108,7 +110,9 @@ export function Edicion(props: {
             );
           })}
           {edicion.propuestas.length > 0 ? <h3 className="edition-proposals-title">Propuestas</h3> : null}
-          {edicion.propuestas.map((item, index) => {
+          {props.tipoFiltro && edicion.propuestas.every((item) => !mismoTipo(tipoVisible(item.tipo), props.tipoFiltro ?? "")) ? <p>Ninguna propuesta de este tipo en esta edición.</p> : null}
+          {edicion.propuestas.filter((item) => !props.tipoFiltro || mismoTipo(tipoVisible(item.tipo), props.tipoFiltro)).map((item) => {
+            const index = edicion.propuestas.indexOf(item);
             const guardada = propuestaDeEdicion(edicion, item, index);
             const anadida = props.anadidas.has(guardada.id);
             const enlace = seguro(item.enlace);

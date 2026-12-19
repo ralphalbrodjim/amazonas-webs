@@ -25,11 +25,29 @@ export type Propuesta = {
   id: string;
   titulo: string;
   tipo: TipoCultura;
+  tipoRaw: string;
   detalle: string;
   lugar: string;
   fecha: string;
   enlace: string;
 };
+
+export function tipoVisible(value: unknown): string {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (raw) return raw;
+  return "otro";
+}
+
+export function tipoLista(value: unknown): string {
+  const raw = tipoVisible(value);
+  const key = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const known = TIPOS.find((item) => item.id === key || item.label.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === key);
+  return known ? known.label : raw;
+}
+
+export function mismoTipo(a: string, b: string): boolean {
+  return norm(a) === norm(b);
+}
 
 type Saved = { hechos: string[]; ocultas: string[]; propias: Propuesta[] };
 
@@ -85,10 +103,12 @@ export function seedPropuestas(data: unknown = seedData): Propuesta[] {
     const titulo = texto(row.titulo ?? row.title ?? row.nombre);
     if (!titulo) return;
     const idDado = texto(row.id);
+    const tipoRaw = tipoLista(row.tipo ?? row.type ?? row.categoria);
     out.push({
       id: "seed:" + (idDado || `${index}:${slug(titulo)}`),
       titulo,
-      tipo: tipoDe(row.tipo ?? row.type ?? row.categoria),
+      tipo: tipoDe(tipoRaw),
+      tipoRaw,
       detalle: texto(row.detalle ?? row.detail ?? row.descripcion ?? row.nota),
       lugar: texto(row.lugar ?? row.sitio ?? row.donde),
       fecha: texto(row.fecha ?? row.date ?? row.cuando),
@@ -104,10 +124,12 @@ function propuestaGuardada(value: unknown): Propuesta | null {
   const id = texto(row.id);
   const titulo = texto(row.titulo);
   if (!id.startsWith("propia:") || !titulo) return null;
+  const tipoRaw = tipoLista(row.tipoRaw ?? row.tipo);
   return {
     id,
     titulo,
-    tipo: tipoDe(row.tipo),
+    tipo: tipoDe(row.tipo ?? tipoRaw),
+    tipoRaw,
     detalle: texto(row.detalle),
     lugar: texto(row.lugar),
     fecha: texto(row.fecha),
@@ -155,6 +177,7 @@ export function Cultura() {
   const [borrar, setBorrar] = useState<string | null>(null);
   const [vista, setVista] = useState<"edicion" | "lista">("edicion");
   const [dia, setDia] = useState(madridToday);
+  const [tipoFiltro, setTipoFiltro] = useState("");
 
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* sin almacenamiento */ }
@@ -171,7 +194,11 @@ export function Cultura() {
   const hecha = (id: string) => saved.hechos.includes(id);
   const pendientes = todas.filter((item) => !hecha(item.id));
   const hechas = todas.filter((item) => hecha(item.id));
-  const lista = filtro === "hecho" ? hechas : pendientes;
+  const listaBase = filtro === "hecho" ? hechas : pendientes;
+  const lista = tipoFiltro ? listaBase.filter((item) => mismoTipo(tipoLista(item.tipoRaw), tipoFiltro)) : listaBase
+  const tiposLista = [...new Set(todas.map((item) => tipoLista(item.tipoRaw)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+  const tiposEdicion = [...new Set(getCulturaDias().flatMap((edicion) => edicion.propuestas.map((item) => tipoVisible(item.tipo))).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+  const tiposFiltro = vista === "edicion" ? tiposEdicion : tiposLista;
 
   const toggle = (id: string) => setSaved((prev) => ({
     ...prev,
@@ -191,6 +218,7 @@ export function Cultura() {
       id: "propia:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       titulo: nombre,
       tipo,
+      tipoRaw: TIPOS.find((item) => item.id === tipo)?.label ?? tipo,
       detalle: detalle.trim(),
       lugar: "",
       fecha: "",
@@ -213,12 +241,10 @@ export function Cultura() {
       <div className="kicker">Don Ateneo</div>
       <h2>Cultura</h2>
       <div className="cult-filters" role="group" aria-label="Vista de cultura">
-        <button type="button" className="cult-filter" aria-pressed={vista === "edicion"} onClick={() => setVista("edicion")}>La edición</button>
-        <button type="button" className="cult-filter" aria-pressed={vista === "lista"} onClick={() => setVista("lista")}>Mi lista <span>{pendientes.length}</span></button>
+        <button type="button" className="cult-filter" aria-pressed={vista === "edicion"} onClick={() => { setVista("edicion"); setTipoFiltro(""); }}>La edición</button>
+        <button type="button" className="cult-filter" aria-pressed={vista === "lista"} onClick={() => { setVista("lista"); setTipoFiltro(""); }}>Mi lista <span>{pendientes.length}</span></button>
       </div>
-      {vista === "edicion" ? <Edicion dia={dia} ediciones={getCulturaDias()} anadidas={anadidas} onDia={setDia} onAdd={sumar} /> : null}
       {vista === "lista" ? (
-      <>
       <div className="cult-filters" role="group" aria-label="Filtrar propuestas">
         <button type="button" className="cult-filter" aria-pressed={filtro === "pendiente"} onClick={() => setFiltro("pendiente")}>
           Pendiente <span>{pendientes.length}</span>
@@ -227,6 +253,17 @@ export function Cultura() {
           Hecho <span>{hechas.length}</span>
         </button>
       </div>
+      ) : null}
+      <label className="cult-tipo">
+        Tipo
+        <select aria-label="Filtrar por tipo" value={tipoFiltro} onChange={(event) => setTipoFiltro(event.target.value)}>
+          <option value="">Todos</option>
+          {tiposFiltro.map((item) => <option key={item} value={item}>{item}</option>)}
+        </select>
+      </label>
+      {vista === "edicion" ? <Edicion dia={dia} ediciones={getCulturaDias()} anadidas={anadidas} tipoFiltro={tipoFiltro} onDia={setDia} onAdd={sumar} /> : null}
+      {vista === "lista" ? (
+      <>
       <button type="button" className="tap primary cult-add" onClick={() => setForm((on) => !on)}>{form ? "Cerrar" : "+ Añadir"}</button>
       {form ? (
         <form className="card cult-form" onSubmit={(event) => { event.preventDefault(); agregar(); }}>
@@ -248,7 +285,7 @@ export function Cultura() {
           <button type="submit" className="tap primary">Guardar propuesta</button>
         </form>
       ) : null}
-      {lista.length === 0 ? <p className="empty cult-empty">{filtro === "hecho" ? "Ninguna propuesta marcada como hecha." : "No hay propuestas pendientes."}</p> : null}
+      {lista.length === 0 ? <p className="empty cult-empty">{tipoFiltro ? "Ninguna propuesta de este tipo." : filtro === "hecho" ? "Ninguna propuesta marcada como hecha." : "No hay propuestas pendientes."}</p> : null}
       <div className="grid">
         {lista.map((item) => {
           const url = enlaceSeguro(item.enlace);

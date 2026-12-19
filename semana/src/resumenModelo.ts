@@ -134,8 +134,10 @@ export function notaRockyVacia(value: unknown): boolean {
   return leerNotaRocky(value) === null;
 }
 
+export const OBJETIVO_PESO_KG = 82.5;
+
 export function leerPeso(value: unknown): { objetivoKg: number; entradas: { fecha: string; kg: number }[] } {
-  const semilla = { objetivoKg: 82.5, entradas: [{ fecha: "2026-12-05", kg: 86 }] };
+  const semilla = { objetivoKg: OBJETIVO_PESO_KG, entradas: [{ fecha: "2026-12-05", kg: 86 }] };
   if (!value || typeof value !== "object" || Array.isArray(value)) return semilla;
   const bag = value as { objetivo_kg?: unknown; entradas?: unknown };
   const objetivo = typeof bag.objetivo_kg === "number" ? bag.objetivo_kg : semilla.objetivoKg;
@@ -145,6 +147,17 @@ export function leerPeso(value: unknown): { objetivoKg: number; entradas: { fech
     return typeof item.fecha === "string" && typeof item.kg === "number" ? [{ fecha: item.fecha, kg: item.kg }] : [];
   }).sort((a, b) => a.fecha.localeCompare(b.fecha)) : [];
   return { objetivoKg: objetivo, entradas: entradas.length ? entradas : semilla.entradas };
+}
+
+/** Adds or replaces the weigh-in for that day. The summary always reads 82.5 kg as the target. */
+export function registrarPeso(value: unknown, fecha: string, kg: number): { objetivo_kg: number; entradas: { fecha: string; kg: number }[] } {
+  const actual = leerPeso(value);
+  const entradas = actual.entradas.filter((item) => item.fecha !== fecha).concat([{ fecha, kg }]).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  return { objetivo_kg: OBJETIVO_PESO_KG, entradas };
+}
+
+export function pesoValido(kg: number): boolean {
+  return Number.isFinite(kg) && kg >= 40 && kg <= 200;
 }
 
 export function notaRockyLocal(): NotaRocky | null {

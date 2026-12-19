@@ -210,8 +210,8 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
 .detalle-scroll {
   overflow: auto;
   max-width: 100%;
-  max-height: calc(100vh - 332px);
-  max-height: max(220px, calc(100dvh - 332px));
+  max-height: calc(100vh - 376px);
+  max-height: max(220px, calc(100dvh - 376px));
   -webkit-overflow-scrolling: touch;
   border: 1px solid rgba(190, 210, 235, 0.4);
   border-radius: 14px;
@@ -228,7 +228,7 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
 .detalle-list th, .detalle-list td { padding: 4px 6px; vertical-align: middle; white-space: nowrap; font-size: 11px; }
 .detalle-list th.col-cartera, .detalle-list td.col-cartera {
   position: sticky; left: 0; z-index: 2; box-sizing: border-box;
-  width: 24px; min-width: 24px; max-width: 24px; padding: 2px 0;
+  width: 20px; min-width: 20px; max-width: 20px; padding: 2px 0;
   text-align: center; background: #2C446C; box-shadow: none;
 }
 .detalle-list thead th.col-cartera { top: 0; z-index: 6; background: #3A5788; }
@@ -236,16 +236,26 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
   text-align: center; min-height: 32px; padding: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; color: #C9D6F0;
 }
-.detalle-list th.col-cartera svg { width: 15px; height: 15px; }
+.detalle-list th.col-cartera svg { width: 13px; height: 13px; }
 .detalle-list .col-cartera-dir { font-size: 9px; line-height: 1; }
+.detalle-list th.col-oro, .detalle-list td.col-oro {
+  position: sticky; left: 20px; z-index: 2; box-sizing: border-box;
+  width: 10px; min-width: 10px; max-width: 10px; padding: 0;
+  text-align: center; background: #2C446C; box-shadow: none;
+}
+.detalle-list thead th.col-oro { top: 0; z-index: 6; background: #3A5788; }
+.detalle-list .marca-oro {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: #FFD740; box-shadow: 0 0 6px rgba(255, 215, 64, 0.85);
+}
 .detalle-list th.col-empresa, .detalle-list td.col-empresa {
-  position: sticky; left: 24px; z-index: 2; background: #2C446C;
+  position: sticky; left: 30px; z-index: 2; background: #2C446C;
   white-space: normal; min-width: 120px; max-width: 148px;
   box-shadow: 8px 0 10px rgba(13, 25, 51, 0.45);
 }
 .detalle-list thead th.col-empresa { top: 0; z-index: 6; background: #3A5788; }
-.detalle-list th:not(.col-cartera):not(.col-empresa),
-.detalle-list td:not(.col-cartera):not(.col-empresa) { min-width: 62px; }
+.detalle-list th:not(.col-cartera):not(.col-oro):not(.col-empresa),
+.detalle-list td:not(.col-cartera):not(.col-oro):not(.col-empresa) { min-width: 62px; }
 .detalle-list th button {
   width: 100%;
   min-height: 36px;
@@ -392,6 +402,32 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
+.estrellas-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.estrella-chip {
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 215, 64, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+  color: #FFE14A;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.estrella-chip.on {
+  background: #FFD740;
+  color: #1A1400;
+  border-color: #FFD740;
+}
 .detalle-leyenda { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 .detalle-leyenda .chip { font-size: 11px; font-weight: 650; white-space: nowrap; }
 .detalle-list .chip .stamp { font-size: 9px; }
@@ -441,6 +477,32 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
 .nd { color: #8FA6CF; }
 
 .soon { opacity: 0.72; }
+
+.w-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.w-brand { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.w-top-actions { display: flex; gap: 8px; align-items: center; flex: 0 0 auto; }
+.w-menu-btn {
+  cursor: pointer;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(130, 170, 230, 0.18);
+  background: transparent;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 13px;
+}
+@media (max-width: 420px) {
+  .w-top { gap: 8px; }
+  .w-brand > div > div:last-child { letter-spacing: 0.08em; }
+  .w-menu-btn { min-height: 34px; padding: 5px 10px; font-size: 12px; }
+}
 
 .w-nav {
   display: flex;

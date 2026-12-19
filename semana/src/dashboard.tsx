@@ -3,7 +3,7 @@ import { useSync } from "./cloud";
 import { formatDay, madridToday, shiftDay } from "./dates";
 import { mondayOfIsoWeek, weekStorageKey } from "./agendaGrid";
 import { ACTIVIDADES, INICIO, actividadDe, celdaDe, desplazar, fechasDelMes, fechasEntre, formatoCantidad, hechoNumero, lunesDe, objetivoAnio, objetivoDe, ponerHecho, puntosDe, ratio, tienePlan, type ActividadId } from "./planSemana";
-import { leerPeso } from "./resumenModelo";
+import { leerPeso, pesoValido, registrarPeso } from "./resumenModelo";
 import { PuntosPorMes } from "./puntosMes";
 import { PesoEvolucion } from "./pesoEvolucion";
 import { RockyPlan } from "./rockyPlan";
@@ -66,12 +66,16 @@ export function Dashboard(props: { hoy?: string }) {
   const sync = useSync();
   const [weeks, setWeeks] = useState<Record<string, unknown>>({});
   const [peso, setPeso] = useState<unknown>(null);
+  const [pesoListo, setPesoListo] = useState(false);
   const [vista, setVista] = useState<Vista>("semana");
   const [actividad, setActividad] = useState<ActividadId>("run");
+  const [pesoKg, setPesoKg] = useState("");
+  const [pesoFecha, setPesoFecha] = useState(hoy);
+  const [pesoMsg, setPesoMsg] = useState("");
   useEffect(() => sync.onPrefix("agenda-semana-", (key, value) => {
     setWeeks((current) => current[key] === value ? current : { ...current, [key]: value });
   }), [sync]);
-  useEffect(() => sync.onKey("semana-peso", setPeso), [sync]);
+  useEffect(() => sync.onKey("semana-peso", (value) => { setPeso(value); setPesoListo(true); }), [sync]);
   const cargadas = semanasDe(weeks);
   const spec = actividadDe(actividad);
   const manana = shiftDay(hoy, 1);
@@ -106,6 +110,17 @@ export function Dashboard(props: { hoy?: string }) {
   }
 
   const pesoLeido = leerPeso(peso);
+
+  function guardarPeso() {
+    const kg = Number(String(pesoKg).replace(",", "."));
+    if (!pesoValido(kg)) { setPesoMsg("Escribe un peso entre 40 y 200 kg."); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(pesoFecha)) { setPesoMsg("Elige una fecha."); return; }
+    const next = registrarPeso(peso, pesoFecha, Math.round(kg * 10) / 10);
+    sync.push("semana-peso", next);
+    setPeso(next);
+    setPesoKg("");
+    setPesoMsg("Peso guardado.");
+  }
 
   const icono: Record<ActividadId, string> = { run: "👟", gym: "🏋️", ingles: "🇬🇧", abdominales: "💪", cocinar: "👨‍🍳" };
   return (
@@ -203,6 +218,16 @@ export function Dashboard(props: { hoy?: string }) {
         <article className="dash-peso">
           <h3>Peso – Evolución</h3>
           <PesoEvolucion objetivo={pesoLeido.objetivoKg} entradas={pesoLeido.entradas} />
+          <form className="peso-alta" onSubmit={(event) => { event.preventDefault(); guardarPeso(); }}>
+            <label>Fecha
+              <input type="date" value={pesoFecha} onChange={(event) => setPesoFecha(event.target.value)} />
+            </label>
+            <label>Peso (kg)
+              <input inputMode="decimal" value={pesoKg} placeholder="85,2" onChange={(event) => setPesoKg(event.target.value)} />
+            </label>
+            <button type="submit" disabled={!pesoListo}>Registrar</button>
+          </form>
+          {pesoMsg ? <p className="peso-alta-msg">{pesoMsg}</p> : null}
         </article>
         <RockyPlan weeks={cargadas} peso={peso} hoy={hoy} />
       </div>

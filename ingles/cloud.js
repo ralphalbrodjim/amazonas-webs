@@ -59,7 +59,7 @@
     if (list.length && window.CH_PROMPTS && window.CH_MOCKS && window.CH_PLACEMENT) {
       let blocks = [];
       try {
-        const model = await import("./curso-model.mjs?v=20261212a");
+        const model = await import("./curso-model.mjs?v=20261219a");
         blocks = model.BLOQUES || [];
       } catch { blocks = []; }
       mod.hydrateExerciseLists({
