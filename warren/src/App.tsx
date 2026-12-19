@@ -136,15 +136,18 @@ function Frame(props: { email: string | null; onExit?: () => void; onHome?: () =
   return (
     <div style={{ background: NAVY, color: INK, minHeight: "100vh", padding: "16px 14px 48px", boxSizing: "border-box", fontFamily: "Inter, -apple-system, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" }}>
       <div style={{ maxWidth: 1180, margin: "0 auto" }}>
-        <header style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", marginBottom: 18 }}>
-          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <header className="w-top">
+          <div className="w-brand">
             <LogoMark onHome={props.onHome} />
             <div>
               <div style={{ fontWeight: 900, letterSpacing: "0.14em" }}>WARREN</div>
               <div style={{ fontSize: 10, letterSpacing: "0.16em", color: INK3 }}>INVESTMENT INTELLIGENCE</div>
             </div>
           </div>
-          {props.email ? <button type="button" style={btn(false)} onClick={props.onExit}>Salir</button> : null}
+          <div className="w-top-actions">
+            {props.onHome ? <button type="button" className="w-menu-btn" onClick={props.onHome}>Menú</button> : null}
+            {props.email ? <button type="button" style={btn(false)} onClick={props.onExit}>Salir</button> : null}
+          </div>
         </header>
         {props.children}
       </div>
@@ -763,10 +766,9 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
               const three = threeYear[index];
               const oneMark = one.kind === "hoy" ? "sin objetivo" : null;
               const threeMark = three.kind === "hoy" ? "sin objetivo" : null;
-              const threePrice = three.kind === "hoy" ? view.price : picked.target3;
-              const threeReturn = three.kind === "pending" || view.price === null || !(view.price > 0) || threePrice === null ? null : (threePrice - view.price) / view.price;
               const cagr = cagr3(three.kind === "target" ? picked.target3 : null, view.price);
               const oneParts = one.kind === "pending" ? null : rentParts(one.kind === "hoy" ? view.price : picked.target1, view.price);
+              const threeParts = three.kind === "pending" ? null : rentParts(three.kind === "hoy" ? view.price : picked.target3, view.price);
               const weight = portfolioWeightPct(view.valueEur, portfolioBase);
               const heavy = weightOverLimit(weight);
               return (
@@ -776,7 +778,7 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
                 <td>{view.pnlNowEur === null ? <span className="nd">N/D</span> : eur(view.pnlNowEur)}</td>
                 <td className={oneParts ? "col-yellow" : "nd"}>{oneParts ? <span className="precio-pill"><span className="precio-rent">{oneParts.pct}</span><span className="precio-px">{oneParts.price}</span>{oneMark ? <span className="stamp">{oneMark}</span> : null}</span> : "Pendiente"}<Horizonte base={fechaAnalisis(company)} years={1} today={props.today} /></td>
                 <td className={one.kind === "target" ? tone(one.pnl, "blue") : one.kind === "pending" ? "nd" : undefined}>{one.kind === "pending" ? "Pendiente" : eur(one.pnl)}{oneMark ? <span className="stamp"> {oneMark}</span> : null}<Horizonte base={fechaAnalisis(company)} years={1} today={props.today} /></td>
-                <td className={three.kind === "pending" ? "nd" : threeReturn !== null && threeReturn !== 0 ? tone(threeReturn, "plain") : undefined}>{three.kind === "pending" ? "Pendiente" : rentYPrecio(threePrice, view.price)}{threeMark ? <span className="stamp"> {threeMark}</span> : null}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
+                <td className={threeParts ? "col-yellow" : "nd"}>{threeParts ? <span className="precio-pill"><span className="precio-rent">{threeParts.pct}</span><span className="precio-px">{threeParts.price}</span>{threeMark ? <span className="stamp">{threeMark}</span> : null}</span> : "Pendiente"}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
                 <td className={three.kind === "target" ? tone(three.pnl, "plain") : three.kind === "pending" ? "nd" : undefined}>{three.kind === "pending" ? "Pendiente" : eur(three.pnl)}{threeMark ? <span className="stamp"> {threeMark}</span> : null}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
                 <td className="chip-cell">{cagr === null ? <span className="nd">N/D</span> : <ValueChip>{pct(cagr)}</ValueChip>}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
                 <td className={heavy ? "peso-hot" : undefined}>{weight === null ? "N/D" : heavy ? <span className="peso-pill">{fmt(weight, 2) + " %"}</span> : fmt(weight, 2) + " %"}</td>
@@ -815,11 +817,6 @@ function rentParts(target: number | null, price: number | null): { pct: string; 
   const rent = (target - price) / price;
   const text = (rent * 100).toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return { pct: (rent > 0 ? "+" : "") + text + "%", price: fmt(target) };
-}
-
-function rentYPrecio(target: number | null, price: number | null): string {
-  const parts = rentParts(target, price);
-  return parts ? parts.pct + " – " + parts.price : "Pendiente";
 }
 
 function Ficha(props: {

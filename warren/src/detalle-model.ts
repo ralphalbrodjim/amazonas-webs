@@ -49,6 +49,23 @@ export function pasaCagr(row: { cagr3: number | null; cagr1: number | null }, fi
   return true;
 }
 
+export type EstrellasFiltro = 0 | 1 | 2 | 3 | 4 | 5;
+
+/** 0 keeps every row. A star count keeps companies whose opportunity_stars round to that value. */
+export function pasaEstrellas(stars: number | null | undefined, filtro: EstrellasFiltro): boolean {
+  if (filtro === 0) return true;
+  if (typeof stars !== "number" || !Number.isFinite(stars) || stars < 1 || stars > 5) return false;
+  return Math.round(stars) === filtro;
+}
+
+export const UMBRAL_MIXTO_1A = 0.3;
+
+/** Gold mark when Mixto 1A is at least 30 % above the current price. Missing figures stay unmarked. */
+export function marcaMixto30(objetivoMixto1a: number | null, precio: number | null): boolean {
+  if (objetivoMixto1a === null || precio === null || !(precio > 0) || !Number.isFinite(objetivoMixto1a)) return false;
+  return (objetivoMixto1a - precio) / precio + 1e-12 >= UMBRAL_MIXTO_1A;
+}
+
 export type CagrTone = "gold" | "red" | "neutral";
 
 export function cagrTone(value: number): CagrTone {

@@ -1,4 +1,4 @@
-import { BLOQUES, BLOQUES_CERRADOS, actividadHecha, bloqueAbierto, bloqueCompleto, buscarActividad, estadoActividad, fechaCorta, fechaLarga, fraccionAvance, mesesDelCamino, posicionTiempo, rango, resumen } from "./curso-model.mjs?v=20261212a";
+import { BLOQUES, BLOQUES_CERRADOS, actividadHecha, bloqueAbierto, bloqueCompleto, buscarActividad, desfaseCurso, estadoActividad, fechaCorta, fechaLarga, mesesDelCamino, posicionTiempo, rango, resumen } from "./curso-model.mjs?v=20261219a";
 import { answersFieldHtml, audioEpisodioHtml, enunciadoHtml, passageShows, textoLecturaHtml } from "./bank-live.mjs?v=20261212a";
 
 const root = document.getElementById("curso-root");
@@ -96,16 +96,26 @@ function cabecera() {
   return '<header class="camino-top"><div class="emblema" aria-hidden="true"><div>CH<small>HOUSE</small></div></div><div class="marca"><b>The Cambridge House</b><span>Tu camino de B2 a C1 · Aprende. Practica. Avanza.</span></div><div class="objetivo"><b>Objetivo</b><span>C1 en 12 meses</span><span>45 min al día</span><button type="button" class="salir" id="curso-salir">Salir</button></div><svg class="skyline" viewBox="0 0 280 78" aria-hidden="true"><path fill="#16386a" d="M0 78V48h18v-16h10v16h14V30h22v48h16V22h8v-14h6v14h8v56h20V36h28v42h12V18h10V6h8v12h10v60h16V40h24v38h18V28h20v50z"/><circle cx="214" cy="28" r="5" fill="#9fd0ff"/></svg></header>';
 }
 
+function textoDesfase(desfase) {
+  if (desfase.estado === "adelantado") return desfase.dias === 1 ? "1 día adelantado" : desfase.dias + " días adelantado";
+  if (desfase.estado === "retraso") return desfase.dias === 1 ? "1 día de retraso" : desfase.dias + " días de retraso";
+  return "Al día";
+}
+
 function lineaTiempo(datos) {
-  const hoy = datos.hoy || "";
-  const hecho = Math.round(fraccionAvance(datos) * 1000) / 10;
-  const hoyPct = hoy ? Math.round(posicionTiempo(hoy) * 1000) / 10 : 0;
+  const desfase = desfaseCurso(datos);
+  const hecho = Math.round(desfase.realPct * 1000) / 10;
+  const hoyPct = Math.round(desfase.planPct * 1000) / 10;
+  const tuPct = Math.round((desfase.realFecha ? posicionTiempo(desfase.realFecha) : 0) * 1000) / 10;
   const meses = mesesDelCamino().map((mes) => {
     const left = Math.round(posicionTiempo(mes.iso) * 1000) / 10;
     return '<span style="left:' + left + '%">' + mes.etiqueta + "</span>";
   }).join("");
   const claseHoy = hoyPct < 8 ? "tiempo-hoy inicio" : "tiempo-hoy";
-  return '<div class="tiempo-scroll"><div class="tiempo" role="img" aria-label="De diciembre de 2026 a diciembre de 2027"><div class="tiempo-barra"><i style="width:' + hecho + '%"></i><b class="' + claseHoy + '" style="left:' + hoyPct + '%">Hoy</b></div><div class="tiempo-meses">' + meses + "</div></div></div>";
+  const claseTu = tuPct < 8 ? "tiempo-tu inicio" : "tiempo-tu";
+  const planTxt = fechaCorta(desfase.planFecha);
+  const realTxt = desfase.realFecha ? fechaCorta(desfase.realFecha) : "Sin avance";
+  return '<section class="tiempo-bloque"><div class="tiempo-desfase ' + desfase.estado + '"><b>' + desfase.dias + '</b><span>' + textoDesfase(desfase) + '</span></div><p class="tiempo-leyenda"><span><i class="plan"></i> Plan hoy · ' + planTxt + '</span><span><i class="tu"></i> Tú · ' + realTxt + '</span></p><div class="tiempo-scroll"><div class="tiempo" role="img" aria-label="Plan de hoy frente a tu avance real"><div class="tiempo-barra"><i style="width:' + hecho + '%"></i><b class="' + claseHoy + '" style="left:' + hoyPct + '%">Hoy</b><em class="' + claseTu + '" style="left:' + tuPct + '%">Tú</em></div><div class="tiempo-meses">' + meses + "</div></div></div></section>";
 }
 
 function botonAnexos() {

@@ -166,8 +166,42 @@ body.curso-on .app { display: none; }
   background: #fff;
   cursor: pointer;
 }
+.tiempo-bloque { margin: 0 0 14px; }
+.tiempo-desfase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 10px;
+  padding: 12px 10px;
+  border-radius: 18px;
+  background: rgba(8, 24, 58, .45);
+  border: 1px solid rgba(150, 196, 255, .45);
+}
+.tiempo-desfase b {
+  font-size: clamp(42px, 12vw, 64px);
+  line-height: 0.95;
+  font-weight: 900;
+  letter-spacing: -.04em;
+}
+.tiempo-desfase span { margin-top: 4px; font-size: 16px; font-weight: 800; }
+.tiempo-desfase.al-dia b, .tiempo-desfase.al-dia span { color: #86efac; }
+.tiempo-desfase.adelantado b, .tiempo-desfase.adelantado span { color: #7dd3fc; }
+.tiempo-desfase.retraso b, .tiempo-desfase.retraso span { color: #fda4af; }
+.tiempo-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0 0 6px;
+  color: #d5e6ff;
+  font-size: 13px;
+  font-weight: 750;
+}
+.tiempo-leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.tiempo-leyenda .plan { background: #ffe08a; }
+.tiempo-leyenda .tu { background: #7dd3fc; }
 .tiempo-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 12px; }
-.tiempo { position: relative; min-width: 760px; padding: 22px 8px 28px; }
+.tiempo { position: relative; min-width: 760px; padding: 28px 8px 36px; }
 .tiempo-barra {
   position: relative;
   height: 16px;
@@ -203,6 +237,27 @@ body.curso-on .app { display: none; }
 }
 .tiempo-hoy.inicio { transform: none; }
 .tiempo-hoy.inicio::after { left: 0; }
+.tiempo-tu {
+  position: absolute;
+  top: 20px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+.tiempo-tu::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -18px;
+  width: 2px;
+  height: 18px;
+  background: #7dd3fc;
+}
+.tiempo-tu.inicio { transform: none; }
+.tiempo-tu.inicio::after { left: 0; }
 .tiempo-meses { position: relative; height: 18px; margin-top: 8px; }
 .tiempo-meses span {
   position: absolute;

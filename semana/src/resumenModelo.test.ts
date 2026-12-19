@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fechasDelMes, ponerHecho, ponerPlan, puntosDe } from "./planSemana.ts";
-import { etiquetaMes, leerNotaRocky, progresoPeso, puntosPorMes, sentidoPeso, textoRocky, variacionPeso, ventanaMeses } from "./resumenModelo.ts";
+import { etiquetaMes, leerNotaRocky, leerPeso, pesoValido, progresoPeso, puntosPorMes, registrarPeso, sentidoPeso, textoRocky, variacionPeso, ventanaMeses } from "./resumenModelo.ts";
 
 test("doce meses desde diciembre de 2026 llegan a noviembre de 2027", () => {
   const meses = ventanaMeses("2026-12-12");
@@ -41,6 +41,18 @@ test("la variación y el anillo salen del historial real", () => {
   assert.equal(sentidoPeso(89.5, 88, 80), "cerca");
   assert.equal(sentidoPeso(88, 89, 80), "lejos");
   assert.equal(sentidoPeso(88, 88, 80), "igual");
+});
+
+test("un peso nuevo entra en el resumen con objetivo 82,5 kg y pisa el mismo día", () => {
+  const primero = registrarPeso({ objetivo_kg: 80, entradas: [{ fecha: "2026-12-05", kg: 86 }] }, "2026-12-19", 85.2);
+  assert.equal(primero.objetivo_kg, 82.5);
+  assert.deepEqual(primero.entradas, [{ fecha: "2026-12-05", kg: 86 }, { fecha: "2026-12-19", kg: 85.2 }]);
+  const mismoDia = registrarPeso(primero, "2026-12-19", 84.8);
+  assert.deepEqual(mismoDia.entradas, [{ fecha: "2026-12-05", kg: 86 }, { fecha: "2026-12-19", kg: 84.8 }]);
+  assert.equal(leerPeso(mismoDia).objetivoKg, 82.5);
+  assert.equal(leerPeso(mismoDia).entradas.at(-1)?.kg, 84.8);
+  assert.equal(pesoValido(85.2), true);
+  assert.equal(pesoValido(12), false);
 });
 
 test("Rocky escribe el análisis con los números del periodo y no inventa un texto fijo", () => {

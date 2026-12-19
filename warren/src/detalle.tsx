@@ -9,7 +9,7 @@ import { multiplosDe } from "./multiplo";
 import { AnalysisReader } from "./markdown";
 import { FuenteToggle, Horizonte, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
-import { analysisColor, cagrTone, compareListado, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, pasaCagr, perActual, perBajo, perForward, resultadoDe, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
+import { analysisColor, cagrTone, compareListado, fechaAnalisis, fechasResultado, marcaMixto30, mtdReturn, mtdTone, pasaCagr, pasaEstrellas, perActual, perBajo, perForward, resultadoDe, storedReports, trackedCompanies, type EstrellasFiltro, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { GraficaEmpresa, objetivosDe } from "./grafica";
 import { companyView } from "./view";
@@ -64,7 +64,7 @@ function radarOf(rows: RadarItem[], companyId: string | null, ticker: string): R
   return (companyId ? rows.find((row) => row.company_id === companyId) : undefined) ?? rows.find((row) => row.ticker.toUpperCase() === ticker.toUpperCase()) ?? null;
 }
 
-type ListLine = Listed & { cagr3: number | null; cagr1: number | null; per: PerLectura; per1: PerLectura; mtd: number | null; resultado: Resultado | null; warren: string | null };
+type ListLine = Listed & { cagr3: number | null; cagr1: number | null; per: PerLectura; per1: PerLectura; mtd: number | null; resultado: Resultado | null; warren: string | null; oro: boolean };
 
 function fechaInforme(row: { raw?: unknown } | null): string | null {
   const raw = row?.raw;
@@ -77,6 +77,7 @@ function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: 
   return trackedCompanies(bundle.companies, radar).map((row) => {
     const item = radarOf(radar, row.company?.id ?? null, row.ticker);
     const picked = carteraFuenteTargets(fuente, item?.target_1a ?? null, item?.target_1a_tikr ?? null, item?.target_3a ?? null, item?.target_3a_tikr ?? null);
+    const mixto = carteraFuenteTargets("mixto", item?.target_1a ?? null, item?.target_1a_tikr ?? null, item?.target_3a ?? null, item?.target_3a_tikr ?? null);
     const view = row.company ? companyView(bundle, row.company.id, "warren", today) : null;
     const price = view ? view.price : (typeof item?.price === "number" ? item.price : null);
     const priceDate = view?.priceDate ?? null;
@@ -95,6 +96,7 @@ function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: 
       mtd: mtdReturn(quotes, today),
       resultado: resultadoDe({ today, nextDate: earned?.next_date, reportDate: fechaInforme(earned), pastDates: fechasResultado(avisos) }),
       warren: fechaAnalisis(row.company),
+      oro: marcaMixto30(mixto.target1, price),
     };
   });
 }
@@ -104,16 +106,17 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
   const [dir, setDir] = useState<SortDir>("asc");
   const [filtro3, setFiltro3] = useState(false);
   const [filtro1, setFiltro1] = useState(false);
+  const [estrellas, setEstrellas] = useState<EstrellasFiltro>(0);
   const [grafica, setGrafica] = useState<ListLine | null>(null);
   const lines = useMemo(() => {
-    const rows = listLines(props.bundle, props.radar, props.news, props.today, props.fuente).filter((row) => pasaCagr(row, { cagr3: filtro3, cagr1: filtro1 }));
+    const rows = listLines(props.bundle, props.radar, props.news, props.today, props.fuente).filter((row) => pasaCagr(row, { cagr3: filtro3, cagr1: filtro1 }) && pasaEstrellas(row.company?.opportunity_stars, estrellas));
     return rows.slice().sort((a, b) => compareListado(
       { ticker: a.ticker, cartera: enCartera(a.company), cagr3: a.cagr3, cagr1: a.cagr1, mtd: a.mtd, per: a.per.value, per1: a.per1.value, resultados: a.resultado?.iso ?? null, warren: a.warren },
       { ticker: b.ticker, cartera: enCartera(b.company), cagr3: b.cagr3, cagr1: b.cagr1, mtd: b.mtd, per: b.per.value, per1: b.per1.value, resultados: b.resultado?.iso ?? null, warren: b.warren },
       sort,
       dir,
     ));
-  }, [props.bundle, props.radar, props.news, props.today, props.fuente, filtro3, filtro1, sort, dir]);
+  }, [props.bundle, props.radar, props.news, props.today, props.fuente, filtro3, filtro1, estrellas, sort, dir]);
   const total = useMemo(() => listLines(props.bundle, props.radar, props.news, props.today, props.fuente).length, [props.bundle, props.radar, props.news, props.today, props.fuente]);
   const analisis = lines.map((row) => row.warren).filter((iso): iso is string => Boolean(iso));
   function tap(key: ListSortKey) {
@@ -125,9 +128,14 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
     <div className="cagr-filtros" role="group" aria-label="Filtro de CAGR">
       <button type="button" className={filtro3 ? "cagr-chip on" : "cagr-chip"} aria-pressed={filtro3} onClick={() => setFiltro3((value) => !value)}>CAGR 3a ≥ 15 %</button>
       <button type="button" className={filtro1 ? "cagr-chip on" : "cagr-chip"} aria-pressed={filtro1} onClick={() => setFiltro1((value) => !value)}>CAGR 1a ≥ 15 %</button>
-      <span className="cagr-cuenta" title="Empresas visibles">{lines.length}{filtro3 || filtro1 ? " de " + total : ""}</span>
+      <span className="cagr-cuenta" title="Empresas visibles">{lines.length}{filtro3 || filtro1 || estrellas ? " de " + total : ""}</span>
     </div>
-    {lines.length === 0 ? <p style={{ color: INK3 }}>{total === 0 ? "No hay empresas en cartera ni en seguimiento." : "Ninguna empresa llega al 15 %."}</p> : <>
+    <div className="estrellas-filtros" role="group" aria-label="Filtro por estrellas">
+      {([0, 5, 4, 3, 2, 1] as const).map((n) => (
+        <button key={n} type="button" className={estrellas === n ? "estrella-chip on" : "estrella-chip"} aria-pressed={estrellas === n} onClick={() => setEstrellas(n)}>{n === 0 ? "Todas" : n + "★"}</button>
+      ))}
+    </div>
+    {lines.length === 0 ? <p style={{ color: INK3 }}>{total === 0 ? "No hay empresas en cartera ni en seguimiento." : estrellas && !(filtro3 || filtro1) ? "Ninguna empresa tiene esa calificación." : "Ninguna empresa coincide con el filtro."}</p> : <>
     <div className="detalle-scroll">
     <table className="detalle-list">
       <thead>
@@ -138,6 +146,7 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
               {sort === "cartera" ? <span className="col-cartera-dir" aria-hidden="true">{dir === "desc" ? "↓" : "↑"}</span> : null}
             </button>
           </th>
+          <th className="col-oro" scope="col" title="Mixto 1 año ≥ 30 %" aria-label="Mixto 1 año al menos 30 por ciento" />
           {HEADS.map((head) => {
             const active = sort === head.id;
             const aria = active ? (dir === "desc" ? "descending" : "ascending") : "none";
@@ -157,6 +166,7 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
           return (
           <tr key={row.where + row.ticker} onClick={() => { if (row.company) props.onOpen(row.company.ticker); }} style={{ cursor: row.company ? "pointer" : "default" }}>
             <td className="col-cartera"><MarcaIcono held={enCarteraAhora} /></td>
+            <td className="col-oro">{row.oro ? <span className="marca-oro" role="img" aria-label="Mixto a 1 año al menos un 30 % por encima del precio" title="Mixto 1 año ≥ 30 %" /> : null}</td>
             <td className="col-empresa">
               <span className="emp" title={row.ticker}>
                 <span className="emp-top">

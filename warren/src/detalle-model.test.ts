@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, fechaAnalisis, fechaHorizonte, fechasResultado, isInformeSemanal, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, perActual, perBajo, perForward, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, fechaAnalisis, fechaHorizonte, fechasResultado, isInformeSemanal, marcaMixto30, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, pasaEstrellas, perActual, perBajo, perForward, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -201,6 +201,23 @@ test("negative EPS is a PER reading and a missing EPS row stays empty", () => {
   const onlyYahoo = perForward(20, "2026-11-27", [{ ...yahooForward, bpa: -0.5 }], "2026-11-28");
   assert.equal(onlyYahoo.negativeEps, true);
   assert.equal(onlyYahoo.note, "BPA 2027 Yahoo consenso");
+});
+
+test("star filter keeps the rounded opportunity rating and Todas keeps blanks", () => {
+  assert.equal(pasaEstrellas(4.4, 4), true);
+  assert.equal(pasaEstrellas(4.6, 5), true);
+  assert.equal(pasaEstrellas(3, 4), false);
+  assert.equal(pasaEstrellas(null, 1), false);
+  assert.equal(pasaEstrellas(null, 0), true);
+  assert.equal(pasaEstrellas(2, 0), true);
+});
+
+test("gold mark needs Mixto 1A at least 30 percent above the current price", () => {
+  assert.equal(marcaMixto30(130, 100), true);
+  assert.equal(marcaMixto30(129.9, 100), false);
+  assert.equal(marcaMixto30(130, 0), false);
+  assert.equal(marcaMixto30(null, 100), false);
+  assert.equal(marcaMixto30(130, null), false);
 });
 
 test("cagr chips keep only rows at or above 15 percent, and both filters apply together", () => {

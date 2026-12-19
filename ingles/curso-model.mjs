@@ -169,3 +169,42 @@ export function fraccionAvance(progreso) {
   const fecha = fechaAvance(progreso);
   return fecha ? posicionTiempo(sumarDias(fecha, 1)) : 0;
 }
+
+function diasEntre(desde, hasta) {
+  return Math.round((instante(hasta) - instante(desde)) / 86400000);
+}
+
+function clampFecha(iso) {
+  if (!iso || iso < TIMELINE_INICIO) return TIMELINE_INICIO;
+  if (iso > TIMELINE_FIN) return TIMELINE_FIN;
+  return iso;
+}
+
+/** Where the calendar says Alberto should be, where his sessions actually are, and the day gap. */
+export function desfaseCurso(progreso) {
+  const hoy = clampFecha((progreso && progreso.hoy) || TIMELINE_INICIO);
+  const real = fechaAvance(progreso);
+  const planFecha = hoy;
+  const realFecha = real || sumarDias(TIMELINE_INICIO, -1);
+  let dias = 0;
+  let estado = "al-dia";
+  if (hoy < TIMELINE_INICIO) {
+    dias = 0;
+    estado = "al-dia";
+  } else if (real && real > hoy) {
+    dias = diasEntre(hoy, real);
+    estado = "adelantado";
+  } else if (!real || real < sumarDias(hoy, -1)) {
+    const debido = sumarDias(hoy, -1);
+    dias = debido < TIMELINE_INICIO ? 0 : diasEntre(realFecha, debido);
+    estado = dias > 0 ? "retraso" : "al-dia";
+  }
+  return {
+    planFecha,
+    realFecha: real,
+    planPct: posicionTiempo(planFecha),
+    realPct: real ? posicionTiempo(sumarDias(real, 1)) : 0,
+    dias,
+    estado,
+  };
+}
