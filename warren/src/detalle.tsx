@@ -9,7 +9,7 @@ import { multiplosDe } from "./multiplo";
 import { AnalysisReader } from "./markdown";
 import { FuenteToggle, Horizonte, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
-import { analysisColor, cagrTone, compareListado, fechaAnalisis, fechasResultado, marcaMixto30, mtdReturn, mtdTone, pasaCagr, pasaEstrellas, perActual, perBajo, perForward, resultadoDe, storedReports, trackedCompanies, type EstrellasFiltro, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
+import { analysisColor, cagrTone, compareListado, estrellasOrden, fechaAnalisis, fechasResultado, marcaMixto30, mtdReturn, mtdTone, pasaCagr, pasaEstrellas, perActual, perBajo, perForward, resultadoDe, storedReports, trackedCompanies, type EstrellasFiltro, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { GraficaEmpresa, objetivosDe } from "./grafica";
 import { companyView } from "./view";
@@ -111,8 +111,8 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
   const lines = useMemo(() => {
     const rows = listLines(props.bundle, props.radar, props.news, props.today, props.fuente).filter((row) => pasaCagr(row, { cagr3: filtro3, cagr1: filtro1 }) && pasaEstrellas(row.company?.opportunity_stars, estrellas));
     return rows.slice().sort((a, b) => compareListado(
-      { ticker: a.ticker, cartera: enCartera(a.company), cagr3: a.cagr3, cagr1: a.cagr1, mtd: a.mtd, per: a.per.value, per1: a.per1.value, resultados: a.resultado?.iso ?? null, warren: a.warren },
-      { ticker: b.ticker, cartera: enCartera(b.company), cagr3: b.cagr3, cagr1: b.cagr1, mtd: b.mtd, per: b.per.value, per1: b.per1.value, resultados: b.resultado?.iso ?? null, warren: b.warren },
+      { ticker: a.ticker, cartera: enCartera(a.company), estrellas: estrellasOrden(a.company?.opportunity_stars), cagr3: a.cagr3, cagr1: a.cagr1, mtd: a.mtd, per: a.per.value, per1: a.per1.value, resultados: a.resultado?.iso ?? null, warren: a.warren },
+      { ticker: b.ticker, cartera: enCartera(b.company), estrellas: estrellasOrden(b.company?.opportunity_stars), cagr3: b.cagr3, cagr1: b.cagr1, mtd: b.mtd, per: b.per.value, per1: b.per1.value, resultados: b.resultado?.iso ?? null, warren: b.warren },
       sort,
       dir,
     ));
@@ -146,12 +146,22 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
               {sort === "cartera" ? <span className="col-cartera-dir" aria-hidden="true">{dir === "desc" ? "↓" : "↑"}</span> : null}
             </button>
           </th>
+          <th className="col-empresa" scope="col" aria-sort={sort === "empresa" ? (dir === "desc" ? "descending" : "ascending") : "none"}>
+            <div className="emp-head">
+              <button type="button" title="Empresa" aria-label="Empresa" onClick={() => tap("empresa")}>
+                Empresa{sort === "empresa" ? <span aria-hidden="true">{dir === "desc" ? " ↓" : " ↑"}</span> : null}
+              </button>
+              <button type="button" className={sort === "estrellas" ? "col-estrellas on" : "col-estrellas"} title="Estrellas" aria-label="Ordenar por estrellas" aria-pressed={sort === "estrellas"} onClick={() => tap("estrellas")}>
+                ★{sort === "estrellas" ? <span className="col-cartera-dir" aria-hidden="true">{dir === "desc" ? "↓" : "↑"}</span> : null}
+              </button>
+            </div>
+          </th>
           <th className="col-oro" scope="col" title="Mixto 1 año ≥ 30 %" aria-label="Mixto 1 año al menos 30 por ciento" />
-          {HEADS.map((head) => {
+          {HEADS.filter((head) => head.id !== "empresa").map((head) => {
             const active = sort === head.id;
             const aria = active ? (dir === "desc" ? "descending" : "ascending") : "none";
             return (
-              <th key={head.id} className={head.id === "empresa" ? "col-empresa" : undefined} scope="col" aria-sort={aria}>
+              <th key={head.id} scope="col" aria-sort={aria}>
                 <button type="button" title={head.title} aria-label={head.title} onClick={() => tap(head.id)}>
                   {head.label}{active ? <span aria-hidden="true">{dir === "desc" ? " ↓" : " ↑"}</span> : null}
                 </button>
@@ -166,7 +176,6 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
           return (
           <tr key={row.where + row.ticker} onClick={() => { if (row.company) props.onOpen(row.company.ticker); }} style={{ cursor: row.company ? "pointer" : "default" }}>
             <td className="col-cartera"><MarcaIcono held={enCarteraAhora} /></td>
-            <td className="col-oro">{row.oro ? <span className="marca-oro" role="img" aria-label="Mixto a 1 año al menos un 30 % por encima del precio" title="Mixto 1 año ≥ 30 %" /> : null}</td>
             <td className="col-empresa">
               <span className="emp" title={row.ticker}>
                 <span className="emp-top">
@@ -180,6 +189,7 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
                 </span>
               </span>
             </td>
+            <td className="col-oro">{row.oro ? <MarcaOro /> : null}</td>
             <td className="cagr-cell" style={{ textAlign: "right" }}>{row.cagr3 === null ? "—" : <ValueChip tone={cagrTone(row.cagr3)}>{pct(row.cagr3)}</ValueChip>}<Horizonte base={row.warren} years={3} today={props.today} /></td>
             <td className="cagr-cell" style={{ textAlign: "right" }}>{row.cagr1 === null ? "—" : <ValueChip tone={cagrTone(row.cagr1)}>{pct(row.cagr1)}</ValueChip>}<Horizonte base={row.warren} years={1} today={props.today} /></td>
             <td style={{ textAlign: "right" }}><PerCell lectura={row.per} /></td>
@@ -248,6 +258,16 @@ function PerCell(props: { lectura: PerLectura }) {
   const when = props.lectura.asOf ? " · " + fecha(props.lectura.asOf) : "";
   const low = perBajo(props.lectura.value);
   return <span className={low ? "per-low" : undefined} title={(props.lectura.note ?? "PER") + when}>{fmt(props.lectura.value, 1)}</span>;
+}
+
+function MarcaOro() {
+  return (
+    <span className="marca-oro" role="img" aria-label="Mixto a 1 año al menos un 30 % por encima del precio" title="Mixto 1 año ≥ 30 %">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M7.2 3h9.6v1.4h2.1c.9 0 1.6.8 1.5 1.7-.2 2.2-1.7 4-3.8 4.6A5.7 5.7 0 0 1 13 13.6V16h2.1c.6 0 1 .4 1 1s-.4 1-1 1H8.9c-.6 0-1-.4-1-1s.4-1 1-1H11v-2.4a5.7 5.7 0 0 1-3.6-2.9C5.3 10.1 3.8 8.3 3.6 6.1 3.5 5.2 4.2 4.4 5.1 4.4H7.2V3zm0 3.1H5.5c.2 1.2 1 2.2 2.1 2.7-.3-.8-.4-1.7-.4-2.7zm9.6 0c0 1-.1 1.9-.4 2.7 1.1-.5 1.9-1.5 2.1-2.7h-1.7z" />
+      </svg>
+    </span>
+  );
 }
 
 function MarcaIcono(props: { held: boolean }) {
