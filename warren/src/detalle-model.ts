@@ -418,12 +418,13 @@ export function perForward(price: number | null, priceDate: string | null, years
   return negativePer(priceDate, loss.as_of, "BPA " + loss.fiscal_label + " " + vendor + " consenso");
 }
 
-export type ListSortKey = "cartera" | "empresa" | "cagr3" | "cagr1" | "per" | "per1" | "mtd" | "resultados" | "warren";
+export type ListSortKey = "cartera" | "empresa" | "estrellas" | "cagr3" | "cagr1" | "per" | "per1" | "mtd" | "resultados" | "warren";
 export type SortDir = "desc" | "asc";
 
 export type SortableListRow = {
   ticker: string;
   cartera: boolean;
+  estrellas: number | null;
   cagr3: number | null;
   cagr1: number | null;
   mtd: number | null;
@@ -432,6 +433,12 @@ export type SortableListRow = {
   resultados: string | null;
   warren: string | null;
 };
+
+/** Rounded opportunity stars used for list sorting. Missing or out-of-range values stay blank. */
+export function estrellasOrden(stars: number | null | undefined): number | null {
+  if (typeof stars !== "number" || !Number.isFinite(stars) || stars < 1 || stars > 5) return null;
+  return Math.round(stars);
+}
 
 function cmpValue(a: number | string | null, b: number | string | null, dir: SortDir): number {
   if (a === null && b === null) return 0;
@@ -447,6 +454,8 @@ export function compareListado(a: SortableListRow, b: SortableListRow, key: List
     ? cmpValue(a.cartera ? 1 : 0, b.cartera ? 1 : 0, dir)
     : key === "empresa"
     ? cmpValue(a.ticker.toUpperCase(), b.ticker.toUpperCase(), dir)
+    : key === "estrellas"
+    ? cmpValue(a.estrellas, b.estrellas, dir)
     : key === "cagr3"
       ? cmpValue(a.cagr3, b.cagr3, dir)
       : key === "cagr1"
