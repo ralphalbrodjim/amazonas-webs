@@ -1266,3 +1266,105 @@ html:has(body.home-body) { background: #0B1428; }
   .home-btn, .home-src, .home-refresh-ico { transition: none; animation: none; }
   .home-btn:hover, .home-btn:active, .home-src:active { transform: none; }
 }
+
+.w-frame { padding: 16px 14px 48px; box-sizing: border-box; }
+.w-frame-inner { max-width: 1180px; margin: 0 auto; }
+.ficha-acciones { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.analisis-sheet { max-width: 760px; }
+.informes-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.obj-sheet, .grafica-sheet { min-width: 0; }
+
+@media (min-width: 1024px) {
+  .w-frame { padding: 22px 28px 56px; }
+  .w-frame-inner { max-width: 1280px; }
+  .w-nav { gap: 22px; margin: 4px 0 20px; }
+  .w-nav button { flex-basis: 54px; width: 54px; height: 54px; min-width: 54px; min-height: 54px; border-radius: 16px; }
+  .w-nav svg { width: 22px; height: 22px; }
+  .w-menu-btn { min-height: 40px; padding: 8px 16px; font-size: 14px; }
+
+  .home-shell { padding: 28px 32px 56px; }
+  .home-wrap {
+    max-width: 1240px;
+    display: grid;
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    column-gap: 28px;
+    align-items: start;
+  }
+  .home-top { grid-column: 1 / -1; margin-bottom: 22px; }
+  .home-slot { grid-column: 1; margin: 0; }
+  .home-card, .home-wrap > .boot-skel { grid-column: 2; }
+  .home-menu { flex-direction: column; align-items: stretch; gap: 12px; }
+  .home-group { max-width: none; width: 100%; gap: 10px; }
+  .home-sep { width: 100%; height: 1px; margin: 2px 0; align-self: auto; }
+  .home-btn { aspect-ratio: 1.42; min-height: 78px; border-radius: 16px; gap: 4px; }
+  .home-btn svg { width: 22px; height: 22px; }
+  .home-btn span { font-size: 13px; }
+  .home-card-inner { padding: 26px 28px 16px; }
+  .home-ring { width: 156px; height: 156px; }
+  .home-src { width: 58px; min-height: 50px; }
+  .home-amt, .home-benefit .home-amt { font-size: clamp(28px, 2.4vw, 38px); }
+
+  .w-scroll, .detalle-scroll { max-height: max(280px, calc(100dvh - 280px)); }
+  .w-table th, .w-table td { padding: 12px 14px; font-size: 14px; }
+  .w-table th { font-size: 12px; }
+  .w-table .sticky { min-width: 156px; }
+  .par-tabla { width: 100%; min-width: 1162px; }
+  .par-tabla th button { min-height: 40px; font-size: 12px; }
+  .detalle-list th, .detalle-list td { padding: 8px 10px; font-size: 13px; }
+  .detalle-list .emp-name { font-size: 13px; }
+  .detalle-list th.col-empresa, .detalle-list td.col-empresa { min-width: 168px; max-width: 220px; }
+  .detalle-list th:not(.col-cartera):not(.col-oro):not(.col-empresa),
+  .detalle-list td:not(.col-cartera):not(.col-oro):not(.col-empresa) { min-width: 78px; }
+  .cagr-filtros, .estrellas-filtros { gap: 10px; }
+  .cagr-chip { min-height: 40px; font-size: 13px; padding: 6px 12px; flex: 0 1 auto; }
+  .estrella-chip { flex: 0 0 auto; min-width: 64px; min-height: 36px; padding: 6px 12px; font-size: 13px; }
+  .detalle-tabs { max-width: 520px; }
+  .informes-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cola ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+  .cartera-tablero {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.2fr);
+    gap: 16px 20px;
+    align-items: stretch;
+    margin-bottom: 12px;
+  }
+  .cartera-tablero-kpi { min-width: 0; }
+  .cartera-plot { margin: 0; padding: 16px 12px 10px; }
+  .cartera-kpi { padding: 18px 20px 16px; }
+  .cartera-kpi-v { font-size: 34px; }
+  .cartera-kpi-p { font-size: 18px; }
+
+  .ficha-acciones { flex-direction: row; flex-wrap: wrap; }
+  .ficha-acciones > * { flex: 1 1 180px; width: auto !important; }
+
+  .obj-modal, .rea-screen, .grafica-modal, .analisis-dialog { padding: 24px 32px 40px; }
+  .obj-sheet, .grafica-sheet { width: min(1280px, 100%); margin: 0 auto; }
+  .obj-fuentes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
+  .obj-fuentes .obj-block { margin: 0; padding: 16px; }
+  .obj-sum { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .obj-head { padding: 16px 18px; }
+  .obj-head h2 { font-size: 22px; }
+  .hist-heat th, .hist-heat td { font-size: 12px; padding: 8px 4px; }
+  .rea-sheet { width: min(1120px, 100%); }
+  .rea-kpi { padding: 12px 12px 14px; }
+  .rea-kpi > b { font-size: 18px; }
+  .rea-head, .rea-line, .rea-total, .rea-cagr { min-width: 0; column-gap: 8px; }
+  .rea-pill { font-size: 13px; min-height: 28px; }
+  .rea-qtrack { max-width: 72px; }
+  .grafica-plot { max-width: 720px; margin: 0 auto; }
+  .grafica-tabla th, .grafica-tabla td { padding: 8px 8px; font-size: 13px; }
+  .analisis-sheet { max-width: 880px; }
+  .rf { padding: 18px 20px; }
+  .rf-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rf table { font-size: 12px; }
+  .rf th { font-size: 11px; }
+}
+
+@media (min-width: 1280px) {
+  .w-frame-inner { max-width: 1360px; }
+  .home-wrap { max-width: 1320px; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); }
+  .informes-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .obj-sheet, .grafica-sheet { width: min(1320px, 100%); }
+  .analisis-sheet { max-width: 920px; }
+}

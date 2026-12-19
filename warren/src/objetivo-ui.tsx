@@ -87,6 +87,7 @@ export function ObjetivoPantalla(props: {
   if (vista === "hist") return <Historico rows={historial} aviso={aviso} capital={capital} onBack={() => setVista("hoy")} onClose={props.onClose} />;
   return (
     <div className="obj-modal" role="dialog" aria-modal="true" aria-label="Dashboard">
+      <div className="obj-sheet">
       <div className="obj-top">
         <button type="button" className="grafica-cerrar" onClick={props.onClose} aria-label="Cerrar">×</button>
         <button type="button" className="obj-hist" onClick={() => setVista("hist")}>Histórico</button>
@@ -103,6 +104,7 @@ export function ObjetivoPantalla(props: {
           <b>{actual === null ? "—" : euroSigno(actual)}</b>
         </div>
       </header>
+      <div className="obj-fuentes">
       {FUENTES.map((fuente) => {
         const totales: TotalesHorizonte = totalesFuente(filas, fuente.id);
         const hecho = pctDelObjetivo(actual, totales.v3);
@@ -141,6 +143,7 @@ export function ObjetivoPantalla(props: {
           </article>
         );
       })}
+      </div>
       <div className="obj-sum">
         <div><span>Capital aportado</span><b>{euroSigno(capital)}</b></div>
         <div><span>Valor actual</span><b>{actual === null ? "—" : euroSigno(actual)}</b></div>
@@ -148,6 +151,7 @@ export function ObjetivoPantalla(props: {
         <div><span>Rentabilidad</span><b className={rent !== null && rent < 0 ? "down" : "up"}>{rent === null ? "—" : pct(rent)}</b></div>
       </div>
       <p className="obj-msg">{mensaje(filas, inicio, props.today, actual)}</p>
+      </div>
     </div>
   );
 }
@@ -203,6 +207,7 @@ function Historico(props: { rows: FotoObjetivo[]; aviso: string | null; capital:
   const metodos: FuenteId[] = ["mixto", "tikr", "warren"];
   return (
     <div className="obj-modal" role="dialog" aria-modal="true" aria-label="Histórico">
+      <div className="obj-sheet">
       <div className="obj-top">
         <button type="button" className="grafica-cerrar" onClick={props.onClose} aria-label="Cerrar">×</button>
         <button type="button" className="obj-hist" onClick={props.onBack}>Volver</button>
@@ -264,6 +269,7 @@ function Historico(props: { rows: FotoObjetivo[]; aviso: string | null; capital:
       ) : null}
       <p className="hist-leyenda"><span>Por detrás</span><i /><span>Por delante</span></p>
       <p className="hist-note">Abajo, en pequeño: objetivo a 3 años de ese día (↑↓ si cambió). Toca una fila para ver 1, 2 y 3 años.</p>
+      </div>
     </div>
   );
 }

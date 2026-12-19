@@ -134,8 +134,8 @@ function Frame(props: { email: string | null; onExit?: () => void; onHome?: () =
     );
   }
   return (
-    <div style={{ background: NAVY, color: INK, minHeight: "100vh", padding: "16px 14px 48px", boxSizing: "border-box", fontFamily: "Inter, -apple-system, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" }}>
-      <div style={{ maxWidth: 1180, margin: "0 auto" }}>
+    <div className="w-frame" style={{ background: NAVY, color: INK, minHeight: "100vh", fontFamily: "Inter, -apple-system, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" }}>
+      <div className="w-frame-inner">
         <header className="w-top">
           <div className="w-brand">
             <LogoMark onHome={props.onHome} />
@@ -742,11 +742,15 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
           <button type="button" className="objetivo-btn" onClick={() => { setObjetivo(true); setRealizados(false); }}>Objetivo</button>
         </div>
       </div>
-      <ReferenciaInvertida value={valueNow.sum} capital={capital} />
-      <CarteraKpi value={valueNow.sum} pnl={pnlNow.sum} ratio={chart?.bars[0]?.ratio ?? null} pending={valueNow.pending} />
-      <p className="stamp">FX BCE: {fxDates.length ? fecha(fxDates.sort().at(-1) ?? null) : "N/D"}{views.some((row) => row.company.currency !== "EUR" && !row.view.fx) ? " · falta el cambio de alguna divisa" : ""}</p>
-      <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.cartera.fuente", id); }} />
-      {chart ? <CarteraCharts key={fuente} model={chart} today={props.today} /> : null}
+      <div className="cartera-tablero">
+        <div className="cartera-tablero-kpi">
+          <ReferenciaInvertida value={valueNow.sum} capital={capital} />
+          <CarteraKpi value={valueNow.sum} pnl={pnlNow.sum} ratio={chart?.bars[0]?.ratio ?? null} pending={valueNow.pending} />
+          <p className="stamp">FX BCE: {fxDates.length ? fecha(fxDates.sort().at(-1) ?? null) : "N/D"}{views.some((row) => row.company.currency !== "EUR" && !row.view.fx) ? " · falta el cambio de alguna divisa" : ""}</p>
+          <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.cartera.fuente", id); }} />
+        </div>
+        {chart ? <CarteraCharts key={fuente} model={chart} today={props.today} /> : null}
+      </div>
       {objetivo ? <ObjetivoPantalla bundle={props.bundle} radar={props.radar} today={props.today} actualizado={actualizado} capital={capital} onClose={() => setObjetivo(false)} /> : null}
       {realizados ? <RealizadosPantalla capital={capital} onClose={() => setRealizados(false)} /> : null}
       <div className="w-scroll">
@@ -838,7 +842,7 @@ function Ficha(props: {
       <h1 style={{ fontSize: 28, marginBottom: 4 }}>{props.ticker} · {props.companyName}</h1>
       <p style={{ marginTop: 0 }}><Stars stars={props.company.opportunity_stars} note={props.company.opportunity_stars_note} at={props.company.opportunity_stars_at} emphasize={!props.company.in_portfolio} /></p>
       {props.company.origin === "warren_proposal" ? <p className="stamp">Propuesta Warren</p> : null}
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
+      <div className="ficha-acciones">
         {analysis ? <button type="button" style={accion} onClick={() => setReport(true)}>Ver análisis</button> : null}
         {excel ? <a href={excel} target="_blank" rel="noopener noreferrer" style={accion}>Ver Excel Warren</a> : <button type="button" disabled style={apagado}>Ver Excel Warren <span className="stamp">Pendiente</span></button>}
         <button type="button" disabled style={apagado}>Interno <span className="stamp">Próximamente</span></button>

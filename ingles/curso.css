@@ -324,3 +324,82 @@ body.curso-on .app { display: none; }
 @media (max-width: 720px) {
   .texto-lectura { font-size: .92em; padding: .7rem; }
 }
+
+@media (min-width: 1024px) {
+  .camino { padding: 28px 32px 48px; }
+  .camino-wrap { max-width: 1180px; }
+  .camino-wrap.entrada-pantalla { max-width: 420px; }
+  .camino-top { gap: 20px; padding: 10px 4px 22px; }
+  .marca b { font-size: 28px; }
+  .marca span { font-size: 15px; }
+  .objetivo { min-width: 180px; padding: 12px 16px; }
+  .skyline { right: 200px; width: 320px; }
+
+  .tiempo-bloque {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 10px 24px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .tiempo-desfase { margin: 0; min-height: 120px; }
+  .tiempo-leyenda { margin: 0; }
+  .tiempo-scroll { grid-column: 1 / -1; overflow: visible; margin: 0; }
+  .tiempo { min-width: 0; width: 100%; padding: 32px 4px 40px; }
+  .tiempo-barra { height: 18px; }
+  .tiempo-meses span { font-size: 12px; }
+
+  .fila { gap: 16px; }
+  .panel { padding: 18px 20px; }
+  .anillo { width: 96px; height: 96px; }
+  .anillo i { width: 70px; height: 70px; font-size: 20px; }
+  .bloque-head { padding: 16px 18px; gap: 14px; }
+  .bloque h2 { font-size: 20px; }
+  .lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .bloques-cerrados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .bloques-cerrados .bloque { margin-top: 12px; }
+  .pies { gap: 14px; }
+  .pies article { min-height: 108px; padding: 16px 18px; }
+  .anexos-btn { max-width: 420px; }
+
+  .actividad .camino-wrap { max-width: 1180px; }
+  .actividad h1 { font-size: 30px; }
+  .actividad-ejercicios { display: grid; gap: 14px; }
+  .pregunta { padding: 16px 18px; }
+  .pregunta:has(.texto-lectura) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    gap: 8px 24px;
+    align-items: start;
+  }
+  .pregunta:has(.texto-lectura) .texto-lectura {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    margin: 0;
+    font-size: 1.02em;
+    line-height: 1.65;
+  }
+  .pregunta:has(.texto-lectura) > :not(.texto-lectura) { grid-column: 2; }
+  .texto-lectura { max-width: 72ch; line-height: 1.65; }
+  .pregunta-redaccion {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 8px 24px;
+    align-items: start;
+  }
+  .pregunta-redaccion > p { grid-column: 1; grid-row: 1 / span 6; max-width: 62ch; line-height: 1.6; font-size: 16px; margin-top: 0; }
+  .pregunta-redaccion > :not(p) { grid-column: 2; }
+  .pregunta-redaccion textarea { min-height: 280px; }
+  #curso-anexos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .anexo { margin-top: 0; padding: 14px 16px; border: 1px solid rgba(180, 210, 255, .25); border-radius: 16px; }
+}
+
+@media (min-width: 1280px) {
+  .camino-wrap, .actividad .camino-wrap { max-width: 1280px; }
+  .camino-wrap.entrada-pantalla { max-width: 420px; }
+  .bloques-cerrados { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

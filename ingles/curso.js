@@ -148,7 +148,7 @@ function bloqueUno(datos) {
 }
 
 function cerrados() {
-  return BLOQUES_CERRADOS.map((bloque) => '<article class="bloque navy"><div class="bloque-head"><div class="ico" aria-hidden="true">🔒</div><div><div class="kicker">' + bloque.kicker + "</div><h2>" + escapeHtml(bloque.titulo) + '</h2><div class="cuando">📅 ' + rango(bloque.desde, bloque.hasta) + " " + chip("cerrado") + '</div><p>Se desbloquea al completar el bloque anterior.</p></div></div></article>').join("");
+  return '<section class="bloques-cerrados">' + BLOQUES_CERRADOS.map((bloque) => '<article class="bloque navy"><div class="bloque-head"><div class="ico" aria-hidden="true">🔒</div><div><div class="kicker">' + bloque.kicker + "</div><h2>" + escapeHtml(bloque.titulo) + '</h2><div class="cuando">📅 ' + rango(bloque.desde, bloque.hasta) + " " + chip("cerrado") + '</div><p>Se desbloquea al completar el bloque anterior.</p></div></div></article>').join("") + "</section>";
 }
 
 function pies(vista) {
@@ -235,13 +235,13 @@ function pintarActividad(id) {
   const actividad = found.actividad;
   let cuerpo = "";
   if (actividad.kind === "writing") {
-    cuerpo = '<div class="pregunta"><p>' + escapeHtml(actividad.prompt) + '</p><textarea id="curso-texto" class="input" rows="8" placeholder="Escribe el ensayo"></textarea><button class="enviar" type="button" id="curso-writing">Enviar</button><p class="aviso" id="curso-writing-msg"></p></div>';
+    cuerpo = '<div class="pregunta pregunta-redaccion"><p>' + escapeHtml(actividad.prompt) + '</p><textarea id="curso-texto" class="input" rows="8" placeholder="Escribe el ensayo"></textarea><button class="enviar" type="button" id="curso-writing">Enviar</button><p class="aviso" id="curso-writing-msg"></p></div>';
   } else if (actividad.kind === "speaking") {
-    cuerpo = '<div class="pregunta"><p>' + escapeHtml(actividad.prompt) + '</p><textarea id="curso-habla" class="input" rows="5" placeholder="Tu respuesta en inglés"></textarea><button class="enviar" type="button" id="curso-speaking">Enviar turno</button><p class="aviso" id="curso-speaking-msg"></p></div>';
+    cuerpo = '<div class="pregunta pregunta-redaccion"><p>' + escapeHtml(actividad.prompt) + '</p><textarea id="curso-habla" class="input" rows="5" placeholder="Tu respuesta en inglés"></textarea><button class="enviar" type="button" id="curso-speaking">Enviar turno</button><p class="aviso" id="curso-speaking-msg"></p></div>';
   } else {
     const items = (actividad.codes || []).map((code) => ejercicio(code));
     const shows = passageShows(items);
-    cuerpo = items.some(Boolean) ? items.map((item, index) => preguntaHtml(item, shows[index])).join("") : "<p class=\"aviso\">Material próximamente.</p>";
+    cuerpo = items.some(Boolean) ? '<div class="actividad-ejercicios">' + items.map((item, index) => preguntaHtml(item, shows[index])).join("") + "</div>" : "<p class=\"aviso\">Material próximamente.</p>";
   }
   const hecha = actividadHecha(actividad, progreso()) ? '<p class="chip hecho">Completado</p>' : "";
   root.innerHTML = '<div class="camino actividad"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><p class="kicker">' + escapeHtml(found.bloque.kicker) + " · " + fechaLarga(actividad.fecha) + "</p><h1>" + escapeHtml(actividad.titulo) + "</h1>" + hecha + cuerpo + "</div></div>";

@@ -36,7 +36,7 @@ export function Detalle(props: { bundle: Bundle; radar: RadarItem[]; news: NewsI
   ];
   return (
     <section>
-      <div role="tablist" aria-label="Detalle" style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+      <div className="detalle-tabs" role="tablist" aria-label="Detalle" style={{ display: "flex", gap: 6, marginBottom: 10 }}>
         {panes.map((item) => (
           <button key={item.id} type="button" role="tab" aria-selected={pane === item.id} style={btn(pane === item.id)} onClick={() => setPane(item.id)}>{item.label}</button>
         ))}
@@ -358,7 +358,7 @@ function Informes(props: { reports: Company[] }) {
   if (props.reports.length === 0) return <p style={{ color: INK3 }}>No hay informes guardados.</p>;
   return (
     <>
-      <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+      <ul className="informes-lista">
         {props.reports.map((company) => {
           const sent = company.report_sent_on ? fecha(company.report_sent_on.slice(0, 10)) : "";
           const dated = sent && sent !== "N/D" ? sent : "Sin fecha";

@@ -109,8 +109,8 @@ export function AnalysisReader(props: { ticker: string; name?: string | null; se
     };
   }, [props.onClose]);
   return (
-    <div role="dialog" aria-modal="true" aria-label={"Análisis " + props.ticker} style={{ position: "fixed", inset: 0, zIndex: 40, background: light ? "#F1F4F7" : NAVY, color: light ? "#173D69" : INK, overflow: "auto", padding: "12px 14px 48px", boxSizing: "border-box", fontFamily: "Inter, -apple-system, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" }}>
-      <div style={{ maxWidth: 760, margin: "0 auto", minWidth: 0 }}>
+    <div className="analisis-dialog" role="dialog" aria-modal="true" aria-label={"Análisis " + props.ticker} style={{ position: "fixed", inset: 0, zIndex: 40, background: light ? "#F1F4F7" : NAVY, color: light ? "#173D69" : INK, overflow: "auto", padding: "12px 14px 48px", boxSizing: "border-box", fontFamily: "Inter, -apple-system, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" }}>
+      <div className="analisis-sheet" style={{ margin: "0 auto", minWidth: 0 }}>
         <div style={{ position: "sticky", top: 0, background: light ? "#F1F4F7" : NAVY, paddingBottom: 10, zIndex: 2 }}>
           <button type="button" style={{ ...btn(false), width: "100%", minHeight: 52, fontSize: 17, ...(light ? { color: "#173D69", borderColor: "#173D69" } : {}) }} onClick={props.onClose}>← Cerrar</button>
         </div>
