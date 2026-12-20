@@ -81,6 +81,83 @@ export function oroOrden(objetivoMixto1a: number | null, precio: number | null):
   return marcaMixto30(objetivoMixto1a, precio) ? potencialMixto1a(objetivoMixto1a, precio) : null;
 }
 
+export const TOP_INICIO = 5;
+
+export type FilaCagrInicio = {
+  ticker: string;
+  name: string;
+  value: number;
+  companyTicker: string | null;
+};
+
+export type FilaOroInicio = {
+  ticker: string;
+  name: string;
+  potencial: number;
+  etiqueta: string;
+  companyTicker: string | null;
+};
+
+type FilaRankingBase = {
+  ticker: string;
+  name: string;
+  companyTicker?: string | null;
+  company?: { ticker: string } | null;
+};
+
+function tickerEmpresa(row: FilaRankingBase): string | null {
+  if (row.companyTicker) return row.companyTicker;
+  return row.company?.ticker ?? null;
+}
+
+function cmpDescTicker(a: { ticker: string; value: number }, b: { ticker: string; value: number }): number {
+  if (b.value !== a.value) return b.value - a.value;
+  return a.ticker.localeCompare(b.ticker);
+}
+
+/** Highest known CAGR first. Missing figures stay out. Ties keep ticker order. */
+export function topCagrInicio(
+  rows: (FilaRankingBase & { cagr3: number | null; cagr1: number | null })[],
+  horizonte: "cagr3" | "cagr1",
+  limit = TOP_INICIO,
+): FilaCagrInicio[] {
+  return rows
+    .filter((row) => {
+      const value = row[horizonte];
+      return value !== null && Number.isFinite(value);
+    })
+    .map((row) => ({
+      ticker: row.ticker,
+      name: row.name,
+      value: row[horizonte] as number,
+      companyTicker: tickerEmpresa(row),
+    }))
+    .sort(cmpDescTicker)
+    .slice(0, Math.max(0, limit));
+}
+
+/** Every Mixto 1A gold mark, highest upside first. Uses the same 30 % rule as the Listado. */
+export function rankingOroInicio(
+  rows: (FilaRankingBase & { objetivoMixto1a: number | null; precio: number | null })[],
+): FilaOroInicio[] {
+  const ranked: FilaOroInicio[] = [];
+  for (const row of rows) {
+    if (!marcaMixto30(row.objetivoMixto1a, row.precio)) continue;
+    const potencial = potencialMixto1a(row.objetivoMixto1a, row.precio);
+    const etiqueta = etiquetaOroMixto1a(row.objetivoMixto1a, row.precio);
+    if (potencial === null || etiqueta === null) continue;
+    ranked.push({
+      ticker: row.ticker,
+      name: row.name,
+      potencial,
+      etiqueta,
+      companyTicker: tickerEmpresa(row),
+    });
+  }
+  ranked.sort((a, b) => b.potencial - a.potencial || a.ticker.localeCompare(b.ticker));
+  return ranked;
+}
+
 export type CagrTone = "gold" | "red" | "neutral";
 
 export function cagrTone(value: number): CagrTone {
