@@ -325,7 +325,7 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
       {missing ? <Banner>Migración pendiente. No hay tablas de Warren todavía, así que todo sale en N/D y no se guarda nada. Ejecuta <b>supabase/warren_phase1.sql</b>.</Banner> : null}
       {error ? <Banner>No se han podido leer los datos: {error}</Banner> : null}
       {booting && !enInicio ? <BootSkeleton /> : null}
-      {enInicio ? <Inicio bundle={bundle} radar={phase2.radar} today={today} capital={capitalAportado} runs={runs} booting={booting} onReload={reload} onOpen={(id) => {
+      {enInicio ? <Inicio bundle={bundle} radar={phase2.radar} news={phase2.news} today={today} capital={capitalAportado} runs={runs} booting={booting} onReload={reload} onOpen={(id) => {
         const destino = destinoDeInicio(id);
         if (!destino) return;
         if (destino.screen === "detalle") openDetalle(destino.pane);

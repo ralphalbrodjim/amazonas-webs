@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, estrellasOrden, etiquetaOroMixto1a, fechaAnalisis, fechaHorizonte, fechasResultado, isInformeSemanal, marcaMixto30, mediaEquiponderada, mtdReturn, mtdTone, oroOrden, pasaCagr, pctEnteroCompacto, perActual, perBajo, perForward, potencialMixto1a, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, estrellasOrden, etiquetaOroMixto1a, fechaAnalisis, fechaHorizonte, fechaInformeResultados, fechasResultado, isInformeSemanal, marcaMixto30, mediaEquiponderada, mtdReturn, mtdTone, oroOrden, pasaCagr, pctEnteroCompacto, perActual, perBajo, perForward, potencialMixto1a, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -36,6 +36,8 @@ test("earnings date is the stored next one, or the last known results date plus 
     ]),
   }), { kind: "estimated", iso: "2027-01-27" });
   assert.equal(resultadoDe({ today: "2026-11-28", pastDates: [] }), null);
+  assert.equal(fechaInformeResultados({ raw: { report: "2026-11-17" } }), "2026-11-17");
+  assert.equal(fechaInformeResultados({ raw: null }), null);
 });
 
 test("cagr chips and warren date use stored figures only", () => {

@@ -66,6 +66,37 @@ export function mostCommonDate(dates: (string | null)[]): string | null | undefi
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
+function simboloMoneda(currency: string | null | undefined): string {
+  const code = (currency ?? "").trim().toUpperCase();
+  if (code === "USD" || code === "$" || code === "US$") return "$";
+  if (code === "EUR" || code === "€") return "€";
+  if (code === "GBP" || code === "£") return "£";
+  return code;
+}
+
+/** Compact target price with its currency: 245 $ or 82,5 €. Missing figures stay as an em dash. */
+export function precioObjetivo(value: number | null, currency: string | null | undefined): string {
+  if (value === null || !Number.isFinite(value)) return "—";
+  const digits = Math.abs(value - Math.round(value)) < 1e-9 ? 0 : 1;
+  const negative = value < 0;
+  const [whole, frac] = Math.abs(value).toFixed(digits).split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const text = (negative ? "-" : "") + grouped + (frac ? "," + frac : "");
+  const symbol = simboloMoneda(currency);
+  return symbol ? text + " " + symbol : text;
+}
+
+/** Compact earnings date: 28 ene. Missing or invalid dates stay as an em dash. */
+export function fechaResultadoCorta(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!match) return "—";
+  const month = MESES[Number(match[2]) - 1];
+  const day = Number(match[3]);
+  if (!month || !day) return "—";
+  return day + " " + month;
+}
+
 /** Madrid calendar day as 09nov. */
 export function fechaDiaMes(iso: string | null): string | null {
   if (!iso) return null;
