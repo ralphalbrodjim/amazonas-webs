@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, estrellasOrden, fechaAnalisis, fechaHorizonte, fechasResultado, isInformeSemanal, marcaMixto30, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, pasaEstrellas, perActual, perBajo, perForward, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, estrellasOrden, etiquetaOroMixto1a, fechaAnalisis, fechaHorizonte, fechasResultado, isInformeSemanal, marcaMixto30, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, pasaEstrellas, pctEnteroCompacto, perActual, perBajo, perForward, potencialMixto1a, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -223,6 +223,17 @@ test("gold mark needs Mixto 1A at least 30 percent above the current price", () 
   assert.equal(marcaMixto30(130, 0), false);
   assert.equal(marcaMixto30(null, 100), false);
   assert.equal(marcaMixto30(130, null), false);
+  assert.equal(potencialMixto1a(134, 100), 0.34);
+  assert.equal(potencialMixto1a(null, 100), null);
+  assert.equal(potencialMixto1a(134, 0), null);
+  assert.equal(pctEnteroCompacto(0.344), "+34%");
+  assert.equal(pctEnteroCompacto(0.3), "+30%");
+  assert.equal(pctEnteroCompacto(1.004), "+100%");
+  assert.equal(etiquetaOroMixto1a(134, 100), "+34%");
+  assert.equal(etiquetaOroMixto1a(130, 100), "+30%");
+  assert.equal(etiquetaOroMixto1a(129.9, 100), null);
+  assert.equal(etiquetaOroMixto1a(null, 100), null);
+  assert.equal(etiquetaOroMixto1a(134, null), null);
 });
 
 test("cagr chips keep only rows at or above 15 percent, and both filters apply together", () => {

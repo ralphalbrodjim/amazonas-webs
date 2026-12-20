@@ -9,7 +9,7 @@ import { multiplosDe } from "./multiplo";
 import { AnalysisReader } from "./markdown";
 import { FuenteToggle, Horizonte, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
-import { analysisColor, cagrTone, compareListado, estrellasOrden, fechaAnalisis, fechasResultado, marcaMixto30, mtdReturn, mtdTone, pasaCagr, pasaEstrellas, perActual, perBajo, perForward, resultadoDe, storedReports, trackedCompanies, type EstrellasFiltro, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
+import { analysisColor, cagrTone, compareListado, estrellasOrden, etiquetaOroMixto1a, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, pasaCagr, pasaEstrellas, perActual, perBajo, perForward, resultadoDe, storedReports, trackedCompanies, type EstrellasFiltro, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { GraficaEmpresa, objetivosDe } from "./grafica";
 import { companyView } from "./view";
@@ -64,7 +64,7 @@ function radarOf(rows: RadarItem[], companyId: string | null, ticker: string): R
   return (companyId ? rows.find((row) => row.company_id === companyId) : undefined) ?? rows.find((row) => row.ticker.toUpperCase() === ticker.toUpperCase()) ?? null;
 }
 
-type ListLine = Listed & { cagr3: number | null; cagr1: number | null; per: PerLectura; per1: PerLectura; mtd: number | null; resultado: Resultado | null; warren: string | null; oro: boolean };
+type ListLine = Listed & { cagr3: number | null; cagr1: number | null; per: PerLectura; per1: PerLectura; mtd: number | null; resultado: Resultado | null; warren: string | null; oro: string | null };
 
 function fechaInforme(row: { raw?: unknown } | null): string | null {
   const raw = row?.raw;
@@ -96,7 +96,7 @@ function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: 
       mtd: mtdReturn(quotes, today),
       resultado: resultadoDe({ today, nextDate: earned?.next_date, reportDate: fechaInforme(earned), pastDates: fechasResultado(avisos) }),
       warren: fechaAnalisis(row.company),
-      oro: marcaMixto30(mixto.target1, price),
+      oro: etiquetaOroMixto1a(mixto.target1, price),
     };
   });
 }
@@ -189,7 +189,7 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
                 </span>
               </span>
             </td>
-            <td className="col-oro">{row.oro ? <MarcaOro /> : null}</td>
+            <td className="col-oro">{row.oro ? <MarcaOro pct={row.oro} /> : null}</td>
             <td className="cagr-cell" style={{ textAlign: "right" }}>{row.cagr3 === null ? "—" : <ValueChip tone={cagrTone(row.cagr3)}>{pct(row.cagr3)}</ValueChip>}<Horizonte base={row.warren} years={3} today={props.today} /></td>
             <td className="cagr-cell" style={{ textAlign: "right" }}>{row.cagr1 === null ? "—" : <ValueChip tone={cagrTone(row.cagr1)}>{pct(row.cagr1)}</ValueChip>}<Horizonte base={row.warren} years={1} today={props.today} /></td>
             <td style={{ textAlign: "right" }}><PerCell lectura={row.per} /></td>
@@ -260,13 +260,10 @@ function PerCell(props: { lectura: PerLectura }) {
   return <span className={low ? "per-low" : undefined} title={(props.lectura.note ?? "PER") + when}>{fmt(props.lectura.value, 1)}</span>;
 }
 
-function MarcaOro() {
+function MarcaOro(props: { pct: string }) {
+  const label = "Mixto a 1 año " + props.pct + " sobre el precio";
   return (
-    <span className="marca-oro" role="img" aria-label="Mixto a 1 año al menos un 30 % por encima del precio" title="Mixto 1 año ≥ 30 %">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="currentColor" d="M7.2 3h9.6v1.4h2.1c.9 0 1.6.8 1.5 1.7-.2 2.2-1.7 4-3.8 4.6A5.7 5.7 0 0 1 13 13.6V16h2.1c.6 0 1 .4 1 1s-.4 1-1 1H8.9c-.6 0-1-.4-1-1s.4-1 1-1H11v-2.4a5.7 5.7 0 0 1-3.6-2.9C5.3 10.1 3.8 8.3 3.6 6.1 3.5 5.2 4.2 4.4 5.1 4.4H7.2V3zm0 3.1H5.5c.2 1.2 1 2.2 2.1 2.7-.3-.8-.4-1.7-.4-2.7zm9.6 0c0 1-.1 1.9-.4 2.7 1.1-.5 1.9-1.5 2.1-2.7h-1.7z" />
-      </svg>
-    </span>
+    <span className="marca-oro" title={label} aria-label={label}>{props.pct}</span>
   );
 }
 

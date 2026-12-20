@@ -259,20 +259,20 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
 .detalle-list th.col-empresa button.col-estrellas.on { color: #FFFFFF; }
 .detalle-list th.col-oro, .detalle-list td.col-oro {
   position: sticky; left: 140px; z-index: 2; box-sizing: border-box;
-  width: 30px; min-width: 30px; max-width: 30px; padding: 0 2px;
-  text-align: center; vertical-align: middle; line-height: 0;
+  width: 44px; min-width: 44px; max-width: 44px; padding: 0 2px;
+  text-align: center; vertical-align: middle;
   background: #2C446C;
   box-shadow: 8px 0 10px rgba(13, 25, 51, 0.45);
 }
 .detalle-list thead th.col-oro { top: 0; z-index: 6; background: #3A5788; }
 .detalle-list .marca-oro {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 21px; height: 21px; border-radius: 50%;
-  color: #3A2400;
+  max-width: 100%; padding: 1px 3px; border-radius: 999px;
+  color: #1A1400; font-size: 10px; font-weight: 800; line-height: 1.2;
+  letter-spacing: -0.03em; white-space: nowrap;
   background: linear-gradient(180deg, #FFE56A 0%, #F5C02E 52%, #E0A010 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 2px rgba(13, 25, 51, 0.38);
 }
-.detalle-list .marca-oro svg { display: block; width: 12px; height: 12px; }
 .detalle-list th:not(.col-cartera):not(.col-oro):not(.col-empresa),
 .detalle-list td:not(.col-cartera):not(.col-oro):not(.col-empresa) { min-width: 62px; }
 .detalle-list th button {
@@ -1337,10 +1337,9 @@ html:has(body.home-body) { background: #0B1428; }
   }
   .detalle-list th.col-empresa button.col-estrellas { width: 26px; min-width: 26px; font-size: 14px; }
   .detalle-list th.col-oro, .detalle-list td.col-oro {
-    left: 208px; width: 32px; min-width: 32px; max-width: 32px; padding: 0 3px;
+    left: 208px; width: 50px; min-width: 50px; max-width: 50px; padding: 0 3px;
   }
-  .detalle-list .marca-oro { width: 24px; height: 24px; }
-  .detalle-list .marca-oro svg { width: 14px; height: 14px; }
+  .detalle-list .marca-oro { padding: 2px 4px; font-size: 11px; }
   .detalle-list th:not(.col-cartera):not(.col-oro):not(.col-empresa),
   .detalle-list td:not(.col-cartera):not(.col-oro):not(.col-empresa) { min-width: 78px; }
   .cagr-filtros, .estrellas-filtros { gap: 10px; }
