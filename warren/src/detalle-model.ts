@@ -384,12 +384,23 @@ export function analysisAge(iso: string, dates: string[]): number {
   return (current - oldest) / (newest - oldest);
 }
 
+type AnalisisRgb = readonly [number, number, number];
+
+/** Oldest pastel, mid clear green, newest vivid green. All stay readable on the Listado navy. */
+const ANALISIS_OLD: AnalisisRgb = [148, 214, 180];
+const ANALISIS_MID: AnalisisRgb = [110, 240, 176];
+const ANALISIS_NEW: AnalisisRgb = [40, 255, 132];
+
+function mixAnalisis(from: AnalisisRgb, to: AnalisisRgb, t: number): AnalisisRgb {
+  const mix = (a: number, b: number) => Math.round(a + (b - a) * t);
+  return [mix(from[0], to[0]), mix(from[1], to[1]), mix(from[2], to[2])];
+}
+
 export function analysisColor(iso: string, dates: string[]): { color: string; background: string; border: string } {
   const ratio = analysisAge(iso, dates);
-  const mix = (from: number, to: number) => Math.round(from + (to - from) * ratio);
-  const r = mix(176, 61);
-  const g = mix(92, 196);
-  const b = mix(62, 130);
+  const [r, g, b] = ratio <= 0.5
+    ? mixAnalisis(ANALISIS_OLD, ANALISIS_MID, ratio / 0.5)
+    : mixAnalisis(ANALISIS_MID, ANALISIS_NEW, (ratio - 0.5) / 0.5);
   return { color: `rgb(${r}, ${g}, ${b})`, background: `rgba(${r}, ${g}, ${b}, 0.22)`, border: `rgba(${r}, ${g}, ${b}, 0.55)` };
 }
 
