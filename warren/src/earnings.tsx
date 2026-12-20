@@ -1,12 +1,8 @@
+import { earningsOf } from "./detalle-model";
 import { fechaDiaMes } from "./format";
 import type { EarningsRow } from "./types";
 
-export function earningsOf(rows: EarningsRow[] | undefined, companyId: string | null | undefined): EarningsRow | null {
-  if (!companyId || !rows?.length) return null;
-  const found = rows.filter((row) => row.company_id === companyId);
-  if (found.length === 0) return null;
-  return [...found].sort((a, b) => (b.updated_at ?? "").localeCompare(a.updated_at ?? ""))[0];
-}
+export { earningsOf };
 
 export function ProximosResultados(props: { row: EarningsRow | null }) {
   const row = props.row;

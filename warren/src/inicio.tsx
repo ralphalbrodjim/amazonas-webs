@@ -2,14 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { euroSigno } from "./cartera-chart";
 import { loadObjetivoHistory } from "./db";
-import { cagrTone, rankingOroInicio, topCagrInicio, type FilaCagrInicio, type FilaOroInicio } from "./detalle-model";
-import { fechaActualizado, pct } from "./format";
-import { cifrasDeListado } from "./listado-metricas";
+import { cagrTone, rankingOroInicio, topCagrInicio, type FilaCagrInicio, type FilaOroInicio, type Resultado } from "./detalle-model";
+import { fechaActualizado, fechaResultadoCorta, pct, precioObjetivo } from "./format";
+import { cifrasDeListado, resultadoDeListado } from "./listado-metricas";
 import { priceReturn, totalesFuente, type CarteraFuente } from "./math";
 import { arranqueObjetivo, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo } from "./objetivo";
 import { filasCartera, valorActual } from "./objetivo-ui";
 import { latestPriceUpdate } from "./stale";
-import type { Bundle, RadarItem, SyncRun } from "./types";
+import type { Bundle, NewsItem, RadarItem, SyncRun } from "./types";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
@@ -79,19 +79,48 @@ function fuenteNombre(fuente: CarteraFuente): string {
   return fuente === "tikr" ? "TIKR" : fuente === "warren" ? "Warren" : "Mixto";
 }
 
+function RankCols() {
+  return (
+    <div className="home-rank-cols" aria-hidden="true">
+      <span>Empresa</span>
+      <span>Obj.</span>
+      <span>Res.</span>
+      <span>%</span>
+    </div>
+  );
+}
+
+function ResultadoMini(props: { value: Resultado | null }) {
+  const text = fechaResultadoCorta(props.value?.iso ?? null);
+  if (!props.value) return <span className="home-rank-res nd">{text}</span>;
+  const kind = props.value.kind === "known" ? "ok" : "est";
+  const title = props.value.kind === "known" ? "Fecha confirmada" : "Estimada: última fecha de resultados más 90 días";
+  return <span className={"home-rank-res " + kind} title={title}>{text}</span>;
+}
+
 function RankRow(props: {
   name: string;
   ticker: string;
+  objetivo: number | null;
+  currency: string | null;
+  resultado: Resultado | null;
   value: ReactNode;
   companyTicker: string | null;
   onOpenEmpresa?: (ticker: string) => void;
 }) {
+  const objetivo = precioObjetivo(props.objetivo, props.currency);
   const body = (
     <>
       <span className="home-rank-who">
-        <span className="home-rank-name">{props.name}</span>
-        <span className="home-rank-ticker">{props.ticker}</span>
+        <span className="home-rank-name" title={props.ticker}>{props.name}</span>
+        <span className="home-rank-sub">
+          <span className="home-rank-obj-inline">{objetivo}</span>
+          <span aria-hidden="true"> · </span>
+          <ResultadoMini value={props.resultado} />
+        </span>
       </span>
+      <span className="home-rank-obj">{objetivo}</span>
+      <ResultadoMini value={props.resultado} />
       {props.value}
     </>
   );
@@ -107,30 +136,37 @@ function RankRow(props: {
 
 function RankCagr(props: {
   title: string;
+  tone: "cagr3" | "cagr1";
   fuente: CarteraFuente;
   rows: FilaCagrInicio[];
   onOpenEmpresa?: (ticker: string) => void;
 }) {
   return (
-    <section className="home-rank" aria-label={props.title}>
+    <section className={"home-rank home-rank-" + props.tone} aria-label={props.title}>
       <header className="home-rank-head">
         <h2>{props.title}</h2>
         <span className="home-rank-src">{fuenteNombre(props.fuente)}</span>
       </header>
       {props.rows.length === 0 ? <p className="home-rank-empty">Ninguna ahora mismo</p> : (
-        <ol className="home-rank-list">
-          {props.rows.map((row) => (
-            <li key={row.ticker}>
-              <RankRow
-                name={row.name}
-                ticker={row.ticker}
-                companyTicker={row.companyTicker}
-                onOpenEmpresa={props.onOpenEmpresa}
-                value={<span className={"home-rank-pct " + cagrTone(row.value)}>{pct(row.value)}</span>}
-              />
-            </li>
-          ))}
-        </ol>
+        <>
+          <RankCols />
+          <ol className="home-rank-list">
+            {props.rows.map((row) => (
+              <li key={row.ticker}>
+                <RankRow
+                  name={row.name}
+                  ticker={row.ticker}
+                  objetivo={row.objetivo}
+                  currency={row.currency}
+                  resultado={row.resultado}
+                  companyTicker={row.companyTicker}
+                  onOpenEmpresa={props.onOpenEmpresa}
+                  value={<span className={"home-rank-pct " + cagrTone(row.value)}>{pct(row.value)}</span>}
+                />
+              </li>
+            ))}
+          </ol>
+        </>
       )}
     </section>
   );
@@ -143,19 +179,25 @@ function RankOro(props: { rows: FilaOroInicio[]; onOpenEmpresa?: (ticker: string
         <h2>Potencial ≥ 30 % (Mixto 1A)</h2>
       </header>
       {props.rows.length === 0 ? <p className="home-rank-empty">Ninguna ahora mismo</p> : (
-        <ol className="home-rank-list">
-          {props.rows.map((row) => (
-            <li key={row.ticker}>
-              <RankRow
-                name={row.name}
-                ticker={row.ticker}
-                companyTicker={row.companyTicker}
-                onOpenEmpresa={props.onOpenEmpresa}
-                value={<span className="marca-oro" title={"Mixto a 1 año " + row.etiqueta + " sobre el precio"}>{row.etiqueta}</span>}
-              />
-            </li>
-          ))}
-        </ol>
+        <>
+          <RankCols />
+          <ol className="home-rank-list">
+            {props.rows.map((row) => (
+              <li key={row.ticker}>
+                <RankRow
+                  name={row.name}
+                  ticker={row.ticker}
+                  objetivo={row.objetivo}
+                  currency={row.currency}
+                  resultado={row.resultado}
+                  companyTicker={row.companyTicker}
+                  onOpenEmpresa={props.onOpenEmpresa}
+                  value={<span className="marca-oro" title={"Mixto a 1 año " + row.etiqueta + " sobre el precio"}>{row.etiqueta}</span>}
+                />
+              </li>
+            ))}
+          </ol>
+        </>
       )}
     </section>
   );
@@ -211,6 +253,7 @@ const MENU: { id: string; label: string; icon: () => ReactNode }[] = [
 export function Inicio(props: {
   bundle: Bundle;
   radar: RadarItem[];
+  news?: NewsItem[];
   today: string;
   capital: number;
   runs: SyncRun[];
@@ -249,7 +292,10 @@ export function Inicio(props: {
   const beneficio = actual === null ? null : actual - props.capital;
   const rent = rentabilidadSobreCapital(actual, props.capital);
   const stamp = fechaActualizado(latestPriceUpdate(props.runs, props.bundle.quotes)) ?? "N/D";
-  const cifras = useMemo(() => cifrasDeListado(props.bundle, props.radar, props.today, fuente), [props.bundle, props.radar, props.today, fuente]);
+  const cifras = useMemo(() => cifrasDeListado(props.bundle, props.radar, props.today, fuente).map((row) => ({
+    ...row,
+    resultado: resultadoDeListado(props.bundle, props.news ?? [], row.company, row.ticker, props.today),
+  })), [props.bundle, props.radar, props.today, fuente, props.news]);
   const top3 = useMemo(() => topCagrInicio(cifras, "cagr3"), [cifras]);
   const top1 = useMemo(() => topCagrInicio(cifras, "cagr1"), [cifras]);
   const oro = useMemo(() => rankingOroInicio(cifras.map((row) => ({
@@ -258,6 +304,8 @@ export function Inicio(props: {
     objetivoMixto1a: row.mixto1,
     precio: row.price,
     company: row.company,
+    currency: row.currency,
+    resultado: row.resultado,
   }))), [cifras]);
   const left = MENU.slice(0, 3);
   const right = MENU.slice(3);
@@ -362,8 +410,8 @@ export function Inicio(props: {
           </div>
         </section>
         <div className="home-ranks">
-          <RankCagr title="Top 5 · CAGR 3 años" fuente={fuente} rows={top3} onOpenEmpresa={props.onOpenEmpresa} />
-          <RankCagr title="Top 5 · CAGR 1 año" fuente={fuente} rows={top1} onOpenEmpresa={props.onOpenEmpresa} />
+          <RankCagr title="Top 5 · CAGR 3 años" tone="cagr3" fuente={fuente} rows={top3} onOpenEmpresa={props.onOpenEmpresa} />
+          <RankCagr title="Top 5 · CAGR 1 año" tone="cagr1" fuente={fuente} rows={top1} onOpenEmpresa={props.onOpenEmpresa} />
           <RankOro rows={oro} onOpenEmpresa={props.onOpenEmpresa} />
         </div>
         </div>

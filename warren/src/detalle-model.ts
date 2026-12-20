@@ -1,4 +1,11 @@
-import type { Company, RadarItem } from "./types";
+import type { Company, EarningsRow, RadarItem } from "./types";
+
+export function earningsOf(rows: EarningsRow[] | undefined, companyId: string | null | undefined): EarningsRow | null {
+  if (!companyId || !rows?.length) return null;
+  const found = rows.filter((row) => row.company_id === companyId);
+  if (found.length === 0) return null;
+  return [...found].sort((a, b) => (b.updated_at ?? "").localeCompare(a.updated_at ?? ""))[0];
+}
 
 function hasStoredReport(company: Company): boolean {
   if (company.report_md?.trim()) return true;
@@ -88,6 +95,9 @@ export type FilaCagrInicio = {
   name: string;
   value: number;
   companyTicker: string | null;
+  objetivo: number | null;
+  currency: string | null;
+  resultado: Resultado | null;
 };
 
 export type FilaOroInicio = {
@@ -96,6 +106,9 @@ export type FilaOroInicio = {
   potencial: number;
   etiqueta: string;
   companyTicker: string | null;
+  objetivo: number | null;
+  currency: string | null;
+  resultado: Resultado | null;
 };
 
 type FilaRankingBase = {
@@ -103,11 +116,17 @@ type FilaRankingBase = {
   name: string;
   companyTicker?: string | null;
   company?: { ticker: string } | null;
+  currency?: string | null;
+  resultado?: Resultado | null;
 };
 
 function tickerEmpresa(row: FilaRankingBase): string | null {
   if (row.companyTicker) return row.companyTicker;
   return row.company?.ticker ?? null;
+}
+
+function cifraObjetivo(value: number | null | undefined): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
 function cmpDescTicker(a: { ticker: string; value: number }, b: { ticker: string; value: number }): number {
@@ -117,7 +136,7 @@ function cmpDescTicker(a: { ticker: string; value: number }, b: { ticker: string
 
 /** Highest known CAGR first. Missing figures stay out. Ties keep ticker order. */
 export function topCagrInicio(
-  rows: (FilaRankingBase & { cagr3: number | null; cagr1: number | null })[],
+  rows: (FilaRankingBase & { cagr3: number | null; cagr1: number | null; target3?: number | null; target1?: number | null })[],
   horizonte: "cagr3" | "cagr1",
   limit = TOP_INICIO,
 ): FilaCagrInicio[] {
@@ -131,6 +150,9 @@ export function topCagrInicio(
       name: row.name,
       value: row[horizonte] as number,
       companyTicker: tickerEmpresa(row),
+      objetivo: cifraObjetivo(horizonte === "cagr3" ? row.target3 : row.target1),
+      currency: row.currency ?? null,
+      resultado: row.resultado ?? null,
     }))
     .sort(cmpDescTicker)
     .slice(0, Math.max(0, limit));
@@ -152,6 +174,9 @@ export function rankingOroInicio(
       potencial,
       etiqueta,
       companyTicker: tickerEmpresa(row),
+      objetivo: cifraObjetivo(row.objetivoMixto1a),
+      currency: row.currency ?? null,
+      resultado: row.resultado ?? null,
     });
   }
   ranked.sort((a, b) => b.potencial - a.potencial || a.ticker.localeCompare(b.ticker));
@@ -239,6 +264,14 @@ export function fechasResultado(items: { published_on: string; title: string }[]
   const avisos = items.filter((item) => /\b2\.02\b/i.test(item.title));
   const chosen = avisos.length > 0 ? avisos : items.filter((item) => /\b(10-Q|10-K|20-F|6-K)\b/i.test(item.title));
   return chosen.map((item) => fechaIso(item.published_on)).filter((iso): iso is string => Boolean(iso));
+}
+
+/** Report date stored on the earnings row, used when the next date is already past. */
+export function fechaInformeResultados(row: { raw?: unknown } | null): string | null {
+  const raw = row?.raw;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const report = (raw as { report?: unknown }).report;
+  return typeof report === "string" ? report : null;
 }
 
 /** A future stored date is confirmed. Otherwise the latest known results date plus 90 days is an estimate. */

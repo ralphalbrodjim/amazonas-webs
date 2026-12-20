@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { rankingOroInicio, topCagrInicio } from "./detalle-model.ts";
-import { pct } from "./format.ts";
+import { rankingOroInicio, resultadoDe, topCagrInicio } from "./detalle-model.ts";
+import { fechaResultadoCorta, pct, precioObjetivo } from "./format.ts";
 import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./math.ts";
 
 test("el top 5 de CAGR a 3 años deja fuera los huecos y ordena de mayor a menor", () => {
@@ -52,7 +52,7 @@ test("el ranking dorado guarda solo Mixto 1A ≥ 30 % y ordena el potencial de m
 
 function cifrasFuente(
   fuente: CarteraFuente,
-  rows: { ticker: string; name: string; price: number; warren1: number | null; tikr1: number | null; warren3: number | null; tikr3: number | null }[],
+  rows: { ticker: string; name: string; price: number; warren1: number | null; tikr1: number | null; warren3: number | null; tikr3: number | null; currency?: string }[],
 ) {
   return rows.map((row) => {
     const picked = carteraFuenteTargets(fuente, row.warren1, row.tikr1, row.warren3, row.tikr3);
@@ -98,4 +98,47 @@ test("las cifras del inicio coinciden con el Listado y siguen el selector Mixto 
     ["CCC", "+50%"],
     ["AAA", "+30%"],
   ]);
+});
+
+test("cada fila del ranking lleva el precio objetivo de referencia y la fecha de resultados", () => {
+  const resultado = { kind: "known" as const, iso: "2026-01-28" };
+  const rows = [
+    { ticker: "AAA", name: "Alfa", cagr3: 0.2, cagr1: 0.1, target3: 245, target1: 120, currency: "USD", resultado, company: { ticker: "AAA" } },
+    { ticker: "BBB", name: "Beta", cagr3: 0.31, cagr1: 0.4, target3: 82.5, target1: 70, currency: "EUR", resultado: { kind: "estimated" as const, iso: "2026-02-08" }, company: { ticker: "BBB" } },
+  ];
+  assert.deepEqual(topCagrInicio(rows, "cagr3").map((row) => [row.ticker, row.objetivo, precioObjetivo(row.objetivo, row.currency), fechaResultadoCorta(row.resultado?.iso)]), [
+    ["BBB", 82.5, "82,5 €", "8 feb"],
+    ["AAA", 245, "245 $", "28 ene"],
+  ]);
+  assert.deepEqual(topCagrInicio(rows, "cagr1").map((row) => [row.ticker, row.objetivo]), [
+    ["BBB", 70],
+    ["AAA", 120],
+  ]);
+  const oro = rankingOroInicio([
+    { ticker: "BBB", name: "Beta", objetivoMixto1a: 82.5, precio: 50, currency: "EUR", resultado, company: { ticker: "BBB" } },
+  ]);
+  assert.equal(oro[0]?.objetivo, 82.5);
+  assert.equal(precioObjetivo(oro[0]?.objetivo ?? null, oro[0]?.currency), "82,5 €");
+  assert.equal(oro[0]?.resultado?.iso, "2026-01-28");
+});
+
+test("el objetivo del ranking sigue la fuente activa y el bloque dorado usa Mixto 1A", () => {
+  const base = [
+    { ticker: "AAA", name: "Alfa", price: 100, warren1: 110, tikr1: 150, warren3: 140, tikr3: 200, currency: "USD" },
+    { ticker: "BBB", name: "Beta", price: 50, warren1: 80, tikr1: 70, warren3: 90, tikr3: 60, currency: "EUR" },
+  ];
+  const mixto = cifrasFuente("mixto", base).map((row, index) => ({ ...row, target1: carteraFuenteTargets("mixto", base[index].warren1, base[index].tikr1, base[index].warren3, base[index].tikr3).target1, target3: carteraFuenteTargets("mixto", base[index].warren1, base[index].tikr1, base[index].warren3, base[index].tikr3).target3, currency: base[index].currency }));
+  const warren = cifrasFuente("warren", base).map((row, index) => ({ ...row, target1: base[index].warren1, target3: base[index].warren3, currency: base[index].currency }));
+  const tikr = cifrasFuente("tikr", base).map((row, index) => ({ ...row, target1: base[index].tikr1, target3: base[index].tikr3, currency: base[index].currency }));
+
+  assert.equal(topCagrInicio(mixto, "cagr3").find((row) => row.ticker === "AAA")?.objetivo, 170);
+  assert.equal(topCagrInicio(warren, "cagr3").find((row) => row.ticker === "AAA")?.objetivo, 140);
+  assert.equal(topCagrInicio(tikr, "cagr1").find((row) => row.ticker === "AAA")?.objetivo, 150);
+  assert.equal(precioObjetivo(140, "USD"), "140 $");
+  assert.equal(precioObjetivo(75, "EUR"), "75 €");
+
+  const oroWarren = rankingOroInicio(warren.map((row) => ({ ticker: row.ticker, name: row.name, objetivoMixto1a: row.mixto1, precio: row.price, company: row.company, currency: row.currency })));
+  assert.equal(oroWarren.find((row) => row.ticker === "BBB")?.objetivo, 75);
+  assert.deepEqual(resultadoDe({ today: "2026-12-20", nextDate: "2027-01-28" }), { kind: "known", iso: "2027-01-28" });
+  assert.deepEqual(resultadoDe({ today: "2026-12-20", nextDate: "2026-11-17" }), { kind: "estimated", iso: "2027-02-15" });
 });

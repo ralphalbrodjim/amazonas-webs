@@ -1,6 +1,6 @@
-import { etiquetaOroMixto1a, oroOrden, trackedCompanies, type Listed } from "./detalle-model";
+import { earningsOf, etiquetaOroMixto1a, fechaInformeResultados, fechasResultado, oroOrden, resultadoDe, trackedCompanies, type Listed, type Resultado } from "./detalle-model";
 import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./math";
-import type { Bundle, RadarItem } from "./types";
+import type { Bundle, NewsItem, RadarItem } from "./types";
 import { companyView } from "./view";
 
 export function radarDeListado(rows: RadarItem[], companyId: string | null, ticker: string): RadarItem | null {
@@ -13,15 +13,37 @@ export function precioDeListado(
   company: Listed["company"],
   item: RadarItem | null,
   today: string,
-): { price: number | null; priceDate: string | null } {
+): { price: number | null; priceDate: string | null; currency: string | null } {
   const view = company ? companyView(bundle, company.id, "warren", today) : null;
   const price = view ? view.price : (typeof item?.price === "number" ? item.price : null);
-  return { price, priceDate: view?.priceDate ?? null };
+  const currency = view?.priceCurrency ?? item?.price_currency ?? company?.currency ?? null;
+  return { price, priceDate: view?.priceDate ?? null, currency };
+}
+
+/** Next results date with the same stored date, report date and 8-K fallback as the Listado. */
+export function resultadoDeListado(
+  bundle: Bundle,
+  news: NewsItem[],
+  company: Listed["company"],
+  ticker: string,
+  today: string,
+): Resultado | null {
+  const earned = company ? earningsOf(bundle.earnings, company.id) : null;
+  const avisos = news.filter((item) => (item.ticker ?? "").toUpperCase() === ticker.toUpperCase());
+  return resultadoDe({
+    today,
+    nextDate: earned?.next_date,
+    reportDate: fechaInformeResultados(earned),
+    pastDates: fechasResultado(avisos),
+  });
 }
 
 export type CifrasListado = Listed & {
   price: number | null;
   priceDate: string | null;
+  currency: string | null;
+  target1: number | null;
+  target3: number | null;
   cagr3: number | null;
   cagr1: number | null;
   mixto1: number | null;
@@ -35,11 +57,14 @@ export function cifrasDeListado(bundle: Bundle, radar: RadarItem[], today: strin
     const item = radarDeListado(radar, row.company?.id ?? null, row.ticker);
     const picked = carteraFuenteTargets(fuente, item?.target_1a ?? null, item?.target_1a_tikr ?? null, item?.target_3a ?? null, item?.target_3a_tikr ?? null);
     const mixto = carteraFuenteTargets("mixto", item?.target_1a ?? null, item?.target_1a_tikr ?? null, item?.target_3a ?? null, item?.target_3a_tikr ?? null);
-    const { price, priceDate } = precioDeListado(bundle, row.company, item, today);
+    const { price, priceDate, currency } = precioDeListado(bundle, row.company, item, today);
     return {
       ...row,
       price,
       priceDate,
+      currency,
+      target1: picked.target1,
+      target3: picked.target3,
       cagr3: cagr3(picked.target3, price),
       cagr1: priceReturn(picked.target1, price),
       mixto1: mixto.target1,

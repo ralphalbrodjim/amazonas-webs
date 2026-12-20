@@ -1054,14 +1054,15 @@ html:has(body.home-body) { background: #0B1428; }
 .home-main { min-width: 0; }
 .home-ranks {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
   margin-top: 12px;
 }
 .home-rank {
   min-width: 0;
+  container-type: inline-size;
   border-radius: 18px;
-  padding: 12px 12px 8px;
+  padding: 8px 8px 6px;
   background:
     radial-gradient(90% 70% at 0% 0%, rgba(22, 139, 255, 0.12), transparent 50%),
     #0D203A;
@@ -1069,36 +1070,85 @@ html:has(body.home-body) { background: #0B1428; }
     inset 0 0 0 1px rgba(101, 216, 255, 0.16),
     0 0 14px rgba(0, 229, 255, 0.08);
 }
+.home-rank-oro { grid-column: 1 / -1; }
 .home-rank-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.home-rank-head h2 {
-  margin: 0;
-  color: #F5F8FF;
-  font-size: 13px;
-  font-weight: 750;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
-}
-.home-rank-src {
-  flex: 0 0 auto;
-  color: #A4BBDD;
-  font-size: 11px;
-  font-weight: 700;
-}
-.home-rank-list { list-style: none; margin: 0; padding: 0; }
-.home-rank-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+}
+.home-rank-head h2 {
+  margin: 0;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.home-rank-cagr3 .home-rank-head {
+  background: linear-gradient(90deg, rgba(80, 255, 135, 0.28), rgba(0, 229, 255, 0.08));
+  box-shadow: inset 0 0 0 1px rgba(80, 255, 135, 0.38);
+}
+.home-rank-cagr3 .home-rank-head h2 {
+  color: #7CFF9A;
+  text-shadow: 0 0 14px rgba(80, 255, 135, 0.55);
+}
+.home-rank-cagr1 .home-rank-head {
+  background: linear-gradient(90deg, rgba(86, 211, 236, 0.3), rgba(67, 152, 255, 0.1));
+  box-shadow: inset 0 0 0 1px rgba(86, 211, 236, 0.42);
+}
+.home-rank-cagr1 .home-rank-head h2 {
+  color: #7AE7FF;
+  text-shadow: 0 0 14px rgba(86, 211, 236, 0.55);
+}
+.home-rank-oro .home-rank-head {
+  background: linear-gradient(90deg, rgba(255, 225, 74, 0.28), rgba(245, 192, 46, 0.08));
+  box-shadow: inset 0 0 0 1px rgba(255, 225, 74, 0.42);
+}
+.home-rank-oro .home-rank-head h2 {
+  color: #FFE56A;
+  text-shadow: 0 0 14px rgba(255, 214, 64, 0.5);
+}
+.home-rank-src {
+  flex: 0 0 auto;
+  color: #D7E6FF;
+  font-size: 10px;
+  font-weight: 800;
+}
+.home-rank-cols,
+.home-rank-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(3.4rem, auto) minmax(2.7rem, auto) minmax(3.1rem, auto);
+  align-items: center;
+  column-gap: 6px;
+}
+.home-rank-cols {
+  padding: 0 2px 3px;
+  color: #8FA6CF;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.home-rank-cols span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-rank-cols span:not(:first-child),
+.home-rank-obj,
+.home-rank-res,
+.home-rank-pct,
+.home-rank .marca-oro { text-align: right; justify-self: end; white-space: nowrap; }
+.home-rank-list { list-style: none; margin: 0; padding: 0; }
+.home-rank-row {
   width: 100%;
-  min-height: 40px;
-  padding: 6px 2px;
+  min-height: 36px;
+  padding: 5px 2px;
   border: 0;
   border-top: 1px solid rgba(96, 125, 159, 0.28);
   background: transparent;
@@ -1116,19 +1166,26 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #F5F8FF;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.2;
 }
-.home-rank-ticker {
-  color: #8FA6CF;
+.home-rank-ticker { display: none; }
+.home-rank-sub { display: none; }
+.home-rank-obj,
+.home-rank-res,
+.home-rank-obj-inline {
   font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #D5E2F7;
 }
+.home-rank-res.ok { color: #9AE8F6; }
+.home-rank-res.est { color: #FFB547; }
+.home-rank-res.nd { color: #8FA6CF; }
 .home-rank-pct {
-  flex: 0 0 auto;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1140,11 +1197,10 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 auto;
-  padding: 3px 8px;
+  padding: 3px 7px;
   border-radius: 999px;
   color: #1A1400;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.03em;
@@ -1155,13 +1211,45 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
 .home-rank-empty {
   margin: 4px 0 8px;
   color: #8FA6CF;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
 }
 .home-rank-row:focus-visible {
   outline: 2px solid #65D8FF;
   outline-offset: 2px;
   border-radius: 8px;
+}
+@media (max-width: 1023px) {
+  .home-rank-cagr3 .home-rank-name,
+  .home-rank-cagr1 .home-rank-name { font-size: 12px; }
+  .home-rank-cagr3 .home-rank-head h2,
+  .home-rank-cagr1 .home-rank-head h2 { font-size: 11px; }
+  .home-rank-oro .home-rank-name { font-size: 13px; }
+}
+@container (max-width: 220px) {
+  .home-rank-cols,
+  .home-rank-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .home-rank-cols span:nth-child(2),
+  .home-rank-cols span:nth-child(3),
+  .home-rank-obj,
+  .home-rank-row > .home-rank-res { display: none; }
+  .home-rank-cols span:first-child::after {
+    content: " · Obj. · Res.";
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .home-rank-sub {
+    display: flex;
+    align-items: baseline;
+    min-width: 0;
+    overflow: hidden;
+    color: #A4BBDD;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .home-rank-name { font-size: 12px; }
 }
 .home-rule { border: 0; height: 1px; margin: 16px 0; background: #607D9F; opacity: 0.55; }
 .home-label { color: #A4BBDD; font-size: 14px; font-weight: 650; margin-bottom: 4px; }
@@ -1371,11 +1459,16 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
   .home-btn span { font-size: 8px; letter-spacing: -0.04em; }
   .home-btn svg { width: 15px; height: 15px; }
   .home-card-inner { padding: 16px 10px 10px; }
-  .home-ranks { gap: 8px; margin-top: 10px; }
-  .home-rank { padding: 10px 10px 6px; border-radius: 16px; }
-  .home-rank-head h2 { font-size: 12px; }
-  .home-rank-name { font-size: 13px; }
-  .home-rank-row { min-height: 38px; }
+  .home-ranks { gap: 6px; margin-top: 10px; }
+  .home-rank { padding: 7px 6px 5px; border-radius: 14px; }
+  .home-rank-head { padding: 5px 6px; }
+  .home-rank-row { min-height: 34px; padding: 4px 1px; }
+  .home-rank-oro .home-rank-cols,
+  .home-rank-oro .home-rank-row {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    column-gap: 5px;
+  }
+  .home-rank-oro .home-rank-cols { font-size: 8px; letter-spacing: 0.02em; }
 }
 @media (max-width: 360px) {
   .home-word { font-size: 8.5px; letter-spacing: 0.06em; }
@@ -1412,8 +1505,16 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
   .home-slot { grid-column: 1; margin: 0; }
   .home-main, .home-wrap > .boot-skel { grid-column: 2; }
   .home-ranks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
-  .home-rank { padding: 14px 14px 10px; }
-  .home-rank-head h2 { font-size: 14px; }
+  .home-rank { padding: 12px 12px 8px; }
+  .home-rank-oro { grid-column: auto; }
+  .home-rank-head { padding: 7px 8px; }
+  .home-rank-head h2 { font-size: 13px; }
+  .home-rank-name { font-size: 13px; }
+  .home-rank-obj, .home-rank-res { font-size: 11px; }
+  .home-rank-pct { font-size: 12px; }
+  .home-rank-row { min-height: 34px; }
+  .home-rank-cols,
+  .home-rank-row { column-gap: 4px; }
   .home-menu { flex-direction: column; align-items: stretch; gap: 12px; }
   .home-group { max-width: none; width: 100%; gap: 10px; }
   .home-sep { width: 100%; height: 1px; margin: 2px 0; align-self: auto; }

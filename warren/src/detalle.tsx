@@ -2,15 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { moverCola } from "./cola";
 import { addAnalysisQueue, loadAnalysisQueue, removeAnalysisQueue, saveAnalysisOrder, type AnalysisQueueRow } from "./db";
-import { earningsOf } from "./earnings";
 import { fecha, fmt, pct } from "./format";
 import { trayectoria, type CarteraFuente } from "./math";
 import { multiplosDe } from "./multiplo";
 import { AnalysisReader } from "./markdown";
 import { FuenteToggle, Horizonte, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
-import { analysisColor, cagrTone, compareListado, estrellasOrden, fechaAnalisis, fechasResultado, mtdReturn, mtdTone, pasaCagr, perActual, perBajo, perForward, resultadoDe, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
-import { cifrasDeListado, precioDeListado, radarDeListado } from "./listado-metricas";
+import { analysisColor, cagrTone, compareListado, estrellasOrden, fechaAnalisis, mtdReturn, mtdTone, pasaCagr, perActual, perBajo, perForward, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
+import { cifrasDeListado, precioDeListado, radarDeListado, resultadoDeListado } from "./listado-metricas";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { GraficaEmpresa, objetivosDe } from "./grafica";
 
@@ -62,25 +61,16 @@ const HEADS: { id: ListSortKey; label: string; title: string }[] = [
 
 type ListLine = Listed & { cagr3: number | null; cagr1: number | null; per: PerLectura; per1: PerLectura; mtd: number | null; resultado: Resultado | null; warren: string | null; oro: string | null; oroPct: number | null };
 
-function fechaInforme(row: { raw?: unknown } | null): string | null {
-  const raw = row?.raw;
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-  const report = (raw as { report?: unknown }).report;
-  return typeof report === "string" ? report : null;
-}
-
 function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: string, fuente: CarteraFuente): ListLine[] {
   return cifrasDeListado(bundle, radar, today, fuente).map((row) => {
     const years = row.company ? bundle.years.filter((year) => year.company_id === row.company!.id) : [];
-    const earned = row.company ? earningsOf(bundle.earnings, row.company.id) : null;
-    const avisos = news.filter((item) => (item.ticker ?? "").toUpperCase() === row.ticker.toUpperCase());
     const quotes = row.company ? bundle.quotes.filter((quote) => quote.company_id === row.company!.id) : [];
     return {
       ...row,
       per: perActual(row.price, row.priceDate, years, today),
       per1: perForward(row.price, row.priceDate, years, today),
       mtd: mtdReturn(quotes, today),
-      resultado: resultadoDe({ today, nextDate: earned?.next_date, reportDate: fechaInforme(earned), pastDates: fechasResultado(avisos) }),
+      resultado: resultadoDeListado(bundle, news, row.company, row.ticker, today),
       warren: fechaAnalisis(row.company),
     };
   });
