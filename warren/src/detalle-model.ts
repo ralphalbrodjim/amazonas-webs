@@ -49,15 +49,6 @@ export function pasaCagr(row: { cagr3: number | null; cagr1: number | null }, fi
   return true;
 }
 
-export type EstrellasFiltro = 0 | 1 | 2 | 3 | 4 | 5;
-
-/** 0 keeps every row. A star count keeps companies whose opportunity_stars round to that value. */
-export function pasaEstrellas(stars: number | null | undefined, filtro: EstrellasFiltro): boolean {
-  if (filtro === 0) return true;
-  if (typeof stars !== "number" || !Number.isFinite(stars) || stars < 1 || stars > 5) return false;
-  return Math.round(stars) === filtro;
-}
-
 export const UMBRAL_MIXTO_1A = 0.3;
 
 /** Compact integer percent for the gold column, e.g. +34%. */
@@ -83,6 +74,11 @@ export function etiquetaOroMixto1a(objetivoMixto1a: number | null, precio: numbe
   if (!marcaMixto30(objetivoMixto1a, precio)) return null;
   const potencial = potencialMixto1a(objetivoMixto1a, precio);
   return potencial === null ? null : pctEnteroCompacto(potencial);
+}
+
+/** Mixto 1A upside used to sort the gold column. Rows without the gold mark stay blank. */
+export function oroOrden(objetivoMixto1a: number | null, precio: number | null): number | null {
+  return marcaMixto30(objetivoMixto1a, precio) ? potencialMixto1a(objetivoMixto1a, precio) : null;
 }
 
 export type CagrTone = "gold" | "red" | "neutral";
@@ -437,13 +433,14 @@ export function perForward(price: number | null, priceDate: string | null, years
   return negativePer(priceDate, loss.as_of, "BPA " + loss.fiscal_label + " " + vendor + " consenso");
 }
 
-export type ListSortKey = "cartera" | "empresa" | "estrellas" | "cagr3" | "cagr1" | "per" | "per1" | "mtd" | "resultados" | "warren";
+export type ListSortKey = "cartera" | "empresa" | "estrellas" | "oro" | "cagr3" | "cagr1" | "per" | "per1" | "mtd" | "resultados" | "warren";
 export type SortDir = "desc" | "asc";
 
 export type SortableListRow = {
   ticker: string;
   cartera: boolean;
   estrellas: number | null;
+  oro: number | null;
   cagr3: number | null;
   cagr1: number | null;
   mtd: number | null;
@@ -475,6 +472,8 @@ export function compareListado(a: SortableListRow, b: SortableListRow, key: List
     ? cmpValue(a.ticker.toUpperCase(), b.ticker.toUpperCase(), dir)
     : key === "estrellas"
     ? cmpValue(a.estrellas, b.estrellas, dir)
+    : key === "oro"
+    ? cmpValue(a.oro, b.oro, dir)
     : key === "cagr3"
       ? cmpValue(a.cagr3, b.cagr3, dir)
       : key === "cagr1"

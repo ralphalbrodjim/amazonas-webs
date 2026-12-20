@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, estrellasOrden, etiquetaOroMixto1a, fechaAnalisis, fechaHorizonte, fechasResultado, isInformeSemanal, marcaMixto30, mediaEquiponderada, mtdReturn, mtdTone, pasaCagr, pasaEstrellas, pctEnteroCompacto, perActual, perBajo, perForward, potencialMixto1a, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, estrellasOrden, etiquetaOroMixto1a, fechaAnalisis, fechaHorizonte, fechasResultado, isInformeSemanal, marcaMixto30, mediaEquiponderada, mtdReturn, mtdTone, oroOrden, pasaCagr, pctEnteroCompacto, perActual, perBajo, perForward, potencialMixto1a, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -58,11 +58,11 @@ test("cagr chips and warren date use stored figures only", () => {
 
 test("column sort toggles high to low and keeps blanks last", () => {
   const rows: SortableListRow[] = [
-    { ticker: "AAA", cartera: false, estrellas: 3, cagr3: 0.1, cagr1: null, mtd: 0.02, per: 12.4, per1: null, resultados: "2026-12-01", warren: null },
-    { ticker: "MMM", cartera: true, estrellas: 5, cagr3: 0.4, cagr1: -0.1, mtd: null, per: 30, per1: 22.5, resultados: null, warren: "2026-11-14" },
-    { ticker: "ZZZ", cartera: false, estrellas: null, cagr3: null, cagr1: 0.2, mtd: -0.04, per: null, per1: 18, resultados: "2027-02-17", warren: "2026-11-20" },
+    { ticker: "AAA", cartera: false, estrellas: 3, oro: 0.32, cagr3: 0.1, cagr1: null, mtd: 0.02, per: 12.4, per1: null, resultados: "2026-12-01", warren: null },
+    { ticker: "MMM", cartera: true, estrellas: 5, oro: 0.55, cagr3: 0.4, cagr1: -0.1, mtd: null, per: 30, per1: 22.5, resultados: null, warren: "2026-11-14" },
+    { ticker: "ZZZ", cartera: false, estrellas: null, oro: null, cagr3: null, cagr1: 0.2, mtd: -0.04, per: null, per1: 18, resultados: "2027-02-17", warren: "2026-11-20" },
   ];
-  const order = (key: "empresa" | "cagr3" | "resultados" | "cartera" | "estrellas", dir: "desc" | "asc") =>
+  const order = (key: "empresa" | "cagr3" | "resultados" | "cartera" | "estrellas" | "oro", dir: "desc" | "asc") =>
     rows.slice().sort((a, b) => compareListado(a, b, key, dir)).map((row) => row.ticker);
   assert.deepEqual(order("cagr3", "desc"), ["MMM", "AAA", "ZZZ"]);
   assert.deepEqual(order("cagr3", "asc"), ["AAA", "MMM", "ZZZ"]);
@@ -73,6 +73,8 @@ test("column sort toggles high to low and keeps blanks last", () => {
   assert.deepEqual(order("cartera", "asc"), ["AAA", "ZZZ", "MMM"]);
   assert.deepEqual(order("estrellas", "desc"), ["MMM", "AAA", "ZZZ"]);
   assert.deepEqual(order("estrellas", "asc"), ["AAA", "MMM", "ZZZ"]);
+  assert.deepEqual(order("oro", "desc"), ["MMM", "AAA", "ZZZ"]);
+  assert.deepEqual(order("oro", "asc"), ["AAA", "MMM", "ZZZ"]);
 });
 
 test("MTD uses the last close of the previous month and the latest price", () => {
@@ -205,13 +207,7 @@ test("negative EPS is a PER reading and a missing EPS row stays empty", () => {
   assert.equal(onlyYahoo.note, "BPA 2027 Yahoo consenso");
 });
 
-test("star filter keeps the rounded opportunity rating and Todas keeps blanks", () => {
-  assert.equal(pasaEstrellas(4.4, 4), true);
-  assert.equal(pasaEstrellas(4.6, 5), true);
-  assert.equal(pasaEstrellas(3, 4), false);
-  assert.equal(pasaEstrellas(null, 1), false);
-  assert.equal(pasaEstrellas(null, 0), true);
-  assert.equal(pasaEstrellas(2, 0), true);
+test("star sort uses the rounded opportunity rating and keeps blanks last", () => {
   assert.equal(estrellasOrden(4.6), 5);
   assert.equal(estrellasOrden(null), null);
   assert.equal(estrellasOrden(0), null);
@@ -234,6 +230,10 @@ test("gold mark needs Mixto 1A at least 30 percent above the current price", () 
   assert.equal(etiquetaOroMixto1a(129.9, 100), null);
   assert.equal(etiquetaOroMixto1a(null, 100), null);
   assert.equal(etiquetaOroMixto1a(134, null), null);
+  assert.equal(oroOrden(155, 100), 0.55);
+  assert.equal(oroOrden(130, 100), 0.3);
+  assert.equal(oroOrden(129.9, 100), null);
+  assert.equal(oroOrden(null, 100), null);
 });
 
 test("cagr chips keep only rows at or above 15 percent, and both filters apply together", () => {
