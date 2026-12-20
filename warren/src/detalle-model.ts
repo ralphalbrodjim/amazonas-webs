@@ -387,7 +387,7 @@ export function analysisAge(iso: string, dates: string[]): number {
 type AnalisisRgb = readonly [number, number, number];
 
 /** Oldest pastel, mid clear green, newest vivid green. All stay readable on the Listado navy. */
-const ANALISIS_OLD: AnalisisRgb = [186, 220, 202];
+const ANALISIS_OLD: AnalisisRgb = [148, 214, 180];
 const ANALISIS_MID: AnalisisRgb = [110, 240, 176];
 const ANALISIS_NEW: AnalisisRgb = [40, 255, 132];
 

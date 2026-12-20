@@ -78,7 +78,7 @@ test("analysis chips stay on a green scale from vivid to pastel", () => {
   const alone = rgbOf(analysisColor("2026-07-01", ["2026-07-01"]).color);
   for (const rgb of [old, mid, fresh, alone]) {
     assert.ok(rgb[1] > rgb[0] && rgb[1] > rgb[2], rgb.join(","));
-    assert.ok(rgb[0] < 200, rgb.join(","));
+    assert.ok(rgb[0] < 180, rgb.join(","));
   }
   assert.ok(saturacion(fresh) > saturacion(mid) && saturacion(mid) > saturacion(old));
   assert.deepEqual(fresh, alone);
