@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, cagrTone, cierreHasta, compareListado, compareResumen, estrellasOrden, etiquetaOroMixto1a, fechaAnalisis, fechaHorizonte, fechaInformeResultados, fechasResultado, isInformeSemanal, marcaMixto30, mediaEquiponderada, mtdReturn, mtdTone, oroOrden, pasaCagr, pctEnteroCompacto, perActual, perBajo, perForward, potencialMixto1a, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, analysisColor, cagrTone, cierreHasta, compareListado, compareResumen, estrellasOrden, etiquetaOroMixto1a, fechaAnalisis, fechaHorizonte, fechaInformeResultados, fechasResultado, isInformeSemanal, marcaMixto30, mediaEquiponderada, mtdReturn, mtdTone, oroOrden, pasaCagr, pctEnteroCompacto, perActual, perBajo, perForward, potencialMixto1a, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -56,6 +56,33 @@ test("cagr chips and warren date use stored figures only", () => {
   assert.equal(fechaAnalisis({ report_sent_on: "2026-11-20" }), null);
   assert.equal(analysisAge("2026-01-01", ["2026-01-01", "2026-07-01"]), 0);
   assert.equal(analysisAge("2026-07-01", ["2026-01-01", "2026-07-01"]), 1);
+});
+
+function rgbOf(value: string): [number, number, number] {
+  const match = value.match(/rgba?\((\d+), (\d+), (\d+)/);
+  assert.ok(match, value);
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+function saturacion([r, g, b]: [number, number, number]): number {
+  const max = Math.max(r, g, b) / 255;
+  const min = Math.min(r, g, b) / 255;
+  return max === 0 ? 0 : (max - min) / max;
+}
+
+test("analysis chips stay on a green scale from vivid to pastel", () => {
+  const dates = ["2026-01-01", "2026-04-01", "2026-07-01"];
+  const old = rgbOf(analysisColor("2026-01-01", dates).color);
+  const mid = rgbOf(analysisColor("2026-04-01", dates).color);
+  const fresh = rgbOf(analysisColor("2026-07-01", dates).color);
+  const alone = rgbOf(analysisColor("2026-07-01", ["2026-07-01"]).color);
+  for (const rgb of [old, mid, fresh, alone]) {
+    assert.ok(rgb[1] > rgb[0] && rgb[1] > rgb[2], rgb.join(","));
+    assert.ok(rgb[0] < 200, rgb.join(","));
+  }
+  assert.ok(saturacion(fresh) > saturacion(mid) && saturacion(mid) > saturacion(old));
+  assert.deepEqual(fresh, alone);
+  assert.equal(analysisColor("2026-07-01", dates).background.startsWith("rgba("), true);
 });
 
 test("column sort toggles high to low and keeps blanks last", () => {
