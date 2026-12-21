@@ -1,6 +1,6 @@
 // Calendario de empresas que presentan resultados en los
-// proximos 30 dias, en orden de fecha. Sustituye al bloque
-// "Potencial >= 30 %" duplicado del panel principal.
+// proximos 30 dias, en orden de fecha, en tabla en el panel
+// principal. Sustituye al bloque "Potencial >= 30 %" duplicado.
 import type { Resultado } from "./detalle-model";
 
 export type FilaCalendario = {
@@ -18,6 +18,7 @@ function sumarDias(iso: string, dias: number): string {
 function fechaCorta(iso: string): string {
   const fecha = new Date(iso + "T00:00:00Z");
   return fecha.toLocaleDateString("es-ES", {
+    weekday: "short",
     day: "numeric",
     month: "short",
     timeZone: "UTC",
@@ -50,37 +51,41 @@ export function CalendarioResultados(props: {
       {proximos.length === 0 ? (
         <p className="home-rank-empty">Sin resultados en los próximos 30 días</p>
       ) : (
-        <ol className="home-rank-list">
-          {proximos.map((row) => (
-            <li key={row.ticker + row.resultado.iso}>
-              <button
-                type="button"
-                onClick={() => props.onOpenEmpresa?.(row.ticker)}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: 12,
-                  width: "100%",
-                  padding: "8px 4px",
-                  background: "transparent",
-                  border: 0,
-                  color: "inherit",
-                  font: "inherit",
-                  textAlign: "left",
-                  cursor: props.onOpenEmpresa ? "pointer" : "default",
-                }}
-              >
-                <span>
-                  <strong>{row.name}</strong> {row.ticker}
-                </span>
-                <span>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr>
+              <th style={{ textAlign: "left", padding: "6px 4px" }}>Fecha</th>
+              <th style={{ textAlign: "left", padding: "6px 4px" }}>Empresa</th>
+            </tr>
+          </thead>
+          <tbody>
+            {proximos.map((row) => (
+              <tr key={row.ticker + row.resultado.iso}>
+                <td style={{ padding: "8px 4px", whiteSpace: "nowrap" }}>
                   {fechaCorta(row.resultado.iso)}
                   {row.resultado.kind === "estimated" ? " (est.)" : ""}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
+                </td>
+                <td style={{ padding: "8px 4px" }}>
+                  <button
+                    type="button"
+                    onClick={() => props.onOpenEmpresa?.(row.ticker)}
+                    style={{
+                      background: "transparent",
+                      border: 0,
+                      color: "inherit",
+                      font: "inherit",
+                      textAlign: "left",
+                      padding: 0,
+                      cursor: props.onOpenEmpresa ? "pointer" : "default",
+                    }}
+                  >
+                    <strong>{row.name}</strong> {row.ticker}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </section>
   );

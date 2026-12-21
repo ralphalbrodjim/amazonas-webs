@@ -39,7 +39,7 @@ const estiloAzul = {
   alignItems: "center",
   justifyContent: "center",
   gap: 8,
-  minHeight: 44,
+  minHeight: 52, flex: "1 1 140px", boxSizing: "border-box",
   padding: "8px 14px",
   borderRadius: 999,
   border: "1px solid #479aff",
@@ -53,13 +53,13 @@ export function BotonesDrive(props: { ticker: string }) {
   const clave = props.ticker.trim().toUpperCase();
   const enlaces = DRIVE_POR_TICKER[clave] ?? {};
   return (
-    <div className="ficha-acciones" style={{ marginTop: 12 }}>
+    <>
       <a href={enlaces.informe ?? DRIVE_INFORMES} target="_blank" rel="noreferrer" style={estiloAzul}>
         <Muneco /> Análisis
       </a>
       <a href={enlaces.plantilla ?? DRIVE_PLANTILLAS} target="_blank" rel="noreferrer" style={estiloAzul}>
         <Muneco /> Plantilla
       </a>
-    </div>
+    </>
   );
 }
