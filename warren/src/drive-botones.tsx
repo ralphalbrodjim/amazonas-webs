@@ -1,116 +1,57 @@
-// Botones azules al final de la fila de la ficha de empresa.
-// Enlaces DIRECTOS al archivo de Drive de cada empresa
-// (https://drive.google.com/file/d/ID/view), nunca a la carpeta.
-// Si un ticker no tiene archivo, el boton queda deshabilitado
-// con la marca "Pendiente".
-
-const archivo = (id: string) => `https://drive.google.com/file/d/${id}/view`;
-
-export const DRIVE_POR_TICKER: Record<
-  string,
-  { informe?: string; plantilla?: string }
-> = {
-  CSU: {
-    informe: archivo("1LCSXZZ4pEQ2i9S1PlgkW_DDIJWTZ-95e"),
-    plantilla: archivo("1zddXupnX_pQv00ZTXkFb5j89wgdho85s"),
-  },
-  META: {
-    informe: archivo("1UZttlSmMRaCwa-kwVJbLY0O45302__v6"),
-    plantilla: archivo("1zAQ9QuFhxx5x_i_5DODwfqJ_OqFIucMj"),
-  },
-  JD: {
-    informe: archivo("14LxGcoQ1hQoCTfr-i8W5Y1Ka3A8D2H4N"),
-    plantilla: archivo("1W9Kd5QFZsWw8xnTx7ZEBZ2ucmDvhOLVb"),
-  },
-  GOOGL: {
-    informe: archivo("14gBVRQsEA_k4BABW_hYmDC4o0AmwD1H0"),
-    plantilla: archivo("1ifFTyWzyJeuJBxSPc_Q0U8wPPoXPHDju"),
-  },
-  MSFT: {
-    informe: archivo("18KD3CT8lS_mZ9FZF10l0pEfm3gQIrHfm"),
-    plantilla: archivo("1inHB6jEATMgoz1-6rri24z35r7XShtmD"),
-  },
-  ZEG: {
-    informe: archivo("1p3pAfv4lyvou8tljfbuBmlUofB7YqE-X"),
-    plantilla: archivo("1bu9QMkKEDzJwnxKmoNAnJL0mEteMiOho"),
-  },
-  BKNG: {
-    informe: archivo("1kW0OgZYbY1NH5IavNBcspMRa0KHbvoM6"),
-    plantilla: archivo("1mYAOjatgZbRjgynhX7PloAeJbazpLpOD"),
-  },
-  NVDA: {
-    informe: archivo("1Srvkjd3EKJ_HY5krWKtvg6TrjPo228dJ"),
-    plantilla: archivo("1l1gAzaXWPOIdSTSLCvZR15ivxbZXcwGv"),
-  },
-};
-
-const ALIAS: Record<string, string> = {
-  "CSU.TO": "CSU",
-  ZEGONA: "ZEG",
-  GOOG: "GOOGL",
-  GOOGLE: "GOOGL",
-  META_PLATFORMS: "META",
-};
+import type { CSSProperties } from "react";
 
 function Muneco() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="10" r="7" fill="#f3e2c7" stroke="#d9b98a" />
-      <circle cx="9.4" cy="9.4" r="1.05" fill="#1c1c1c" />
-      <circle cx="14.6" cy="9.4" r="1.05" fill="#1c1c1c" />
-      <circle cx="7.8" cy="12" r="1.5" fill="#f4a7b9" opacity="0.85" />
-      <circle cx="16.2" cy="12" r="1.5" fill="#f4a7b9" opacity="0.85" />
-      <path d="M10 12.6c.7.6 3.3.6 4 0" fill="none" stroke="#8a5a3b" strokeWidth="1" strokeLinecap="round" />
-      <circle cx="12" cy="20" r="3" fill="#bfe3ff" stroke="#479aff" />
-      <circle cx="10.9" cy="19" r="0.8" fill="#ffffff" opacity="0.9" />
+    <svg className="ficha-muse" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <ellipse cx="16" cy="13" rx="10" ry="9.2" fill="#f3e2c7" />
+      <ellipse cx="16" cy="13.4" rx="7.2" ry="6.6" fill="#f7ead4" />
+      <circle cx="12.4" cy="12.6" r="1.25" fill="#1c1c1c" />
+      <circle cx="19.6" cy="12.6" r="1.25" fill="#1c1c1c" />
+      <ellipse cx="10.2" cy="15.6" rx="1.7" ry="1.15" fill="#f4a7b9" />
+      <ellipse cx="21.8" cy="15.6" rx="1.7" ry="1.15" fill="#f4a7b9" />
+      <ellipse cx="11.2" cy="22.4" rx="2.1" ry="1.5" fill="#f3e2c7" />
+      <ellipse cx="20.8" cy="22.4" rx="2.1" ry="1.5" fill="#f3e2c7" />
+      <circle cx="16" cy="24.2" r="4.1" fill="#bfe3ff" stroke="#479aff" strokeWidth="1" />
+      <circle cx="14.6" cy="22.8" r="1" fill="#ffffff" opacity="0.9" />
     </svg>
   );
 }
 
-const estiloAzul = {
-  display: "inline-flex",
+const base: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
   alignItems: "center",
   justifyContent: "center",
-  gap: 8,
-  minHeight: 52,
-  flex: "1 1 140px",
+  gap: 2,
+  minWidth: 0,
+  width: "100%",
+  minHeight: 72,
   boxSizing: "border-box",
-  padding: "8px 14px",
-  borderRadius: 999,
+  padding: "6px 4px",
+  borderRadius: 12,
   border: "1px solid #479aff",
   background: "#479aff",
   color: "#0d1933",
-  fontWeight: 700,
+  fontWeight: 800,
   textDecoration: "none",
-} as const;
+  textAlign: "center",
+  lineHeight: 1.1,
+};
 
-function BotonDrive(props: { href?: string; label: string }) {
+export function BotonDrive(props: { href: string | null; label: string; sesion: boolean; onEmpty?: () => void }) {
+  if (!props.sesion) return null;
   if (!props.href) {
     return (
-      <button
-        type="button"
-        disabled
-        style={{ ...estiloAzul, opacity: 0.45, cursor: "default" }}
-      >
-        <Muneco /> {props.label} <span className="stamp">Pendiente</span>
+      <button type="button" className="ficha-btn ficha-btn-muse vacio" style={base} onClick={props.onEmpty}>
+        <Muneco />
+        <span>{props.label}</span>
       </button>
     );
   }
   return (
-    <a href={props.href} target="_blank" rel="noreferrer" style={estiloAzul}>
-      <Muneco /> {props.label}
+    <a className="ficha-btn ficha-btn-muse" href={props.href} target="_blank" rel="noopener noreferrer" style={base}>
+      <Muneco />
+      <span>{props.label}</span>
     </a>
-  );
-}
-
-export function BotonesDrive(props: { ticker: string }) {
-  const bruto = props.ticker.trim().toUpperCase();
-  const clave = ALIAS[bruto] ?? bruto;
-  const enlaces = DRIVE_POR_TICKER[clave] ?? {};
-  return (
-    <>
-      <BotonDrive href={enlaces.informe} label="Análisis" />
-      <BotonDrive href={enlaces.plantilla} label="Plantilla" />
-    </>
   );
 }

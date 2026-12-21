@@ -1,0 +1,378 @@
+import { fechaAnalisis, perActual, type PerYear } from "./detalle-model.ts";
+import { asReport } from "./report.ts";
+import { STAR_LEGEND } from "./pendientes.ts";
+import type { Company, Estimate, Quote, RadarItem, YearRow } from "./types.ts";
+import type { CompanyView } from "./view.ts";
+
+const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+
+export type TonoDato = "bueno" | "malo" | "neutro" | "warren";
+
+export type EscenarioFicha = {
+  clave: "pesimista" | "base" | "optimista";
+  nombre: string;
+  precio: number | null;
+  rent: number | null;
+};
+
+export type PuntoVenta = {
+  etiqueta: string;
+  ventas: number | null;
+  yoy: number | null;
+  forecast: boolean;
+};
+
+export type PerAnual = { year: string; per: number };
+
+export type LecturaCagr = { value: number | null; conDividendo: boolean | null };
+
+function finito(value: number | null | undefined): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function texto(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+export function urlHttps(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const parsed = new URL(value.trim());
+    if (parsed.protocol !== "https:") return null;
+    if (parsed.username || parsed.password) return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+function jsonRecord(value: unknown): Record<string, unknown> | null {
+  let parsed = value;
+  if (typeof parsed === "string") {
+    const raw = parsed.trim();
+    if (!raw) return null;
+    try { parsed = JSON.parse(raw) as unknown; } catch { return null; }
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  return parsed as Record<string, unknown>;
+}
+
+function urlEnJson(value: unknown, keys: string[]): string | null {
+  const bag = jsonRecord(value);
+  if (!bag) return null;
+  for (const key of keys) {
+    const url = urlHttps(bag[key]);
+    if (url) return url;
+  }
+  for (const nest of ["data", "payload"]) {
+    const nested = urlEnJson(bag[nest], keys);
+    if (nested) return nested;
+  }
+  return null;
+}
+
+/** PDF de Análisis: columna analisis_url, o report_json.analisis_url / pdf_url. */
+export function enlaceAnalisis(company: Pick<Company, "analisis_url" | "report_json"> | null | undefined): string | null {
+  if (!company) return null;
+  return urlHttps(company.analisis_url) ?? urlEnJson(company.report_json, ["analisis_url", "pdf_url"]);
+}
+
+/** Excel de Plantilla: columna plantilla_url, o excel_url ya leído del informe. */
+export function enlacePlantilla(company: Pick<Company, "plantilla_url" | "report_json"> | null | undefined): string | null {
+  if (!company) return null;
+  return urlHttps(company.plantilla_url) ?? urlEnJson(company.report_json, ["plantilla_url", "excel_url"]);
+}
+
+export function etiquetaEstado(stars: number | null | undefined): string | null {
+  const value = typeof stars === "number" && stars >= 1 && stars <= 5 ? Math.round(stars) : null;
+  return value === null ? null : STAR_LEGEND[value - 1][1];
+}
+
+export function notaSobre100(note: string | null | undefined, reportJson: unknown): number | null {
+  const fromNote = /(\d{1,3})\s*\/\s*100/.exec(note ?? "");
+  if (fromNote) {
+    const value = Number(fromNote[1]);
+    if (value >= 0 && value <= 100) return value;
+  }
+  const report = asReport(reportJson);
+  for (const kpi of report?.dashboard?.kpis ?? []) {
+    const blob = `${kpi.etiqueta ?? ""} ${kpi.valor ?? ""}`;
+    const match = /(\d{1,3})\s*\/\s*100/.exec(blob);
+    if (match) {
+      const value = Number(match[1]);
+      if (value >= 0 && value <= 100) return value;
+    }
+  }
+  return null;
+}
+
+export function fechaCortaDia(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!match) return null;
+  return `${match[3]}/${match[2]}`;
+}
+
+export function mesCalendario(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const match = /^(\d{4})-(\d{2})/.exec(iso);
+  if (!match) return null;
+  const month = MESES[Number(match[2]) - 1];
+  return month ? `${month} ${match[1]}` : null;
+}
+
+export function sumarAnios(iso: string, years: number): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!match) return iso;
+  return `${Number(match[1]) + years}-${match[2]}-${match[3]}`;
+}
+
+export function baseCalendario(company: Company, today: string): string {
+  return fechaAnalisis(company) ?? company.opportunity_stars_at?.slice(0, 10) ?? today;
+}
+
+export function lineaValoracion(company: Company, priceDate: string | null): string {
+  const valued = fechaAnalisis(company) ?? company.report_sent_on?.slice(0, 10) ?? company.opportunity_stars_at?.slice(0, 10) ?? null;
+  const valuedText = valued ? valued.split("-").reverse().join("/") : null;
+  const note = company.opportunity_stars_note ?? "";
+  const tras = /tras\s+([^·]+)/i.exec(note);
+  const contexto = tras ? "tras " + tras[1].trim() : null;
+  const cierre = fechaCortaDia(priceDate);
+  return [
+    valuedText ? "Valorado el " + valuedText : null,
+    contexto,
+    cierre ? "cierre " + cierre : null,
+  ].filter(Boolean).join(" · ") || "—";
+}
+
+function parsePct(raw: string): number | null {
+  const match = /([+-]?\d+(?:[.,]\d+)?)\s*%/.exec(raw.replace(/\s/g, ""));
+  if (!match) return null;
+  const value = Number(match[1].replace(",", "."));
+  return Number.isFinite(value) ? value / 100 : null;
+}
+
+export function cagrDeFicha(company: Company, view: CompanyView): LecturaCagr {
+  const report = asReport(company.report_json);
+  const base = report?.valoracion?.escenarios?.find((row) => /base|central/i.test(row.nombre ?? ""));
+  if (base?.cagr_3a) {
+    const value = parsePct(base.cagr_3a);
+    if (value !== null) {
+      const conDividendo = /con dividendo/i.test(base.cagr_3a) ? true : /sin dividendo|sin div/i.test(base.cagr_3a) ? false : null;
+      return { value, conDividendo };
+    }
+  }
+  for (const kpi of report?.dashboard?.kpis ?? []) {
+    const label = `${kpi.etiqueta ?? ""} ${kpi.valor ?? ""}`;
+    if (!/cagr|tir|rentabilidad base/i.test(label)) continue;
+    const value = parsePct(kpi.valor ?? "");
+    if (value !== null) {
+      const conDividendo = /con dividendo|c\/div/i.test(label) ? true : /sin dividendo|sin div/i.test(label) ? false : null;
+      return { value, conDividendo };
+    }
+  }
+  const note = company.opportunity_stars_note ?? "";
+  if (/cagr/i.test(note)) {
+    const value = parsePct(note);
+    if (value !== null) {
+      const conDividendo = /con dividendo/i.test(note) ? true : /sin dividendo/i.test(note) ? false : null;
+      return { value, conDividendo };
+    }
+  }
+  return { value: view.cagr, conDividendo: view.cagr === null ? null : false };
+}
+
+export function escenariosDeFicha(company: Company, view: CompanyView, radar: RadarItem | null, estimates: Estimate[]): EscenarioFicha[] {
+  const report = asReport(company.report_json);
+  const named = (rows: { nombre?: string | null; precio?: number | null }[] | null | undefined, clave: EscenarioFicha["clave"]) => {
+    const pattern = clave === "pesimista" ? /pesim|bajist|conserv/i : clave === "optimista" ? /optim|alcist/i : /base|central/i;
+    const found = rows?.find((row) => pattern.test(row.nombre ?? ""));
+    return finito(found?.precio ?? null);
+  };
+  const warrenBajista = estimates.find((row) => row.source === "excel_bajista" && row.horizon_years === 3)?.target_price ?? null;
+  const warrenOptimista = estimates.find((row) => row.source === "excel_optimista" && row.horizon_years === 3)?.target_price ?? null;
+  const precio = {
+    pesimista: named(report?.valoracion?.escenarios, "pesimista") ?? named(report?.dashboard?.escenarios, "pesimista") ?? finito(radar?.target_bajista) ?? finito(warrenBajista),
+    base: named(report?.valoracion?.escenarios, "base") ?? named(report?.dashboard?.escenarios, "base") ?? view.target3,
+    optimista: named(report?.valoracion?.escenarios, "optimista") ?? named(report?.dashboard?.escenarios, "optimista") ?? finito(radar?.target_optimista) ?? finito(warrenOptimista),
+  };
+  const rent = (target: number | null) => (target !== null && view.price !== null && view.price > 0 ? target / view.price - 1 : null);
+  return [
+    { clave: "pesimista", nombre: "Pesimista", precio: precio.pesimista, rent: rent(precio.pesimista) },
+    { clave: "base", nombre: "★ Base", precio: precio.base, rent: rent(precio.base) },
+    { clave: "optimista", nombre: "Optimista", precio: precio.optimista, rent: rent(precio.optimista) },
+  ];
+}
+
+function esTrimestre(label: string): boolean {
+  return /Q\d/i.test(label);
+}
+
+function esLtm(label: string): boolean {
+  return /^(LTM|TTM)\b/i.test(label.trim());
+}
+
+function anioDe(label: string, fiscalYear: number | null): number | null {
+  if (fiscalYear && Number.isFinite(fiscalYear)) return fiscalYear;
+  const match = /(20\d{2})/.exec(label);
+  return match ? Number(match[1]) : null;
+}
+
+function rangoFuente(source: string, kind: string): number {
+  const text = source.toUpperCase();
+  if (kind === "historico") {
+    if (text.includes("SEC")) return 0;
+    if (text.includes("WARREN")) return 1;
+    if (text === "TIKR") return 2;
+    if (text.includes("EXCEL")) return 3;
+    return 4;
+  }
+  if (text.includes("WARREN")) return 0;
+  if (text === "TIKR") return 1;
+  if (text.includes("S&P") || text.includes("CONSENSO") || text.includes("STREET")) return 2;
+  if (text.includes("EXCEL")) return 3;
+  return 4;
+}
+
+function mejorFila(rows: YearRow[], metric: keyof YearRow): YearRow | null {
+  const known = rows.filter((row) => typeof row[metric] === "number" && Number.isFinite(row[metric] as number));
+  if (known.length === 0) return null;
+  return known.slice().sort((a, b) => {
+    const gap = rangoFuente(a.source, a.kind) - rangoFuente(b.source, b.kind);
+    if (gap !== 0) return gap;
+    return (b.as_of ?? "").localeCompare(a.as_of ?? "");
+  })[0];
+}
+
+export function serieVentas(years: YearRow[]): PuntoVenta[] {
+  const anuales = years.filter((row) => !esTrimestre(row.fiscal_label) && !esLtm(row.fiscal_label));
+  const yearsNums = [...new Set(anuales.map((row) => anioDe(row.fiscal_label, row.fiscal_year)).filter((year): year is number => year !== null))].sort((a, b) => a - b);
+  const puntos: PuntoVenta[] = yearsNums.map((year) => {
+    const rows = anuales.filter((row) => anioDe(row.fiscal_label, row.fiscal_year) === year);
+    const picked = mejorFila(rows, "sales");
+    const forecast = picked ? picked.kind === "estimado" : rows.every((row) => row.kind === "estimado");
+    return {
+      etiqueta: String(year) + (forecast ? "F" : ""),
+      ventas: picked?.sales ?? null,
+      yoy: null,
+      forecast,
+    };
+  }).filter((punto) => punto.ventas !== null);
+  return puntos.map((punto, index) => {
+    const prev = puntos[index - 1];
+    const yoy = punto.ventas !== null && prev?.ventas ? (punto.ventas - prev.ventas) / prev.ventas : null;
+    return { ...punto, yoy };
+  });
+}
+
+export type FotoActual = {
+  etiqueta: string;
+  ventas: number | null;
+  ventasYoy: number | null;
+  ebitda: number | null;
+  ebitdaYoy: number | null;
+  margenEbitda: number | null;
+  fcf: number | null;
+  deudaNeta: number | null;
+  deudaEbitda: number | null;
+};
+
+export function fotoActual(years: YearRow[]): FotoActual {
+  const ltm = years.filter((row) => esLtm(row.fiscal_label));
+  const anuales = years.filter((row) => !esTrimestre(row.fiscal_label) && !esLtm(row.fiscal_label) && row.kind === "historico");
+  const lastYear = [...new Set(anuales.map((row) => anioDe(row.fiscal_label, row.fiscal_year)).filter((year): year is number => year !== null))].sort((a, b) => b - a)[0] ?? null;
+  const prevYear = lastYear === null ? null : lastYear - 1;
+  const lastRows = lastYear === null ? [] : anuales.filter((row) => anioDe(row.fiscal_label, row.fiscal_year) === lastYear);
+  const prevRows = prevYear === null ? [] : anuales.filter((row) => anioDe(row.fiscal_label, row.fiscal_year) === prevYear);
+  const pick = (metric: keyof YearRow) => mejorFila(ltm, metric) ?? mejorFila(lastRows, metric);
+  const ventasRow = pick("sales");
+  const ebitdaRow = pick("ebitda");
+  const fcfRow = pick("fcf");
+  const deudaRow = pick("net_debt");
+  const ventasPrev = mejorFila(prevRows, "sales")?.sales ?? null;
+  const ebitdaPrev = mejorFila(prevRows, "ebitda")?.ebitda ?? null;
+  const ventas = ventasRow?.sales ?? null;
+  const ebitda = ebitdaRow?.ebitda ?? null;
+  const yoy = (now: number | null, prev: number | null) => (now !== null && prev ? (now - prev) / prev : null);
+  const usaLtm = Boolean(ventasRow && esLtm(ventasRow.fiscal_label));
+  return {
+    etiqueta: usaLtm ? ventasRow!.fiscal_label : lastYear === null ? "—" : String(lastYear),
+    ventas,
+    ventasYoy: usaLtm ? null : yoy(ventas, ventasPrev),
+    ebitda,
+    ebitdaYoy: ebitdaRow && esLtm(ebitdaRow.fiscal_label) ? null : yoy(ebitda, ebitdaPrev),
+    margenEbitda: ebitda !== null && ventas ? ebitda / ventas : null,
+    fcf: fcfRow?.fcf ?? null,
+    deudaNeta: deudaRow?.net_debt ?? null,
+    deudaEbitda: deudaRow?.net_debt !== null && deudaRow?.net_debt !== undefined && ebitda ? deudaRow.net_debt / ebitda : null,
+  };
+}
+
+function cierreHasta(quotes: Quote[], day: string): number | null {
+  const rows = quotes.filter((row) => row.price !== null && row.price > 0 && row.price_date.slice(0, 10) <= day);
+  rows.sort((a, b) => (a.price_date < b.price_date ? 1 : a.price_date > b.price_date ? -1 : 0));
+  return rows[0]?.price ?? null;
+}
+
+export function persUltimos3Anios(years: YearRow[], quotes: Quote[]): { medio: number | null; anos: PerAnual[] } {
+  const anuales = years.filter((row) => row.kind === "historico" && !esTrimestre(row.fiscal_label) && !esLtm(row.fiscal_label) && row.bpa !== null && row.bpa > 0);
+  const byYear = new Map<number, YearRow>();
+  for (const row of anuales) {
+    const year = anioDe(row.fiscal_label, row.fiscal_year);
+    if (year === null) continue;
+    const current = byYear.get(year);
+    if (!current || rangoFuente(row.source, row.kind) < rangoFuente(current.source, current.kind)) byYear.set(year, row);
+  }
+  const last = [...byYear.keys()].sort((a, b) => b - a).slice(0, 3).reverse();
+  const anos: PerAnual[] = [];
+  for (const year of last) {
+    const row = byYear.get(year);
+    if (!row?.bpa) continue;
+    const day = row.period_end?.slice(0, 10) ?? `${year}-12-31`;
+    const close = cierreHasta(quotes, day);
+    if (close === null) continue;
+    anos.push({ year: String(year), per: close / row.bpa });
+  }
+  if (anos.length < 3) return { medio: null, anos };
+  return { medio: anos.reduce((sum, row) => sum + row.per, 0) / anos.length, anos };
+}
+
+export function perActualFicha(price: number | null, priceDate: string | null, years: YearRow[], today: string) {
+  return perActual(price, priceDate, years as PerYear[], today);
+}
+
+export function distanciaEntrada(price: number | null, entrada: number | null): number | null {
+  if (price === null || entrada === null || !(entrada > 0) || !(price > 0)) return null;
+  return price / entrada - 1;
+}
+
+export function posicionBarra(price: number | null, entrada: number | null, objetivo: number | null): number | null {
+  if (price === null || objetivo === null || !(objetivo > 0)) return null;
+  const left = entrada !== null && entrada > 0 ? Math.min(entrada, price) : Math.min(price, objetivo);
+  const right = Math.max(objetivo, price, entrada ?? objetivo);
+  if (!(right > left)) return 0;
+  return Math.max(0, Math.min(100, ((price - left) / (right - left)) * 100));
+}
+
+export function tonoRentabilidad(value: number | null): TonoDato {
+  if (value === null) return "neutro";
+  if (value > 0) return "bueno";
+  if (value < 0) return "malo";
+  return "neutro";
+}
+
+export function tonoCagr(value: number | null): TonoDato {
+  if (value === null) return "warren";
+  if (value >= 0.15) return "bueno";
+  if (value < 0) return "malo";
+  return "warren";
+}
+
+export function bpaForecast(view: CompanyView): { bpa: number | null; per: number | null; year: string | null; producto: number | null } {
+  const row = view.warren3.row;
+  const bpa = finito(row?.bpa) ?? finito(row?.bpa_base);
+  const per = finito(row?.per);
+  const year = texto(row?.fiscal_label);
+  const producto = bpa !== null && per !== null ? bpa * per : null;
+  return { bpa, per, year, producto };
+}
