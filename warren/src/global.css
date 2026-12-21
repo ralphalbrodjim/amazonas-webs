@@ -1070,7 +1070,8 @@ html:has(body.home-body) { background: #0B1428; }
     inset 0 0 0 1px rgba(101, 216, 255, 0.16),
     0 0 14px rgba(0, 229, 255, 0.08);
 }
-.home-rank-oro { grid-column: 1 / -1; }
+.home-rank-oro,
+.home-rank-cal { grid-column: 1 / -1; }
 .home-rank-head {
   display: flex;
   align-items: center;
@@ -1218,6 +1219,107 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
   outline: 2px solid #65D8FF;
   outline-offset: 2px;
   border-radius: 8px;
+}
+.home-rank-cal .home-rank-head {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.home-rank-cal .home-rank-head h2 {
+  white-space: nowrap;
+}
+.home-cal-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 8px;
+  margin: 0 0 0 auto;
+  color: #8FA6CF;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.home-cal-leyenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.home-cal-list { list-style: none; margin: 0; padding: 0; }
+.home-cal-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  min-height: 26px;
+  padding: 3px 2px;
+  border: 0;
+  border-top: 1px solid rgba(96, 125, 159, 0.28);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+button.home-cal-row { cursor: pointer; }
+button.home-cal-row:hover { background: rgba(101, 216, 255, 0.06); }
+.home-cal-list li:first-child .home-cal-row { border-top: 0; }
+.home-cal-row:focus-visible {
+  outline: 2px solid #65D8FF;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.home-cal-fecha {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #D5E2F7;
+  font-size: 10px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.home-cal-who {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.home-cal-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #F5F8FF;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.home-cal-ticker {
+  flex: 0 0 auto;
+  color: #8FA6CF;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+.home-cal-ico {
+  display: inline-flex;
+  width: 11px;
+  height: 11px;
+  flex: 0 0 auto;
+}
+.home-cal-ico svg { width: 100%; height: 100%; display: block; }
+.home-cal-ico.ok { color: #9AE8F6; }
+.home-cal-ico.est { color: #FFB547; }
+@container (max-width: 280px) {
+  .home-rank-cal .home-rank-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .home-cal-leyenda { justify-content: flex-start; margin-left: 0; }
 }
 @media (max-width: 1023px) {
   .home-rank-cagr3 .home-rank-name,
@@ -1463,6 +1565,10 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
   .home-rank { padding: 7px 6px 5px; border-radius: 14px; }
   .home-rank-head { padding: 5px 6px; }
   .home-rank-row { min-height: 34px; padding: 4px 1px; }
+  .home-cal-row { min-height: 24px; padding: 2px 1px; column-gap: 6px; }
+  .home-cal-name { font-size: 10.5px; }
+  .home-cal-fecha { font-size: 9.5px; }
+  .home-rank-cal .home-rank-head h2 { font-size: 11px; }
   .home-rank-oro .home-rank-cols,
   .home-rank-oro .home-rank-row {
     grid-template-columns: minmax(0, 1fr) auto auto auto;
@@ -1590,7 +1696,11 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
   .home-main, .home-wrap > .boot-skel { grid-column: 2; }
   .home-ranks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
   .home-rank { padding: 12px 12px 8px; }
-  .home-rank-oro { grid-column: auto; }
+  .home-rank-oro,
+  .home-rank-cal { grid-column: auto; }
+  .home-cal-name { font-size: 12px; }
+  .home-cal-fecha { font-size: 10px; }
+  .home-cal-row { min-height: 28px; }
   .home-rank-head { padding: 7px 8px; }
   .home-rank-head h2 { font-size: 13px; }
   .home-rank-name { font-size: 13px; }
