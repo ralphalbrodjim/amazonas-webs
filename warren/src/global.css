@@ -1480,7 +1480,88 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
 
 .w-frame { padding: 16px 14px 48px; box-sizing: border-box; }
 .w-frame-inner { max-width: 1180px; margin: 0 auto; }
-.ficha-acciones { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.ficha { display: grid; gap: 12px; }
+.ficha-back { cursor: pointer; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(130,170,230,0.18); background: transparent; color: #fff; font-weight: 700; justify-self: start; }
+.ficha-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.ficha-ticker { font-size: 28px; font-weight: 900; letter-spacing: 0.04em; }
+.ficha-estado { color: #C9D6F0; font-size: 16px; margin-top: 2px; }
+.ficha-score { text-align: right; }
+.ficha-estrellas { font-size: 34px; line-height: 1; letter-spacing: 3px; color: #ffd24a; text-shadow: none; filter: none; }
+.ficha-estrellas span { color: rgba(255, 210, 74, 0.28); }
+.ficha-nota { margin-top: 4px; font-size: 18px; font-weight: 800; color: #f5c542; }
+.ficha-valorado { margin: 0; color: #8FA6CF; font-size: 14px; }
+.ficha-precio-k { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #C9D6F0; }
+.ficha-precio-v { font-size: 44px; font-weight: 900; line-height: 1.05; margin-top: 4px; }
+.ficha-barra { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; color: #C9D6F0; }
+.ficha-barra-track { position: relative; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.14); }
+.ficha-barra-track i { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; border-radius: 4px; background: #f5c542; }
+.ficha-barra-track em { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; color: #f5c542; white-space: nowrap; }
+.ficha-cuadros, .ficha-pers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ficha-cuadro { background: rgba(120,180,255,0.16); border: 1px solid #f5c542; border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.ficha-cuadro-k { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #f5c542; }
+.ficha-cuadro-v { font-size: 22px; font-weight: 900; margin-top: 4px; line-height: 1.1; }
+.ficha-cuadro-v.grande { font-size: 30px; color: #f5c542; }
+.ficha-cuadro-d { margin-top: 4px; font-size: 13px; color: #C9D6F0; }
+.ficha-cuadro.tono-bueno .ficha-cuadro-v, .ficha-fila-v.tono-bueno { color: #9BE7C4; }
+.ficha-cuadro.tono-malo .ficha-cuadro-v, .ficha-fila-v.tono-malo { color: #FF8A80; }
+.ficha-cuadro.tono-warren .ficha-cuadro-v, .ficha-fila-v.tono-warren { color: #f5c542; }
+.ficha-acciones { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 4px 0 0; }
+.ficha-btn { cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 72px; padding: 6px 3px; border-radius: 12px; border: 1px solid transparent; color: #fff; font-weight: 800; font-size: 11px; line-height: 1.15; box-shadow: none; text-align: center; overflow-wrap: normal; word-break: keep-all; hyphens: none; }
+.ficha-btn-esmeralda { background: #1F7A56; }
+.ficha-btn-bosque { background: #1B5E45; }
+.ficha-btn-teal { background: #1F6A68; }
+.ficha-btn-musgo { background: #4C6B3A; }
+.ficha-btn.on { background: #22C55E; color: #0D1933; border-color: #22C55E; }
+.ficha-btn:disabled { opacity: 0.45; cursor: default; }
+.ficha-btn-muse { background: #479AFF; color: #0D1933; border-color: #479AFF; }
+.ficha-muse { display: block; }
+.ficha-sesion, .ficha-fuentes { margin: 0; color: #8FA6CF; font-size: 12px; font-weight: 500; }
+.ficha-pane { display: grid; gap: 8px; }
+.ficha-pane h2 { margin: 4px 0 0; font-size: 20px; }
+.ficha-fila { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; background: rgba(120,180,255,0.12); border-radius: 12px; padding: 10px 12px; }
+.ficha-fila-k { font-size: 15px; font-weight: 700; }
+.ficha-fila-d { color: #8FA6CF; font-size: 13px; margin-top: 2px; }
+.ficha-fila-v { font-size: 22px; font-weight: 900; white-space: nowrap; }
+.ficha-serie, .ficha-escenarios { background: rgba(120,180,255,0.12); border-radius: 12px; padding: 12px; }
+.ficha-serie-k { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #f5c542; margin-bottom: 8px; }
+.ficha-serie-row, .ficha-esc-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
+.ficha-serie-col { text-align: center; }
+.ficha-serie-col b { display: block; font-size: 18px; }
+.ficha-serie-col span, .ficha-serie-col i { display: block; font-style: normal; color: #C9D6F0; font-size: 13px; }
+.ficha-esc { border-radius: 12px; padding: 12px; min-height: 110px; }
+.ficha-esc b { display: block; font-size: 26px; margin: 8px 0; }
+.ficha-esc span { display: inline-flex; padding: 3px 8px; border-radius: 999px; background: rgba(13,25,51,0.35); font-weight: 800; }
+.ficha-esc-pesimista { background: rgba(180, 48, 48, 0.28); border: 1px solid #E57373; }
+.ficha-esc-base { background: rgba(245, 197, 66, 0.16); border: 1px solid #f5c542; }
+.ficha-esc-optimista { background: rgba(46, 140, 90, 0.28); border: 1px solid #81C784; }
+.ficha-vacio { color: #8FA6CF; }
+.ficha-edit, .ficha-drive button, .ficha-edit-box button { cursor: pointer; min-height: 40px; border-radius: 10px; border: 1px solid rgba(130,170,230,0.28); background: transparent; color: #fff; font-weight: 700; padding: 8px 12px; }
+.ficha-edit-box { color: #C9D6F0; font-size: 13px; }
+.ficha-edit-box label { display: grid; gap: 4px; margin: 8px 0; }
+.ficha-edit-box input { background: #0D1933; color: #fff; border: 1px solid rgba(130,170,230,0.28); border-radius: 8px; padding: 8px 10px; }
+.ficha-edit-links { cursor: pointer; border: 0; background: transparent; color: #8FA6CF; font: inherit; text-decoration: underline; padding: 0; }
+.ficha-btn-muse.vacio { opacity: 0.72; }
+.ficha-modal { position: fixed; inset: 0; z-index: 50; background: rgba(7, 12, 24, 0.72); display: grid; place-items: center; padding: 16px; }
+.ficha-modal-card { width: min(420px, 100%); background: #173056; color: #fff; border: 1px solid rgba(120,180,255,0.35); border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+.ficha-modal-card h2 { margin: 0; font-size: 18px; }
+.ficha-modal-card p { margin: 0; color: #C9D6F0; font-size: 13px; }
+.ficha-modal-card label { display: grid; gap: 4px; font-size: 13px; }
+.ficha-modal-card input { background: #0D1933; color: #fff; border: 1px solid rgba(130,170,230,0.28); border-radius: 8px; padding: 10px; }
+.ficha-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ficha-modal-actions button { cursor: pointer; min-height: 40px; border-radius: 10px; border: 1px solid #479AFF; background: #479AFF; color: #0D1933; font-weight: 800; padding: 8px 12px; }
+.ficha-modal-actions button:last-child { background: transparent; color: #fff; border-color: rgba(130,170,230,0.35); }
+@media (min-width: 720px) {
+  .ficha-cuadros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ficha-btn { font-size: 14px; min-height: 78px; }
+  .ficha-precio-v { font-size: 52px; }
+  .ficha-cuadro-v { font-size: 26px; }
+}
+@media (max-width: 420px) {
+  .ficha-btn { font-size: 9px; letter-spacing: -0.03em; min-height: 74px; padding: 4px 1px; }
+  .ficha-muse { width: 22px; height: 22px; }
+  .ficha-barra { grid-template-columns: 1fr; }
+  .ficha-barra-track { margin: 14px 0 16px; }
+}
 .analisis-sheet { max-width: 760px; }
 .informes-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .obj-sheet, .grafica-sheet { min-width: 0; }
@@ -1564,8 +1645,8 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
   .cartera-kpi-v { font-size: 34px; }
   .cartera-kpi-p { font-size: 18px; }
 
-  .ficha-acciones { flex-direction: row; flex-wrap: wrap; }
-  .ficha-acciones > * { flex: 1 1 180px; width: auto !important; }
+  .ficha-acciones { gap: 8px; }
+  .ficha-btn { font-size: 15px; }
 
   .obj-modal, .rea-screen, .grafica-modal, .analisis-dialog { padding: 24px 32px 40px; }
   .obj-sheet, .grafica-sheet { width: min(1280px, 100%); margin: 0 auto; }

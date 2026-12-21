@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, FormEvent, ReactNode } from "react";
-import { loadCapitalAportado, loadIsOwner, loadObjetivoHistory, loadOpsDashboard, loadPhase2, loadSyncRuns, loadWarren, probeSchema, redirectTo, runHealthCheck, runSecFundamentals, saveEstimate, saveManualPrice, saveObjetivoHistory, savePosition, saveYearBpa, supabase, watchPhase2, watchWarren } from "./db";
-import { eur, fecha, fechaDiaMes, fmt, fmtCompact, madridToday, parseInput, pct } from "./format";
+import { loadCapitalAportado, loadIsOwner, loadObjetivoHistory, loadOpsDashboard, loadPhase2, loadSyncRuns, loadWarren, probeSchema, redirectTo, runHealthCheck, saveObjetivoHistory, supabase, watchPhase2, watchWarren } from "./db";
+import { eur, fecha, fechaDiaMes, fmt, madridToday, pct } from "./format";
 import { failureReason, latestPriceUpdate, staleTickerReason } from "./stale";
 import { cagr3, carteraFuenteTargets, portfolioWeightPct, positionReturn, positionValueEur, priceReturn, totalesFuente, weightOverLimit, yearTwoPrice, type CarteraFuente } from "./math";
 import { readChoice, writeChoice } from "./pendientes";
 import { Detalle } from "./detalle";
-import { AnalysisReader } from "./markdown";
 import { BenchmarkCard, Intelligence } from "./phase2";
-import { EntradaMark, FuenteToggle, Horizonte, SourceCompare, Stars, Tikr3A, TikrConsenso, TIKR_3A_NOTE, ValueChip } from "./panels";
-import { EMPTY, EMPTY_PHASE2, type Bundle, type Company, type Estimate, type OpsDashboard, type Phase2, type RadarItem, type SyncRun } from "./types";
+import { FuenteToggle, Horizonte, ValueChip } from "./panels";
+import { EMPTY, EMPTY_PHASE2, type Bundle, type Company, type OpsDashboard, type Phase2, type RadarItem, type SyncRun } from "./types";
 import { earningsOf, ProximosResultados } from "./earnings";
 import { clearRememberedOpportunity, opportunityHash, opportunityTickerFromHash, rememberedOpportunity, rememberOpportunityFromLocation } from "./opportunity";
 import { companyView, type CompanyView } from "./view";
@@ -20,9 +19,8 @@ import { Inicio, InicioHeader } from "./inicio";
 import { destinoDeInicio } from "./inicio-nav";
 import { filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
 import { RealizadosPantalla } from "./realizados-ui";
-import { BotonesDrive } from "./drive-botones"; import { FichaCabecera } from "./ficha-cabecera";
+import { Ficha } from "./ficha";
 import { CAPITAL_BASE_EUR, objetivosIguales } from "./objetivo";
-import { seriesYears, type PeriodFilter } from "./years";
 
 function radarFor(rows: RadarItem[], companyId: string, ticker: string): RadarItem | null {
   return rows.find((row) => row.company_id === companyId) ?? rows.find((row) => row.ticker.toUpperCase() === ticker.toUpperCase()) ?? null;
@@ -43,7 +41,6 @@ const CYAN = "#56D3EC";
 const INK = "#FFFFFF";
 const INK3 = "#8FA6CF";
 const LINE = "rgba(130,170,230,0.18)";
-const GREEN = "#3DDC97";
 const AMBER = "#FFB547";
 
 const card: CSSProperties = { background: PANEL, border: "1px solid rgba(190, 210, 235, 0.4)", borderRadius: 16, padding: 16 };
@@ -60,22 +57,12 @@ function BootSkeleton() {
   );
 }
 
-function money(value: number | null, currency: string): string {
-  if (value === null) return "N/D";
-  if (currency === "EUR") return eur(value, 2);
-  return fmt(value) + " " + currency;
-}
-
 function tone(value: number | null, kind: "blue" | "green" | "plain"): string {
   if (value === null) return "nd";
   if (value < 0) return "neg";
   if (kind === "blue") return "col-blue";
   if (kind === "green") return "col-green";
   return "pos";
-}
-
-function Stamp(props: { source: string | null; date: string | null; old: boolean }) {
-  return <span className="stamp">{props.source ?? "Fuente"} · {fecha(props.date)}{props.old ? " · Dato antiguo" : ""}{props.date ? "" : ""}</span>;
 }
 
 function Banner(props: { children: ReactNode }) {
@@ -297,7 +284,7 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
 
   function open(next: string, origin: Screen = "resumen") {
     setTicker(next);
-    setTab("rent");
+    setTab("evo");
     setSheetFrom(origin);
     setScreen("ficha");
   }
@@ -333,7 +320,7 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
       }} onOpenEmpresa={(ticker) => open(ticker, "inicio")} /> : null}
       {!booting && screen === "resumen" ? <Resumen bundle={bundle} phase2={phase2} today={today} onOpen={open} owner={owner} runs={runs} /> : null}
       {!booting && screen === "cartera" ? <Cartera bundle={bundle} radar={phase2.radar} today={today} missing={missing || phase2.missing} runs={runs} capital={capitalAportado} onOpen={open} onSaved={() => void reload()} /> : null}
-      {screen === "ficha" && company && view ? <Ficha company={company} companyName={company.name} ticker={company.ticker} currency={company.currency} notes={company.notes} verdict={company.verdict} view={view} bundle={bundle} companyId={company.id} radar={phase2.radar.find((row) => row.company_id === company.id) ?? phase2.radar.find((row) => row.ticker.toUpperCase() === company.ticker.toUpperCase()) ?? null} tab={tab} setTab={setTab} today={today} missing={missing} owner={owner} backLabel={sheetFrom === "radar" ? "← Radar" : sheetFrom === "calendario" ? "← Calendario" : sheetFrom === "virtual" ? "← Cartera virtual" : sheetFrom === "detalle" ? "← Detalle" : sheetFrom === "inicio" ? "← Inicio" : "← Resumen"} onBack={() => setScreen(sheetFrom)} onSaved={() => void reload()} /> : null}
+      {screen === "ficha" && company && view ? <Ficha company={company} companyName={company.name} ticker={company.ticker} currency={company.currency} view={view} bundle={bundle} companyId={company.id} radar={phase2.radar.find((row) => row.company_id === company.id) ?? phase2.radar.find((row) => row.ticker.toUpperCase() === company.ticker.toUpperCase()) ?? null} tab={tab} setTab={setTab} today={today} missing={missing} owner={owner} sesion backLabel={sheetFrom === "radar" ? "← Radar" : sheetFrom === "calendario" ? "← Calendario" : sheetFrom === "virtual" ? "← Cartera virtual" : sheetFrom === "detalle" ? "← Detalle" : sheetFrom === "inicio" ? "← Inicio" : "← Resumen"} onBack={() => setScreen(sheetFrom)} onSaved={() => void reload()} /> : null}
       {screen === "ficha" && !company ? <p style={{ color: INK3 }}>Elige una empresa en Detalle.</p> : null}
       {screen === "intelligence" ? <Intelligence phase2={phase2} owner={owner} onSaved={() => void reload()} /> : null}
       {!booting && screen === "detalle" ? <Detalle key={detallePane} initialPane={detallePane} bundle={bundle} radar={phase2.radar} news={phase2.news} today={today} onOpen={(ticker) => open(ticker, "detalle")} /> : null}
@@ -803,323 +790,9 @@ function signedChip(value: number | null) {
   return <ValueChip tone={tone}>{pct(value)}</ValueChip>;
 }
 
-function Kpi(props: { label: string; value: string; mark?: string | null; detail?: string | null; compact?: boolean; goldDetail?: boolean; chip?: ReactNode; hint?: ReactNode }) {
-  return (
-    <div style={{ ...card, padding: props.compact ? 12 : 16 }}>
-      <div style={{ color: INK3, fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase" }}>{props.label}{props.hint}</div>
-      <div style={{ marginTop: props.compact ? 4 : 6, lineHeight: 1.15 }}>
-        {props.chip ?? <span style={{ fontSize: props.compact ? 18 : 26, fontWeight: 800, color: CYAN, whiteSpace: props.compact ? "nowrap" : undefined }}>{props.value}</span>}
-        {props.mark ? <span className="stamp"> {props.mark}</span> : null}
-      </div>
-      {props.detail ? <div style={{ color: props.goldDetail ? "#FFE14A" : INK3, fontWeight: props.goldDetail ? 700 : undefined, fontSize: 12, marginTop: 4 }}>{props.detail}</div> : null}
-    </div>
-  );
-}
-
 function rentParts(target: number | null, price: number | null): { pct: string; price: string } | null {
   if (target === null || price === null || !(price > 0)) return null;
   const rent = (target - price) / price;
   const text = (rent * 100).toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return { pct: (rent > 0 ? "+" : "") + text + "%", price: fmt(target) };
-}
-
-function Ficha(props: {
-  company: Company; companyName: string; ticker: string; currency: string; notes: string | null; verdict: string | null;
-  view: CompanyView; bundle: Bundle; companyId: string; radar: RadarItem | null;
-  tab: "evo" | "val" | "rent"; setTab: (tab: "evo" | "val" | "rent") => void;
-  today: string; missing: boolean; owner: boolean; backLabel?: string; onBack: () => void; onSaved: () => void;
-}) {
-  const [report, setReport] = useState(false);
-  const tabs = [{ id: "evo" as const, label: "Evolución" }, { id: "val" as const, label: "Valoración" }, { id: "rent" as const, label: "Rentabilidad" }];
-  const analysis = props.company.report_md?.trim() ?? "";
-  
-  const accion: CSSProperties = { ...btn(false), background: GREEN, border: "1px solid " + GREEN, color: NAVY, flex: "1 1 140px", minHeight: 52, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, textDecoration: "none", boxSizing: "border-box" };
-  const apagado: CSSProperties = { ...accion, opacity: 0.45, cursor: "default", color: INK3 };
-  return (
-    <section>
-      <button type="button" style={btn(false)} onClick={props.onBack}>{props.backLabel ?? "← Resumen"}</button>
-      <h1 style={{ fontSize: 28, marginBottom: 4 }}>{props.ticker} · {props.companyName}</h1>
-      {null}
-      {props.company.origin === "warren_proposal" ? <p className="stamp">Propuesta Warren</p> : null}
-      <FichaCabecera view={props.view} score={props.company.opportunity_stars} /><div className="ficha-acciones">
-        {analysis ? <button type="button" style={{ ...accion, opacity: report ? 1 : 0.8 }} onClick={() => setReport(!report)}>Análisis Warren</button> : null} {tabs.map((item) => <button key={item.id} type="button" style={{ ...accion, opacity: !report && props.tab === item.id ? 1 : 0.8 }} onClick={() => { setReport(false); props.setTab(item.id); }}>{item.label}</button>)} <BotonesDrive ticker={props.ticker} />
-        {null}
-        {null}
-      </div>
-      <p style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-        <Stamp source={props.view.priceManual ? "Manual" : props.view.priceSource} date={props.view.priceDate} old={props.view.priceOld} />
-        <Stamp source="Estados financieros" date={props.view.financeAsOf} old={props.view.financeOld} />
-        <Stamp source={props.view.fx?.source ?? "ECB"} date={props.view.fx?.rate_date ?? null} old={props.view.fxOld} />
-      </p>
-      {props.verdict ? <p style={{ color: INK3 }}>{props.verdict.replace(/ni fu ni fa/gi, "neutral")}</p> : null}
-      <div style={{ display: "none" }}>
-        {null}
-      </div>
-      {!report && props.tab === "evo" ? <Evolucion view={props.view} missing={props.missing} owner={props.owner} onSaved={props.onSaved} /> : null}
-      {!report && props.tab === "val" ? <Valoracion view={props.view} company={props.company} companyId={props.companyId} currency={props.currency} today={props.today} missing={props.missing} radar={props.radar} onSaved={props.onSaved} /> : null}
-      {!report && props.tab === "rent" ? <Rentabilidad view={props.view} currency={props.currency} companyId={props.companyId} today={props.today} missing={props.missing} company={props.company} radar={props.radar} onSaved={props.onSaved} /> : null}
-      {report ? <AnalysisReader ticker={props.ticker} name={props.companyName} sentOn={props.company.report_sent_on} source={analysis} reportJson={props.company.report_json} onClose={() => setReport(false)} /> : null}
-      {props.notes ? <p style={{ color: INK3 }}>{props.notes}</p> : null}
-    </section>
-  );
-}
-
-const LINES: { key: keyof CompanyView["years"][number]; label: string }[] = [
-  { key: "sales", label: "Ventas" },
-  { key: "ebitda", label: "EBITDA" },
-  { key: "ebit", label: "EBIT" },
-  { key: "bpa", label: "BPA" },
-  { key: "gross_debt", label: "Deuda bruta" },
-  { key: "cash", label: "Caja" },
-  { key: "net_debt", label: "Deuda neta" },
-  { key: "cfo", label: "CFO" },
-  { key: "capex", label: "CAPEX" },
-  { key: "fcf", label: "FCF" },
-];
-
-const COMPACT = new Set<keyof CompanyView["years"][number]>(["sales", "ebitda", "ebit", "gross_debt", "cash", "net_debt", "cfo", "capex", "fcf"]);
-
-function Evolucion(props: { view: CompanyView; missing: boolean; owner: boolean; onSaved: () => void }) {
-  const [period, setPeriod] = useState<PeriodFilter>("anual");
-  const [soloTikr, setSoloTikr] = useState(false);
-  const [edit, setEdit] = useState(false);
-  const [draft, setDraft] = useState<Record<string, string>>({});
-  const [msg, setMsg] = useState("");
-  const [syncing, setSyncing] = useState(false);
-  const years = seriesYears(soloTikr ? props.view.years.filter((year) => year.source.toUpperCase() === "TIKR") : props.view.years, period);
-  const cuts: { id: PeriodFilter; label: string }[] = [{ id: "anual", label: "Anual" }, { id: "trimestre", label: "Trimestral" }];
-  return (
-    <div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 12 }}>
-        {cuts.map((item) => <button key={item.id} type="button" style={btn(period === item.id)} onClick={() => setPeriod(item.id)}>{item.label}</button>)}
-        <button type="button" style={btn(soloTikr)} onClick={() => setSoloTikr((value) => !value)}>TIKR</button>
-        {props.owner ? <button type="button" style={btn(true)} disabled={props.missing || syncing} onClick={() => void (async () => {
-          setSyncing(true);
-          setMsg("");
-          const error = await runSecFundamentals();
-          setSyncing(false);
-          if (error) { setMsg(error); return; }
-          setMsg("Fundamentales SEC actualizados.");
-          props.onSaved();
-        })()}>{syncing ? "Actualizando…" : "Actualizar fundamentales SEC"}</button> : null}
-      </div>
-      <p style={{ color: AMBER }}>Editable solo el BPA estimado (amarillo). Histórico bloqueado. Lo que no está en la fuente sigue en N/D.</p>
-      {soloTikr && years.length === 0 ? <p className="stamp">TIKR: Pendiente.</p> : null}
-      {years.length === 0 ? <p>Pendiente.</p> : (
-      <div className="w-scroll">
-        <table className="w-table">
-          <thead>
-            <tr>
-              <th className="sticky">Concepto</th>
-              {years.map((year) => <th key={year.id} className={year.kind === "estimado" ? "col-blue" : ""}>{year.fiscal_label}<span className="stamp">{year.source}</span></th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {LINES.map((line) => (
-              <tr key={line.key}>
-                <td className="sticky">{line.label}</td>
-                {years.map((year) => {
-                  const value = year[line.key];
-                  const number = typeof value === "number" || value === null ? value : null;
-                  const editable = edit && line.key === "bpa" && year.kind === "estimado";
-                  const text = number === null ? null : COMPACT.has(line.key) ? fmtCompact(number) : fmt(number);
-                  return <td key={year.id}>{editable ? <input aria-label={year.fiscal_label + " BPA"} style={{ ...inputS, width: 90 }} value={draft[year.id] ?? (number === null ? "" : String(number))} onChange={(event) => setDraft({ ...draft, [year.id]: event.target.value })} /> : text === null ? <span className="nd">N/D</span> : text}</td>;
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      )}
-      <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-        {edit ? <button type="button" style={btn(true)} onClick={() => void (async () => {
-          for (const year of years.filter((row) => row.kind === "estimado")) {
-            if (!(year.id in draft)) continue;
-            const next = draft[year.id].trim() === "" ? null : parseInput(draft[year.id]);
-            if (draft[year.id].trim() !== "" && next === null) { setMsg("BPA no numérico en " + year.fiscal_label); return; }
-            const error = await saveYearBpa(year.id, next);
-            if (error) { setMsg(error); return; }
-          }
-          setEdit(false);
-          setMsg("Guardado.");
-          props.onSaved();
-        })()}>Guardar</button> : <button type="button" style={btn(true)} disabled={props.missing} onClick={() => { setDraft({}); setEdit(true); }}>Modificar</button>}
-        {edit ? <button type="button" style={btn(false)} onClick={() => { setEdit(false); setDraft({}); }}>Cancelar</button> : null}
-      </div>
-      {msg ? <p style={{ color: CYAN }}>{msg}</p> : null}
-    </div>
-  );
-}
-
-function Valoracion(props: { view: CompanyView; company: Company; companyId: string; currency: string; today: string; missing: boolean; radar: RadarItem | null; onSaved: () => void }) {
-  const warren = props.view.warren3;
-  const methods = warren.methods;
-  const multiple = warren.row?.per ?? null;
-  const rows: { label: string; multiple: string; y1: number | null; y2: number | null; y3: number | null }[] = [
-    { label: "PER", multiple: multiple === null ? "N/D" : fmt(multiple, 1) + "x", y1: null, y2: null, y3: methods?.per ?? null },
-    { label: "EV / FCF", multiple: "N/D", y1: null, y2: null, y3: methods?.evFcf ?? null },
-    { label: "EV / EBITDA", multiple: "N/D", y1: null, y2: null, y3: methods?.evEbitda ?? null },
-    { label: "EV / EBIT", multiple: "N/D", y1: null, y2: null, y3: methods?.evEbit ?? null },
-    { label: "Promedio de métodos", multiple: "—", y1: null, y2: null, y3: methods?.average ?? null },
-    { label: "Objetivo", multiple: "—", y1: props.view.target1, y2: null, y3: props.view.target3 },
-  ];
-  return (
-    <div>
-      <h2 style={{ fontSize: 18, margin: "0 0 4px" }}>TIKR y Warren</h2>
-      <SourceCompare price={props.radar?.price ?? props.view.price} tikr1={props.radar?.target_1a_tikr ?? props.view.tikr1.price} warren1={props.radar?.target_1a_warren ?? null} tikr3={props.radar?.target_3a_tikr ?? null} warren3={props.view.target3} base={fechaAnalisis(props.company)} today={props.today} />
-      <p style={{ color: INK3 }}>En esta ficha el objetivo es el de Warren. Resumen y Mi cartera siguen el selector.</p>
-      <div className="w-scroll">
-        <table className="w-table">
-          <thead><tr>
-            <th className="sticky">Método</th>
-            <th className="col-blue">Múltiplo</th>
-            {[1, 2, 3].map((year) => <th key={year}>Año {year}<Horizonte base={fechaAnalisis(props.company)} years={year} today={props.today} /></th>)}
-          </tr></thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.label}>
-                <td className="sticky">{row.label}</td>
-                <td>{row.multiple}</td>
-                <td>{fmt(row.y1)}</td>
-                <td>{fmt(row.y2)}</td>
-                <td>{fmt(row.y3)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p style={{ color: INK3 }}>Año 2 sigue en N/D. El año 3 de esta tabla es el de Warren. <span className="stamp">{TIKR_3A_NOTE}</span></p>
-      {warren.row ? <EstimateEditor row={warren.row} disabled={props.missing} onSaved={props.onSaved} /> : null}
-      <TikrForm companyId={props.companyId} currency={props.currency} disabled={props.missing} onSaved={props.onSaved} />
-    </div>
-  );
-}
-
-function EstimateEditor(props: { row: Estimate; disabled: boolean; onSaved: () => void }) {
-  const [edit, setEdit] = useState(false);
-  const [per, setPer] = useState(props.row.per === null ? "" : String(props.row.per));
-  const [base, setBase] = useState(props.row.bpa_base === null ? "" : String(props.row.bpa_base));
-  const [growth, setGrowth] = useState(props.row.growth === null ? "" : String(props.row.growth));
-  const [target, setTarget] = useState(props.row.target_price === null ? "" : String(props.row.target_price));
-  const [msg, setMsg] = useState("");
-  function blank(value: string): number | null | "bad" {
-    if (value.trim() === "") return null;
-    const parsed = parseInput(value);
-    return parsed === null ? "bad" : parsed;
-  }
-  return (
-    <div style={{ ...card, marginTop: 12 }}>
-      <h2 style={{ fontSize: 16, marginTop: 0 }}>Supuestos Warren · {props.row.fiscal_label}</h2>
-      {edit ? (
-        <div style={{ display: "grid", gap: 8 }}>
-          <label>PER<input style={inputS} value={per} onChange={(event) => setPer(event.target.value)} /></label>
-          <label>BPA base<input style={inputS} value={base} onChange={(event) => setBase(event.target.value)} /></label>
-          <label>Crecimiento anual (0,187 = 18,7 %)<input style={inputS} value={growth} onChange={(event) => setGrowth(event.target.value)} /></label>
-          <label>Objetivo directo (vacío = se calcula)<input style={inputS} value={target} onChange={(event) => setTarget(event.target.value)} /></label>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" style={btn(true)} onClick={() => void (async () => {
-              const fields = { per: blank(per), bpa_base: blank(base), growth: blank(growth), target_price: blank(target) };
-              if (Object.values(fields).includes("bad")) { setMsg("Hay un número mal escrito."); return; }
-              const error = await saveEstimate({ ...props.row, per: fields.per as number | null, bpa_base: fields.bpa_base as number | null, growth: fields.growth as number | null, target_price: fields.target_price as number | null });
-              if (error) { setMsg(error); return; }
-              setEdit(false);
-              props.onSaved();
-            })()}>Guardar</button>
-            <button type="button" style={btn(false)} onClick={() => setEdit(false)}>Cancelar</button>
-          </div>
-        </div>
-      ) : <button type="button" style={btn(true)} disabled={props.disabled} onClick={() => setEdit(true)}>Modificar</button>}
-      {msg ? <p style={{ color: CYAN }}>{msg}</p> : null}
-    </div>
-  );
-}
-
-function TikrForm(props: { companyId: string; currency: string; disabled: boolean; onSaved: () => void }) {
-  const [open, setOpen] = useState(false);
-  const [label, setLabel] = useState("");
-  const [asOf, setAsOf] = useState("");
-  const [bpa, setBpa] = useState("");
-  const [per, setPer] = useState("");
-  const [target, setTarget] = useState("");
-  const [msg, setMsg] = useState("");
-  if (!open) return <button type="button" style={{ ...btn(false), marginTop: 12 }} disabled={props.disabled} onClick={() => setOpen(true)}>Cargar dato TIKR a mano</button>;
-  return (
-    <form style={{ ...card, marginTop: 12 }} onSubmit={(event) => {
-      event.preventDefault();
-      void (async () => {
-        if (!label.trim() || !asOf) { setMsg("Hacen falta el ejercicio y la fecha del dato TIKR."); return; }
-        const fields = [bpa, per, target].map((value) => value.trim() === "" ? null : parseInput(value));
-        if (fields.includes(null) && [bpa, per, target].some((value) => value.trim() !== "" && parseInput(value) === null)) { setMsg("Hay un número mal escrito."); return; }
-        const error = await saveEstimate({
-          company_id: props.companyId, source: "tikr", horizon_years: 3, fiscal_label: label.trim(),
-          bpa: bpa.trim() === "" ? null : parseInput(bpa), per: per.trim() === "" ? null : parseInput(per),
-          target_price: target.trim() === "" ? null : parseInput(target), target_currency: props.currency, as_of: asOf,
-          note: "Cargado a mano. TIKR no tiene API.",
-        });
-        if (error) { setMsg(error); return; }
-        setMsg("TIKR guardado.");
-        props.onSaved();
-      })();
-    }}>
-      <h2 style={{ fontSize: 16, marginTop: 0 }}>Consenso TIKR · a mano</h2>
-      <p style={{ color: INK3 }}>Pega solo lo que salga de una exportación que tú abras. Los campos vacíos se quedan vacíos.</p>
-      <div style={{ display: "grid", gap: 8 }}>
-        <label>Ejercicio del objetivo<input style={inputS} value={label} onChange={(event) => setLabel(event.target.value)} placeholder="2029" /></label>
-        <label>Fecha del dato<input style={inputS} type="date" value={asOf} onChange={(event) => setAsOf(event.target.value)} /></label>
-        <label>BPA<input style={inputS} value={bpa} onChange={(event) => setBpa(event.target.value)} /></label>
-        <label>PER<input style={inputS} value={per} onChange={(event) => setPer(event.target.value)} /></label>
-        <label>Precio objetivo<input style={inputS} value={target} onChange={(event) => setTarget(event.target.value)} /></label>
-        <button type="submit" style={btn(true)}>Guardar TIKR</button>
-        {msg ? <p style={{ color: CYAN }}>{msg}</p> : null}
-      </div>
-    </form>
-  );
-}
-
-function Rentabilidad(props: { view: CompanyView; currency: string; companyId: string; today: string; missing: boolean; company: Company; radar: RadarItem | null; onSaved: () => void }) {
-  const [edit, setEdit] = useState(false);
-  const [price, setPrice] = useState("");
-  const [date, setDate] = useState(props.today);
-  const [msg, setMsg] = useState("");
-  const base = fechaAnalisis(props.company);
-  const cards: { label: string; value: string; years: number | null }[] = [
-    { label: "Precio actual", value: money(props.view.price, props.view.priceCurrency), years: null },
-    { label: "Objetivo 1A", value: money(props.view.target1, props.currency), years: 1 },
-    { label: "Objetivo 3A", value: money(props.view.target3, props.currency), years: 3 },
-    { label: "Rentabilidad 1A", value: pct(props.view.rent1), years: 1 },
-    { label: "Rentabilidad 3A", value: pct(props.view.rent3), years: 3 },
-    { label: "CAGR 3A", value: pct(props.view.cagr), years: 3 },
-  ];
-  return (
-    <div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
-        {cards.map((card) => <Kpi key={card.label} label={card.label} value={card.value} hint={card.years === null ? null : <Horizonte base={base} years={card.years} today={props.today} />} chip={card.label === "CAGR 3A" && props.view.cagr !== null ? <ValueChip>{card.value}</ValueChip> : undefined} />)}
-      </div>
-      <p style={{ color: INK3 }}>TIKR (analistas): <TikrConsenso value={props.radar?.target_1a_tikr} price={props.view.price} /> <Horizonte base={base} years={1} today={props.today} /> · 3A <Tikr3A value={props.radar?.target_3a_tikr} price={props.view.price} /> <Horizonte base={base} years={3} today={props.today} /></p>
-      <p className="stamp" style={{ color: INK3, fontWeight: 500 }}>{TIKR_3A_NOTE}</p>
-      <div style={{ ...card, marginTop: 12, background: "#1F7A5A" }}>
-        <div style={{ letterSpacing: "0.06em", fontSize: 13 }}>ENTRADA 15 %</div>
-        <div style={{ fontSize: 32, fontWeight: 800, marginTop: 6 }}><EntradaMark company={props.company} radar={props.radar} spot={props.radar?.price ?? props.view.price} /></div>
-      </div>
-      <p>Plusvalía desde el precio medio, separada del potencial: {pct(props.view.rentHoy)}. Es solo precio. Los dividendos no entran.</p>
-      {edit ? (
-        <div style={{ display: "grid", gap: 8, maxWidth: 360 }}>
-          <label>Precio manual<input style={inputS} inputMode="decimal" value={price} onChange={(event) => setPrice(event.target.value)} /></label>
-          <label>Fecha de ese precio<input style={inputS} type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" style={btn(true)} onClick={() => void (async () => {
-              const value = parseInput(price);
-              if (value === null || !date) { setMsg("Hacen falta precio y fecha."); return; }
-              const error = await saveManualPrice(props.companyId, value, props.currency, date);
-              if (error) { setMsg(error); return; }
-              setEdit(false);
-              props.onSaved();
-            })()}>Guardar</button>
-            <button type="button" style={btn(false)} onClick={() => setEdit(false)}>Cancelar</button>
-          </div>
-        </div>
-      ) : <button type="button" style={btn(true)} disabled={props.missing} onClick={() => { setPrice(""); setDate(props.today); setEdit(true); }}>Modificar precio</button>}
-      {msg ? <p style={{ color: CYAN }}>{msg}</p> : null}
-    </div>
-  );
 }

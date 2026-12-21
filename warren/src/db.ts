@@ -138,6 +138,14 @@ export async function saveYearBpa(id: string, bpa: number | null): Promise<strin
   return error ? error.message : null;
 }
 
+export async function saveCompanyDriveUrls(companyId: string, analisisUrl: string | null, plantillaUrl: string | null): Promise<string | null> {
+  const { error } = await supabase.from("warren_companies").update({
+    analisis_url: analisisUrl,
+    plantilla_url: plantillaUrl,
+  }).eq("id", companyId);
+  return error ? error.message : null;
+}
+
 export async function loadPhase2(): Promise<{ phase2: Phase2; error: string | null }> {
   const [radar, news, virtuals, benchmarks] = await Promise.all([
     supabase.from("warren_radar").select("*").order("sort"),

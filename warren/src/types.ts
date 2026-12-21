@@ -17,6 +17,8 @@ export type Company = {
   origin?: "manual" | "warren_proposal" | string | null;
   entry_price_15?: number | null;
   entry_price_15_note?: string | null;
+  analisis_url?: string | null;
+  plantilla_url?: string | null;
   verdict: string | null;
   notes: string | null;
   sort: number;
