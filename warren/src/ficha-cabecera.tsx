@@ -76,7 +76,7 @@ function Cuadrito(props: { titulo: string; valor: string; detalle?: string }) {
   );
 }
 
-export function FichaCabecera(props: { view: CompanyView }) {
+export function FichaCabecera(props: { view: CompanyView; score: number | null }) {
   const v = props.view;
   const moneda = v.currency ?? "";
   const anos = [...v.years].sort((a, b) => a.year - b.year);
@@ -116,7 +116,7 @@ export function FichaCabecera(props: { view: CompanyView }) {
             {numero(v.price)} {moneda}
           </div>
         </div>
-        <EstrellasGrandes score={v.score} />
+        <EstrellasGrandes score={props.score} />
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
         <Cuadrito
