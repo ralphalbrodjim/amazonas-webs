@@ -1,23 +1,56 @@
-// Botones azules de Drive al final de la ficha de empresa.
-// Analisis: informe por empresa en muse/informes
-//   (patron "YYYY-MM-DD - Informe - Empresa.pdf").
-// Plantilla: un solo boton que abre el Excel de la empresa en
-//   muse/plantillas (patron "TICKER - Valoracion TIKR.xlsx").
-// Si un ticker no esta en el mapa, se enlaza a la carpeta.
+// Botones azules al final de la fila de la ficha de empresa.
+// Enlaces DIRECTOS al archivo de Drive de cada empresa
+// (https://drive.google.com/file/d/ID/view), nunca a la carpeta.
+// Si un ticker no tiene archivo, el boton queda deshabilitado
+// con la marca "Pendiente".
 
-export const DRIVE_INFORMES =
-  "https://drive.google.com/drive/folders/1x1f30D_Vg6hYsw6Rrb76bcsa-wOQl8KN";
-export const DRIVE_PLANTILLAS =
-  "https://drive.google.com/drive/folders/1Y_PS-8VkaBZrYcqkX6oQnskCzcqSvFrD";
+const archivo = (id: string) => `https://drive.google.com/file/d/${id}/view`;
 
-// Mapa configurable ticker -> URL de Drive del archivo concreto.
-// Anadir aqui las URL conocidas, p. ej.:
-//   MSFT: { informe: "https://drive.google.com/file/d/.../view",
-//           plantilla: "https://drive.google.com/file/d/.../view" },
 export const DRIVE_POR_TICKER: Record<
   string,
   { informe?: string; plantilla?: string }
-> = {};
+> = {
+  CSU: {
+    informe: archivo("1LCSXZZ4pEQ2i9S1PlgkW_DDIJWTZ-95e"),
+    plantilla: archivo("1zddXupnX_pQv00ZTXkFb5j89wgdho85s"),
+  },
+  META: {
+    informe: archivo("1UZttlSmMRaCwa-kwVJbLY0O45302__v6"),
+    plantilla: archivo("1zAQ9QuFhxx5x_i_5DODwfqJ_OqFIucMj"),
+  },
+  JD: {
+    informe: archivo("14LxGcoQ1hQoCTfr-i8W5Y1Ka3A8D2H4N"),
+    plantilla: archivo("1W9Kd5QFZsWw8xnTx7ZEBZ2ucmDvhOLVb"),
+  },
+  GOOGL: {
+    informe: archivo("14gBVRQsEA_k4BABW_hYmDC4o0AmwD1H0"),
+    plantilla: archivo("1ifFTyWzyJeuJBxSPc_Q0U8wPPoXPHDju"),
+  },
+  MSFT: {
+    informe: archivo("18KD3CT8lS_mZ9FZF10l0pEfm3gQIrHfm"),
+    plantilla: archivo("1inHB6jEATMgoz1-6rri24z35r7XShtmD"),
+  },
+  ZEG: {
+    informe: archivo("1p3pAfv4lyvou8tljfbuBmlUofB7YqE-X"),
+    plantilla: archivo("1bu9QMkKEDzJwnxKmoNAnJL0mEteMiOho"),
+  },
+  BKNG: {
+    informe: archivo("1kW0OgZYbY1NH5IavNBcspMRa0KHbvoM6"),
+    plantilla: archivo("1mYAOjatgZbRjgynhX7PloAeJbazpLpOD"),
+  },
+  NVDA: {
+    informe: archivo("1Srvkjd3EKJ_HY5krWKtvg6TrjPo228dJ"),
+    plantilla: archivo("1l1gAzaXWPOIdSTSLCvZR15ivxbZXcwGv"),
+  },
+};
+
+const ALIAS: Record<string, string> = {
+  "CSU.TO": "CSU",
+  ZEGONA: "ZEG",
+  GOOG: "GOOGL",
+  GOOGLE: "GOOGL",
+  META_PLATFORMS: "META",
+};
 
 function Muneco() {
   return (
@@ -39,7 +72,9 @@ const estiloAzul = {
   alignItems: "center",
   justifyContent: "center",
   gap: 8,
-  minHeight: 52, flex: "1 1 140px", boxSizing: "border-box",
+  minHeight: 52,
+  flex: "1 1 140px",
+  boxSizing: "border-box",
   padding: "8px 14px",
   borderRadius: 999,
   border: "1px solid #479aff",
@@ -49,17 +84,33 @@ const estiloAzul = {
   textDecoration: "none",
 } as const;
 
+function BotonDrive(props: { href?: string; label: string }) {
+  if (!props.href) {
+    return (
+      <button
+        type="button"
+        disabled
+        style={{ ...estiloAzul, opacity: 0.45, cursor: "default" }}
+      >
+        <Muneco /> {props.label} <span className="stamp">Pendiente</span>
+      </button>
+    );
+  }
+  return (
+    <a href={props.href} target="_blank" rel="noreferrer" style={estiloAzul}>
+      <Muneco /> {props.label}
+    </a>
+  );
+}
+
 export function BotonesDrive(props: { ticker: string }) {
-  const clave = props.ticker.trim().toUpperCase();
+  const bruto = props.ticker.trim().toUpperCase();
+  const clave = ALIAS[bruto] ?? bruto;
   const enlaces = DRIVE_POR_TICKER[clave] ?? {};
   return (
     <>
-      <a href={enlaces.informe ?? DRIVE_INFORMES} target="_blank" rel="noreferrer" style={estiloAzul}>
-        <Muneco /> Análisis
-      </a>
-      <a href={enlaces.plantilla ?? DRIVE_PLANTILLAS} target="_blank" rel="noreferrer" style={estiloAzul}>
-        <Muneco /> Plantilla
-      </a>
+      <BotonDrive href={enlaces.informe} label="Análisis" />
+      <BotonDrive href={enlaces.plantilla} label="Plantilla" />
     </>
   );
 }
