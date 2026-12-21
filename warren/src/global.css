@@ -1492,12 +1492,15 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
 .ficha-valorado { margin: 0; color: #8FA6CF; font-size: 14px; }
 .ficha-precio-k { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #C9D6F0; }
 .ficha-precio-v { font-size: 44px; font-weight: 900; line-height: 1.05; margin-top: 4px; }
-.ficha-barra { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; color: #C9D6F0; }
-.ficha-barra-track { position: relative; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.14); }
-.ficha-barra-track i { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; border-radius: 4px; background: #f5c542; }
-.ficha-barra-track em { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; color: #f5c542; white-space: nowrap; }
+.ficha-barra { display: grid; gap: 8px; margin-top: 10px; font-size: 13px; color: #C9D6F0; }
+.ficha-barra-labels { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.ficha-barra-labels span:last-child { text-align: right; }
+.ficha-barra-track { position: relative; display: block; height: 12px; border-radius: 999px; background: linear-gradient(90deg, #1F8A5B 0%, #C9A227 48%, #3DDC97 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18); }
+.ficha-barra-track b { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(90deg, #2FBF7A 0%, #F5C542 55%, #56D3EC 100%); }
+.ficha-barra-track i { position: absolute; top: -6px; z-index: 1; width: 5px; height: 24px; margin-left: -2.5px; border-radius: 4px; background: #FFE27A; box-shadow: 0 0 0 1px rgba(13,25,51,0.55); }
+.ficha-barra-track em { position: absolute; top: 18px; transform: translateX(-50%); font-style: normal; font-size: 11px; font-weight: 800; color: #FFE27A; white-space: nowrap; }
 .ficha-cuadros, .ficha-pers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ficha-cuadro { background: rgba(120,180,255,0.16); border: 1px solid #f5c542; border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.ficha-cuadro { background: linear-gradient(180deg, rgba(168, 206, 255, 0.28) 0%, rgba(72, 112, 168, 0.16) 100%); border: 1px solid #f5c542; border-radius: 14px; padding: 12px 12px 11px; min-width: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 16px rgba(4, 10, 24, 0.28); }
 .ficha-cuadro-k { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #f5c542; }
 .ficha-cuadro-v { font-size: 22px; font-weight: 900; margin-top: 4px; line-height: 1.1; }
 .ficha-cuadro-v.grande { font-size: 30px; color: #f5c542; }
@@ -1505,7 +1508,7 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
 .ficha-cuadro.tono-bueno .ficha-cuadro-v, .ficha-fila-v.tono-bueno { color: #9BE7C4; }
 .ficha-cuadro.tono-malo .ficha-cuadro-v, .ficha-fila-v.tono-malo { color: #FF8A80; }
 .ficha-cuadro.tono-warren .ficha-cuadro-v, .ficha-fila-v.tono-warren { color: #f5c542; }
-.ficha-acciones { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 4px 0 0; }
+.ficha-acciones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 18px 0 0; }
 .ficha-btn { cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 72px; padding: 6px 3px; border-radius: 12px; border: 1px solid transparent; color: #fff; font-weight: 800; font-size: 11px; line-height: 1.15; box-shadow: none; text-align: center; overflow-wrap: normal; word-break: keep-all; hyphens: none; }
 .ficha-btn-esmeralda { background: #1F7A56; }
 .ficha-btn-bosque { background: #1B5E45; }
@@ -1557,10 +1560,10 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
   .ficha-cuadro-v { font-size: 26px; }
 }
 @media (max-width: 420px) {
-  .ficha-btn { font-size: 9px; letter-spacing: -0.03em; min-height: 74px; padding: 4px 1px; }
+  .ficha-btn { font-size: 11px; letter-spacing: 0; min-height: 74px; padding: 6px 4px; }
   .ficha-muse { width: 22px; height: 22px; }
-  .ficha-barra { grid-template-columns: 1fr; }
-  .ficha-barra-track { margin: 14px 0 16px; }
+  .ficha-barra-track { margin: 2px 0 16px; }
+  .ficha-barra-labels { font-size: 12px; }
 }
 .analisis-sheet { max-width: 760px; }
 .informes-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }

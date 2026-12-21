@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { fecha, fmt, fmtCompact, pct } from "./format";
-import { AnalysisReader } from "./markdown";
 import { entrada15, entradaHit } from "./pendientes";
 import { saveCompanyDriveUrls, saveManualPrice } from "./db";
 import { BotonDrive } from "./drive-botones";
@@ -82,7 +81,6 @@ export function Ficha(props: {
   today: string; missing: boolean; owner: boolean; sesion: boolean;
   backLabel?: string; onBack: () => void; onSaved: () => void;
 }) {
-  const [warrenOpen, setWarrenOpen] = useState(false);
   const [driveEdit, setDriveEdit] = useState<"analisis" | "plantilla" | "ambos" | null>(null);
   const [analisisUrl, setAnalisisUrl] = useState(props.company.analisis_url ?? "");
   const [plantillaUrl, setPlantillaUrl] = useState(props.company.plantilla_url ?? "");
@@ -90,7 +88,6 @@ export function Ficha(props: {
     setAnalisisUrl(props.company.analisis_url ?? "");
     setPlantillaUrl(props.company.plantilla_url ?? "");
   }, [props.company.id, props.company.analisis_url, props.company.plantilla_url]);
-  const analysis = Boolean(props.company.report_md?.trim() || props.company.report_json);
   const entrada = entrada15(props.company, props.radar);
   const base = baseCalendario(props.company, props.today);
   const mes0 = mesCalendario(base) ?? "—";
@@ -114,11 +111,13 @@ export function Ficha(props: {
   const pdf = enlaceAnalisis(companyLinks);
   const excel = enlacePlantilla(companyLinks);
   const tabs = [
-    { id: "warren" as const, label: "Análisis Warren", tone: "esmeralda" },
-    { id: "evo" as const, label: "Evolución", tone: "bosque" },
-    { id: "val" as const, label: "Valoración", tone: "teal" },
-    { id: "rent" as const, label: "Rentabilidad", tone: "musgo" },
+    { id: "evo" as const, label: "Evolución", tone: "esmeralda" },
+    { id: "val" as const, label: "Valoración", tone: "bosque" },
+    { id: "rent" as const, label: "Rentabilidad", tone: "teal" },
   ];
+  const objetivoBarra = props.view.target3 === null
+    ? "—"
+    : fmt(props.view.target3, props.view.target3 >= 100 ? 0 : 2) + " " + props.view.priceCurrency;
   const fuentes = [
     props.view.priceSource || props.view.priceDate ? `${props.view.priceManual ? "Manual" : props.view.priceSource ?? "Precio"} ${fecha(props.view.priceDate)}` : null,
     props.view.financeAsOf ? `Estados financieros ${fecha(props.view.financeAsOf)}` : null,
@@ -144,12 +143,15 @@ export function Ficha(props: {
         <div className="ficha-precio-k">Precio actual · cierre {props.view.priceDate ? fecha(props.view.priceDate) : "—"}</div>
         <div className="ficha-precio-v">{dinero(props.view.price, props.view.priceCurrency)}</div>
         <div className="ficha-barra" aria-label="Entrada, precio y objetivo">
-          <span>Entrada {entrada.price === null ? "—" : "≤" + fmt(entrada.price, entrada.price >= 100 ? 0 : 2)}</span>
+          <div className="ficha-barra-labels">
+            <span>Entrada {entrada.price === null ? "—" : "≤" + fmt(entrada.price, entrada.price >= 100 ? 0 : 2)}</span>
+            <span>Obj. {mes3.toLowerCase()} · {objetivoBarra}</span>
+          </div>
           <span className="ficha-barra-track">
+            <b style={{ width: (marca ?? 0) + "%" }} />
             <i style={{ left: (marca ?? 0) + "%" }} />
             <em style={{ left: (marca ?? 50) + "%" }}>Estás aquí</em>
           </span>
-          <span>Obj. {mes3.toLowerCase()} · {props.view.target3 === null ? "—" : fmt(props.view.target3, props.view.target3 >= 100 ? 0 : 2)}</span>
         </div>
       </div>
 
@@ -182,27 +184,18 @@ export function Ficha(props: {
       </div>
 
       <div className="ficha-acciones" role="tablist" aria-label="Ficha de empresa">
-        {tabs.map((item) => {
-          const active = item.id === "warren" ? warrenOpen : !warrenOpen && props.tab === item.id;
-          const disabled = item.id === "warren" && !analysis;
-          return (
+        {tabs.map((item) => (
             <button
               key={item.id}
               type="button"
               role="tab"
-              aria-selected={active}
-              disabled={disabled}
-              className={"ficha-btn ficha-btn-" + item.tone + (active ? " on" : "")}
-              onClick={() => {
-                if (item.id === "warren") { setWarrenOpen(true); return; }
-                setWarrenOpen(false);
-                props.setTab(item.id);
-              }}
+              aria-selected={props.tab === item.id}
+              className={"ficha-btn ficha-btn-" + item.tone + (props.tab === item.id ? " on" : "")}
+              onClick={() => props.setTab(item.id)}
             >
-              {item.id === "warren" ? <>Análisis<br />Warren</> : item.label}
+              {item.label}
             </button>
-          );
-        })}
+        ))}
         <BotonDrive href={pdf} label="Análisis" sesion={props.sesion} onEmpty={() => setDriveEdit("analisis")} />
         <BotonDrive href={excel} label="Plantilla" sesion={props.sesion} onEmpty={() => setDriveEdit("plantilla")} />
       </div>
@@ -232,9 +225,7 @@ export function Ficha(props: {
         />
       ) : null}
 
-      {warrenOpen ? <AnalysisReader ticker={props.ticker} name={props.companyName} sentOn={props.company.report_sent_on} source={props.company.report_md ?? null} reportJson={props.company.report_json} onClose={() => setWarrenOpen(false)} /> : null}
-
-      {!warrenOpen && props.tab === "evo" ? (
+      {props.tab === "evo" ? (
         <div className="ficha-pane">
           <h2>Evolución financiera</h2>
           <Fila label="Ventas" value={foto.ventas === null ? "—" : cifraGrande(foto.ventas) + (foto.ventas >= 1_000_000_000 ? " miles M " : " ") + props.currency} detail={foto.ventasYoy === null ? foto.etiqueta : pct(foto.ventasYoy) + " interanual · " + foto.etiqueta} tono={tonoRentabilidad(foto.ventasYoy)} />
@@ -258,7 +249,7 @@ export function Ficha(props: {
         </div>
       ) : null}
 
-      {!warrenOpen && props.tab === "val" ? (
+      {props.tab === "val" ? (
         <div className="ficha-pane">
           <h2>Valoración</h2>
           <div className="ficha-pers">
@@ -287,7 +278,7 @@ export function Ficha(props: {
         </div>
       ) : null}
 
-      {!warrenOpen && props.tab === "rent" ? (
+      {props.tab === "rent" ? (
         <div className="ficha-pane">
           <h2>Rentabilidad</h2>
           <Fila label={"Rentabilidad 1 año (objetivo " + (props.view.target1 === null ? "—" : dinero(props.view.target1, props.currency)) + ", " + mes1.toLowerCase() + ")"} value={props.view.rent1 === null ? "—" : pct(props.view.rent1)} tono={tonoRentabilidad(props.view.rent1)} />
