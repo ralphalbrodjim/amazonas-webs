@@ -20,7 +20,7 @@ import { Inicio, InicioHeader } from "./inicio";
 import { destinoDeInicio } from "./inicio-nav";
 import { filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
 import { RealizadosPantalla } from "./realizados-ui";
-import { BotonesDrive } from "./drive-botones";
+import { BotonesDrive } from "./drive-botones"; import { FichaCabecera } from "./ficha-cabecera";
 import { CAPITAL_BASE_EUR, objetivosIguales } from "./objetivo";
 import { seriesYears, type PeriodFilter } from "./years";
 
@@ -839,9 +839,9 @@ function Ficha(props: {
     <section>
       <button type="button" style={btn(false)} onClick={props.onBack}>{props.backLabel ?? "← Resumen"}</button>
       <h1 style={{ fontSize: 28, marginBottom: 4 }}>{props.ticker} · {props.companyName}</h1>
-      <p style={{ marginTop: 0 }}><Stars stars={props.company.opportunity_stars} note={props.company.opportunity_stars_note} at={props.company.opportunity_stars_at} emphasize={!props.company.in_portfolio} /></p>
+      {null}
       {props.company.origin === "warren_proposal" ? <p className="stamp">Propuesta Warren</p> : null}
-      <div className="ficha-acciones">
+      <FichaCabecera view={props.view} score={props.company.opportunity_stars} /><div className="ficha-acciones">
         {analysis ? <button type="button" style={{ ...accion, opacity: report ? 1 : 0.8 }} onClick={() => setReport(!report)}>Análisis Warren</button> : null} {tabs.map((item) => <button key={item.id} type="button" style={{ ...accion, opacity: !report && props.tab === item.id ? 1 : 0.8 }} onClick={() => { setReport(false); props.setTab(item.id); }}>{item.label}</button>)} <BotonesDrive ticker={props.ticker} />
         {null}
         {null}
