@@ -274,6 +274,17 @@ export function fechaInformeResultados(row: { raw?: unknown } | null): string | 
   return typeof report === "string" ? report : null;
 }
 
+/** Confirmada solo cuando la fecha mostrada es next_date y certainty vale confirmed. */
+export function fechaCalendarioConfirmada(row: {
+  resultado: Resultado;
+  nextDate?: string | null;
+  certainty?: string | null;
+}): boolean {
+  if (row.certainty !== "confirmed") return false;
+  const stored = row.nextDate?.slice(0, 10) ?? "";
+  return stored !== "" && stored === row.resultado.iso;
+}
+
 /** A future stored date is confirmed. Otherwise the latest known results date plus 90 days is an estimate. */
 export function resultadoDe(input: { today: string; nextDate?: string | null; reportDate?: string | null; pastDates?: string[] }): Resultado | null {
   const day = input.today.slice(0, 10);

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { euroSigno } from "./cartera-chart"; import { CalendarioResultados } from "./calendario-resultados";
 import { loadObjetivoHistory } from "./db";
-import { cagrTone, rankingOroInicio, topCagrInicio, type FilaCagrInicio, type FilaOroInicio, type Resultado } from "./detalle-model";
+import { cagrTone, earningsOf, rankingOroInicio, topCagrInicio, type FilaCagrInicio, type FilaOroInicio, type Resultado } from "./detalle-model";
 import { fechaActualizado, fechaResultadoCorta, pct, precioObjetivo } from "./format";
 import { cifrasDeListado, resultadoDeListado } from "./listado-metricas";
 import { priceReturn, totalesFuente, type CarteraFuente } from "./math";
@@ -296,6 +296,16 @@ export function Inicio(props: {
     ...row,
     resultado: resultadoDeListado(props.bundle, props.news ?? [], row.company, row.ticker, props.today),
   })), [props.bundle, props.radar, props.today, fuente, props.news]);
+  const calendario = useMemo(() => cifras.map((row) => {
+    const earned = row.company ? earningsOf(props.bundle.earnings, row.company.id) : null;
+    return {
+      ticker: row.ticker,
+      name: row.name,
+      resultado: row.resultado,
+      nextDate: earned?.next_date ?? null,
+      certainty: earned?.certainty ?? null,
+    };
+  }), [cifras, props.bundle.earnings]);
   const top3 = useMemo(() => topCagrInicio(cifras, "cagr3"), [cifras]);
   const top1 = useMemo(() => topCagrInicio(cifras, "cagr1"), [cifras]);
   const oro = useMemo(() => rankingOroInicio(cifras.map((row) => ({
@@ -412,7 +422,7 @@ export function Inicio(props: {
         <div className="home-ranks">
           <RankCagr title="Top 5 · CAGR 3 años" tone="cagr3" fuente={fuente} rows={top3} onOpenEmpresa={props.onOpenEmpresa} />
           <RankCagr title="Top 5 · CAGR 1 año" tone="cagr1" fuente={fuente} rows={top1} onOpenEmpresa={props.onOpenEmpresa} />
-          <CalendarioResultados rows={cifras} today={props.today} onOpenEmpresa={props.onOpenEmpresa} />
+          <CalendarioResultados rows={calendario} today={props.today} onOpenEmpresa={props.onOpenEmpresa} />
         </div>
         </div>
       )}
