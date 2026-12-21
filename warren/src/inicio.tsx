@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { euroSigno } from "./cartera-chart";
+import { euroSigno } from "./cartera-chart"; import { CalendarioResultados } from "./calendario-resultados";
 import { loadObjetivoHistory } from "./db";
 import { cagrTone, rankingOroInicio, topCagrInicio, type FilaCagrInicio, type FilaOroInicio, type Resultado } from "./detalle-model";
 import { fechaActualizado, fechaResultadoCorta, pct, precioObjetivo } from "./format";
@@ -412,7 +412,7 @@ export function Inicio(props: {
         <div className="home-ranks">
           <RankCagr title="Top 5 · CAGR 3 años" tone="cagr3" fuente={fuente} rows={top3} onOpenEmpresa={props.onOpenEmpresa} />
           <RankCagr title="Top 5 · CAGR 1 año" tone="cagr1" fuente={fuente} rows={top1} onOpenEmpresa={props.onOpenEmpresa} />
-          <RankOro rows={oro} onOpenEmpresa={props.onOpenEmpresa} />
+          <CalendarioResultados rows={cifras} today={props.today} onOpenEmpresa={props.onOpenEmpresa} />
         </div>
         </div>
       )}

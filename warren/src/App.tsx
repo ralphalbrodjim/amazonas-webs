@@ -20,7 +20,7 @@ import { Inicio, InicioHeader } from "./inicio";
 import { destinoDeInicio } from "./inicio-nav";
 import { filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
 import { RealizadosPantalla } from "./realizados-ui";
-import { urlExcel } from "./excel-url";
+import { urlExcel } from "./excel-url";import { BotonesDrive } from "./drive-botones";
 import { CAPITAL_BASE_EUR, objetivosIguales } from "./objetivo";
 import { seriesYears, type PeriodFilter } from "./years";
 
@@ -831,7 +831,6 @@ function Ficha(props: {
 }) {
   const [report, setReport] = useState(false);
   const tabs = [{ id: "evo" as const, label: "Evolución financiera" }, { id: "val" as const, label: "Valoración" }, { id: "rent" as const, label: "Rentabilidad" }];
-  const extras = props.bundle.estimates.filter((row) => row.company_id === props.companyId && (row.source === "excel_bajista" || row.source === "excel_optimista") && row.horizon_years === 3);
   const analysis = props.company.report_md?.trim() ?? "";
   const excel = urlExcel(props.company);
   const accion: CSSProperties = { ...btn(false), width: "100%", minHeight: 52, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, textDecoration: "none", boxSizing: "border-box" };
@@ -861,12 +860,7 @@ function Ficha(props: {
       {props.tab === "rent" ? <Rentabilidad view={props.view} currency={props.currency} companyId={props.companyId} today={props.today} missing={props.missing} company={props.company} radar={props.radar} onSaved={props.onSaved} /> : null}
       {report ? <AnalysisReader ticker={props.ticker} name={props.companyName} sentOn={props.company.report_sent_on} source={analysis} reportJson={props.company.report_json} onClose={() => setReport(false)} /> : null}
       {props.notes ? <p style={{ color: INK3 }}>{props.notes}</p> : null}
-      {extras.length > 0 ? (
-        <div style={card}>
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>También en el Excel, fuera del selector</h2>
-          {extras.map((row) => <p key={row.id} style={{ margin: "6px 0" }}>{row.source === "excel_bajista" ? "Bajista" : "Alcista"} · {money(row.target_price, row.target_currency ?? props.currency)} · {fecha(row.as_of)} · {row.note}</p>)}
-        </div>
-      ) : null}
+  <BotonesDrive ticker={props.ticker} />
     </section>
   );
 }
