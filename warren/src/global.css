@@ -1214,14 +1214,92 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
   font-size: 12px;
   font-weight: 600;
 }
-.home-rank-row:focus-visible {
+.home-cal { grid-column: 1 / -1; }
+.home-cal-legend {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  flex: 0 0 auto;
+  color: #8FA6CF;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.home-cal-list { list-style: none; margin: 0; padding: 0; }
+.home-cal-row {
+  width: 100%;
+  min-height: 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 3px 2px;
+  border: 0;
+  border-top: 1px solid rgba(96, 125, 159, 0.28);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+button.home-cal-row { cursor: pointer; }
+button.home-cal-row:hover { background: rgba(101, 216, 255, 0.06); }
+.home-cal-list li:first-child .home-cal-row { border-top: 0; }
+.home-cal-who { min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.home-cal-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #F5F8FF;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.home-cal-ticker {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #8FA6CF;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+}
+.home-cal-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  justify-self: end;
+  color: #D5E2F7;
+  font-size: 11px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.home-cal-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.9em;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+.home-cal-mark.ok { color: #9AE8F6; }
+.home-cal-mark.est { color: #FFB547; }
+.home-rank-row:focus-visible,
+.home-cal-row:focus-visible {
   outline: 2px solid #65D8FF;
   outline-offset: 2px;
   border-radius: 8px;
 }
 @media (max-width: 1023px) {
   .home-rank-cagr3 .home-rank-name,
-  .home-rank-cagr1 .home-rank-name { font-size: 12px; }
+  .home-rank-cagr1 .home-rank-name,
+  .home-cal-name { font-size: 12px; }
   .home-rank-cagr3 .home-rank-head h2,
   .home-rank-cagr1 .home-rank-head h2 { font-size: 11px; }
   .home-rank-oro .home-rank-name { font-size: 13px; }
@@ -1424,7 +1502,7 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
 .home-refresh-ico { width: 14px; height: 14px; }
 .home-refresh.spin .home-refresh-ico { animation: home-spin 0.7s linear infinite; }
 @keyframes home-spin { to { transform: rotate(-360deg); } }
-.home-btn:focus-visible, .home-src:focus-visible, .home-salir:focus-visible, .home-refresh:focus-visible, .home-rank-row:focus-visible {
+.home-btn:focus-visible, .home-src:focus-visible, .home-salir:focus-visible, .home-refresh:focus-visible, .home-rank-row:focus-visible, .home-cal-row:focus-visible {
   outline: 2px solid #65D8FF;
   outline-offset: 3px;
 }
@@ -1462,7 +1540,10 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
   .home-ranks { gap: 6px; margin-top: 10px; }
   .home-rank { padding: 7px 6px 5px; border-radius: 14px; }
   .home-rank-head { padding: 5px 6px; }
-  .home-rank-row { min-height: 34px; padding: 4px 1px; }
+  .home-rank-row, .home-cal-row { min-height: 34px; padding: 4px 1px; }
+  .home-cal-when { font-size: 10px; gap: 2px; }
+  .home-cal-ticker { font-size: 9px; }
+  .home-cal-legend { font-size: 8px; }
   .home-rank-oro .home-rank-cols,
   .home-rank-oro .home-rank-row {
     grid-template-columns: minmax(0, 1fr) auto auto auto;
@@ -1590,7 +1671,9 @@ button.home-rank-row:hover { background: rgba(101, 216, 255, 0.06); }
   .home-main, .home-wrap > .boot-skel { grid-column: 2; }
   .home-ranks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
   .home-rank { padding: 12px 12px 8px; }
-  .home-rank-oro { grid-column: auto; }
+  .home-rank-oro, .home-cal { grid-column: auto; }
+  .home-cal-name { font-size: 13px; }
+  .home-cal-when { font-size: 11px; }
   .home-rank-head { padding: 7px 8px; }
   .home-rank-head h2 { font-size: 13px; }
   .home-rank-name { font-size: 13px; }
