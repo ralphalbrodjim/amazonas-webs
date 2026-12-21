@@ -20,7 +20,7 @@ import { Inicio, InicioHeader } from "./inicio";
 import { destinoDeInicio } from "./inicio-nav";
 import { filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
 import { RealizadosPantalla } from "./realizados-ui";
-import { urlExcel } from "./excel-url";import { BotonesDrive } from "./drive-botones";
+import { BotonesDrive } from "./drive-botones";
 import { CAPITAL_BASE_EUR, objetivosIguales } from "./objetivo";
 import { seriesYears, type PeriodFilter } from "./years";
 
@@ -830,10 +830,10 @@ function Ficha(props: {
   today: string; missing: boolean; owner: boolean; backLabel?: string; onBack: () => void; onSaved: () => void;
 }) {
   const [report, setReport] = useState(false);
-  const tabs = [{ id: "evo" as const, label: "Evolución financiera" }, { id: "val" as const, label: "Valoración" }, { id: "rent" as const, label: "Rentabilidad" }];
+  const tabs = [{ id: "evo" as const, label: "Evolución" }, { id: "val" as const, label: "Valoración" }, { id: "rent" as const, label: "Rentabilidad" }];
   const analysis = props.company.report_md?.trim() ?? "";
-  const excel = urlExcel(props.company);
-  const accion: CSSProperties = { ...btn(false), width: "100%", minHeight: 52, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, textDecoration: "none", boxSizing: "border-box" };
+  
+  const accion: CSSProperties = { ...btn(false), background: GREEN, border: "1px solid " + GREEN, color: NAVY, flex: "1 1 140px", minHeight: 52, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, textDecoration: "none", boxSizing: "border-box" };
   const apagado: CSSProperties = { ...accion, opacity: 0.45, cursor: "default", color: INK3 };
   return (
     <section>
@@ -842,25 +842,24 @@ function Ficha(props: {
       <p style={{ marginTop: 0 }}><Stars stars={props.company.opportunity_stars} note={props.company.opportunity_stars_note} at={props.company.opportunity_stars_at} emphasize={!props.company.in_portfolio} /></p>
       {props.company.origin === "warren_proposal" ? <p className="stamp">Propuesta Warren</p> : null}
       <div className="ficha-acciones">
-        {analysis ? <button type="button" style={accion} onClick={() => setReport(true)}>Ver análisis</button> : null}
-        {excel ? <a href={excel} target="_blank" rel="noopener noreferrer" style={accion}>Ver Excel Warren</a> : <button type="button" disabled style={apagado}>Ver Excel Warren <span className="stamp">Pendiente</span></button>}
-        <button type="button" disabled style={apagado}>Interno <span className="stamp">Próximamente</span></button>
+        {analysis ? <button type="button" style={{ ...accion, opacity: report ? 1 : 0.8 }} onClick={() => setReport(!report)}>Análisis Warren</button> : null} {tabs.map((item) => <button key={item.id} type="button" style={{ ...accion, opacity: !report && props.tab === item.id ? 1 : 0.8 }} onClick={() => { setReport(false); props.setTab(item.id); }}>{item.label}</button>)} <BotonesDrive ticker={props.ticker} />
+        {null}
+        {null}
       </div>
       <p style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
         <Stamp source={props.view.priceManual ? "Manual" : props.view.priceSource} date={props.view.priceDate} old={props.view.priceOld} />
         <Stamp source="Estados financieros" date={props.view.financeAsOf} old={props.view.financeOld} />
         <Stamp source={props.view.fx?.source ?? "ECB"} date={props.view.fx?.rate_date ?? null} old={props.view.fxOld} />
       </p>
-      {props.verdict ? <p style={{ color: INK3 }}>{props.verdict}</p> : null}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-        {tabs.map((item) => <button key={item.id} type="button" style={btn(props.tab === item.id)} onClick={() => props.setTab(item.id)}>{item.label}</button>)}
+      {props.verdict ? <p style={{ color: INK3 }}>{props.verdict.replace(/ni fu ni fa/gi, "neutral")}</p> : null}
+      <div style={{ display: "none" }}>
+        {null}
       </div>
-      {props.tab === "evo" ? <Evolucion view={props.view} missing={props.missing} owner={props.owner} onSaved={props.onSaved} /> : null}
-      {props.tab === "val" ? <Valoracion view={props.view} company={props.company} companyId={props.companyId} currency={props.currency} today={props.today} missing={props.missing} radar={props.radar} onSaved={props.onSaved} /> : null}
-      {props.tab === "rent" ? <Rentabilidad view={props.view} currency={props.currency} companyId={props.companyId} today={props.today} missing={props.missing} company={props.company} radar={props.radar} onSaved={props.onSaved} /> : null}
+      {!report && props.tab === "evo" ? <Evolucion view={props.view} missing={props.missing} owner={props.owner} onSaved={props.onSaved} /> : null}
+      {!report && props.tab === "val" ? <Valoracion view={props.view} company={props.company} companyId={props.companyId} currency={props.currency} today={props.today} missing={props.missing} radar={props.radar} onSaved={props.onSaved} /> : null}
+      {!report && props.tab === "rent" ? <Rentabilidad view={props.view} currency={props.currency} companyId={props.companyId} today={props.today} missing={props.missing} company={props.company} radar={props.radar} onSaved={props.onSaved} /> : null}
       {report ? <AnalysisReader ticker={props.ticker} name={props.companyName} sentOn={props.company.report_sent_on} source={analysis} reportJson={props.company.report_json} onClose={() => setReport(false)} /> : null}
       {props.notes ? <p style={{ color: INK3 }}>{props.notes}</p> : null}
-  <BotonesDrive ticker={props.ticker} />
     </section>
   );
 }
