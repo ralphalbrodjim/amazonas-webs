@@ -403,3 +403,17 @@ body.curso-on .app { display: none; }
   .camino-wrap.entrada-pantalla { max-width: 420px; }
   .bloques-cerrados { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Anexos y Biblia arriba a la derecha */
+.top-derecha { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; position: relative; z-index: 2; }
+.top-acciones { display: flex; gap: 8px; }
+.anexos-btn.top-btn { width: auto; margin: 0; min-height: 44px; padding: 0 16px; font-size: 16px; border-radius: 14px; }
+.biblia-marco { width: 100%; height: calc(100vh - 230px); min-height: 520px; border: 1px solid rgba(150,196,255,.55); border-radius: 18px; background: #f4f6f9; }
+@media (max-width: 720px) {
+  .camino-top { grid-template-columns: auto 1fr; }
+  .top-derecha { grid-column: 1 / -1; justify-self: stretch; align-items: stretch; }
+  .top-acciones { justify-content: flex-end; }
+  .anexos-btn.top-btn { flex: 1; max-width: 180px; }
+  .objetivo { justify-self: start; }
+  .biblia-marco { height: calc(100vh - 300px); }
+}

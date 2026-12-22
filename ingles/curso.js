@@ -93,7 +93,16 @@ function pintarCuenta() {
 }
 
 function cabecera() {
-  return '<header class="camino-top"><div class="emblema" aria-hidden="true"><div>CH<small>HOUSE</small></div></div><div class="marca"><b>The Cambridge House</b><span>Tu camino de B2 a C1 · Aprende. Practica. Avanza.</span></div><div class="objetivo"><b>Objetivo</b><span>C1 en 12 meses</span><span>45 min al día</span><button type="button" class="salir" id="curso-salir">Salir</button></div><svg class="skyline" viewBox="0 0 280 78" aria-hidden="true"><path fill="#16386a" d="M0 78V48h18v-16h10v16h14V30h22v48h16V22h8v-14h6v14h8v56h20V36h28v42h12V18h10V6h8v12h10v60h16V40h24v38h18V28h20v50z"/><circle cx="214" cy="28" r="5" fill="#9fd0ff"/></svg></header>';
+  return '<header class="camino-top"><div class="emblema" aria-hidden="true"><div>CH<small>HOUSE</small></div></div><div class="marca"><b>The Cambridge House</b><span>Tu camino de B2 a C1 · Aprende. Practica. Avanza.</span></div><div class="top-derecha"><nav class="top-acciones" aria-label="Anexos y Biblia"><button type="button" class="anexos-btn top-btn" id="curso-anexos-btn"><span aria-hidden="true">📎</span> Anexos <b id="curso-anexos-n" hidden></b></button><button type="button" class="anexos-btn top-btn" id="curso-biblia-btn"><span aria-hidden="true">📖</span> Biblia</button></nav><div class="objetivo"><b>Objetivo</b><span>C1 en 12 meses</span><span>45 min al día</span><button type="button" class="salir" id="curso-salir">Salir</button></div></div><svg class="skyline" viewBox="0 0 280 78" aria-hidden="true"><path fill="#16386a" d="M0 78V48h18v-16h10v16h14V30h22v48h16V22h8v-14h6v14h8v56h20V36h28v42h12V18h10V6h8v12h10v60h16V40h24v38h18V28h20v50z"/><circle cx="214" cy="28" r="5" fill="#9fd0ff"/></svg></header>';
+}
+
+function engancharTop() {
+  const anexos = document.getElementById("curso-anexos-btn");
+  if (anexos) anexos.onclick = () => { location.hash = "#/anexos"; };
+  const biblia = document.getElementById("curso-biblia-btn");
+  if (biblia) biblia.onclick = () => { location.hash = "#/biblia"; };
+  engancharSalir();
+  void marcarCuentaAnexos();
 }
 
 function textoDesfase(desfase) {
@@ -116,10 +125,6 @@ function lineaTiempo(datos) {
   const planTxt = fechaCorta(desfase.planFecha);
   const realTxt = desfase.realFecha ? fechaCorta(desfase.realFecha) : "Sin avance";
   return '<section class="tiempo-bloque"><div class="tiempo-desfase ' + desfase.estado + '"><b>' + desfase.dias + '</b><span>' + textoDesfase(desfase) + '</span></div><p class="tiempo-leyenda"><span><i class="plan"></i> Plan hoy · ' + planTxt + '</span><span><i class="tu"></i> Tú · ' + realTxt + '</span></p><div class="tiempo-scroll"><div class="tiempo" role="img" aria-label="Plan de hoy frente a tu avance real"><div class="tiempo-barra"><i style="width:' + hecho + '%"></i><b class="' + claseHoy + '" style="left:' + hoyPct + '%">Hoy</b><em class="' + claseTu + '" style="left:' + tuPct + '%">Tú</em></div><div class="tiempo-meses">' + meses + "</div></div></div></section>";
-}
-
-function botonAnexos() {
-  return '<button type="button" class="anexos-btn" id="curso-anexos-btn"><span aria-hidden="true">📎</span> Anexos <b id="curso-anexos-n" hidden></b></button>';
 }
 
 function bloqueCero(datos, vista) {
@@ -181,11 +186,17 @@ async function marcarCuentaAnexos() {
 function pintarAnexosPagina() {
   root.innerHTML = '<div class="camino"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><h1>Anexos</h1><div id="curso-anexos"><p>Aún no hay anexos.</p></div></div></div>';
   document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
-  engancharSalir();
+  engancharTop();
   void leerAnexos().then((rows) => {
     const host = document.getElementById("curso-anexos");
     if (host) host.innerHTML = htmlAnexos(rows);
   });
+}
+
+function pintarBibliaPagina() {
+  root.innerHTML = '<div class="camino biblia-pagina"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><h1>Biblia</h1><iframe class="biblia-marco" src="biblia.html" title="Biblia de inglés"></iframe></div></div>';
+  document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
+  engancharTop();
 }
 
 function pintarCamino() {
@@ -196,17 +207,14 @@ function pintarCamino() {
     : vista.siguiente
       ? "Sigue con " + vista.siguiente.titulo + " para desbloquear el siguiente bloque."
       : "Has completado los bloques que ya están abiertos.";
-  root.innerHTML = '<div class="camino"><div class="camino-wrap">' + cabecera() + lineaTiempo(datos) + botonAnexos() +
+  root.innerHTML = '<div class="camino"><div class="camino-wrap">' + cabecera() + lineaTiempo(datos) +
     '<section class="fila"><article class="panel progreso">' + anillo(vista.pct, "") + '<div><b>Progreso general</b><span>' + vista.hechas + " de " + vista.total + ' actividades completadas</span><div class="barra"><i style="width:' + vista.pct + '%"></i></div></div></article><article class="panel reco"><div class="bombilla" aria-hidden="true">💡</div><div><b>Recomendación de la semana</b><span>' + escapeHtml(texto) + "</span></div></article></section>" +
     bloqueCero(datos, vista) + bloqueUno(datos) + cerrados() +
     pies(vista) + '<button class="academia" type="button" id="curso-academia">Resto de la academia</button></div></div>';
   root.querySelectorAll("[data-ir]").forEach((button) => { button.onclick = () => { location.hash = "#/actividad/" + button.dataset.ir; }; });
-  const anexos = document.getElementById("curso-anexos-btn");
-  if (anexos) anexos.onclick = () => { location.hash = "#/anexos"; };
   const academia = document.getElementById("curso-academia");
   if (academia) academia.onclick = () => { if (window.go) window.go("home"); };
-  engancharSalir();
-  void marcarCuentaAnexos();
+  engancharTop();
 }
 
 function preguntaHtml(item, showTexto) {
@@ -246,7 +254,7 @@ function pintarActividad(id) {
   const hecha = actividadHecha(actividad, progreso()) ? '<p class="chip hecho">Completado</p>' : "";
   root.innerHTML = '<div class="camino actividad"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><p class="kicker">' + escapeHtml(found.bloque.kicker) + " · " + fechaLarga(actividad.fecha) + "</p><h1>" + escapeHtml(actividad.titulo) + "</h1>" + hecha + cuerpo + "</div></div>";
   document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
-  engancharSalir();
+  engancharTop();
   root.querySelectorAll("[data-audio]").forEach((link) => { link.addEventListener("click", () => { audioAbierto[link.dataset.audio] = true; }); });
   root.querySelectorAll("[data-enviar]").forEach((button) => { button.onclick = () => enviarEjercicio(button.dataset.enviar); });
   const writing = document.getElementById("curso-writing");
@@ -292,7 +300,7 @@ function pintarEntrada() {
 }
 
 function esRutaCurso(hash) {
-  return !hash || hash === "#/camino" || hash === "#camino" || hash === "#/anexos" || hash.startsWith("#/actividad/");
+  return !hash || hash === "#/camino" || hash === "#camino" || hash === "#/anexos" || hash === "#/biblia" || hash.startsWith("#/actividad/");
 }
 
 function render() {
@@ -304,6 +312,7 @@ function render() {
   mostrar();
   if (!conSesion()) { pintarEntrada(); return; }
   if (hash === "#/anexos") { pintarAnexosPagina(); window.scrollTo(0, 0); return; }
+  if (hash === "#/biblia") { pintarBibliaPagina(); window.scrollTo(0, 0); return; }
   if (hash.startsWith("#/actividad/")) {
     pintarActividad(decodeURIComponent(hash.slice("#/actividad/".length)));
     window.scrollTo(0, 0);
