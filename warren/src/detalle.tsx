@@ -318,7 +318,7 @@ function ColaAnalisis(props: { rows: Listed[] }) {
 
   return (
     <div className="cola">
-      <p className="stamp">Cada semana: 2 empresas nuevas y 2 actualizaciones de resultados. Si no hay actualizaciones, 3 empresas. 👤 Alberto · 💼 Warren.</p>
+      <p className="stamp">Cada semana: 4 empresas nuevas y 2 actualizaciones de resultados. Si no hay actualizaciones, 5 empresas. 👤 Alberto · 💼 Warren.</p>
       {missing ? <p style={{ color: INK3 }}>La cola se guarda al aplicar supabase/migrations/20261205180000_warren_queue_added_by.sql.</p> : null}
       <div className="cola-add">
         <input aria-label="Ticker para analizar" value={ticker} placeholder="Ticker" onChange={(event) => setTicker(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void add(); }} />
