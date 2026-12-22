@@ -194,7 +194,7 @@ function pintarAnexosPagina() {
 }
 
 function pintarBibliaPagina() {
-  root.innerHTML = '<div class="camino biblia-pagina"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><h1>Biblia</h1><iframe class="biblia-marco" src="biblia.html?v=20261222b" title="Biblia de inglés"></iframe></div></div>';
+  root.innerHTML = '<div class="camino biblia-pagina"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><h1>Biblia</h1><iframe class="biblia-marco" src="biblia.html?v=20261222c" title="Biblia de inglés"></iframe></div></div>';
   document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
   engancharTop();
   // Al abrir un tema, la biblia avisa y el tema se queda con la página
