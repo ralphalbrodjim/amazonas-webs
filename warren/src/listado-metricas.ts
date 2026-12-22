@@ -1,10 +1,28 @@
-import { earningsOf, etiquetaOroMixto1a, fechaInformeResultados, fechasResultado, oroOrden, resultadoDe, trackedCompanies, type Listed, type Resultado } from "./detalle-model";
+import { earningsOf, etiquetaOroMixto1a, fechaInformeResultados, fechasResultado, oroOrden, resultadoDe, trackedCompanies, ultimoResultadoDe, type Listed, type Resultado } from "./detalle-model";
 import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./math";
 import type { Bundle, NewsItem, RadarItem } from "./types";
 import { companyView } from "./view";
 
 export function radarDeListado(rows: RadarItem[], companyId: string | null, ticker: string): RadarItem | null {
   return (companyId ? rows.find((row) => row.company_id === companyId) : undefined) ?? rows.find((row) => row.ticker.toUpperCase() === ticker.toUpperCase()) ?? null;
+}
+
+/** Last results date already presented, with the same fallbacks as resultadoDeListado. */
+export function ultimoResultadoDeListado(
+  bundle: Bundle,
+  news: NewsItem[],
+  company: Listed["company"],
+  ticker: string,
+  today: string,
+): string | null {
+  const earned = company ? earningsOf(bundle.earnings, company.id) : null;
+  const avisos = news.filter((item) => (item.ticker ?? "").toUpperCase() === ticker.toUpperCase());
+  return ultimoResultadoDe({
+    today,
+    nextDate: earned?.next_date,
+    reportDate: fechaInformeResultados(earned),
+    pastDates: fechasResultado(avisos),
+  });
 }
 
 /** Same spot price the Listado uses: stored quote when the company exists, otherwise the radar figure. */

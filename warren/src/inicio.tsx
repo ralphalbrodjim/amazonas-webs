@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { euroSigno } from "./cartera-chart"; import { CalendarioResultados } from "./calendario-resultados";
 import { loadObjetivoHistory } from "./db";
-import { cagrTone, earningsOf, rankingOroInicio, topCagrInicio, type FilaCagrInicio, type FilaOroInicio, type Resultado } from "./detalle-model";
+import { bottomCagrInicio, cagrTone, earningsOf, rankingOroInicio, topCagrInicio, type FilaCagrInicio, type FilaOroInicio, type Resultado } from "./detalle-model";
 import { fechaActualizado, fechaResultadoCorta, pct, precioObjetivo } from "./format";
-import { cifrasDeListado, resultadoDeListado } from "./listado-metricas";
+import { cifrasDeListado, resultadoDeListado, ultimoResultadoDeListado } from "./listado-metricas";
 import { priceReturn, totalesFuente, type CarteraFuente } from "./math";
 import { arranqueObjetivo, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo } from "./objetivo";
 import { filasCartera, valorActual } from "./objetivo-ui";
@@ -138,20 +138,28 @@ function RankCagr(props: {
   title: string;
   tone: "cagr3" | "cagr1";
   fuente: CarteraFuente;
-  rows: FilaCagrInicio[];
+  mejores: FilaCagrInicio[];
+  peores: FilaCagrInicio[];
   onOpenEmpresa?: (ticker: string) => void;
 }) {
+  const [direccion, setDireccion] = useState<"mejores" | "peores">("mejores");
+  const rows = direccion === "mejores" ? props.mejores : props.peores;
   return (
     <section className={"home-rank home-rank-" + props.tone} aria-label={props.title}>
       <header className="home-rank-head">
         <h2>{props.title}</h2>
+        <span className="home-rank-flechas" role="group" aria-label={"5 mejores o 5 peores de " + props.title}>
+          <button type="button" className={direccion === "mejores" ? "home-rank-flecha arriba on" : "home-rank-flecha arriba"} aria-pressed={direccion === "mejores"} aria-label="5 mejores" title="5 mejores" onClick={() => setDireccion("mejores")}>▲</button>
+          <button type="button" className={direccion === "peores" ? "home-rank-flecha abajo on" : "home-rank-flecha abajo"} aria-pressed={direccion === "peores"} aria-label="5 peores" title="5 peores" onClick={() => setDireccion("peores")}>▼</button>
+        </span>
         <span className="home-rank-src">{fuenteNombre(props.fuente)}</span>
       </header>
-      {props.rows.length === 0 ? <p className="home-rank-empty">Ninguna ahora mismo</p> : (
+      <p className="home-rank-direccion">{direccion === "mejores" ? "▲ 5 mejores" : "▼ 5 peores"}</p>
+      {rows.length === 0 ? <p className="home-rank-empty">Ninguna ahora mismo</p> : (
         <>
           <RankCols />
           <ol className="home-rank-list">
-            {props.rows.map((row) => (
+            {rows.map((row) => (
               <li key={row.ticker}>
                 <RankRow
                   name={row.name}
@@ -302,12 +310,15 @@ export function Inicio(props: {
       ticker: row.ticker,
       name: row.name,
       resultado: row.resultado,
+      presento: ultimoResultadoDeListado(props.bundle, props.news ?? [], row.company, row.ticker, props.today),
       nextDate: earned?.next_date ?? null,
       certainty: earned?.certainty ?? null,
     };
-  }), [cifras, props.bundle.earnings]);
+  }), [cifras, props.bundle, props.news, props.today]);
   const top3 = useMemo(() => topCagrInicio(cifras, "cagr3"), [cifras]);
+  const bottom3 = useMemo(() => bottomCagrInicio(cifras, "cagr3"), [cifras]);
   const top1 = useMemo(() => topCagrInicio(cifras, "cagr1"), [cifras]);
+  const bottom1 = useMemo(() => bottomCagrInicio(cifras, "cagr1"), [cifras]);
   const oro = useMemo(() => rankingOroInicio(cifras.map((row) => ({
     ticker: row.ticker,
     name: row.name,
@@ -420,8 +431,8 @@ export function Inicio(props: {
           </div>
         </section>
         <div className="home-ranks">
-          <RankCagr title="Top 5 · CAGR 3 años" tone="cagr3" fuente={fuente} rows={top3} onOpenEmpresa={props.onOpenEmpresa} />
-          <RankCagr title="Top 5 · CAGR 1 año" tone="cagr1" fuente={fuente} rows={top1} onOpenEmpresa={props.onOpenEmpresa} />
+          <RankCagr title="Top 5 · CAGR 3 años" tone="cagr3" fuente={fuente} mejores={top3} peores={bottom3} onOpenEmpresa={props.onOpenEmpresa} />
+          <RankCagr title="Top 5 · CAGR 1 año" tone="cagr1" fuente={fuente} mejores={top1} peores={bottom1} onOpenEmpresa={props.onOpenEmpresa} />
           <CalendarioResultados rows={calendario} today={props.today} onOpenEmpresa={props.onOpenEmpresa} />
         </div>
         </div>

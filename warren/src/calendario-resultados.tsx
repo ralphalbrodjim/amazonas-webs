@@ -1,15 +1,35 @@
-// Calendario de empresas que presentan resultados en los
-// proximos 30 dias, en orden de fecha, en tabla en el panel
-// principal. Sustituye al bloque "Potencial >= 30 %" duplicado.
-import { fechaCalendarioConfirmada, type Resultado } from "./detalle-model";
+// Calendario de resultados del panel principal: próximos 30 días y,
+// tras presentar, la empresa se queda 10 días más con «Pendiente» rojo
+// y botoncito ✓; al marcarlo pasa a «✓ Actualizado» verde y a los
+// 5 días desaparece.
+import { useState } from "react";
+import { estadoResultadoCalendario, fechaCalendarioConfirmada, type Resultado } from "./detalle-model";
 
 export type FilaCalendario = {
   ticker: string;
   name: string;
   resultado: Resultado | null;
+  presento?: string | null;
   nextDate?: string | null;
   certainty?: string | null;
 };
+
+const CLAVE_ACTUALIZADOS = "warren-resultados-actualizados";
+
+function leerActualizados(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(CLAVE_ACTUALIZADOS);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return Object.fromEntries(
+        Object.entries(parsed as Record<string, unknown>).filter(
+          (entry): entry is [string, string] => typeof entry[1] === "string",
+        ),
+      );
+    }
+  } catch { /* private mode */ }
+  return {};
+}
 
 function sumarDias(iso: string, dias: number): string {
   const fecha = new Date(iso + "T00:00:00Z");
@@ -45,24 +65,64 @@ function IconoFecha(props: { confirmada: boolean }) {
   );
 }
 
+type Entrada = {
+  key: string;
+  ticker: string;
+  name: string;
+  iso: string;
+  confirmada: boolean;
+  estado: "pendiente" | "actualizado" | null;
+};
+
 export function CalendarioResultados(props: {
   rows: FilaCalendario[];
   today: string;
   onOpenEmpresa?: (ticker: string) => void;
 }) {
+  const [actualizados, setActualizados] = useState<Record<string, string>>(leerActualizados);
   const limite = sumarDias(props.today, 30);
-  const proximos = props.rows
-    .filter(
-      (row): row is FilaCalendario & { resultado: Resultado } =>
-        row.resultado !== null &&
-        row.resultado.iso >= props.today &&
-        row.resultado.iso <= limite,
-    )
-    .sort(
-      (a, b) =>
-        a.resultado.iso.localeCompare(b.resultado.iso) ||
-        a.name.localeCompare(b.name, "es"),
-    );
+  const entradas: Entrada[] = [];
+  for (const row of props.rows) {
+    const presento = row.presento ?? null;
+    const estado = estadoResultadoCalendario({
+      today: props.today,
+      presento,
+      marcado: presento ? actualizados[row.ticker + "|" + presento] ?? null : null,
+    });
+    if (presento && estado) {
+      entradas.push({
+        key: row.ticker + "-presento-" + presento,
+        ticker: row.ticker,
+        name: row.name,
+        iso: presento,
+        confirmada: true,
+        estado,
+      });
+    }
+    if (
+      row.resultado !== null &&
+      row.resultado.iso >= props.today &&
+      row.resultado.iso <= limite &&
+      row.resultado.iso !== presento
+    ) {
+      entradas.push({
+        key: row.ticker + "-" + row.resultado.iso,
+        ticker: row.ticker,
+        name: row.name,
+        iso: row.resultado.iso,
+        confirmada: fechaCalendarioConfirmada({ resultado: row.resultado, nextDate: row.nextDate, certainty: row.certainty }),
+        estado: null,
+      });
+    }
+  }
+  entradas.sort((a, b) => a.iso.localeCompare(b.iso) || a.name.localeCompare(b.name, "es"));
+
+  function marcar(entrada: Entrada) {
+    const next = { ...actualizados, [entrada.ticker + "|" + entrada.iso]: props.today };
+    setActualizados(next);
+    try { localStorage.setItem(CLAVE_ACTUALIZADOS, JSON.stringify(next)); } catch { /* private mode */ }
+  }
+
   return (
     <section className="home-rank home-rank-cal" aria-label="Proximos resultados">
       <header className="home-rank-head">
@@ -72,33 +132,52 @@ export function CalendarioResultados(props: {
           <span><IconoFecha confirmada={false} /> Estimada</span>
         </p>
       </header>
-      {proximos.length === 0 ? (
+      {entradas.length === 0 ? (
         <p className="home-rank-empty">Sin resultados en los próximos 30 días</p>
       ) : (
         <ol className="home-cal-list">
-          {proximos.map((row) => {
-            const confirmada = fechaCalendarioConfirmada(row);
+          {entradas.map((entrada) => {
             const body = (
               <>
                 <span className="home-cal-fecha">
-                  {fechaCorta(row.resultado.iso)}
-                  <IconoFecha confirmada={confirmada} />
+                  {fechaCorta(entrada.iso)}
+                  <IconoFecha confirmada={entrada.confirmada} />
                 </span>
                 <span className="home-cal-who">
-                  <span className="home-cal-name">{row.name}</span>
-                  <span className="home-cal-ticker">{row.ticker}</span>
+                  <span className="home-cal-name">{entrada.name}</span>
+                  <span className="home-cal-ticker">{entrada.ticker}</span>
                 </span>
               </>
             );
             return (
-              <li key={row.ticker + row.resultado.iso}>
-                {props.onOpenEmpresa ? (
-                  <button type="button" className="home-cal-row" onClick={() => props.onOpenEmpresa?.(row.ticker)}>
-                    {body}
-                  </button>
-                ) : (
-                  <div className="home-cal-row">{body}</div>
-                )}
+              <li key={entrada.key}>
+                <div className="home-cal-row">
+                  {props.onOpenEmpresa ? (
+                    <button type="button" className="home-cal-open" onClick={() => props.onOpenEmpresa?.(entrada.ticker)}>
+                      {body}
+                    </button>
+                  ) : (
+                    <span className="home-cal-open">{body}</span>
+                  )}
+                  {entrada.estado === "pendiente" ? (
+                    <span className="home-cal-estado">
+                      <span className="home-cal-pendiente">Pendiente</span>
+                      <button
+                        type="button"
+                        className="home-cal-check"
+                        aria-label={"Marcar " + entrada.name + " como actualizado"}
+                        title="Marcar como actualizado"
+                        onClick={() => marcar(entrada)}
+                      >
+                        ✓
+                      </button>
+                    </span>
+                  ) : entrada.estado === "actualizado" ? (
+                    <span className="home-cal-estado">
+                      <span className="home-cal-actualizado">✓ Actualizado</span>
+                    </span>
+                  ) : null}
+                </div>
               </li>
             );
           })}

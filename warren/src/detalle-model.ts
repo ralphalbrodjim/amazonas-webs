@@ -134,12 +134,9 @@ function cmpDescTicker(a: { ticker: string; value: number }, b: { ticker: string
   return a.ticker.localeCompare(b.ticker);
 }
 
-/** Highest known CAGR first. Missing figures stay out. Ties keep ticker order. */
-export function topCagrInicio(
-  rows: (FilaRankingBase & { cagr3: number | null; cagr1: number | null; target3?: number | null; target1?: number | null })[],
-  horizonte: "cagr3" | "cagr1",
-  limit = TOP_INICIO,
-): FilaCagrInicio[] {
+type FilaCagrBase = FilaRankingBase & { cagr3: number | null; cagr1: number | null; target3?: number | null; target1?: number | null };
+
+function filasCagr(rows: FilaCagrBase[], horizonte: "cagr3" | "cagr1"): FilaCagrInicio[] {
   return rows
     .filter((row) => {
       const value = row[horizonte];
@@ -153,8 +150,18 @@ export function topCagrInicio(
       objetivo: cifraObjetivo(horizonte === "cagr3" ? row.target3 : row.target1),
       currency: row.currency ?? null,
       resultado: row.resultado ?? null,
-    }))
-    .sort(cmpDescTicker)
+    }));
+}
+
+/** Highest known CAGR first. Missing figures stay out. Ties keep ticker order. */
+export function topCagrInicio(rows: FilaCagrBase[], horizonte: "cagr3" | "cagr1", limit = TOP_INICIO): FilaCagrInicio[] {
+  return filasCagr(rows, horizonte).sort(cmpDescTicker).slice(0, Math.max(0, limit));
+}
+
+/** Lowest known CAGR first, for the ▼ flechita. Missing figures stay out. */
+export function bottomCagrInicio(rows: FilaCagrBase[], horizonte: "cagr3" | "cagr1", limit = TOP_INICIO): FilaCagrInicio[] {
+  return filasCagr(rows, horizonte)
+    .sort((a, b) => (a.value !== b.value ? a.value - b.value : a.ticker.localeCompare(b.ticker)))
     .slice(0, Math.max(0, limit));
 }
 
@@ -297,6 +304,32 @@ export function resultadoDe(input: { today: string; nextDate?: string | null; re
   const last = past.sort().at(-1) as string;
   const estimated = addDays(last, 90);
   return estimated ? { kind: "estimated", iso: estimated } : null;
+}
+
+/** Most recent results date already presented, on or before today. */
+export function ultimoResultadoDe(input: { today: string; nextDate?: string | null; reportDate?: string | null; pastDates?: string[] }): string | null {
+  const day = input.today.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const past = [fechaIso(input.nextDate), fechaIso(input.reportDate), ...(input.pastDates ?? []).map((value) => fechaIso(value))]
+    .filter((iso): iso is string => Boolean(iso && iso <= day));
+  return past.length ? (past.sort().at(-1) as string) : null;
+}
+
+/**
+ * Calendar state after presenting: stays 10 more days as «Pendiente»;
+ * once marked, «Actualizado» for 5 days from the mark, then gone.
+ */
+export function estadoResultadoCalendario(input: { today: string; presento: string | null; marcado: string | null }): "pendiente" | "actualizado" | null {
+  const day = input.today.slice(0, 10);
+  const presento = fechaIso(input.presento);
+  if (!presento || presento > day) return null;
+  const marcado = fechaIso(input.marcado);
+  if (marcado && marcado >= presento) {
+    const fin = addDays(marcado, 5);
+    return fin && day < fin ? "actualizado" : null;
+  }
+  const fin = addDays(presento, 11);
+  return fin && day < fin ? "pendiente" : null;
 }
 
 /** Close used when a seguimiento company has no stored Warren analysis. */
