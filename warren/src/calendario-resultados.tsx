@@ -83,7 +83,7 @@ export function CalendarioResultados(props: {
   const limite = sumarDias(props.today, 30);
   const entradas: Entrada[] = [];
   for (const row of props.rows) {
-    const presento = row.presento ?? null;
+    const presento = row.presento ?? (row.resultado?.kind === "estimated" ? sumarDias(row.resultado.iso, -90) : null);
     const estado = estadoResultadoCalendario({
       today: props.today,
       presento,
@@ -115,7 +115,7 @@ export function CalendarioResultados(props: {
       });
     }
   }
-  entradas.sort((a, b) => a.iso.localeCompare(b.iso) || a.name.localeCompare(b.name, "es"));
+  entradas.sort((a, b) => Number(b.estado !== null) - Number(a.estado !== null) || a.iso.localeCompare(b.iso) || a.name.localeCompare(b.name, "es"));
 
   function marcar(entrada: Entrada) {
     const next = { ...actualizados, [entrada.ticker + "|" + entrada.iso]: props.today };
@@ -130,6 +130,7 @@ export function CalendarioResultados(props: {
         <p className="home-cal-leyenda">
           <span><IconoFecha confirmada={true} /> Confirmada</span>
           <span><IconoFecha confirmada={false} /> Estimada</span>
+          <span className="home-cal-pendiente">Pendiente</span>
         </p>
       </header>
       {entradas.length === 0 ? (
