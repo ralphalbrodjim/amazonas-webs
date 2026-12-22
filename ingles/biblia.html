@@ -94,4 +94,26 @@ $('#media-flashcards').innerHTML=cards.map(c=>`<button type="button" class="flas
 document.querySelectorAll('.flashcard').forEach((b,i)=>b.onclick=()=>{const f=b.classList.toggle('flipped');b.innerHTML=f?`${cards[i][1]}<small>${cards[i][2]}</small>`:`${cards[i][0]}<small>Pulsa para ver significado</small>`});
 })();
 </script>
+
+<style>
+#volver-temario{display:none;margin:0 0 14px;background:#2563eb;color:#fff;border-radius:999px;padding:11px 18px;font-size:15px;position:sticky;top:10px;z-index:20;box-shadow:0 4px 14px rgba(20,45,67,.25)}
+body.tema-abierto{background:#eef3f8}
+body.tema-abierto header{display:none}
+body.tema-abierto main{max-width:900px;padding-top:16px}
+body.tema-abierto main>*{display:none!important}
+body.tema-abierto main>#volver-temario{display:inline-block!important}
+body.tema-abierto main>details.unit.activa{display:block!important;margin:0;border-radius:16px;box-shadow:0 8px 28px rgba(20,45,67,.14)}
+body.tema-abierto details.unit.activa>summary{font-size:19px;padding:20px;cursor:default}
+body.tema-abierto details.unit.activa>summary:after{display:none}
+</style>
+
+<script>
+(()=>{const main=document.querySelector('main');if(!main)return;const back=document.createElement('button');back.id='volver-temario';back.type='button';back.textContent='\u2190 Volver al temario';main.prepend(back);let activa=null;
+const abrir=u=>{if(!u)return;document.querySelectorAll('details.unit.activa').forEach(x=>x.classList.remove('activa'));activa=u;u.classList.add('activa');u.open=true;document.body.classList.add('tema-abierto');history.replaceState(null,'','#'+u.id);window.scrollTo(0,0)};
+const cerrar=()=>{document.body.classList.remove('tema-abierto');if(activa){activa.classList.remove('activa');activa.open=false;const y=activa.getBoundingClientRect().top+window.scrollY-90;history.replaceState(null,'','#temario');window.scrollTo(0,Math.max(0,y));activa=null}};
+back.onclick=cerrar;
+document.querySelectorAll('details.unit').forEach(u=>{const s=u.querySelector(':scope>summary');if(s)s.addEventListener('click',e=>{e.preventDefault();if(!document.body.classList.contains('tema-abierto'))abrir(u);else u.open=true})});
+const inicial=document.querySelector(location.hash.startsWith('#unit-')?location.hash:'');if(inicial)abrir(inicial);
+})();
+</script>
 </body></html>
