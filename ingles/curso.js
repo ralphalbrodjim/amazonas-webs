@@ -194,9 +194,21 @@ function pintarAnexosPagina() {
 }
 
 function pintarBibliaPagina() {
-  root.innerHTML = '<div class="camino biblia-pagina"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><h1>Biblia</h1><iframe class="biblia-marco" src="biblia.html" title="Biblia de inglés"></iframe></div></div>';
+  root.innerHTML = '<div class="camino biblia-pagina"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><h1>Biblia</h1><iframe class="biblia-marco" src="biblia.html?v=20261222b" title="Biblia de inglés"></iframe></div></div>';
   document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
   engancharTop();
+  // Al abrir un tema, la biblia avisa y el tema se queda con la página
+  // entera: sin cabecera Cambridge encima, solo el tema y su
+  // «Volver al temario». Al volver al temario se restaura la cabecera.
+  const pagina = root.querySelector(".biblia-pagina");
+  const alMensaje = (event) => {
+    if (event.origin !== location.origin) return;
+    if (!event.data || event.data.type !== "biblia-tema") return;
+    if (!document.body.contains(pagina)) { window.removeEventListener("message", alMensaje); return; }
+    pagina.classList.toggle("tema-entero", Boolean(event.data.abierto));
+    window.scrollTo(0, 0);
+  };
+  window.addEventListener("message", alMensaje);
 }
 
 function pintarCamino() {

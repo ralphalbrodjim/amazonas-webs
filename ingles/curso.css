@@ -417,3 +417,11 @@ body.curso-on .app { display: none; }
   .objetivo { justify-self: start; }
   .biblia-marco { height: calc(100vh - 300px); }
 }
+
+/* Tema de la Biblia en página entera: sin cabecera Cambridge encima */
+.biblia-pagina.tema-entero { padding: 0; background: #eef3f8; }
+.biblia-pagina.tema-entero .camino-wrap { max-width: none; }
+.biblia-pagina.tema-entero .camino-top,
+.biblia-pagina.tema-entero .volver,
+.biblia-pagina.tema-entero h1 { display: none; }
+.biblia-pagina.tema-entero .biblia-marco { display: block; height: 100dvh; min-height: 100dvh; border: 0; border-radius: 0; }
