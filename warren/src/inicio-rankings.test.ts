@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { rankingOroInicio, resultadoDe, topCagrInicio } from "./detalle-model.ts";
+import { bottomCagrInicio, rankingOroInicio, resultadoDe, topCagrInicio } from "./detalle-model.ts";
 import { fechaResultadoCorta, pct, precioObjetivo } from "./format.ts";
 import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./math.ts";
 
@@ -141,4 +141,15 @@ test("el objetivo del ranking sigue la fuente activa y el bloque dorado usa Mixt
   assert.equal(oroWarren.find((row) => row.ticker === "BBB")?.objetivo, 75);
   assert.deepEqual(resultadoDe({ today: "2026-12-20", nextDate: "2027-01-28" }), { kind: "known", iso: "2027-01-28" });
   assert.deepEqual(resultadoDe({ today: "2026-12-20", nextDate: "2026-11-17" }), { kind: "estimated", iso: "2027-02-15" });
+});
+
+test("las flechitas ▼ dan las 5 peores de CAGR 1 y 3 años, sin huecos", () => {
+  const rows = [
+    { ticker: "AAA", name: "Alfa", cagr3: 0.12, cagr1: 0.4, company: { ticker: "AAA" } },
+    { ticker: "BBB", name: "Beta", cagr3: -0.05, cagr1: -0.2, company: { ticker: "BBB" } },
+    { ticker: "CCC", name: "Gamma", cagr3: null, cagr1: null, company: { ticker: "CCC" } },
+    { ticker: "DDD", name: "Delta", cagr3: 0.02, cagr1: 0.01, company: { ticker: "DDD" } },
+  ];
+  assert.deepEqual(bottomCagrInicio(rows, "cagr1").map((row) => row.ticker), ["BBB", "DDD", "AAA"]);
+  assert.deepEqual(bottomCagrInicio(rows, "cagr3").map((row) => row.ticker), ["BBB", "DDD", "AAA"]);
 });

@@ -3,6 +3,7 @@ import { fecha, fmt, fmtCompact, pct } from "./format";
 import { entrada15, entradaHit } from "./pendientes";
 import { saveCompanyDriveUrls, saveManualPrice } from "./db";
 import { BotonDrive } from "./drive-botones";
+import { AnalysisReader } from "./markdown";
 import {
   baseCalendario,
   bpaForecast,
@@ -82,6 +83,7 @@ export function Ficha(props: {
   backLabel?: string; onBack: () => void; onSaved: () => void;
 }) {
   const [driveEdit, setDriveEdit] = useState<"analisis" | "plantilla" | "ambos" | null>(null);
+  const [warrenAbierto, setWarrenAbierto] = useState(false);
   const [analisisUrl, setAnalisisUrl] = useState(props.company.analisis_url ?? "");
   const [plantillaUrl, setPlantillaUrl] = useState(props.company.plantilla_url ?? "");
   useEffect(() => {
@@ -113,7 +115,7 @@ export function Ficha(props: {
   const tabs = [
     { id: "evo" as const, label: "Evolución", tone: "esmeralda" },
     { id: "val" as const, label: "Valoración", tone: "bosque" },
-    { id: "rent" as const, label: "Rentabilidad", tone: "teal" },
+    { id: "rent" as const, label: "Rentab.", tone: "teal" },
   ];
   const objetivoBarra = props.view.target3 === null
     ? "—"
@@ -184,6 +186,9 @@ export function Ficha(props: {
       </div>
 
       <div className="ficha-acciones" role="tablist" aria-label="Ficha de empresa">
+        <button type="button" className="ficha-btn ficha-btn-warren" onClick={() => setWarrenAbierto(true)}>
+          Análisis Warren
+        </button>
         {tabs.map((item) => (
             <button
               key={item.id}
@@ -199,6 +204,16 @@ export function Ficha(props: {
         <BotonDrive href={pdf} label="Análisis" sesion={props.sesion} onEmpty={() => setDriveEdit("analisis")} />
         <BotonDrive href={excel} label="Plantilla" sesion={props.sesion} onEmpty={() => setDriveEdit("plantilla")} />
       </div>
+      {warrenAbierto ? (
+        <AnalysisReader
+          ticker={props.ticker}
+          name={props.companyName}
+          sentOn={props.company.report_sent_on}
+          source={props.company.report_md ?? ""}
+          reportJson={props.company.report_json}
+          onClose={() => setWarrenAbierto(false)}
+        />
+      ) : null}
       {props.sesion ? (
         <p className="ficha-sesion">
           Solo con sesión iniciada · enlaces no públicos

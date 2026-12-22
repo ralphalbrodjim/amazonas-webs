@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fechaCalendarioConfirmada } from "./detalle-model.ts";
+import { estadoResultadoCalendario, fechaCalendarioConfirmada, ultimoResultadoDe } from "./detalle-model.ts";
 
 test("la fecha del calendario es confirmada solo con certainty confirmed sobre next_date", () => {
   assert.equal(fechaCalendarioConfirmada({
@@ -23,4 +23,23 @@ test("la fecha del calendario es confirmada solo con certainty confirmed sobre n
     nextDate: "2026-11-17",
     certainty: "confirmed",
   }), false);
+});
+
+test("tras presentar se queda 10 días Pendiente y luego desaparece", () => {
+  assert.equal(estadoResultadoCalendario({ today: "2026-12-23", presento: "2026-12-22", marcado: null }), "pendiente");
+  assert.equal(estadoResultadoCalendario({ today: "2027-01-01", presento: "2026-12-22", marcado: null }), "pendiente");
+  assert.equal(estadoResultadoCalendario({ today: "2027-01-02", presento: "2026-12-22", marcado: null }), null);
+  assert.equal(estadoResultadoCalendario({ today: "2026-12-22", presento: "2026-12-23", marcado: null }), null);
+});
+
+test("al marcar ✓ pasa a Actualizado y a los 5 días desaparece", () => {
+  assert.equal(estadoResultadoCalendario({ today: "2026-12-24", presento: "2026-12-22", marcado: "2026-12-24" }), "actualizado");
+  assert.equal(estadoResultadoCalendario({ today: "2026-12-28", presento: "2026-12-22", marcado: "2026-12-24" }), "actualizado");
+  assert.equal(estadoResultadoCalendario({ today: "2026-12-29", presento: "2026-12-22", marcado: "2026-12-24" }), null);
+});
+
+test("la última presentación sale de next_date pasada, informe o avisos", () => {
+  assert.equal(ultimoResultadoDe({ today: "2026-12-23", nextDate: "2026-12-22" }), "2026-12-22");
+  assert.equal(ultimoResultadoDe({ today: "2026-12-23", nextDate: "2027-02-02", reportDate: "2026-11-10", pastDates: ["2026-12-20"] }), "2026-12-20");
+  assert.equal(ultimoResultadoDe({ today: "2026-12-23", nextDate: "2027-02-02" }), null);
 });
