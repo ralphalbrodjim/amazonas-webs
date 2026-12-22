@@ -109,8 +109,9 @@ body.tema-abierto details.unit.activa>summary:after{display:none}
 
 <script>
 (()=>{const main=document.querySelector('main');if(!main)return;const back=document.createElement('button');back.id='volver-temario';back.type='button';back.textContent='\u2190 Volver al temario';main.prepend(back);let activa=null;
-const abrir=u=>{if(!u)return;document.querySelectorAll('details.unit.activa').forEach(x=>x.classList.remove('activa'));activa=u;u.classList.add('activa');u.open=true;document.body.classList.add('tema-abierto');history.replaceState(null,'','#'+u.id);window.scrollTo(0,0)};
-const cerrar=()=>{document.body.classList.remove('tema-abierto');if(activa){activa.classList.remove('activa');activa.open=false;const y=activa.getBoundingClientRect().top+window.scrollY-90;history.replaceState(null,'','#temario');window.scrollTo(0,Math.max(0,y));activa=null}};
+const avisar=abierto=>{try{parent.postMessage({type:'biblia-tema',abierto},location.origin)}catch(e){}};
+const abrir=u=>{if(!u)return;document.querySelectorAll('details.unit.activa').forEach(x=>x.classList.remove('activa'));activa=u;u.classList.add('activa');u.open=true;document.body.classList.add('tema-abierto');history.replaceState(null,'','#'+u.id);window.scrollTo(0,0);avisar(true)};
+const cerrar=()=>{document.body.classList.remove('tema-abierto');avisar(false);if(activa){activa.classList.remove('activa');activa.open=false;const y=activa.getBoundingClientRect().top+window.scrollY-90;history.replaceState(null,'','#temario');window.scrollTo(0,Math.max(0,y));activa=null}};
 back.onclick=cerrar;
 document.querySelectorAll('details.unit').forEach(u=>{const s=u.querySelector(':scope>summary');if(s)s.addEventListener('click',e=>{e.preventDefault();if(!document.body.classList.contains('tema-abierto'))abrir(u);else u.open=true})});
 const inicial=document.querySelector(location.hash.startsWith('#unit-')?location.hash:'');if(inicial)abrir(inicial);
