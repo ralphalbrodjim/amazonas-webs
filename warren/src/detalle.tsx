@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { moverCola } from "./cola";
 import { addAnalysisQueue, loadAnalysisQueue, removeAnalysisQueue, saveAnalysisOrder, type AnalysisQueueRow } from "./db";
@@ -307,6 +307,15 @@ function ColaAnalisis(props: { rows: Listed[] }) {
     if (error) await pull();
   }
 
+  const miercoles = (bloque: number): string => {
+    const hoy = new Date();
+    hoy.setHours(12, 0, 0, 0);
+    const fechaBloque = new Date(hoy);
+    fechaBloque.setDate(hoy.getDate() + ((3 - hoy.getDay() + 7) % 7) + bloque * 7);
+    const texto = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "short", year: "numeric" }).format(fechaBloque);
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  };
+
   return (
     <div className="cola">
       <p className="stamp">Cada semana: 2 empresas nuevas y 2 actualizaciones de resultados. Si no hay actualizaciones, 3 empresas. 👤 Alberto · 💼 Warren.</p>
@@ -317,6 +326,8 @@ function ColaAnalisis(props: { rows: Listed[] }) {
       </div>
       <ol>
         {queue.map((row, index) => (
+          <Fragment key={row.id}>
+          {index % 4 === 0 ? <li key={"fecha-" + index} className="cola-fecha">{miercoles(index / 4)}</li> : null}
           <li
             key={row.id}
             className={index < 2 ? "proxima" : ""}
@@ -325,12 +336,14 @@ function ColaAnalisis(props: { rows: Listed[] }) {
             onDragOver={(event) => event.preventDefault()}
             onDrop={() => { if (drag !== null) void reorder(drag, index); setDrag(null); }}
           >
+            <span className="cola-num">{index + 1}</span>
             <span className="cola-who" title={row.added_by === "warren" ? "Añadida por Warren" : "Añadida por Alberto"} aria-label={row.added_by === "warren" ? "Añadida por Warren" : "Añadida por Alberto"}>{row.added_by === "warren" ? "💼" : "👤"}</span>
             <b className="cola-ticker">{row.ticker}</b>
             <button type="button" className="cola-move" aria-label={"Subir " + row.ticker} disabled={index === 0} onClick={() => void reorder(index, index - 1)}>↑</button>
             <button type="button" className="cola-move" aria-label={"Bajar " + row.ticker} disabled={index === queue.length - 1} onClick={() => void reorder(index, index + 1)}>↓</button>
             <button type="button" className="cola-quitar" onClick={() => void removeAnalysisQueue(row.id).then(() => pull())}>Quitar</button>
           </li>
+          </Fragment>
         ))}
       </ol>
       {msg ? <p style={{ color: INK3 }}>{msg}</p> : null}
