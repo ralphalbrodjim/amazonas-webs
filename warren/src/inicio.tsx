@@ -11,6 +11,7 @@ import { latestPriceUpdate } from "./stale";
 import { isEconomyNews, newsDay, newsOriginLabel, revistaNews } from "./news";
 import { companyView } from "./view";
 import { polvoronAvatar } from "./polvoronAvatar";
+import { logoEmpresa, podiumPolvoron, type FilaPodium } from "./podium";
 import type { Bundle, NewsItem, RadarItem, SyncRun } from "./types";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -328,6 +329,67 @@ function RankCagr(props: {
   );
 }
 
+
+function LogoEmpresa(props: { ticker: string }) {
+  const [fallo, setFallo] = useState(false);
+  const logo = logoEmpresa(props.ticker);
+  if (!logo || fallo) return <span className="home-podium-logo letras" aria-hidden="true">{props.ticker.slice(0, 2)}</span>;
+  return (
+    <span className="home-podium-logo" aria-hidden="true">
+      <img src={logo} alt="" loading="lazy" onError={() => setFallo(true)} />
+    </span>
+  );
+}
+
+const MEDALLAS = ["🥇", "🥈", "🥉"];
+const ORDEN_PODIUM = [1, 0, 2]; // en pantalla: 2º · 1º · 3º
+
+function PodiumPolvoron(props: { rows: FilaPodium[]; fuente: CarteraFuente; onOpenEmpresa?: (ticker: string) => void }) {
+  const [elegida, setElegida] = useState<string | null>(null);
+  if (props.rows.length === 0) return null;
+  const detalle = props.rows.find((row) => row.ticker === elegida) ?? props.rows[0];
+  return (
+    <section className="home-podium" aria-label="Pódium según los puntos de Polvorón">
+      <header className="home-podium-head">
+        <h2>🏆 Pódium Polvorón</h2>
+        <span>según mis puntos · pincha una</span>
+      </header>
+      <div className="home-podium-escena">
+        {ORDEN_PODIUM.map((pos) => {
+          const row = props.rows[pos];
+          if (!row) return <span key={pos} aria-hidden="true" />;
+          const activa = detalle.ticker === row.ticker;
+          return (
+            <button
+              key={row.ticker}
+              type="button"
+              className={"home-podium-puesto p" + (pos + 1) + (activa ? " on" : "")}
+              aria-pressed={activa}
+              aria-label={"Puesto " + (pos + 1) + ": " + row.name + ", " + row.puntos + " puntos. Pinchar para ver nombre y CAGR"}
+              onClick={() => setElegida(row.ticker)}
+            >
+              <span className="home-podium-medalla" aria-hidden="true">{MEDALLAS[pos]}</span>
+              <LogoEmpresa ticker={row.ticker} />
+              <b className="home-podium-ticker">{row.ticker}</b>
+              <span className="home-podium-puntos">{row.puntos} pts</span>
+              <span className="home-podium-base" aria-hidden="true">{pos + 1}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="home-podium-detalle" aria-live="polite">
+        <span className="home-podium-nombre">{detalle.name}</span>
+        <span className="home-podium-cagr">CAGR 3 años <b className={tono(detalle.cagr3)}>{pct(detalle.cagr3)}</b></span>
+        <span className="home-podium-cagr">CAGR 1 año <b className={tono(detalle.cagr1)}>{pct(detalle.cagr1)}</b></span>
+        <span className="home-podium-fuente">{fuenteNombre(props.fuente)}</span>
+        {detalle.companyTicker && props.onOpenEmpresa ? (
+          <button type="button" className="home-podium-ficha" onClick={() => props.onOpenEmpresa?.(detalle.companyTicker!)}>Ficha →</button>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
 function RankOro(props: { rows: FilaOroInicio[]; onOpenEmpresa?: (ticker: string) => void }) {
   return (
     <section className="home-rank home-rank-oro" aria-label="Potencial ≥ 30 % (Mixto 1A)">
@@ -462,6 +524,7 @@ export function Inicio(props: {
     currency: row.currency,
     resultado: row.resultado,
   }))), [cifras]);
+  const podium = useMemo(() => podiumPolvoron(cifras), [cifras]);
   const tickerRows = useMemo(() => props.bundle.companies
     .filter((company) => company.in_portfolio && !isInformeSemanal(company))
     .map((company) => ({ ticker: company.ticker, rent: companyView(props.bundle, company.id, "warren", props.today).rentHoy, dia: variacionDia(props.bundle.quotes.filter((quote) => quote.company_id === company.id), props.today) }))
@@ -576,6 +639,7 @@ export function Inicio(props: {
             </div>
           </div>
         </section>
+        <PodiumPolvoron rows={podium} fuente={fuente} onOpenEmpresa={props.onOpenEmpresa} />
         <div className="home-ranks">
           <RankCagr title="Top 5 · CAGR 3 años" tone="cagr3" fuente={fuente} mejores={top3} peores={bottom3} direccion={direccion} onOpenEmpresa={props.onOpenEmpresa} />
           <RankCagr title="Top 5 · CAGR 1 año" tone="cagr1" fuente={fuente} mejores={top1} peores={bottom1} direccion={direccion} onOpenEmpresa={props.onOpenEmpresa} />

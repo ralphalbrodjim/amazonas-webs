@@ -2083,3 +2083,39 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-revista-volver { display: block; max-width: 760px; margin: 0 auto; border: 0; border-radius: 999px; padding: 12px 22px; background: linear-gradient(90deg,#2563EB,#0EA5E9); color: #fff; font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #1E3A8A; }
 .home-revista-volver:active { transform: translateY(3px); box-shadow: 0 1px 0 #1E3A8A; }
 .home-revista-volver.abajo { margin-top: 20px; }
+
+/* Mixto/Warren/TIKR y flechas un poco más arriba en la tarjeta principal */
+.home-sources-col { align-self: start; margin-top: -8px; }
+
+/* Pódium según los puntos de Polvorón, con logo y detalle al pinchar */
+.home-podium { margin-top: 12px; border-radius: 18px; padding: 10px 10px 8px; background: radial-gradient(90% 80% at 50% 0%, rgba(250,204,21,.14), transparent 55%), linear-gradient(180deg, #10233F, #0B1B31); box-shadow: inset 0 0 0 1px rgba(250,204,21,.35), 0 10px 24px rgba(0,0,0,.35); }
+.home-podium-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.home-podium-head h2 { margin: 0; font-size: 16px; font-weight: 900; color: #FDE68A; }
+.home-podium-head span { font-size: 11px; font-weight: 700; color: #93C5FD; }
+.home-podium-escena { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; margin-top: 8px; }
+.home-podium-puesto { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px 0; border-radius: 14px; -webkit-tap-highlight-color: transparent; }
+.home-podium-puesto:active { transform: scale(.97); }
+.home-podium-puesto:focus-visible { outline: 2px solid #FACC15; outline-offset: 2px; }
+.home-podium-medalla { font-size: 20px; line-height: 1; }
+.home-podium-puesto.p1 .home-podium-medalla { font-size: 26px; }
+.home-podium-logo { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,.45), inset 0 0 0 2px rgba(250,204,21,.55); }
+.home-podium-puesto.p1 .home-podium-logo { width: 56px; height: 56px; box-shadow: 0 0 18px rgba(250,204,21,.55), 0 4px 12px rgba(0,0,0,.45), inset 0 0 0 2px #FACC15; }
+.home-podium-logo img { width: 78%; height: 78%; object-fit: contain; }
+.home-podium-logo.letras { font-weight: 900; color: #1D4ED8; font-size: 15px; }
+.home-podium-puesto.on .home-podium-logo { outline: 3px solid #FACC15; outline-offset: 2px; }
+.home-podium-ticker { color: #fff; font-size: 14px; font-weight: 900; letter-spacing: .02em; }
+.home-podium-puesto.p1 .home-podium-ticker { font-size: 16px; }
+.home-podium-puntos { color: #FDE68A; font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.home-podium-base { width: 100%; margin-top: 4px; border-radius: 10px 10px 4px 4px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: rgba(11,27,49,.85); box-shadow: inset 0 2px 0 rgba(255,255,255,.5), 0 6px 14px rgba(0,0,0,.35); }
+.home-podium-puesto.p1 .home-podium-base { height: 62px; background: linear-gradient(180deg, #FDE047, #F59E0B); }
+.home-podium-puesto.p2 .home-podium-base { height: 44px; background: linear-gradient(180deg, #E5E7EB, #9CA3AF); }
+.home-podium-puesto.p3 .home-podium-base { height: 32px; background: linear-gradient(180deg, #FDBA74, #B45309); color: rgba(255,247,237,.92); }
+.home-podium-detalle { margin-top: 8px; display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; background: rgba(255,255,255,.06); border: 1px solid rgba(147,197,253,.25); border-radius: 12px; padding: 8px 10px; }
+.home-podium-nombre { color: #fff; font-weight: 900; font-size: 15px; }
+.home-podium-cagr { color: #BFDBFE; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.home-podium-cagr b.up { color: #55F58A; }
+.home-podium-cagr b.down { color: #FF6B85; }
+.home-podium-cagr b.flat { color: #A4BBDD; }
+.home-podium-fuente { color: #93C5FD; font-size: 11px; font-weight: 800; border: 1px solid rgba(147,197,253,.4); border-radius: 999px; padding: 2px 8px; }
+.home-podium-ficha { margin-left: auto; border: 0; border-radius: 999px; padding: 6px 12px; background: linear-gradient(90deg,#2563EB,#0EA5E9); color: #fff; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #1E3A8A; }
+.home-podium-ficha:active { transform: translateY(2px); box-shadow: 0 1px 0 #1E3A8A; }
