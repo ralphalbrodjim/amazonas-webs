@@ -143,6 +143,17 @@ export function pctTotalObjetivo(valorInicio: number | null, objetivo3: number |
   return objetivo3 / valorInicio - 1;
 }
 
+/**
+ * Money to earn from the point zero to reach a tranche budget (e.g. Año 1),
+ * in euros and as a percentage of the point zero. Same base as the 3-year
+ * total, so the summary cards read consistently. Negative when the tranche
+ * budget sits below the point zero (Warren Año 1).
+ */
+export function gananciaObjetivo(valorInicio: number | null, objetivo: number | null): { euros: number | null; pct: number | null } {
+  if (valorInicio === null || objetivo === null || !(valorInicio > 0) || !Number.isFinite(objetivo)) return { euros: null, pct: null };
+  return { euros: objetivo - valorInicio, pct: objetivo / valorInicio - 1 };
+}
+
 /** (valor actual / objetivo hoy) − 1. Missing when the plan has no positive value. */
 export function desvioObjetivo(actual: number | null, objetivoHoy: number | null): number | null {
   if (actual === null || objetivoHoy === null || !(objetivoHoy > 0) || !Number.isFinite(actual)) return null;
