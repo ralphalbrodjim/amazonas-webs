@@ -740,8 +740,8 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
       </div>
       {objetivo ? <ObjetivoPantalla bundle={props.bundle} radar={props.radar} today={props.today} actualizado={actualizado} capital={capital} onClose={() => setObjetivo(false)} /> : null}
       {realizados ? <RealizadosPantalla capital={capital} onClose={() => setRealizados(false)} /> : null}
-      <div className="w-scroll">
-        <table className="w-table">
+      <div className="w-scroll cartera-scroll">
+        <table className="w-table cartera-tabla">
           <thead>
             <tr>{["Empresa", "P. hoy", "Plusv. hoy", "Precio 1A", "Plusv. 1A EUR", "Precio 3A", "Plusv. 3A EUR", "CAGR 3A", "Peso", "Próx. resultados"].map((label, index) => (
               <th key={label} className={index === 0 ? "sticky" : ""}>
