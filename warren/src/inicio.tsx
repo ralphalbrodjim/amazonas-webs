@@ -349,10 +349,9 @@ function PodiumPolvoron(props: { rows: FilaPodium[]; fuente: CarteraFuente; onOp
   if (props.rows.length === 0) return null;
   const detalle = props.rows.find((row) => row.ticker === elegida) ?? props.rows[0];
   return (
-    <section className="home-podium" aria-label="Pódium según los puntos de Polvorón">
+    <section className="home-podium mini" aria-label="Pódium según los puntos de Polvorón">
       <header className="home-podium-head">
-        <h2>🏆 Pódium Polvorón</h2>
-        <span>según mis puntos · pincha una</span>
+        <h2>🏆 Pódium</h2>
       </header>
       <div className="home-podium-escena">
         {ORDEN_PODIUM.map((pos) => {
@@ -590,6 +589,7 @@ export function Inicio(props: {
                 <button type="button" className={direccion === "mejores" ? "home-rank-flecha arriba on" : "home-rank-flecha arriba"} aria-pressed={direccion === "mejores"} aria-label="5 mejores" title="5 mejores" onClick={() => setDireccion("mejores")}>▲</button>
                 <button type="button" className={direccion === "peores" ? "home-rank-flecha abajo on" : "home-rank-flecha abajo"} aria-pressed={direccion === "peores"} aria-label="5 peores" title="5 peores" onClick={() => setDireccion("peores")}>▼</button>
               </div>
+              <PodiumPolvoron rows={podium} fuente={fuente} onOpenEmpresa={props.onOpenEmpresa} />
               </div>
             </div>
             <TickerEmpresas rows={tickerRows} />
@@ -639,7 +639,6 @@ export function Inicio(props: {
             </div>
           </div>
         </section>
-        <PodiumPolvoron rows={podium} fuente={fuente} onOpenEmpresa={props.onOpenEmpresa} />
         <div className="home-ranks">
           <RankCagr title="Top 5 · CAGR 3 años" tone="cagr3" fuente={fuente} mejores={top3} peores={bottom3} direccion={direccion} onOpenEmpresa={props.onOpenEmpresa} />
           <RankCagr title="Top 5 · CAGR 1 año" tone="cagr1" fuente={fuente} mejores={top1} peores={bottom1} direccion={direccion} onOpenEmpresa={props.onOpenEmpresa} />
