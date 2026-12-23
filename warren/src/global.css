@@ -722,6 +722,15 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
 .obj-hoy { margin: 0; font-size: 13px; font-weight: 700; }
 .obj-hoy .flat, .obj-spot .flat { color: #C9D6F0; }
 .obj-partida { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: #12264A; border: 1px solid rgba(150, 190, 255, 0.35); color: #C9D6F0; font-size: 12px; line-height: 1.45; }
+.obj-resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+.obj-resumen article { background: #10203F; border: 1px solid; border-radius: 16px; padding: 10px 6px; text-align: center; }
+.obj-resumen h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.obj-resumen p { margin: 8px 0 0; }
+.obj-resumen span { display: block; color: #8FA6CF; font-size: 10px; font-weight: 700; }
+.obj-resumen b { display: block; margin-top: 2px; font-size: 17px; font-variant-numeric: tabular-nums; }
+.obj-resumen .up { color: #3DDC97; }
+.obj-resumen .down { color: #FF6B6B; }
+.obj-resumen .flat { color: #C9D6F0; }
 .obj-tramos { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
 .obj-tramos th { text-align: left; color: #8FA6CF; font-size: 11px; font-weight: 800; padding: 4px 6px; border-bottom: 1px solid rgba(150, 190, 255, 0.35); }
 .obj-tramos th:last-child, .obj-tramos td:last-child { text-align: right; }

@@ -4,7 +4,7 @@ import { loadObjetivoHistory } from "./db";
 import { isInformeSemanal } from "./detalle-model";
 import { fecha, fechaCorta, pct } from "./format";
 import { totalesFuente, type FilaValor, type TotalesHorizonte } from "./math";
-import { arranqueObjetivo, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, tramosObjetivo, type FotoObjetivo, type FuenteId } from "./objetivo";
+import { arranqueObjetivo, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, pctDelObjetivo, pctTotalObjetivo, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo, type FotoObjetivo, type FuenteId } from "./objetivo";
 import type { Bundle, RadarItem } from "./types";
 import { companyView } from "./view";
 
@@ -99,7 +99,21 @@ export function ObjetivoPantalla(props: {
           <b>{actual === null ? "—" : euroSigno(actual)}</b>
         </div>
       </header>
-      <p className="obj-partida">Punto cero fijo: {fecha(inicio.fecha)} · {euroSigno(inicio.valor)}. Desde ahí hasta el objetivo a 3 años ({fecha(fechas[2])}): «Objetivo hoy» se calcula desde ese inicio y no se reancla cada día, así que el desvío se acumula. En el punto cero coincide con la partida en los tres métodos; desde ahí, cada método suma su deriva hacia su tramo de 1 año.</p>
+      <section className="obj-resumen" aria-label="Resumen de las tres categorías">
+        {FUENTES.map((fuente) => {
+          const totales = totalesFuente(filas, fuente.id);
+          const desvio = variacionRespectoObjetivo(actual, inicio, props.today, totales).desvio;
+          const total = pctTotalObjetivo(inicio.valor, totales.v3);
+          const tono = desvio === null ? "" : Math.abs(desvio) < 0.0005 ? "flat" : desvio > 0 ? "up" : "down";
+          return (
+            <article key={fuente.id} style={{ borderColor: fuente.color, boxShadow: "0 0 14px " + fuente.soft }}>
+              <h3 style={{ color: fuente.color }}>{fuente.label}</h3>
+              <p><span>Hoy vs plan</span><b className={tono}>{desvio === null ? "—" : pct(tono === "flat" ? 0 : desvio)}</b></p>
+              <p><span>Total 3 años</span><b style={{ color: fuente.color }}>{total === null ? "—" : pct(total)}</b></p>
+            </article>
+          );
+        })}
+      </section>
       <div className="obj-fuentes">
       {FUENTES.map((fuente) => {
         const totales: TotalesHorizonte = totalesFuente(filas, fuente.id);
@@ -148,6 +162,7 @@ export function ObjetivoPantalla(props: {
         <div><span>Rentabilidad</span><b className={rent !== null && rent < 0 ? "down" : "up"}>{rent === null ? "—" : pct(rent)}</b></div>
       </div>
       <p className="obj-msg">{mensaje(filas, inicio, props.today, actual)}</p>
+      <p className="obj-partida">Punto cero fijo: {fecha(inicio.fecha)} · {euroSigno(inicio.valor)}. Desde ahí hasta el objetivo a 3 años ({fecha(fechas[2])}): «Objetivo hoy» se calcula desde ese inicio y no se reancla cada día, así que el desvío se acumula. En el punto cero coincide con la partida en los tres métodos; desde ahí, cada método suma su deriva hacia su tramo de 1 año.</p>
       </div>
     </div>
   );
