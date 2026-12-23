@@ -7,7 +7,7 @@ main{max-width:860px;margin:0 auto;padding:28px 16px 90px}h1{font-size:42px;marg
 .level{font-size:34px;font-weight:900}.gold{color:#ffb02e}.bar{height:16px;background:#101a33;border-radius:99px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:99px}
 .levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.levels div{background:#121c36;border:1px solid #26365e;border-radius:14px;padding:10px 6px;text-align:center;font-size:13px;color:#9fb0d8}.levels div.on{background:#f59e0b;color:#231600;font-weight:900}.levels b{display:block;font-size:20px}
 .cols{display:flex;align-items:flex-end;gap:14px;height:190px;padding-top:10px}.col{flex:1;text-align:center;color:#aebadd;font-size:13px}.track{position:relative;height:140px;background:#2a2113;border:1px solid #6b4d12;border-radius:12px 12px 4px 4px;overflow:hidden}.fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#4ade80,#16a34a)}.col b{display:block;color:#fff;font-size:17px;margin-top:6px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row button,.done{border:0;border-radius:99px;padding:11px 16px;font-weight:800;background:#24335c;color:#eef3ff}.row button.on{background:#22c55e;color:#04150a}.done{background:#22c55e;color:#04150a;width:100%;padding:15px;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row button,.done{border:0;border-radius:99px;padding:11px 16px;font-weight:800;background:#24335c;color:#eef3ff}.row button.on{background:#22c55e;color:#04150a}.row button:disabled{opacity:.55;cursor:default}.row button.on:disabled{opacity:1}.row button small{display:block;font-size:12px;font-weight:700;margin-top:2px}.auto{color:#4ade80;font-weight:800}.done{background:#22c55e;color:#04150a;width:100%;padding:15px;font-size:16px}
 .ex{display:grid;grid-template-columns:150px 1fr;gap:16px}.ex video{width:150px;height:150px;object-fit:cover;border-radius:16px;background:#0e1730}.ph{width:150px;height:150px;border-radius:16px;background:linear-gradient(145deg,#1e3a5f,#101a33);display:grid;place-items:center;font-size:52px}.ex h3{margin:2px 0 6px;font-size:20px}.ex p{margin:4px 0;color:#aebadd}.tag{display:inline-block;background:#13294d;color:#7dd3fc;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700}
 @media(max-width:560px){.ex{grid-template-columns:104px 1fr}.ex video,.ph{width:104px;height:104px}.levels{grid-template-columns:repeat(2,1fr)}h1{font-size:36px}}
 </style></head><body><main>
@@ -17,7 +17,7 @@ main{max-width:860px;margin:0 auto;padding:28px 16px 90px}h1{font-size:42px;marg
 <section id="prog">
 <div class="card"><h2>Tu nivel ahora</h2><div class="level" id="lvl"></div><div class="bar"><i id="lvlbar"></i></div><p class="sub" id="lvlnext"></p>
 <div class="levels" id="levels"></div>
-<p class="sub">Puntos = minutos acumulados del año. Se guardan en este móvil al marcar rutinas hechas.</p>
+<p class="sub">Puntos = minutos acumulados del año. Se guardan en este móvil al marcar rutinas hechas.</p><p class="auto" id="catnow"></p>
 <div class="row"><button onclick="addMin(30)">+30 min</button><button onclick="addMin(45)">+45 min</button><button onclick="addMin(60)">+60 min</button><button onclick="addMin(-30)">−30</button></div></div>
 
 <div class="card"><h2>Minutos del mes <span class="gold">vs objetivo</span></h2><div class="cols" id="monthcols"></div><p class="sub">La columna dorada de detrás es el objetivo de Mi Semana: 720 min (12 h). Verde, lo hecho.</p></div>
@@ -26,7 +26,7 @@ main{max-width:860px;margin:0 auto;padding:28px 16px 90px}h1{font-size:42px;marg
 </section>
 
 <section id="rut" hidden>
-<div class="card"><h2>Ciclo A → B → C</h2><p class="sub">Calentamiento: cinta 5 min. Abdominales fijos al final de las tres. Ejemplo teórico: A lunes · B miércoles · C viernes, sin obligación.</p>
+<div class="card"><h2>Ciclo A → B → C</h2><p class="sub">Calentamiento: cinta 5 min. Abdominales fijos al final de las tres.</p><p class="auto" id="autonow"></p><p class="sub">No eliges: la rutina que te toca y la categoría se activan solas según los minutos que llevas hechos. Al marcar una rutina hecha (+60 min) avanza el ciclo A → B → C y, al llegar a los minutos de cada categoría, sube sola.</p>
 <div class="row" id="routebtns"></div><div class="row" id="lvlbtns" style="margin-top:10px"></div></div>
 <div id="exercises"></div>
 <button class="done" onclick="markDone()">✓ Rutina hecha hoy</button>
@@ -41,9 +41,13 @@ const ROUTES={
 A:{name:"A · Pecho y tríceps",ex:[["Press de pecho con discos","a01","Confirmada · A-01"],["Press de pecho máquina BH L070","a03","Confirmada · A-03"],["Aperturas máquina / pec deck","a02","Confirmada · A-02"],["Press inclinado mancuernas",null,"Pesas y banco"],["Press cerrado mancuernas",null,"Tríceps · banco"],["Extensión tríceps sobre cabeza",null,"Mancuerna"],["Abdominales","abs","Fijos"]]},
 B:{name:"B · Espalda y bíceps",ex:[["Remo sentado en máquina","b01","Confirmada · B-01"],["Remo mancuerna a una mano",null,"Banco"],["Jalón / dominada asistida",null,"Pendiente foto máquina"],["Hiperextensiones lumbar","b02","Confirmada · B-02"],["Curl bíceps mancuernas",null,"Pesas libres"],["Curl martillo mancuernas",null,"Pesas libres"],["Abdominales","abs","Fijos"]]},
 C:{name:"C · Piernas y hombros",ex:[["Prensa de pierna BH L050","c01","Confirmada · C-01"],["Sentadilla goblet mancuerna",null,"Mancuerna"],["Peso muerto rumano mancuernas",null,"Mancuernas"],["BH de pierna",null,"Pendiente confirmar extensión/femoral"],["Press hombros mancuernas",null,"Mancuernas"],["Elevaciones laterales",null,"Mancuernas"],["Gemelo de pie mancuerna",null,"Mancuerna"],["Abdominales","abs","Fijos"]]}};
-let route="A",lvl="Básico";
+let route="A",lvl="Inicio";
+const CATS=[[0,"Inicio"],[600,"Básico"],[1800,"Intermedio"],[3600,"Experto"]];
 let st=JSON.parse(localStorage.getItem("migym")||'{"minYear":30,"minMonth":30,"prevMonth":0,"groups":{"A":0,"B":0,"C":0}}');
 const save=()=>localStorage.setItem("migym",JSON.stringify(st));
+function autoCat(){let c=CATS[0];for(const x of CATS)if(st.minYear>=x[0])c=x;return c[1]}
+function nextCat(){return CATS.find(x=>st.minYear<x[0])}
+function autoRoute(){return ["A","B","C"].reduce((a,b)=>st.groups[b]<st.groups[a]?b:a,"A")}
 function tab(t){prog.hidden=t!=="prog";rut.hidden=t!=="rut";document.getElementById("t-prog").className=t==="prog"?"on":"";document.getElementById("t-rut").className=t==="rut"?"on":""}
 function renderProg(){
  let i=LEVELS.findIndex((l,j)=>j===9||st.minYear<LEVELS[j+1][0]);
@@ -51,6 +55,7 @@ function renderProg(){
  let next=LEVELS[i+1];document.getElementById("lvlbar").style.width=next?Math.min(100,(st.minYear-LEVELS[i][0])/(next[0]-LEVELS[i][0])*100)+"%":"100%";
  document.getElementById("lvlnext").textContent=`${st.minYear} min este año`+(next?` · faltan ${next[0]-st.minYear} min para ${next[1]}`:" · nivel máximo");
  document.getElementById("levels").innerHTML=LEVELS.map((l,j)=>`<div class="${j===i?"on":""}"><b>${j+1}</b>${l[1]}<br>${l[0]} min</div>`).join("");
+ const nc=nextCat();document.getElementById("catnow").textContent=`Categoría activa automática: ${autoCat()} · ${st.minYear} min hechos`+(nc?` · faltan ${nc[0]-st.minYear} min para ${nc[1]}`:" · categoría máxima");
  const pct=Math.min(100,st.minMonth/720*100);
  document.getElementById("monthcols").innerHTML=`<div class="col"><div class="track"><div class="fill" style="height:${pct}%"></div></div><b>${st.minMonth} / 720 min</b>Este mes</div><div class="col"><div class="track"><div class="fill" style="height:${Math.min(100,st.prevMonth/720*100)}%"></div></div><b>${st.prevMonth} min</b>Mes anterior</div>`;
  const names={A:"Pecho/Tríceps",B:"Espalda/Bíceps",C:"Piernas/Hombros"},max=Math.max(4,...Object.values(st.groups));
@@ -58,11 +63,13 @@ function renderProg(){
  document.getElementById("compare").textContent=st.minMonth>=st.prevMonth?`Vas ${st.minMonth-st.prevMonth} min por delante del mes anterior. Sigue, Rocky.`:`Te faltan ${st.prevMonth-st.minMonth} min para igualar el mes anterior.`;
 }
 function renderRoute(){
- document.getElementById("routebtns").innerHTML=Object.keys(ROUTES).map(k=>`<button class="${k===route?"on":""}" onclick="route='${k}';renderRoute()">${ROUTES[k].name}</button>`).join("");
- document.getElementById("lvlbtns").innerHTML=Object.keys(SETS).map(k=>`<button class="${k===lvl?"on":""}" onclick="lvl='${k}';renderRoute()">${k}</button>`).join("");
+ route=autoRoute();lvl=autoCat();const nc=nextCat();
+ document.getElementById("autonow").textContent=`Te toca: ${ROUTES[route].name} · Categoría: ${lvl} (${st.minYear} min hechos${nc?`, faltan ${nc[0]-st.minYear} min para ${nc[1]}`:""})`;
+ document.getElementById("routebtns").innerHTML=Object.keys(ROUTES).map(k=>`<button disabled class="${k===route?"on":""}">${ROUTES[k].name}<small>${k===route?"● Te toca ahora":"En espera"} · ${st.groups[k]} ${st.groups[k]===1?"vez":"veces"}</small></button>`).join("");
+ document.getElementById("lvlbtns").innerHTML=CATS.map(([min,k])=>`<button disabled class="${k===lvl?"on":""}">${k}<small>${k===lvl?"✓ Activa sola":st.minYear>=min?"Superada":`🔒 desde ${min} min · faltan ${min-st.minYear}`}</small></button>`).join("");
  document.getElementById("exercises").innerHTML=ROUTES[route].ex.map((e,j)=>`<div class="card ex">${e[1]?`<video src="media/${e[1]}.mp4" autoplay muted loop playsinline></video>`:`<div class="ph">🏋️</div>`}<div><span class="tag">${j+1} · ${e[2]}</span><h3>${e[0]}</h3><p><b>${e[0]==="Abdominales"?ABS[lvl]:SETS[lvl]}</b> · nivel ${lvl}</p><p>Controla la bajada, sin prisa y sin dolor articular.</p></div></div>`).join("");
 }
-function addMin(m){st.minYear=Math.max(0,st.minYear+m);st.minMonth=Math.max(0,st.minMonth+m);save();renderProg()}
-function markDone(){st.groups[route]++;addMin(60);alert("✓ "+ROUTES[route].name+" hecha. +60 min a tu progreso.")}
+function addMin(m){st.minYear=Math.max(0,st.minYear+m);st.minMonth=Math.max(0,st.minMonth+m);save();renderProg();renderRoute()}
+function markDone(){const done=autoRoute();st.groups[done]++;addMin(60);alert("✓ "+ROUTES[done].name+" hecha. +60 min. Ahora te toca "+ROUTES[autoRoute()].name+" · Categoría "+autoCat()+".")}
 renderProg();renderRoute();
 </script></body></html>
