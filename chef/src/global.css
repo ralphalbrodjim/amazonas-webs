@@ -481,20 +481,3 @@ button.ws-link {
 @media (min-width: 1080px) {
   .rec-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
-
-.chef-menu-row {
-  display: flex;
-  margin: 10px 0 2px;
-}
-.chef-menu-back {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid #1F3B34;
-  border-radius: 999px;
-  background: #1F3B34;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.chef-menu-back:active { transform: scale(0.97); }
