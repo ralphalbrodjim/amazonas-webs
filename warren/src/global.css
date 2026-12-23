@@ -103,6 +103,43 @@ button:disabled {
 .par-tabla th.sticky button { text-align: left; }
 .par-tabla th[aria-sort="ascending"] button,
 .par-tabla th[aria-sort="descending"] button { color: #FFFFFF; }
+/* Mi cartera: azul con vida y primera columna estrecha */
+.w-scroll.cartera-scroll {
+  background: linear-gradient(160deg, #143C82 0%, #0E2C63 55%, #0B2350 100%);
+  border-color: rgba(96, 165, 250, 0.55);
+  box-shadow: 0 10px 28px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(147, 197, 253, 0.35);
+}
+.w-table.cartera-tabla th {
+  background: linear-gradient(180deg, #2F6FED 0%, #1D4ED8 100%);
+  color: #DBEAFE;
+  border-bottom: 1px solid rgba(147, 197, 253, 0.55);
+}
+.w-table.cartera-tabla th .stamp { color: #FBBF24; }
+.w-table.cartera-tabla td {
+  color: #E2EDFF;
+  border-bottom: 1px solid rgba(147, 197, 253, 0.22);
+}
+.w-table.cartera-tabla tbody tr:nth-child(odd) td { background: rgba(37, 99, 235, 0.16); }
+.w-table.cartera-tabla tbody tr:nth-child(even) td { background: rgba(14, 165, 233, 0.10); }
+.w-table.cartera-tabla .sticky {
+  width: 84px;
+  min-width: 84px;
+  max-width: 84px;
+  box-sizing: border-box;
+  padding-left: 10px;
+  padding-right: 6px;
+  background: linear-gradient(90deg, #1E40AF 0%, #1D4ED8 100%);
+  box-shadow: 8px 0 14px rgba(8, 20, 48, 0.45);
+}
+.w-table.cartera-tabla th.sticky {
+  background: linear-gradient(180deg, #2563EB 0%, #1E40AF 100%);
+}
+.w-table.cartera-tabla tbody tr:nth-child(even) td.sticky {
+  background: linear-gradient(90deg, #2456C4 0%, #2563EB 100%);
+}
+.w-table.cartera-tabla td.sticky b { color: #FFFFFF; letter-spacing: 0.02em; }
+.w-table.cartera-tabla tr.hit:hover td { background: rgba(56, 189, 248, 0.24); }
+.w-table.cartera-tabla tr.hit:hover td.sticky { background: linear-gradient(90deg, #2563EB 0%, #0EA5E9 100%); }
 .boot-skel { display: grid; gap: 10px; margin-top: 8px; }
 .boot-skel i {
   display: block;
