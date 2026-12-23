@@ -1763,7 +1763,7 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .ficha-pane { animation: ficha-pane-in 0.28s ease both; }
 @keyframes ficha-pane-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ficha-btn, .ficha-btn::before, .ficha-pane { transition: none; animation: none; } }
-.ficha-muse { display: block; }
+.ficha-muse { display: block; width: 34px; height: 34px; filter: drop-shadow(0 2px 3px rgba(13,25,51,0.45)); }
 
 /* Flow: muñequitos con vida y cajas con brillo que fluye */
 .ficha-cuadro::before { content: ""; position: absolute; inset: -40% -60%; z-index: -1; background: linear-gradient(115deg, transparent 42%, rgba(255,226,122,0.20) 50%, rgba(255,255,255,0.10) 54%, transparent 62%); transform: translateX(-72%); animation: ficha-caja-flow 6s ease-in-out infinite; pointer-events: none; }
@@ -1837,7 +1837,7 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
   .ficha-acciones { gap: 5px; }
   .ficha-btn { font-size: 8.5px; letter-spacing: -0.02em; min-height: 68px; padding: 6px 1px 8px; border-radius: 14px; }
   .ficha-btn-ico { font-size: 15px; }
-  .ficha-muse { width: 20px; height: 20px; }
+  .ficha-muse { width: 28px; height: 28px; }
   .ficha-barra-track { margin: 2px 0 16px; }
   .ficha-barra-labels { font-size: 12px; }
 }
