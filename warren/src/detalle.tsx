@@ -330,7 +330,7 @@ function ColaAnalisis(props: { rows: Listed[] }) {
           {index % 4 === 0 ? <li key={"fecha-" + index} className="cola-fecha">{miercoles(index / 4)}</li> : null}
           <li
             key={row.id}
-            className={index < 2 ? "proxima" : ""}
+            className={index < 4 ? "proxima" : ""}
             draggable
             onDragStart={() => setDrag(index)}
             onDragOver={(event) => event.preventDefault()}
