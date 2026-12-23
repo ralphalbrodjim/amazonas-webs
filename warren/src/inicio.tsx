@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { euroSigno } from "./cartera-chart"; import { CalendarioResultados } from "./calendario-resultados";
-import { bottomCagrInicio, cagrTone, earningsOf, rankingOroInicio, topCagrInicio, type FilaCagrInicio, type FilaOroInicio, type Resultado } from "./detalle-model";
-import { fechaActualizado, fechaResultadoCorta, pct, precioObjetivo } from "./format";
+import { bottomCagrInicio, cagrTone, earningsOf, isInformeSemanal, rankingOroInicio, topCagrInicio, type FilaCagrInicio, type FilaOroInicio, type Resultado } from "./detalle-model";
+import { fechaActualizado, fechaResultadoCorta, pct, pctEntero, precioObjetivo } from "./format";
 import { cifrasDeListado, resultadoDeListado, ultimoResultadoDeListado } from "./listado-metricas";
 import { priceReturn, totalesFuente, type CarteraFuente } from "./math";
 import { arranqueObjetivo, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo } from "./objetivo";
 import { filasCartera, valorActual } from "./objetivo-ui";
 import { latestPriceUpdate } from "./stale";
 import { newsVisible, newsDay } from "./news";
+import { companyView } from "./view";
 import type { Bundle, NewsItem, RadarItem, SyncRun } from "./types";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -195,6 +196,23 @@ function Revista(props: { news?: NewsItem[]; today: string }) {
         «{frase.texto}» <cite>— {frase.autor}</cite>
       </blockquote>
     </section>
+  );
+}
+
+function TickerEmpresas(props: { rows: { ticker: string; rent: number | null }[] }) {
+  if (props.rows.length === 0) return null;
+  const cinta = [...props.rows, ...props.rows];
+  return (
+    <div className="home-ticker" aria-label="Rentabilidad acumulada por empresa">
+      <div className="home-ticker-track">
+        {cinta.map((row, i) => (
+          <span key={row.ticker + "-" + i} className="home-ticker-item" aria-hidden={i >= props.rows.length}>
+            <b>{row.ticker}</b>
+            <span className={"home-ticker-pct " + tono(row.rent)}>{row.rent === null ? "N/D" : pctEntero(row.rent).replace(" %", "%")}</span>
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -433,6 +451,10 @@ export function Inicio(props: {
     currency: row.currency,
     resultado: row.resultado,
   }))), [cifras]);
+  const tickerRows = useMemo(() => props.bundle.companies
+    .filter((company) => company.in_portfolio && !isInformeSemanal(company))
+    .map((company) => ({ ticker: company.ticker, rent: companyView(props.bundle, company.id, "warren", props.today).rentHoy }))
+    .sort((a, b) => (b.rent ?? -Infinity) - (a.rent ?? -Infinity)), [props.bundle, props.today]);
   const left = MENU.slice(0, 3);
   const right = MENU.slice(3);
 
@@ -496,6 +518,7 @@ export function Inicio(props: {
               </div>
               </div>
             </div>
+            <TickerEmpresas rows={tickerRows} />
             <hr className="home-rule" />
             <div className="home-b2">
               <div>

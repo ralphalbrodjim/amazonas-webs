@@ -2024,3 +2024,16 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 
 .home-revista-vistas { margin-top:10px; border:0; border-radius:999px; padding:9px 16px; background:linear-gradient(90deg,#FACC15,#FDE047); color:#0D1933; font:inherit; font-weight:900; cursor:pointer; box-shadow:0 4px 0 #A16207; }
 .home-revista-vistas:active { transform:translateY(3px); box-shadow:0 1px 0 #A16207; }
+
+/* Ticker de empresas bajo el círculo: ticker + % acumulado, en bucle */
+.home-ticker { overflow: hidden; margin-top: 10px; border-top: 1px solid rgba(96,125,159,.45); border-bottom: 1px solid rgba(96,125,159,.45); background: rgba(7,21,37,.72); border-radius: 10px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.home-ticker-track { display: flex; width: max-content; gap: 0; padding: 7px 0; animation: home-ticker-scroll 42s linear infinite; }
+.home-ticker:hover .home-ticker-track, .home-ticker:active .home-ticker-track { animation-play-state: paused; }
+.home-ticker-item { display: inline-flex; align-items: baseline; gap: 6px; padding: 0 14px; white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; }
+.home-ticker-item b { color: #F5F8FF; font-weight: 800; letter-spacing: .02em; }
+.home-ticker-pct { font-weight: 800; }
+.home-ticker-pct.up { color: #55F58A; }
+.home-ticker-pct.down { color: #FF5570; }
+.home-ticker-pct.flat { color: #A4BBDD; }
+@keyframes home-ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .home-ticker-track { animation: none; flex-wrap: wrap; width: auto; } }
