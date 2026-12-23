@@ -2273,3 +2273,7 @@ button.plan-pill:focus-visible, .plan-add:focus-visible, .plan-form-acciones but
 .rev-menu button:active,.rev-menu a:active{transform:translateY(4px);box-shadow:0 2px 0 #166534}
 @media (max-width:640px){.rev-menu{grid-template-columns:1fr 1fr}.rev-linea{gap:7px;padding:12px 13px}.rev-linea span{font-size:17px}.rev-linea b{font-size:24px}.rev-linea small{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.revista *{animation:none!important;transition:none!important}.rev-ticker span{padding-left:0}}
+
+/* Ordenador: aprovechar pantalla ancha */
+@media (min-width:1024px){.header-inner,.wrap{max-width:1180px}.wrap{padding:24px 28px 72px}.rev-titulares{grid-template-columns:1fr 1fr}.rev-titular{grid-column:1/-1}.rev-mes-lista{grid-template-columns:1fr 1fr;column-gap:28px}.rev-hero{padding:22px 28px 8px}.rev-titulares,.rev-menu{padding-left:28px;padding-right:28px}.rev-mes{margin-left:28px;margin-right:28px}}
+@media (min-width:1440px){.header-inner,.wrap{max-width:1280px}}
