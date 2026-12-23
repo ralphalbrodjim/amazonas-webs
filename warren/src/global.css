@@ -2027,18 +2027,24 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-revista-vistas { margin-top:10px; border:0; border-radius:999px; padding:9px 16px; background:linear-gradient(90deg,#FACC15,#FDE047); color:#0D1933; font:inherit; font-weight:900; cursor:pointer; box-shadow:0 4px 0 #A16207; }
 .home-revista-vistas:active { transform:translateY(3px); box-shadow:0 1px 0 #A16207; }
 
-/* Ticker de empresas bajo el círculo: ticker + % acumulado, en bucle */
-.home-ticker { overflow: hidden; margin-top: 10px; border-top: 1px solid rgba(96,125,159,.45); border-bottom: 1px solid rgba(96,125,159,.45); background: rgba(7,21,37,.72); border-radius: 10px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-.home-ticker-track { display: flex; width: max-content; gap: 0; padding: 7px 0; animation: home-ticker-scroll 42s linear infinite; }
+/* Ticker de empresas bajo el círculo: acumulado + variación del día, tarjetas con brillo en bucle */
+.home-ticker { position: relative; overflow: hidden; margin-top: 10px; border: 1px solid rgba(56,189,248,.55); background: linear-gradient(90deg, rgba(7,21,37,.92), rgba(12,45,82,.88), rgba(7,21,37,.92)); border-radius: 14px; box-shadow: inset 0 0 22px rgba(56,189,248,.16), 0 0 14px rgba(34,197,94,.14); -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.home-ticker::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.13) 50%, transparent 65%); background-size: 240% 100%; animation: home-ticker-shine 5.5s ease-in-out infinite; }
+.home-ticker-track { display: flex; width: max-content; gap: 8px; padding: 8px 4px; animation: home-ticker-scroll 46s linear infinite; }
 .home-ticker:hover .home-ticker-track, .home-ticker:active .home-ticker-track { animation-play-state: paused; }
-.home-ticker-item { display: inline-flex; align-items: baseline; gap: 6px; padding: 0 14px; white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; }
-.home-ticker-item b { color: #F5F8FF; font-weight: 800; letter-spacing: .02em; }
-.home-ticker-pct { font-weight: 800; }
-.home-ticker-pct.up { color: #55F58A; }
-.home-ticker-pct.down { color: #FF5570; }
-.home-ticker-pct.flat { color: #A4BBDD; }
+.home-ticker-item { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; border-radius: 999px; border: 1px solid rgba(125,211,252,.38); background: linear-gradient(135deg, rgba(30,64,175,.62), rgba(8,47,73,.72)); box-shadow: 0 3px 10px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.16); animation: home-ticker-bob 2.8s ease-in-out infinite; }
+.home-ticker-item.up { border-color: rgba(74,222,128,.65); box-shadow: 0 0 12px rgba(34,197,94,.28), inset 0 1px 0 rgba(255,255,255,.18); }
+.home-ticker-item.down { border-color: rgba(251,113,133,.62); box-shadow: 0 0 12px rgba(244,63,94,.24), inset 0 1px 0 rgba(255,255,255,.14); }
+.home-ticker-item b { color: #FFFFFF; font-weight: 900; letter-spacing: .03em; text-shadow: 0 0 8px rgba(125,211,252,.65); }
+.home-ticker-pct { font-weight: 900; font-size: 15px; }
+.home-ticker-pct.up, .home-ticker-dia.up { color: #55F58A; text-shadow: 0 0 9px rgba(85,245,138,.55); }
+.home-ticker-pct.down, .home-ticker-dia.down { color: #FF6B85; text-shadow: 0 0 9px rgba(255,85,112,.5); }
+.home-ticker-pct.flat, .home-ticker-dia.flat { color: #A4BBDD; }
+.home-ticker-dia { padding-left: 7px; border-left: 1px solid rgba(148,197,255,.38); font-size: 12px; font-weight: 850; }
 @keyframes home-ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .home-ticker-track { animation: none; flex-wrap: wrap; width: auto; } }
+@keyframes home-ticker-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes home-ticker-shine { 0% { background-position: 120% 0; } 55%, 100% { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .home-ticker::after, .home-ticker-item { animation: none; } .home-ticker-track { animation: none; flex-wrap: wrap; width: auto; } }
 
 /* Revista junto a Polvorón: portada iluminada cuando hay noticias sin leer */
 .home-polv-revista { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; }
