@@ -8,6 +8,7 @@ import { priceReturn, totalesFuente, type CarteraFuente } from "./math";
 import { arranqueObjetivo, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo } from "./objetivo";
 import { filasCartera, valorActual } from "./objetivo-ui";
 import { latestPriceUpdate } from "./stale";
+import { newsVisible, newsDay } from "./news";
 import type { Bundle, NewsItem, RadarItem, SyncRun } from "./types";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -99,16 +100,19 @@ function PolvoronDia(props: { kind: string }) {
       <g className="polv-cuerpo">
         <ellipse cx={feliz ? 22 : 24} cy={feliz ? 30 : 42} rx="5" ry="3.4" fill="#e8b87d" stroke="#0d1933" strokeWidth="1.2" transform={`rotate(${feliz ? -38 : 32} ${feliz ? 22 : 24} ${feliz ? 30 : 42})`} />
         <ellipse cx={feliz ? 54 : 52} cy={feliz ? 30 : 42} rx="5" ry="3.4" fill="#e8b87d" stroke="#0d1933" strokeWidth="1.2" transform={`rotate(${feliz ? 38 : -32} ${feliz ? 54 : 52} ${feliz ? 30 : 42})`} />
-        <circle cx="38" cy="30" r="19" fill="#ffffff" stroke="#0d1933" strokeWidth="1.8" />
-        <ellipse cx="38" cy="27" rx="13.5" ry="12" fill="#e8b87d" stroke="#0d1933" strokeWidth="1.3" />
-        <ellipse cx="38" cy="27.6" rx="10" ry="9" fill="#ffe3b3" />
+        <ellipse cx="38" cy="31" rx="20" ry="18.5" fill="#f3d9ae" stroke="#0d1933" strokeWidth="1.9" />
+        <ellipse cx="38" cy="29.5" rx="16.5" ry="14.5" fill="#ffe9c4" />
+        <path d="M21 24 Q38 12 55 24 Q50 17 38 16.5 Q26 17 21 24" fill="#ffffff" opacity="0.92" />
+        <g fill="#ffffff"><circle cx="27" cy="20" r="1.15" /><circle cx="34" cy="17.5" r="1.3" /><circle cx="43" cy="18" r="1.1" /><circle cx="50" cy="21" r="1.2" /><circle cx="24" cy="27" r="0.9" /><circle cx="52" cy="28" r="0.9" /></g>
+        <ellipse cx="30" cy="50" rx="5" ry="2.6" fill="#0d1933" />
+        <ellipse cx="46" cy="50" rx="5" ry="2.6" fill="#0d1933" />
         {triste ? (
           <>
             <path d="M29 21.5 L34.5 24 M47 21.5 L41.5 24" stroke="#0d1933" strokeWidth="1.7" strokeLinecap="round" />
             <circle cx="32.5" cy="27.5" r="1.8" fill="#0d1933" />
             <circle cx="43.5" cy="27.5" r="1.8" fill="#0d1933" />
             <path d="M33 36.5 Q38 32.8 43 36.5" fill="none" stroke="#0d1933" strokeWidth="1.8" strokeLinecap="round" />
-            <path className="polv-lagrima" d="M29 30 q-2.6 4 0 5.6 q2.6 -1.6 0 -5.6" fill="#38BDF8" stroke="#0369A1" strokeWidth="0.8" />
+            <ellipse cx="28.5" cy="32.5" rx="2.7" ry="1.8" fill="#f2708a" opacity="0.75" /><ellipse cx="47.5" cy="32.5" rx="2.7" ry="1.8" fill="#f2708a" opacity="0.75" /><path className="polv-lagrima" d="M29 30 q-2.6 4 0 5.6 q2.6 -1.6 0 -5.6" fill="#38BDF8" stroke="#0369A1" strokeWidth="0.8" />
           </>
         ) : feliz ? (
           <>
@@ -128,6 +132,58 @@ function PolvoronDia(props: { kind: string }) {
         <circle cx="35.8" cy="44.8" r="1.6" fill="#ffffff" opacity="0.95" />
       </g>
     </svg>
+  );
+}
+
+
+const FRASES: { texto: string; autor: string }[] = [
+  { texto: "El precio es lo que pagas; el valor es lo que obtienes.", autor: "Warren Buffett" },
+  { texto: "Sé temeroso cuando otros son codiciosos y codicioso cuando otros son temerosos.", autor: "Warren Buffett" },
+  { texto: "El mercado transfiere dinero del impaciente al paciente.", autor: "Warren Buffett" },
+  { texto: "Invierte en ti mismo: es la inversión con mejor interés.", autor: "Warren Buffett" },
+  { texto: "Todo lo que quiero saber es dónde voy a morir, para no ir nunca allí.", autor: "Charlie Munger" },
+  { texto: "La gran lección de la vida es saber qué evitar.", autor: "Charlie Munger" },
+  { texto: "Compra empresas maravillosas a precios justos, no empresas justas a precios maravillosos.", autor: "Warren Buffett" },
+  { texto: "El riesgo viene de no saber lo que estás haciendo.", autor: "Warren Buffett" },
+  { texto: "La paciencia es la virtud del inversor.", autor: "Peter Lynch" },
+  { texto: "Conoce lo que tienes y por qué lo tienes.", autor: "Peter Lynch" },
+];
+
+function Revista(props: { news?: NewsItem[]; today: string }) {
+  const items = newsVisible(props.news ?? [])
+    .slice()
+    .sort((a, b) => (b.published_at ?? b.published_on).localeCompare(a.published_at ?? a.published_on))
+    .slice(0, 5);
+  const limite = new Date(props.today + "T12:00:00");
+  limite.setDate(limite.getDate() - 2);
+  const hayNuevas = items.some((item) => new Date(newsDay(item) + "T12:00:00") >= limite);
+  const dia = Math.floor(new Date(props.today + "T12:00:00").getTime() / 86400000);
+  const frase = FRASES[((dia % FRASES.length) + FRASES.length) % FRASES.length];
+  return (
+    <section className={"home-revista" + (hayNuevas ? " nueva" : "")} aria-label="Revista de tus empresas">
+      <header className="home-revista-head">
+        <h2>🗞️ Revista de tus empresas</h2>
+        {hayNuevas ? <span className="home-revista-badge">● Noticias nuevas</span> : <span className="home-revista-badge calma">Sin novedades</span>}
+      </header>
+      {items.length === 0 ? (
+        <p className="home-revista-vacia">Aún no hay noticias guardadas. Cuando entren, se iluminará aquí.</p>
+      ) : (
+        <ul className="home-revista-list">
+          {items.map((item) => (
+            <li key={item.id}>
+              <a href={item.url} target="_blank" rel="noopener noreferrer">
+                <span className="home-revista-ticker">{item.ticker ?? "Mercado"}</span>
+                <span className="home-revista-titulo">{item.title}</span>
+                <span className="home-revista-meta">{item.source} · {newsDay(item).split("-").reverse().join("/")}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <blockquote className="home-revista-frase">
+        «{frase.texto}» <cite>— {frase.autor}</cite>
+      </blockquote>
+    </section>
   );
 }
 
@@ -478,6 +534,7 @@ export function Inicio(props: {
           <RankCagr title="Top 5 · CAGR 3 años" tone="cagr3" fuente={fuente} mejores={top3} peores={bottom3} direccion={direccion} onOpenEmpresa={props.onOpenEmpresa} />
           <RankCagr title="Top 5 · CAGR 1 año" tone="cagr1" fuente={fuente} mejores={top1} peores={bottom1} direccion={direccion} onOpenEmpresa={props.onOpenEmpresa} />
           <CalendarioResultados rows={calendario} today={props.today} onOpenEmpresa={props.onOpenEmpresa} />
+          <Revista news={props.news} today={props.today} />
         </div>
         </div>
       )}

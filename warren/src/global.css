@@ -1550,7 +1550,7 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 }
 .home-var.up { color: #55F58A; }
 .home-var.down { color: #FF5570; }
-.polv-dia { display: block; width: clamp(58px, 34cqi, 84px); height: auto; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.45)); }
+.polv-dia { display: block; width: clamp(74px, 42cqi, 108px); height: auto; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.45)); }
 .polv-dia .polv-cuerpo { transform-box: fill-box; transform-origin: 50% 90%; }
 .polv-dia.up .polv-cuerpo { animation: polv-feliz 1.15s ease-in-out infinite; }
 .polv-dia.down .polv-cuerpo { animation: polv-triste 2.8s ease-in-out infinite; }
@@ -1991,3 +1991,20 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-cal-leyenda .home-cal-pendiente, .home-cal-leyenda .home-cal-actualizado { text-transform: none; letter-spacing: 0; }
 .home-cal-row:has(.home-cal-pendiente) .home-cal-fecha { color: #FF8A80; font-size: 12px; }
 .home-cal-row:has(.home-cal-actualizado) .home-cal-fecha { color: #4ADE80; font-size: 12px; }
+
+.home-revista { grid-column: 1 / -1; border-radius: 18px; padding: 12px; background: radial-gradient(90% 70% at 0% 0%, rgba(250,204,21,.10), transparent 50%), #0D203A; box-shadow: inset 0 0 0 1px rgba(250,204,21,.28), 0 0 14px rgba(250,204,21,.07); }
+.home-revista.nueva { animation: revista-brillo 2.2s ease-in-out infinite; }
+@keyframes revista-brillo { 0%,100% { box-shadow: inset 0 0 0 1px rgba(250,204,21,.45), 0 0 10px rgba(250,204,21,.18); } 50% { box-shadow: inset 0 0 0 2px rgba(250,204,21,.95), 0 0 30px rgba(250,204,21,.5); } }
+.home-revista-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.home-revista-head h2 { margin:0; font-size:16px; font-weight:900; color:#FDE68A; }
+.home-revista-badge { font-size:11px; font-weight:900; color:#0D1933; background:linear-gradient(90deg,#FACC15,#FDE047); border-radius:999px; padding:3px 9px; }
+.home-revista-badge.calma { background:#1E3A5F; color:#93C5FD; }
+.home-revista-list { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:6px; }
+.home-revista-list a { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; text-decoration:none; background:rgba(255,255,255,.05); border:1px solid rgba(147,197,253,.18); border-radius:12px; padding:8px 10px; }
+.home-revista-ticker { font-weight:900; color:#FACC15; font-size:12px; }
+.home-revista-titulo { color:#EFF6FF; font-weight:700; font-size:14px; line-height:1.3; flex:1 1 200px; }
+.home-revista-meta { color:#93C5FD; font-size:11px; }
+.home-revista-vacia { color:#BFDBFE; font-size:13px; margin:8px 0 0; }
+.home-revista-frase { margin:12px 0 2px; padding:10px 12px; border-left:4px solid #FACC15; background:rgba(250,204,21,.08); border-radius:0 12px 12px 0; color:#FEF3C7; font-size:15px; font-style:italic; line-height:1.45; }
+.home-revista-frase cite { color:#FACC15; font-weight:800; font-style:normal; white-space:nowrap; }
+@media (prefers-reduced-motion: reduce) { .home-revista.nueva { animation:none; } }
