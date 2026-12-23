@@ -4,20 +4,27 @@
 main{max-width:860px;margin:0 auto;padding:28px 16px 90px}h1{font-size:42px;margin:4px 0}h2{margin:0 0 14px}.k{letter-spacing:.18em;font-size:12px;font-weight:800;color:#15803d}.sub{color:#4b6472}
 .tabs{display:flex;gap:10px;margin:22px 0}.tabs button{flex:1;padding:15px;border:0;border-radius:16px;font-size:17px;font-weight:800;background:#ffffff;color:#33604d;box-shadow:0 4px 14px rgba(21,101,52,.10)}.tabs button.on{background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff}
 .card{background:rgba(255,255,255,.94);border:1px solid #cfe8d8;border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 10px 26px rgba(21,101,52,.10)}
-.level{font-size:34px;font-weight:900}.gold{color:#0369a1}.bar{height:16px;background:#dcefe4;border-radius:99px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);border-radius:99px}
-.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.levels div{background:#eef7f1;border:1px solid #cfe8d8;border-radius:14px;padding:10px 6px;text-align:center;font-size:13px;color:#4b6472}.levels div.on{background:#16a34a;color:#fff;font-weight:900}.levels b{display:block;font-size:20px}
+.level{font-size:34px;font-weight:900}.gold{color:#0369a1}
+.lvlwrap{margin:30px 2px 6px}.lvlbar{position:relative;height:26px;border-radius:99px;background:#dcefe4;box-shadow:inset 0 0 0 1px #bfe3cf}
+.lvlbar i{position:absolute;left:0;top:0;bottom:0;min-width:26px;border-radius:99px;background:linear-gradient(90deg,#16a34a,#22c55e 55%,#38bdf8);transition:width .5s}
+.lvlbar:before{content:"";position:absolute;inset:0;border-radius:99px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(255,255,255,.85) calc(10% - 2px) 10%);z-index:1}
+.lvlmark{position:absolute;top:-9px;width:4px;height:44px;margin-left:-2px;border-radius:99px;background:#fff;box-shadow:0 0 0 2px #16a34a,0 4px 10px rgba(21,101,52,.35);z-index:2;transition:left .5s}
+.lvlhere{position:relative;height:24px}.lvlhere span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;background:#16a34a;color:#fff;font-size:13px;font-weight:900;padding:3px 10px;border-radius:99px;transition:left .5s}
+.lvlnums{display:flex;margin-top:8px}.lvlnums div{flex:1;text-align:center;font-size:14px;font-weight:700;color:#7a93a3}.lvlnums div.done{color:#16a34a}.lvlnums div.on b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#16a34a;color:#fff;font-size:15px;box-shadow:0 0 0 3px rgba(34,197,94,.35)}
+.lvlends{display:flex;justify-content:space-between;font-size:12px;color:#7a93a3;margin-top:2px}
 .cols{display:flex;align-items:flex-end;gap:14px;height:190px;padding-top:10px}.col{flex:1;text-align:center;color:#4b6472;font-size:13px}.track{position:relative;height:140px;background:#e8eef7;border:1px solid #c7d8ee;border-radius:12px 12px 4px 4px;overflow:hidden}.fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#4ade80,#16a34a)}.col b{display:block;color:#17352b;font-size:17px;margin-top:6px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row button,.done{border:0;border-radius:99px;padding:11px 16px;font-weight:800;background:#e3f0fb;color:#14532d}.auto{color:#15803d;font-weight:800}.done{background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;width:100%;padding:15px;font-size:16px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{background:#dcfce7;color:#166534;border-radius:99px;padding:6px 12px;font-size:14px;font-weight:800}.chip.blue{background:#dbeafe;color:#1d4ed8}
 .ex{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}.ex video{width:150px;height:150px;object-fit:cover;border-radius:16px;background:#e3f0fb}.ph{width:150px;height:150px;border-radius:16px;background:linear-gradient(145deg,#bbf7d0,#bfdbfe);display:grid;place-items:center;font-size:52px}.ex h3{margin:2px 0 6px;font-size:20px}.ex p{margin:4px 0;color:#4b6472;font-size:17px}.tag{display:inline-block;background:#dcfce7;color:#166534;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:800}
-@media(max-width:560px){.ex{grid-template-columns:104px 1fr}.ex video,.ph{width:104px;height:104px}.levels{grid-template-columns:repeat(2,1fr)}h1{font-size:36px}}
+@media(max-width:560px){.ex{grid-template-columns:104px 1fr}.ex video,.ph{width:104px;height:104px}h1{font-size:36px}}
 </style></head><body><main>
 <div class="k">ROCKY · AMAZONAS</div><h1>🥊 Mi Gym</h1>
 <div class="tabs"><button id="t-prog" class="on" onclick="tab('prog')">📈 Progreso</button><button id="t-rut" onclick="tab('rut')">🏋️ Rutina de hoy</button></div>
 
 <section id="prog">
-<div class="card"><h2>Tu nivel ahora</h2><div class="level" id="lvl"></div><div class="bar"><i id="lvlbar"></i></div><p class="sub" id="lvlnext"></p>
-<div class="levels" id="levels"></div>
+<div class="card"><h2>Tu nivel ahora</h2><div class="level" id="lvl"></div>
+<div class="lvlwrap"><div class="lvlhere"><span id="lvlhere"></span></div><div class="lvlbar" role="progressbar" aria-label="Progreso de niveles" aria-valuemin="1" aria-valuemax="10" id="lvlprog"><i id="lvlbar"></i><div class="lvlmark" id="lvlmark"></div></div><div class="lvlnums" id="levels"></div><div class="lvlends"><span>1 · Amateur · 0 min</span><span>10 · Experto · 31.000 min</span></div></div>
+<p class="sub" id="lvlnext"></p>
 <p class="auto" id="catnow"></p>
 <div class="row"><button onclick="addMin(30)">+30 min</button><button onclick="addMin(45)">+45 min</button><button onclick="addMin(60)">+60 min</button><button onclick="addMin(-30)">−30</button></div></div>
 
@@ -52,9 +59,12 @@ function tab(t){prog.hidden=t!=="prog";rut.hidden=t!=="rut";document.getElementB
 function renderProg(){
  let i=LEVELS.findIndex((l,j)=>j===9||st.minYear<LEVELS[j+1][0]);
  document.getElementById("lvl").innerHTML=`Nivel ${i+1} · <span class="gold">${LEVELS[i][1]}</span>`;
- let next=LEVELS[i+1];document.getElementById("lvlbar").style.width=next?Math.min(100,(st.minYear-LEVELS[i][0])/(next[0]-LEVELS[i][0])*100)+"%":"100%";
- document.getElementById("lvlnext").textContent=`${st.minYear} min este año`+(next?` · faltan ${next[0]-st.minYear} min para ${next[1]}`:" · nivel máximo");
- document.getElementById("levels").innerHTML=LEVELS.map((l,j)=>`<div class="${j===i?"on":""}"><b>${j+1}</b>${l[1]}<br>${l[0]} min</div>`).join("");
+ let next=LEVELS[i+1];const frac=next?Math.min(1,Math.max(0,(st.minYear-LEVELS[i][0])/(next[0]-LEVELS[i][0]))):1;const pos=Math.min(100,(i+frac)/10*100);
+ document.getElementById("lvlbar").style.width=pos+"%";document.getElementById("lvlmark").style.left=pos+"%";
+ const here=document.getElementById("lvlhere");here.style.left=Math.min(88,Math.max(12,pos))+"%";here.textContent=`▼ Estás aquí · Nivel ${i+1}`;
+ document.getElementById("lvlprog").setAttribute("aria-valuenow",i+1);document.getElementById("lvlprog").setAttribute("aria-valuetext",`Nivel ${i+1} de 10, ${LEVELS[i][1]}`);
+ document.getElementById("lvlnext").textContent=`${st.minYear} min este año`+(next?` · faltan ${next[0]-st.minYear} min para el nivel ${i+2} · ${next[1]}`:" · nivel máximo");
+ document.getElementById("levels").innerHTML=LEVELS.map((l,j)=>`<div class="${j===i?"on":j<i?"done":""}" title="Nivel ${j+1} · ${l[1]} · ${l[0]} min"><b>${j+1}</b></div>`).join("");
  const nc=nextCat();document.getElementById("catnow").textContent=`Categoría: ${autoCat()}`+(nc?` · faltan ${nc[0]-st.minYear} min para ${nc[1]}`:"");
  const pct=Math.min(100,st.minMonth/720*100);
  document.getElementById("monthcols").innerHTML=`<div class="col"><div class="track"><div class="fill" style="height:${pct}%"></div></div><b>${st.minMonth} / 720 min</b>Este mes</div><div class="col"><div class="track"><div class="fill" style="height:${Math.min(100,st.prevMonth/720*100)}%"></div></div><b>${st.prevMonth} min</b>Mes anterior</div>`;
