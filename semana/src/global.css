@@ -53,6 +53,10 @@ button { -webkit-tap-highlight-color: transparent; }
   max-width: 980px;
   margin: 0 auto;
   padding: 20px 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .header h1 {
@@ -2225,6 +2229,6 @@ button.plan-pill:focus-visible, .plan-add:focus-visible, .plan-form-acciones but
   .plan-add { min-height: 44px; }
 }
 
-/* Icono Mi Gym dentro de Mi Semana */
-.icon-tabs a.tab { text-decoration: none; }
-.icon-tabs .tab[data-tab="gym"] { background: linear-gradient(180deg, #FFE4C7, #FF9F43 55%, #D96C06); color: #fff; box-shadow: inset 0 1px 0 #fff, 0 6px 0 #A34E04, 0 10px 14px rgba(163,78,4,.3); }
+/* Icono Mi Gym arriba a la derecha de Mi Semana */
+.gym-top { flex: 0 0 auto; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 18px; text-decoration: none; background: linear-gradient(180deg, #FFE4C7, #FF9F43 55%, #D96C06); color: #fff; box-shadow: inset 0 1px 0 #fff, 0 6px 0 #A34E04, 0 10px 14px rgba(163,78,4,.3); transition: transform .16s ease; }
+.gym-top:active { transform: scale(0.94); }
