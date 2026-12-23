@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { priceReturn } from "./math.ts";
 import { arranqueObjetivo, rentabilidadSobreCapital, variacionRespectoObjetivo } from "./objetivo.ts";
+import { variacionDia } from "./detalle-model.ts";
 
 test("la variación de inicio es el desvío frente al objetivo hoy", () => {
   const totales = { v0: 100000, v1: 120000, v2: 140000, v3: 160000 };
@@ -36,4 +37,14 @@ test("el arranque es el punto cero fijo y el potencial a 3 años sale del valor 
   const upside = priceReturn(185000, 123000);
   assert.ok(upside !== null && Math.abs(upside - (185000 / 123000 - 1)) < 1e-12);
   assert.equal(rentabilidadSobreCapital(123000, 95000), (123000 - 95000) / 95000);
+});
+
+test("el ticker compara el último cierre con el cierre anterior distinto", () => {
+  const quotes = [
+    { price: 100, currency: "USD", price_date: "2026-12-22", fetched_at: "2026-12-22T22:30:00Z" },
+    { price: 103, currency: "USD", price_date: "2026-12-23", fetched_at: "2026-12-23T22:30:00Z" },
+    { price: 102, currency: "USD", price_date: "2026-12-23", fetched_at: "2026-12-23T21:00:00Z" },
+  ];
+  assert.ok(Math.abs(variacionDia(quotes, "2026-12-23")! - 0.03) < 1e-12);
+  assert.equal(variacionDia([], "2026-12-23"), null);
 });

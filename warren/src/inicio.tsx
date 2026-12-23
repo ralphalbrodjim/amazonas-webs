@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { euroSigno } from "./cartera-chart"; import { CalendarioResultados } from "./calendario-resultados";
-import { bottomCagrInicio, cagrTone, earningsOf, isInformeSemanal, rankingOroInicio, topCagrInicio, type FilaCagrInicio, type FilaOroInicio, type Resultado } from "./detalle-model";
+import { bottomCagrInicio, cagrTone, earningsOf, isInformeSemanal, rankingOroInicio, topCagrInicio, variacionDia, type FilaCagrInicio, type FilaOroInicio, type Resultado } from "./detalle-model";
 import { fechaActualizado, fechaResultadoCorta, pct, pctEntero, precioObjetivo } from "./format";
 import { cifrasDeListado, resultadoDeListado, ultimoResultadoDeListado } from "./listado-metricas";
 import { priceReturn, totalesFuente, type CarteraFuente } from "./math";
@@ -202,16 +202,23 @@ function PanelRevista(props: { revista: RevistaState }) {
   );
 }
 
-function TickerEmpresas(props: { rows: { ticker: string; rent: number | null }[] }) {
+function pctDia(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return "día N/D";
+  const flecha = Math.abs(value) < 0.0005 ? "■" : value > 0 ? "▲" : "▼";
+  return flecha + " " + pct(mostrado(value)).replace(" %", "%") + " día";
+}
+
+function TickerEmpresas(props: { rows: { ticker: string; rent: number | null; dia: number | null }[] }) {
   if (props.rows.length === 0) return null;
   const cinta = [...props.rows, ...props.rows];
   return (
-    <div className="home-ticker" aria-label="Rentabilidad acumulada por empresa">
+    <div className="home-ticker" aria-label="Rentabilidad acumulada y variación del día por empresa">
       <div className="home-ticker-track">
         {cinta.map((row, i) => (
-          <span key={row.ticker + "-" + i} className="home-ticker-item" aria-hidden={i >= props.rows.length}>
+          <span key={row.ticker + "-" + i} className={"home-ticker-item " + tono(row.dia)} style={{ animationDelay: (i % props.rows.length) * 0.18 + "s" }} aria-hidden={i >= props.rows.length}>
             <b>{row.ticker}</b>
             <span className={"home-ticker-pct " + tono(row.rent)}>{row.rent === null ? "N/D" : pctEntero(row.rent).replace(" %", "%")}</span>
+            <span className={"home-ticker-dia " + tono(row.dia)}>{pctDia(row.dia)}</span>
           </span>
         ))}
       </div>
@@ -457,7 +464,7 @@ export function Inicio(props: {
   }))), [cifras]);
   const tickerRows = useMemo(() => props.bundle.companies
     .filter((company) => company.in_portfolio && !isInformeSemanal(company))
-    .map((company) => ({ ticker: company.ticker, rent: companyView(props.bundle, company.id, "warren", props.today).rentHoy }))
+    .map((company) => ({ ticker: company.ticker, rent: companyView(props.bundle, company.id, "warren", props.today).rentHoy, dia: variacionDia(props.bundle.quotes.filter((quote) => quote.company_id === company.id), props.today) }))
     .sort((a, b) => (b.rent ?? -Infinity) - (a.rent ?? -Infinity)), [props.bundle, props.today]);
   const left = MENU.slice(0, 3);
   const right = MENU.slice(3);

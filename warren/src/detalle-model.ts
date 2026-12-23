@@ -381,6 +381,21 @@ export function cierreHasta(
   return { price: top.price, date: top.price_date.slice(0, 10) };
 }
 
+/** Latest stored close versus the previous distinct close date, same currency. */
+export function variacionDia(
+  quotes: { price: number | null; price_date: string; fetched_at?: string | null; currency?: string }[],
+  today: string,
+): number | null {
+  const rows = quotes
+    .filter((row) => row.price !== null && row.price > 0 && row.price_date.slice(0, 10) <= today)
+    .sort((a, b) => b.price_date.localeCompare(a.price_date) || (b.fetched_at ?? "").localeCompare(a.fetched_at ?? ""));
+  const latest = rows[0];
+  if (!latest || latest.price === null) return null;
+  const previous = rows.find((row) => row.price_date.slice(0, 10) < latest.price_date.slice(0, 10) && row.currency === latest.currency);
+  if (!previous || previous.price === null || previous.price <= 0) return null;
+  return latest.price / previous.price - 1;
+}
+
 /** Reference price for a company that is not in the portfolio. Portfolio average prices are not touched. */
 export function referenciaSeguimiento(
   company: { report_md?: string | null; report_json?: unknown; report_sent_on?: string | null } | null,
