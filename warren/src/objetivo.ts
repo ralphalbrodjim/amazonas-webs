@@ -178,20 +178,25 @@ export function filasParaHistorico(rows: FotoObjetivo[]): FotoObjetivo[] {
   return kept;
 }
 
-/** Deviation of one stored day versus the plan that starts on the first saved row. Cash added since that row is not part of the deviation. */
-export function desvioDeFila(base: FotoObjetivo, row: FotoObjetivo, metodo: "mixto" | "tikr" | "warren"): number | null {
-  if (base.valor_actual === null || !(base.valor_actual > 0)) return null;
-  const points = [1, 2, 3].flatMap((year) => {
+/**
+ * Deviation of one stored day, with exactly the Dashboard calculation:
+ * the fixed point zero (2026-12-23 · 144.641 €) walking to that day's
+ * year 1, 2 and 3 totals dated from the point zero, never from the first
+ * saved row or from the row's own day. Anchoring to the first saved row
+ * (2026-12-05 · 123.082 €) put 2026-12-22 at +15,9 % while the Dashboard
+ * had it in line at 0,0 %. Before the point zero the plan value is the
+ * point zero itself, so those rows read as distance to the point zero.
+ * Only net cash added or withdrawn since then adjusts the start, so a
+ * deposit is not part of the deviation.
+ */
+export function desvioDeFila(row: FotoObjetivo, metodo: "mixto" | "tikr" | "warren"): number | null {
+  const total = (year: 1 | 2 | 3): number | null => {
     const value = row[metodo + "_" + year + "y" as keyof FotoObjetivo];
-    const iso = row[metodo + "_" + year + "y_on" as keyof FotoObjetivo];
-    if (typeof value !== "number" || !(value > 0)) return [];
-    const date = typeof iso === "string" && iso ? iso : fechaMasAnos(row.as_of, year);
-    return [{ iso: date, value }];
-  });
-  if (points.length === 0) return null;
-  const partida = valorAnclaConAportacion(base.valor_actual, base.capital_aportado, row.capital_aportado);
-  const plan = objetivoEnFecha(base.as_of, partida, row.as_of, points);
-  return desvioObjetivo(row.valor_actual, plan);
+    return typeof value === "number" && value > 0 ? value : null;
+  };
+  const totales = { v1: total(1), v2: total(2), v3: total(3) };
+  if (totales.v1 === null && totales.v2 === null && totales.v3 === null) return null;
+  return variacionRespectoObjetivo(row.valor_actual, arranqueObjetivo(row.capital_aportado), row.as_of, totales).desvio;
 }
 
 export type PosicionObjetivo = {

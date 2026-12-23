@@ -212,8 +212,7 @@ function flecha(actual: number | null, previo: number | null): string {
 
 function Historico(props: { rows: FotoObjetivo[]; aviso: string | null; capital: number; onBack: () => void; onClose: () => void }) {
   const [abierta, setAbierta] = useState<string | null>(null);
-  const cronologico = props.rows.slice().sort((a, b) => a.as_of < b.as_of ? -1 : a.as_of > b.as_of ? 1 : 0);
-  const base = cronologico[0];
+  const inicio = arranqueObjetivo();
   const visibles = filasParaHistorico(props.rows);
   const filas = visibles.slice().reverse();
   const metodos: FuenteId[] = ["mixto", "tikr", "warren"];
@@ -225,7 +224,7 @@ function Historico(props: { rows: FotoObjetivo[]; aviso: string | null; capital:
         <button type="button" className="obj-hist" onClick={props.onBack}>Volver</button>
       </div>
       <h2>Histórico</h2>
-      <p className="hist-sub">Desvío frente al «Objetivo hoy» de cada método</p>
+      <p className="hist-sub">Desvío frente al objetivo de cada método, desde el punto cero ({fecha(inicio.fecha)} · {euroSigno(inicio.valor)})</p>
       {props.aviso ? <p className="obj-msg">{props.aviso}</p> : null}
       {props.rows.length === 0 && !props.aviso ? <p className="stamp">Todavía no hay días guardados.</p> : null}
       {filas.length > 0 ? (
@@ -251,7 +250,7 @@ function Historico(props: { rows: FotoObjetivo[]; aviso: string | null; capital:
                     <td>{row.valor_actual === null ? "—" : euroSigno(row.valor_actual)}</td>
                     <td className={rent === null ? "" : rent < 0 ? "down" : "up"}>{rent === null ? "—" : pct(rent)}</td>
                     {metodos.map((metodo) => {
-                      const desvio = base ? desvioDeFila(base, row, metodo) : null;
+                      const desvio = desvioDeFila(row, metodo);
                       const tono = desvio === null ? "" : Math.abs(desvio) < 0.0005 ? "flat" : desvio > 0 ? "up" : "down";
                       const objetivo = row[metodo + "_3y" as keyof FotoObjetivo] as number | null;
                       const anterior = previo ? previo[metodo + "_3y" as keyof FotoObjetivo] as number | null : null;
@@ -280,7 +279,7 @@ function Historico(props: { rows: FotoObjetivo[]; aviso: string | null; capital:
         </table>
       ) : null}
       <p className="hist-leyenda"><span>Por detrás</span><i /><span>Por delante</span></p>
-      <p className="hist-note">Abajo, en pequeño: objetivo a 3 años de ese día (↑↓ si cambió). Toca una fila para ver 1, 2 y 3 años.</p>
+      <p className="hist-note">Mismo cálculo que el Dashboard. Antes del punto cero, el % es la distancia a ese punto cero; desde ahí, el desvío frente al objetivo de ese día. Abajo, en pequeño: objetivo a 3 años de ese día (↑↓ si cambió). Toca una fila para ver 1, 2 y 3 años.</p>
       </div>
     </div>
   );

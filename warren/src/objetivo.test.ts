@@ -52,9 +52,6 @@ test("history keeps the baseline, target changes and the newest row", () => {
   assert.equal(objetivosIguales(base, same), true);
   assert.equal(objetivosIguales(base, changed), false);
   assert.deepEqual(filasParaHistorico([newest, same, base, changed]).map((row) => row.as_of), ["2026-11-30", "2026-12-02", "2026-12-05"]);
-  assert.equal(desvioDeFila(base, base, "mixto"), 0);
-  const later = desvioDeFila(base, newest, "mixto");
-  assert.ok(later !== null && later > 0);
 });
 
 test("a 10.000 € cash deposit does not inflate the gap versus the objective", () => {
@@ -62,7 +59,6 @@ test("a 10.000 € cash deposit does not inflate the gap versus the objective", 
   const hoy = 135910;
   const nudos = { v1: 160000, v2: 190000, v3: 220000 };
   const vacio = { v1: null, v2: null, v3: null };
-  const ancla = construirFoto("2026-12-09", 85000, cierre, nudos, nudos, nudos);
   const legacy = construirFoto("2026-12-05", 113648.95, 113648.95, vacio, vacio, vacio);
   // El punto cero es fijo (23/12/2026 · 144.641 € con 95.000 € aportados):
   // solo lo mueve el dinero neto añadido o retirado desde entonces.
@@ -84,12 +80,13 @@ test("a 10.000 € cash deposit does not inflate the gap versus the objective", 
 
   const fila = construirFoto("2026-12-12", 95000, hoy, nudos, nudos, nudos);
   const mercado = construirFoto("2026-12-12", 85000, hoy - 10000, nudos, nudos, nudos);
-  const desvio = desvioDeFila(ancla, fila, "mixto");
-  const desvioMercado = desvioDeFila(ancla, mercado, "mixto");
+  const desvio = desvioDeFila(fila, "mixto");
+  const desvioMercado = desvioDeFila(mercado, "mixto");
   assert.ok(desvio !== null && desvioMercado !== null && Math.abs(desvio - desvioMercado) < 0.01);
 
+  // El capital legacy con céntimos no mueve el punto cero del histórico.
   const despues = construirFoto("2026-12-09", 95000, cierre, nudos, nudos, nudos);
-  assert.equal(desvioDeFila(legacy, despues, "mixto"), desvioDeFila({ ...legacy, capital_aportado: 95000 }, despues, "mixto"));
+  assert.equal(desvioDeFila({ ...despues, capital_aportado: legacy.capital_aportado }, "mixto"), desvioDeFila(despues, "mixto"));
 });
 
 test("objetivo hoy shows the percent gap versus the plan", () => {
@@ -143,4 +140,37 @@ test("punto cero fijo hoy y objetivo hoy desde ese inicio hasta 3 años", () => 
   assert.equal(total("warren"), 27.7);
   assert.equal(pctTotalObjetivo(0, 208440), null);
   assert.equal(pctTotalObjetivo(144641, null), null);
+});
+
+test("historico va acorde al punto cero, no a la primera fila guardada", () => {
+  // Captura del 23/12/2026: el histórico anclaba a la primera fila
+  // (05/12 · 123.082 €) y ponía el 22/12 en +15,9 % Mixto, mientras el
+  // Dashboard, desde el punto cero fijo, lo tenía en línea (0,0 %).
+  const totales = {
+    mixto: { v1: 162290, v2: 183752, v3: 208440 },
+    tikr: { v1: 182941, v2: 205726, v3: 232221 },
+    warren: { v1: 141639, v2: 161652, v3: 184660 },
+  };
+  const fila = (asOf: string, valor: number) =>
+    construirFoto(asOf, 95000, valor, totales.mixto, totales.tikr, totales.warren);
+  // 22/12, con el valor del punto cero: en línea en los tres métodos.
+  for (const metodo of ["mixto", "tikr", "warren"] as const) {
+    assert.equal(desvioDeFila(fila("2026-12-22", 144641), metodo), 0);
+    assert.equal(desvioDeFila(fila("2026-12-23", 144641), metodo), 0);
+  }
+  // Antes del punto cero es distancia a ese punto: 21/12, -0,8 % aprox.
+  const antes = desvioDeFila(fila("2026-12-21", 143413), "mixto");
+  assert.ok(antes !== null && Math.abs(antes - (143413 / 144641 - 1)) < 1e-9);
+  // Desde el punto cero cada método suma su deriva, igual que el
+  // Dashboard: al día siguiente, con el mismo valor, Mixto y TIKR van
+  // por detrás de su objetivo de ese día y Warren por delante.
+  assert.ok((desvioDeFila(fila("2026-12-24", 144641), "mixto") ?? 0) < 0);
+  assert.ok((desvioDeFila(fila("2026-12-24", 144641), "tikr") ?? 0) < 0);
+  assert.ok((desvioDeFila(fila("2026-12-24", 144641), "warren") ?? 0) > 0);
+  // Y coincide con variacionRespectoObjetivo, el cálculo del Dashboard.
+  const inicio = arranqueObjetivo(95000);
+  assert.equal(
+    desvioDeFila(fila("2027-06-23", 155000), "mixto"),
+    variacionRespectoObjetivo(155000, inicio, "2027-06-23", totales.mixto).desvio,
+  );
 });
