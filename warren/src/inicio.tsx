@@ -185,7 +185,7 @@ function PortadaRevista(props: { revista: RevistaState }) {
       className={"home-revista-portada" + (hayNuevas ? " nueva" : "")}
       aria-expanded={abierta}
       aria-label={hayNuevas ? "Revista con noticias nuevas de tus empresas y economía, tocar para leer" : "Revista de tus empresas y economía, tocar para leer"}
-      onClick={() => setAbierta(!abierta)}
+      onClick={() => setAbierta(true)}
     >
       <span className="home-revista-portada-cab">REVISTA</span>
       <span className="home-revista-portada-ico" aria-hidden="true">🗞️</span>
@@ -196,10 +196,11 @@ function PortadaRevista(props: { revista: RevistaState }) {
 }
 
 function PanelRevista(props: { revista: RevistaState }) {
-  const { items, hayNuevas, marcarVistas, frase, abierta } = props.revista;
+  const { items, hayNuevas, marcarVistas, frase, abierta, setAbierta } = props.revista;
   if (!abierta) return null;
   return (
-    <section className={"home-revista" + (hayNuevas ? " nueva" : "")} aria-label="Noticias de tus empresas y economía">
+    <section className={"home-revista home-revista-pagina" + (hayNuevas ? " nueva" : "")} aria-label="Noticias de tus empresas y economía">
+      <button type="button" className="home-revista-volver" onClick={() => setAbierta(false)}>← Volver</button>
       <header className="home-revista-head">
         <h2>🗞️ Noticias · tus empresas y economía</h2>
         {hayNuevas ? <span className="home-revista-badge">● Sin leer</span> : <span className="home-revista-badge calma">Al día</span>}
@@ -223,6 +224,7 @@ function PanelRevista(props: { revista: RevistaState }) {
       <blockquote className="home-revista-frase">
         «{frase.texto}» <cite>— {frase.autor}</cite>
       </blockquote>
+      <button type="button" className="home-revista-volver abajo" onClick={() => setAbierta(false)}>← Volver</button>
     </section>
   );
 }
