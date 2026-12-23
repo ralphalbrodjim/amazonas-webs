@@ -2238,11 +2238,16 @@ button.plan-pill:focus-visible, .plan-add:focus-visible, .plan-form-acciones but
 .rev-ticker{overflow:hidden;background:linear-gradient(90deg,#16A34A,#0284C7);color:#fff;font-weight:900;letter-spacing:.04em;padding:7px 0;white-space:nowrap;font-size:14px}
 .rev-ticker span{display:inline-block;padding-left:100%;animation:rev-ticker 22s linear infinite}
 @keyframes rev-ticker{to{transform:translateX(-100%)}}
-.rev-hero{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 4px;background:radial-gradient(circle at 88% 10%,rgba(34,197,94,.35),transparent 34%),radial-gradient(circle at 8% 95%,rgba(56,189,248,.4),transparent 40%)}
+.rev-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 4px;background:radial-gradient(circle at 88% 10%,rgba(34,197,94,.35),transparent 34%),radial-gradient(circle at 8% 95%,rgba(56,189,248,.4),transparent 40%)}
 .rev-masthead h2{margin:0;font-size:clamp(34px,9vw,56px);line-height:.95;font-weight:1000;letter-spacing:-.02em;color:#0B4F6C;text-shadow:3px 3px 0 #7DD3FC,6px 6px 0 rgba(22,163,74,.25);animation:rev-slide .6s ease both}
 .rev-fecha{margin:5px 0 0;font-weight:800;color:#15803D;text-transform:capitalize}
 @keyframes rev-slide{from{transform:translateX(-22px);opacity:0}to{transform:none;opacity:1}}
-.rev-polvoron-wrap{text-align:center;flex:0 0 auto;animation:rev-slide .6s .1s ease both}
+.rev-polvoron-wrap{display:flex;align-items:center;gap:8px;text-align:center;flex:0 0 auto;animation:rev-slide .6s .1s ease both}
+.rev-polvoron-col{text-align:center}
+.rev-hoy{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.rev-hoy-titulo{margin:0;font-size:12px;font-weight:1000;letter-spacing:.14em;color:#0B4F6C}
+.rev-chip{background:#fff;color:#17324D;border:2px solid #7DD3FC;border-radius:999px;padding:3px 9px;font-size:14px;font-weight:900;white-space:nowrap;box-shadow:0 4px 10px rgba(23,50,77,.18)}
+.rev-chip.hecha{background:linear-gradient(90deg,#22C55E,#16A34A);border-color:#15803D;color:#fff}
 .rev-polvoron{width:min(104px,27vw);height:auto;display:block;filter:drop-shadow(0 10px 14px rgba(23,50,77,.28));animation:rev-float 3.2s ease-in-out infinite}
 @keyframes rev-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
 .rev-bola{transform-origin:60px 94px;animation:rev-bola 1.6s ease-in-out infinite}

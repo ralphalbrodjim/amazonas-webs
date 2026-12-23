@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSync } from "./cloud";
 import { formatDay } from "./dates";
 import { mondayOfIsoWeek } from "./agendaGrid";
-import { ACTIVIDADES, fechasDelMes, formatoCantidad, sumaHecha, type ActividadId } from "./planSemana";
+import { ACTIVIDADES, celdaDe, fechasDelMes, formatoCantidad, lunesDe, planNumero, sumaHecha, tienePlan, type ActividadId } from "./planSemana";
 import { fechasSemanaActual, leerPeso, resumenPeriodo, type SemanaCargada } from "./resumenModelo";
 import { polvoronAvatar } from "./polvoronAvatar";
 
@@ -39,6 +39,16 @@ export function Portada(props: { hoy: string; onOpen: (tab: "dashboard" | "agend
   const pesoLeido = leerPeso(peso);
   const pesoActual = pesoLeido.entradas[pesoLeido.entradas.length - 1]?.kg;
   const faltanKg = pesoActual !== undefined ? Math.max(0, pesoActual - pesoLeido.objetivoKg) : null;
+  const lunesHoy = lunesDe(props.hoy);
+  const semanaHoy = cargadas.find((item) => item.monday === lunesHoy)?.value;
+  const tareasHoy = ACTIVIDADES.flatMap((item) => {
+    const celda = celdaDe(semanaHoy, lunesHoy, props.hoy, item.id);
+    if (!tienePlan(celda)) return [];
+    const cantidad = item.id === "run" ? formatoCantidad(item.id, planNumero(celda)) + " km" : formatoCantidad(item.id, planNumero(celda)) + (item.unidad === "min" ? "′" : " reps");
+    return [{ id: item.id, texto: ICONO[item.id] + " " + cantidad, hecha: celda.realizada }];
+  });
+  const otrosHoy = celdaDe(semanaHoy, lunesHoy, props.hoy, "otros");
+  if (tienePlan(otrosHoy)) tareasHoy.push({ id: "otros" as ActividadId, texto: "📌 " + String(otrosHoy.valor_planificado).slice(0, 18), hecha: otrosHoy.realizada });
   const mesNombre = MESES[Number(props.hoy.slice(5, 7)) - 1];
   const kg = (valor: number) => valor.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const ticker = [
@@ -58,8 +68,18 @@ export function Portada(props: { hoy: string; onOpen: (tab: "dashboard" | "agend
           <p className="rev-fecha">{formatDay(props.hoy)}</p>
         </div>
         <div className="rev-polvoron-wrap">
-          <Polvoron />
-          <p className="rev-bocadillo">Esta semana: <b>{semana.planPct}%</b>{semana.planPct >= 70 ? " 🚀" : semana.planPct >= 40 ? " 💪" : " 🔥"}</p>
+          <div className="rev-polvoron-col">
+            <Polvoron />
+            <p className="rev-bocadillo">Esta semana: <b>{semana.planPct}%</b>{semana.planPct >= 70 ? " 🚀" : semana.planPct >= 40 ? " 💪" : " 🔥"}</p>
+          </div>
+          <div className="rev-hoy" aria-label="Tareas de hoy">
+            <p className="rev-hoy-titulo">HOY</p>
+            {tareasHoy.length === 0
+              ? <span className="rev-chip">🌙 Sin plan</span>
+              : tareasHoy.map((tarea) => (
+                <span key={tarea.id} className={"rev-chip" + (tarea.hecha ? " hecha" : "")}>{tarea.texto}{tarea.hecha ? " ✓" : ""}</span>
+              ))}
+          </div>
         </div>
       </div>
 
