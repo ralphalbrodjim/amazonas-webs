@@ -150,15 +150,17 @@ const FRASES: { texto: string; autor: string }[] = [
   { texto: "Conoce lo que tienes y por qué lo tienes.", autor: "Peter Lynch" },
 ];
 
-function Revista(props: { news?: NewsItem[]; today: string }) {
-  const items = newsVisible(props.news ?? [])
+function useRevista(news: NewsItem[] | undefined, today: string) {
+  const items = newsVisible(news ?? [])
+    .filter((item) => item.kind !== "comentario" && item.kind !== "idea")
     .slice()
     .sort((a, b) => (b.published_at ?? b.published_on).localeCompare(a.published_at ?? a.published_on))
-    .slice(0, 5);
+    .slice(0, 8);
   const ultimaId = items[0] ? String(items[0].id) : null;
   const [vistaId, setVistaId] = useState<string | null>(() => {
     try { return localStorage.getItem("warren-revista-vista"); } catch { return null; }
   });
+  const [abierta, setAbierta] = useState(false);
   useEffect(() => {
     try { setVistaId(localStorage.getItem("warren-revista-vista")); } catch { /* sin almacenamiento */ }
   }, []);
@@ -168,22 +170,48 @@ function Revista(props: { news?: NewsItem[]; today: string }) {
     try { localStorage.setItem("warren-revista-vista", ultimaId); } catch { /* sin almacenamiento */ }
     setVistaId(ultimaId);
   };
-  const dia = Math.floor(new Date(props.today + "T12:00:00").getTime() / 86400000);
+  const dia = Math.floor(new Date(today + "T12:00:00").getTime() / 86400000);
   const frase = FRASES[((dia % FRASES.length) + FRASES.length) % FRASES.length];
+  return { items, hayNuevas, marcarVistas, frase, abierta, setAbierta };
+}
+
+type RevistaState = ReturnType<typeof useRevista>;
+
+function PortadaRevista(props: { revista: RevistaState }) {
+  const { hayNuevas, items, abierta, setAbierta } = props.revista;
   return (
-    <section className={"home-revista" + (hayNuevas ? " nueva" : "")} aria-label="Revista de tus empresas">
+    <button
+      type="button"
+      className={"home-revista-portada" + (hayNuevas ? " nueva" : "")}
+      aria-expanded={abierta}
+      aria-label={hayNuevas ? "Revista con noticias nuevas de tus empresas y economía, tocar para leer" : "Revista de tus empresas y economía, tocar para leer"}
+      onClick={() => setAbierta(!abierta)}
+    >
+      <span className="home-revista-portada-cab">REVISTA</span>
+      <span className="home-revista-portada-ico" aria-hidden="true">🗞️</span>
+      <span className="home-revista-portada-pie">{hayNuevas ? "¡Noticias!" : items.length ? "Al día" : "Sin noticias"}</span>
+      {hayNuevas ? <span className="home-revista-portada-badge" aria-hidden="true">●</span> : null}
+    </button>
+  );
+}
+
+function PanelRevista(props: { revista: RevistaState }) {
+  const { items, hayNuevas, marcarVistas, frase, abierta } = props.revista;
+  if (!abierta) return null;
+  return (
+    <section className={"home-revista" + (hayNuevas ? " nueva" : "")} aria-label="Noticias de tus empresas y economía">
       <header className="home-revista-head">
-        <h2>🗞️ Revista de tus empresas</h2>
+        <h2>🗞️ Noticias · tus empresas y economía</h2>
         {hayNuevas ? <span className="home-revista-badge">● Sin leer</span> : <span className="home-revista-badge calma">Al día</span>}
       </header>
       {items.length === 0 ? (
-        <p className="home-revista-vacia">Aún no hay noticias guardadas. Cuando entren, se iluminará aquí.</p>
+        <p className="home-revista-vacia">Todavía no han entrado noticias. En cuanto entre una de tus empresas o de economía, la revista junto a Polvorón se iluminará.</p>
       ) : (
         <ul className="home-revista-list">
           {items.map((item) => (
             <li key={item.id}>
               <a href={item.url} target="_blank" rel="noopener noreferrer">
-                <span className="home-revista-ticker">{item.ticker ?? "Mercado"}</span>
+                <span className="home-revista-ticker">{item.ticker ?? "Economía"}</span>
                 <span className="home-revista-titulo">{item.title}</span>
                 <span className="home-revista-meta">{item.source} · {newsDay(item).split("-").reverse().join("/")}</span>
               </a>
@@ -412,6 +440,7 @@ export function Inicio(props: {
   const [fuente, setFuente] = useState<CarteraFuente>("mixto");
   const [direccion, setDireccion] = useState<"mejores" | "peores">("mejores");
   const [refreshing, setRefreshing] = useState(false);
+  const revista = useRevista(props.news, props.today);
 
   const filas = filasCartera(props.bundle, props.radar, props.today);
   const actual = valorActual(filas);
@@ -502,7 +531,7 @@ export function Inicio(props: {
           <div className="home-card-inner">
             <div className="home-b1">
               <Ring value={variacion.desvio} />
-              <div className={"home-var " + tono(variacion.euros, true)}><span className="home-var-num">{euroSigno(mostrado(variacion.euros, true), true)}</span><PolvoronDia kind={tono(variacion.euros, true)} /></div>
+              <div className={"home-var " + tono(variacion.euros, true)}><span className="home-var-num">{euroSigno(mostrado(variacion.euros, true), true)}</span><div className="home-polv-revista"><PolvoronDia kind={tono(variacion.euros, true)} /><PortadaRevista revista={revista} /></div></div>
               <div className="home-sources-col">
               <div className="home-sources" role="group" aria-label="Fuente de valoración">
                 {fuentes.map((item) => (
@@ -519,6 +548,7 @@ export function Inicio(props: {
               </div>
             </div>
             <TickerEmpresas rows={tickerRows} />
+            <PanelRevista revista={revista} />
             <hr className="home-rule" />
             <div className="home-b2">
               <div>
@@ -568,7 +598,6 @@ export function Inicio(props: {
           <RankCagr title="Top 5 · CAGR 3 años" tone="cagr3" fuente={fuente} mejores={top3} peores={bottom3} direccion={direccion} onOpenEmpresa={props.onOpenEmpresa} />
           <RankCagr title="Top 5 · CAGR 1 año" tone="cagr1" fuente={fuente} mejores={top1} peores={bottom1} direccion={direccion} onOpenEmpresa={props.onOpenEmpresa} />
           <CalendarioResultados rows={calendario} today={props.today} onOpenEmpresa={props.onOpenEmpresa} />
-          <Revista news={props.news} today={props.today} />
         </div>
         </div>
       )}
