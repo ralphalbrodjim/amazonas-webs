@@ -37,3 +37,62 @@ export function newsGroups<T extends { published_at?: string | null; published_o
     items: list.sort((a, b) => (RANK[a.kind] ?? 9) - (RANK[b.kind] ?? 9) || (b.published_at ?? b.published_on).localeCompare(a.published_at ?? a.published_on)),
   }));
 }
+
+
+const ECONOMY_TICKERS = new Set([
+  "", "ECONOMIA", "ECONOMÍA", "MERCADO", "MERCADOS", "MACRO", "BOLSA",
+  "EUROPA", "EEUU", "EE. UU.", "USA", "ESPANA", "ESPAÑA", "MUNDO",
+]);
+
+type RevistaNews = {
+  published_at?: string | null;
+  published_on: string;
+  created_at?: string | null;
+  kind: string;
+  ticker?: string | null;
+  hidden?: boolean | null;
+  active?: boolean | null;
+  meta?: Record<string, unknown> | null;
+};
+
+/** Economía general / periódicos: sin ticker de empresa o marcada como macro/mercado. */
+export function isEconomyNews(item: RevistaNews): boolean {
+  const ticker = (item.ticker ?? "").trim().toUpperCase();
+  if (ECONOMY_TICKERS.has(ticker)) return true;
+  const meta = item.meta ?? {};
+  const tag = String(meta.categoria ?? meta.category ?? meta.tema ?? meta.seccion ?? meta.section ?? "")
+    .trim().toLowerCase();
+  return ["economia", "economía", "mercado", "mercados", "macro", "bolsa"].includes(tag);
+}
+
+export function newsOriginLabel(item: RevistaNews): string {
+  if (item.kind === "filing") return "Empresa";
+  if (item.kind === "x_post") return "Internet · X";
+  return isEconomyNews(item) ? "Periódico / internet" : "Internet";
+}
+
+/**
+ * Revista de portada: mezcla noticias de empresas con economía de
+ * periódicos/internet para que unas no tapen a las otras. La primera
+ * sigue siendo la más reciente de todas (manda en el aviso sin leer).
+ */
+export function revistaNews<T extends RevistaNews>(items: T[], limit = 10): T[] {
+  const sorted = newsVisible(items)
+    .filter((item) => item.kind !== "comentario" && item.kind !== "idea")
+    .slice()
+    .sort((a, b) =>
+      (b.published_at ?? b.published_on).localeCompare(a.published_at ?? a.published_on) ||
+      (b.created_at ?? "").localeCompare(a.created_at ?? ""));
+  const empresas = sorted.filter((item) => !isEconomyNews(item));
+  const economia = sorted.filter((item) => isEconomyNews(item));
+  const pools = sorted.length && isEconomyNews(sorted[0]) ? [economia, empresas] : [empresas, economia];
+  const out: T[] = [];
+  while (out.length < limit && (pools[0].length || pools[1].length)) {
+    for (const pool of pools) {
+      const next = pool.shift();
+      if (next) out.push(next);
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
+}

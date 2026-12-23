@@ -111,7 +111,7 @@ Run `supabase/warren_phase2.sql` after phase 1. It adds four tables and does not
 | table | what an agent inserts |
 | --- | --- |
 | `warren_radar` | One candidate. `status` is `vigilar`, `en_analisis`, or `descartada`. `company_id` may be null. Price and CAGR stay N/D until that ticker exists in `warren_companies` with a close. |
-| `warren_news` | One note. `kind` is `noticia`, `comentario`, or `idea`. `published_on` is the day of the item. The site lists the newest day first. A comentario is not a fact. |
+| `warren_news` | One news item. Company news carries its `ticker`; general economy / newspaper / internet news uses an empty ticker (or `MACRO`/`MERCADO`) so the home magazine mixes both. `kind` is `noticia` (also `press`/`filing`/`x_post` when present), `comentario`, or `idea`; comentarios/ideas stay out of the magazine. `source` is the newspaper/site name, `url` the article link, `published_on`/`published_at` its date. A comentario is not a fact. |
 | `warren_virtual_entries` | One simulated entry: `ticker`, `entered_on`, `entry_price`, `currency`, `price_source`. No share count. Return is the latest close in that same currency divided by `entry_price`, minus 1. A different currency is N/D. |
 | `warren_benchmark_levels` | One index level per symbol and date. Two dates are required. Index return = last level / first level − 1. The real portfolio return over those same dates is N/D until every holding has a share count, a close on each date, and an ECB rate when the price is not in euros. |
 

@@ -8,8 +8,9 @@ import { priceReturn, totalesFuente, type CarteraFuente } from "./math";
 import { arranqueObjetivo, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo } from "./objetivo";
 import { filasCartera, valorActual } from "./objetivo-ui";
 import { latestPriceUpdate } from "./stale";
-import { newsVisible, newsDay } from "./news";
+import { isEconomyNews, newsDay, newsOriginLabel, revistaNews } from "./news";
 import { companyView } from "./view";
+import { polvoronAvatar } from "./polvoronAvatar";
 import type { Bundle, NewsItem, RadarItem, SyncRun } from "./types";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -81,58 +82,27 @@ function PolvoronDia(props: { kind: string }) {
   const triste = props.kind === "down";
   const titulo = feliz ? "Polvorón feliz tirando dinero" : triste ? "Polvorón triste perdiendo dinero" : "Polvorón esperando";
   return (
-    <svg className={"polv-dia " + props.kind} viewBox="0 0 76 58" role="img" aria-label={titulo}>
-      <title>{titulo}</title>
-      {feliz ? (
-        <>
-          <g className="polv-billete b1"><rect x="2" y="8" width="17" height="10" rx="2" fill="#22C55E" stroke="#0d1933" strokeWidth="1.2" transform="rotate(-18 10 13)" /><text x="10.5" y="16.5" textAnchor="middle" fontSize="8" fontWeight="800" fill="#ecfdf5">€</text></g>
-          <g className="polv-billete b2"><rect x="57" y="6" width="17" height="10" rx="2" fill="#16A34A" stroke="#0d1933" strokeWidth="1.2" transform="rotate(16 65 11)" /><text x="65.5" y="14.5" textAnchor="middle" fontSize="8" fontWeight="800" fill="#ecfdf5">€</text></g>
-          <g className="polv-billete b3"><circle cx="15" cy="26" r="5.5" fill="#FACC15" stroke="#0d1933" strokeWidth="1.2" /><text x="15" y="29.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#713f12">€</text></g>
-          <g className="polv-billete b4"><circle cx="62" cy="25" r="5.5" fill="#FDE047" stroke="#0d1933" strokeWidth="1.2" /><text x="62" y="28.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#713f12">€</text></g>
-        </>
-      ) : null}
-      {triste ? (
-        <>
-          <g className="polv-cae c1"><rect x="3" y="30" width="16" height="9.5" rx="2" fill="#65A30D" stroke="#0d1933" strokeWidth="1.2" transform="rotate(24 11 35)" opacity="0.85" /><text x="11" y="38" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#ecfccb">€</text></g>
-          <g className="polv-cae c2"><circle cx="64" cy="34" r="5.2" fill="#EAB308" stroke="#0d1933" strokeWidth="1.2" opacity="0.85" /><text x="64" y="37.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#713f12">€</text></g>
-          <path className="polv-flecha" d="M66 14 v10 M61.5 20 L66 25 L70.5 20" fill="none" stroke="#FF5570" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-        </>
-      ) : null}
-      <g className="polv-cuerpo">
-        <ellipse cx={feliz ? 22 : 24} cy={feliz ? 30 : 42} rx="5" ry="3.4" fill="#e8b87d" stroke="#0d1933" strokeWidth="1.2" transform={`rotate(${feliz ? -38 : 32} ${feliz ? 22 : 24} ${feliz ? 30 : 42})`} />
-        <ellipse cx={feliz ? 54 : 52} cy={feliz ? 30 : 42} rx="5" ry="3.4" fill="#e8b87d" stroke="#0d1933" strokeWidth="1.2" transform={`rotate(${feliz ? 38 : -32} ${feliz ? 54 : 52} ${feliz ? 30 : 42})`} />
-        <ellipse cx="38" cy="31" rx="20" ry="18.5" fill="#f3d9ae" stroke="#0d1933" strokeWidth="1.9" />
-        <ellipse cx="38" cy="29.5" rx="16.5" ry="14.5" fill="#ffe9c4" />
-        <path d="M21 24 Q38 12 55 24 Q50 17 38 16.5 Q26 17 21 24" fill="#ffffff" opacity="0.92" />
-        <g fill="#ffffff"><circle cx="27" cy="20" r="1.15" /><circle cx="34" cy="17.5" r="1.3" /><circle cx="43" cy="18" r="1.1" /><circle cx="50" cy="21" r="1.2" /><circle cx="24" cy="27" r="0.9" /><circle cx="52" cy="28" r="0.9" /></g>
-        <ellipse cx="30" cy="50" rx="5" ry="2.6" fill="#0d1933" />
-        <ellipse cx="46" cy="50" rx="5" ry="2.6" fill="#0d1933" />
+    <span className={"polv-dia " + props.kind} role="img" aria-label={titulo} title={titulo}>
+      <img className="polv-avatar" src={polvoronAvatar} alt="" aria-hidden="true" />
+      <svg className="polv-overlay" viewBox="0 0 76 58" aria-hidden="true" focusable="false">
+        {feliz ? (
+          <>
+            <g className="polv-billete b1"><rect x="2" y="8" width="17" height="10" rx="2" fill="#22C55E" stroke="#0d1933" strokeWidth="1.2" transform="rotate(-18 10 13)" /><text x="10.5" y="16.5" textAnchor="middle" fontSize="8" fontWeight="800" fill="#ecfdf5">€</text></g>
+            <g className="polv-billete b2"><rect x="57" y="6" width="17" height="10" rx="2" fill="#16A34A" stroke="#0d1933" strokeWidth="1.2" transform="rotate(16 65 11)" /><text x="65.5" y="14.5" textAnchor="middle" fontSize="8" fontWeight="800" fill="#ecfdf5">€</text></g>
+            <g className="polv-billete b3"><circle cx="15" cy="26" r="5.5" fill="#FACC15" stroke="#0d1933" strokeWidth="1.2" /><text x="15" y="29.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#713f12">€</text></g>
+            <g className="polv-billete b4"><circle cx="62" cy="25" r="5.5" fill="#FDE047" stroke="#0d1933" strokeWidth="1.2" /><text x="62" y="28.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#713f12">€</text></g>
+          </>
+        ) : null}
         {triste ? (
           <>
-            <path d="M29 21.5 L34.5 24 M47 21.5 L41.5 24" stroke="#0d1933" strokeWidth="1.7" strokeLinecap="round" />
-            <circle cx="32.5" cy="27.5" r="1.8" fill="#0d1933" />
-            <circle cx="43.5" cy="27.5" r="1.8" fill="#0d1933" />
-            <path d="M33 36.5 Q38 32.8 43 36.5" fill="none" stroke="#0d1933" strokeWidth="1.8" strokeLinecap="round" />
-            <ellipse cx="28.5" cy="32.5" rx="2.7" ry="1.8" fill="#f2708a" opacity="0.75" /><ellipse cx="47.5" cy="32.5" rx="2.7" ry="1.8" fill="#f2708a" opacity="0.75" /><path className="polv-lagrima" d="M29 30 q-2.6 4 0 5.6 q2.6 -1.6 0 -5.6" fill="#38BDF8" stroke="#0369A1" strokeWidth="0.8" />
+            <g className="polv-cae c1"><rect x="3" y="30" width="16" height="9.5" rx="2" fill="#65A30D" stroke="#0d1933" strokeWidth="1.2" transform="rotate(24 11 35)" opacity="0.85" /><text x="11" y="38" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#ecfccb">€</text></g>
+            <g className="polv-cae c2"><circle cx="64" cy="34" r="5.2" fill="#EAB308" stroke="#0d1933" strokeWidth="1.2" opacity="0.85" /><text x="64" y="37.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#713f12">€</text></g>
+            <path className="polv-flecha" d="M66 14 v10 M61.5 20 L66 25 L70.5 20" fill="none" stroke="#FF5570" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <path className="polv-lagrima" d="M29 30 q-2.6 4 0 5.6 q2.6 -1.6 0 -5.6" fill="#38BDF8" stroke="#0369A1" strokeWidth="0.8" />
           </>
-        ) : feliz ? (
-          <>
-            <path d="M29.5 26.5 Q32.5 23.5 35.5 26.5 M40.5 26.5 Q43.5 23.5 46.5 26.5" fill="none" stroke="#0d1933" strokeWidth="2" strokeLinecap="round" />
-            <ellipse cx="30" cy="31.5" rx="2.8" ry="1.9" fill="#f2708a" />
-            <ellipse cx="46" cy="31.5" rx="2.8" ry="1.9" fill="#f2708a" />
-            <path d="M32.5 32.5 Q38 38.5 43.5 32.5 Q38 35 32.5 32.5" fill="#7f1d1d" stroke="#0d1933" strokeWidth="1.2" strokeLinejoin="round" />
-          </>
-        ) : (
-          <>
-            <circle cx="32.5" cy="26.5" r="1.9" fill="#0d1933" />
-            <circle cx="43.5" cy="26.5" r="1.9" fill="#0d1933" />
-            <path d="M34 34.5 h8" stroke="#0d1933" strokeWidth="1.8" strokeLinecap="round" />
-          </>
-        )}
-        <circle className="polv-bola" cx="38" cy="47" r="6" fill="#2563eb" stroke="#0d1933" strokeWidth="1.4" />
-        <circle cx="35.8" cy="44.8" r="1.6" fill="#ffffff" opacity="0.95" />
-      </g>
-    </svg>
+        ) : null}
+      </svg>
+    </span>
   );
 }
 
@@ -151,11 +121,8 @@ const FRASES: { texto: string; autor: string }[] = [
 ];
 
 function useRevista(news: NewsItem[] | undefined, today: string) {
-  const items = newsVisible(news ?? [])
-    .filter((item) => item.kind !== "comentario" && item.kind !== "idea")
-    .slice()
-    .sort((a, b) => (b.published_at ?? b.published_on).localeCompare(a.published_at ?? a.published_on))
-    .slice(0, 8);
+  // Empresas + economía de periódicos/internet, intercaladas.
+  const items = revistaNews(news ?? [], 10);
   const ultimaId = items[0] ? String(items[0].id) : null;
   const [vistaId, setVistaId] = useState<string | null>(() => {
     try { return localStorage.getItem("warren-revista-vista"); } catch { return null; }
@@ -185,7 +152,7 @@ function PortadaRevista(props: { revista: RevistaState }) {
       className={"home-revista-portada" + (hayNuevas ? " nueva" : "")}
       aria-expanded={abierta}
       aria-label={hayNuevas ? "Revista con noticias nuevas de tus empresas y economía, tocar para leer" : "Revista de tus empresas y economía, tocar para leer"}
-      onClick={() => setAbierta(!abierta)}
+      onClick={() => setAbierta(true)}
     >
       <span className="home-revista-portada-cab">REVISTA</span>
       <span className="home-revista-portada-ico" aria-hidden="true">🗞️</span>
@@ -196,33 +163,41 @@ function PortadaRevista(props: { revista: RevistaState }) {
 }
 
 function PanelRevista(props: { revista: RevistaState }) {
-  const { items, hayNuevas, marcarVistas, frase, abierta } = props.revista;
+  const { items, hayNuevas, marcarVistas, frase, abierta, setAbierta } = props.revista;
   if (!abierta) return null;
   return (
-    <section className={"home-revista" + (hayNuevas ? " nueva" : "")} aria-label="Noticias de tus empresas y economía">
+    <section className={"home-revista home-revista-pagina" + (hayNuevas ? " nueva" : "")} aria-label="Noticias de tus empresas y economía">
+      <button type="button" className="home-revista-volver" onClick={() => setAbierta(false)}>← Volver</button>
       <header className="home-revista-head">
-        <h2>🗞️ Noticias · tus empresas y economía</h2>
+        <h2>🗞️ Noticias · empresas, economía y periódicos</h2>
         {hayNuevas ? <span className="home-revista-badge">● Sin leer</span> : <span className="home-revista-badge calma">Al día</span>}
       </header>
+      <p className="home-revista-sub">Tus empresas y la economía de periódicos e internet, mezcladas.</p>
       {items.length === 0 ? (
-        <p className="home-revista-vacia">Todavía no han entrado noticias. En cuanto entre una de tus empresas o de economía, la revista junto a Polvorón se iluminará.</p>
+        <p className="home-revista-vacia">Todavía no han entrado noticias. En cuanto entre una de tus empresas o de economía de periódicos/internet, la revista junto a Polvorón se encenderá un poco.</p>
       ) : (
         <ul className="home-revista-list">
           {items.map((item) => (
             <li key={item.id}>
               <a href={item.url} target="_blank" rel="noopener noreferrer">
-                <span className="home-revista-ticker">{item.ticker ?? "Economía"}</span>
+                <span className={"home-revista-ticker" + (isEconomyNews(item) ? " economia" : "")}>{isEconomyNews(item) ? "🌍 Economía" : item.ticker}</span>
                 <span className="home-revista-titulo">{item.title}</span>
-                <span className="home-revista-meta">{item.source} · {newsDay(item).split("-").reverse().join("/")}</span>
+                {item.summary && item.summary.trim() && item.summary.trim() !== item.title.trim() ? <span className="home-revista-resumen">{item.summary}</span> : null}
+                <span className="home-revista-meta">{item.source} · {newsOriginLabel(item)} · {newsDay(item).split("-").reverse().join("/")}</span>
               </a>
             </li>
           ))}
         </ul>
       )}
+      <div className="home-revista-internet">
+        <a href="https://news.google.com/search?q=econom%C3%ADa%20bolsa%20mercados&hl=es&gl=ES&ceid=ES:es" target="_blank" rel="noopener noreferrer">🌍 Economía en internet ↗</a>
+        <a href={"https://news.google.com/search?q=" + encodeURIComponent([...new Set(items.filter((item) => !isEconomyNews(item) && item.ticker).map((item) => item.ticker as string))].slice(0, 8).join(" OR ") || "bolsa empresas") + "&hl=es&gl=ES&ceid=ES:es"} target="_blank" rel="noopener noreferrer">🏢 Mis empresas en internet ↗</a>
+      </div>
       {hayNuevas ? <button type="button" className="home-revista-vistas" onClick={marcarVistas}>Ya las he visto ✓</button> : null}
       <blockquote className="home-revista-frase">
         «{frase.texto}» <cite>— {frase.autor}</cite>
       </blockquote>
+      <button type="button" className="home-revista-volver abajo" onClick={() => setAbierta(false)}>← Volver</button>
     </section>
   );
 }
