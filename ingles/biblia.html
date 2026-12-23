@@ -129,6 +129,37 @@ body.tema-abierto .unit.activa label.done input{width:19px;height:19px;accent-co
 .tema-final{text-align:center;padding:8px 0 2px}
 .tema-final button{border:0;background:linear-gradient(180deg,#3d86f5,#1d4ed8);color:#fff;border-radius:999px;padding:13px 22px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(29,78,216,.3)}
 @media(max-width:600px){body.tema-abierto details.unit.activa>summary{font-size:18px;padding:20px 16px}body.tema-abierto .unit.activa details.sub>section{padding:4px 15px 17px;font-size:16.5px}}
+
+/* Formatos: iPhone y ordenador de pm (2026-12-23) */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+img,iframe,video{max-width:100%}
+.unit-body{overflow-wrap:break-word}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0;border:1px solid #dfe5eb;border-radius:12px}
+table{font-size:15px;line-height:1.5}
+td,th{padding:10px 12px;vertical-align:top;overflow-wrap:break-word;hyphens:none}
+th{background:#e8f0f5;color:#17334a;font-weight:700}
+tr:nth-child(even) td{background:#f8fbff}
+table:has(tr>th:nth-child(3):last-child) td:first-child{width:22%;font-weight:700;color:#17334a}
+table:has(tr>th:nth-child(3):last-child) td:nth-child(2){width:28%}
+table:has(tr>th:nth-child(3):last-child) td:nth-child(3){width:50%}
+@media(min-width:1024px){body.tema-abierto main{max-width:960px}table{font-size:15.5px}}
+@media(max-width:640px){
+main{padding:12px 8px 36px}
+body.tema-abierto main{padding:12px 8px 36px}
+body.tema-abierto .unit.activa .unit-body{padding:12px 10px 18px}
+body.tema-abierto .unit.activa details.sub>section{padding:4px 12px 16px;font-size:16px}
+.tablewrap{overflow:visible;border:0;border-radius:0}
+table,tbody,tr,td{display:block;width:100%}
+table{font-size:16px}
+tr{background:#fff;border:1px solid #dbe5f0;border-radius:14px;padding:10px 14px;margin:0 0 10px;box-shadow:0 2px 8px rgba(20,45,67,.05)}
+tr:first-child:has(th){display:none}
+td{border:0;padding:2px 0;background:transparent!important}
+td:first-child{font-weight:800;color:#1d4ed8;font-size:17px}
+td:nth-child(2){color:#40536a}
+td:nth-child(3){color:#203044;font-style:italic;margin-top:4px}
+input,textarea,select{font-size:16px}
+}
 </style>
 
 <script>
