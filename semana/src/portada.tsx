@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSync } from "./cloud";
-import { formatDay } from "./dates";
+import { addDay, formatDay } from "./dates";
 import { mondayOfIsoWeek } from "./agendaGrid";
 import { ACTIVIDADES, celdaDe, fechasDelMes, formatoCantidad, lunesDe, planNumero, sumaHecha, tienePlan, type ActividadId } from "./planSemana";
 import { fechasSemanaActual, leerPeso, resumenPeriodo, type SemanaCargada } from "./resumenModelo";
@@ -39,16 +39,23 @@ export function Portada(props: { hoy: string; onOpen: (tab: "dashboard" | "agend
   const pesoLeido = leerPeso(peso);
   const pesoActual = pesoLeido.entradas[pesoLeido.entradas.length - 1]?.kg;
   const faltanKg = pesoActual !== undefined ? Math.max(0, pesoActual - pesoLeido.objetivoKg) : null;
-  const lunesHoy = lunesDe(props.hoy);
-  const semanaHoy = cargadas.find((item) => item.monday === lunesHoy)?.value;
-  const tareasHoy = ACTIVIDADES.flatMap((item) => {
-    const celda = celdaDe(semanaHoy, lunesHoy, props.hoy, item.id);
-    if (!tienePlan(celda)) return [];
-    const cantidad = item.id === "run" ? formatoCantidad(item.id, planNumero(celda)) + " km" : formatoCantidad(item.id, planNumero(celda)) + (item.unidad === "min" ? "′" : " reps");
-    return [{ id: item.id, texto: ICONO[item.id] + " " + cantidad, hecha: celda.realizada }];
-  });
-  const otrosHoy = celdaDe(semanaHoy, lunesHoy, props.hoy, "otros");
-  if (tienePlan(otrosHoy)) tareasHoy.push({ id: "otros" as ActividadId, texto: "📌 " + String(otrosHoy.valor_planificado).slice(0, 18), hecha: otrosHoy.realizada });
+  const tareasDe = (fecha: string) => {
+    const lunes = lunesDe(fecha);
+    const semanaDia = cargadas.find((item) => item.monday === lunes)?.value;
+    const tareas = ACTIVIDADES.flatMap((item) => {
+      const celda = celdaDe(semanaDia, lunes, fecha, item.id);
+      if (!tienePlan(celda)) return [];
+      const cantidad = item.id === "run" ? formatoCantidad(item.id, planNumero(celda)) + " km" : formatoCantidad(item.id, planNumero(celda)) + (item.unidad === "min" ? "′" : " reps");
+      return [{ id: item.id as string, texto: ICONO[item.id] + " " + cantidad, hecha: celda.realizada }];
+    });
+    const otros = celdaDe(semanaDia, lunes, fecha, "otros");
+    if (tienePlan(otros)) tareas.push({ id: "otros", texto: "📌 " + String(otros.valor_planificado).slice(0, 18), hecha: otros.realizada });
+    return tareas;
+  };
+  const dias = [
+    { titulo: "HOY", tareas: tareasDe(props.hoy) },
+    { titulo: "MAÑANA", tareas: tareasDe(addDay(props.hoy)) },
+  ];
   const mesNombre = MESES[Number(props.hoy.slice(5, 7)) - 1];
   const kg = (valor: number) => valor.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const ticker = [
@@ -72,13 +79,17 @@ export function Portada(props: { hoy: string; onOpen: (tab: "dashboard" | "agend
             <Polvoron />
             <p className="rev-bocadillo">Esta semana: <b>{semana.planPct}%</b>{semana.planPct >= 70 ? " 🚀" : semana.planPct >= 40 ? " 💪" : " 🔥"}</p>
           </div>
-          <div className="rev-hoy" aria-label="Tareas de hoy">
-            <p className="rev-hoy-titulo">HOY</p>
-            {tareasHoy.length === 0
-              ? <span className="rev-chip">🌙 Sin plan</span>
-              : tareasHoy.map((tarea) => (
-                <span key={tarea.id} className={"rev-chip" + (tarea.hecha ? " hecha" : "")}>{tarea.texto}{tarea.hecha ? " ✓" : ""}</span>
-              ))}
+          <div className="rev-dias">
+            {dias.map((dia) => (
+              <div key={dia.titulo} className="rev-hoy" aria-label={"Tareas de " + dia.titulo.toLowerCase()}>
+                <p className="rev-hoy-titulo">{dia.titulo}</p>
+                {dia.tareas.length === 0
+                  ? <span className="rev-chip">🌙 Sin plan</span>
+                  : dia.tareas.map((tarea) => (
+                    <span key={tarea.id} className={"rev-chip" + (tarea.hecha ? " hecha" : "")}>{tarea.texto}{tarea.hecha ? " ✓" : ""}</span>
+                  ))}
+              </div>
+            ))}
           </div>
         </div>
       </div>

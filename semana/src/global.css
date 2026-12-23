@@ -2244,6 +2244,7 @@ button.plan-pill:focus-visible, .plan-add:focus-visible, .plan-form-acciones but
 @keyframes rev-slide{from{transform:translateX(-22px);opacity:0}to{transform:none;opacity:1}}
 .rev-polvoron-wrap{display:flex;align-items:center;gap:8px;text-align:center;flex:0 0 auto;animation:rev-slide .6s .1s ease both}
 .rev-polvoron-col{text-align:center}
+.rev-dias{display:flex;gap:12px;align-items:flex-start}
 .rev-hoy{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .rev-hoy-titulo{margin:0;font-size:12px;font-weight:1000;letter-spacing:.14em;color:#0B4F6C}
 .rev-chip{background:#fff;color:#17324D;border:2px solid #7DD3FC;border-radius:999px;padding:3px 9px;font-size:14px;font-weight:900;white-space:nowrap;box-shadow:0 4px 10px rgba(23,50,77,.18)}
