@@ -6,17 +6,19 @@ import { CloudSync } from "./cloud";
 import { Cultura } from "./cultura";
 import { Organizacion } from "./organizacion";
 import { Dashboard } from "./dashboard";
+import { Portada } from "./portada";
 import { Planner } from "./planner";
 import { Finanzas, Monograficos } from "./monograficos";
 
-type Tab = "dashboard" | "agenda" | "cultura" | "organizacion" | "monograficos" | "finanzas";
+type Tab = "portada" | "dashboard" | "agenda" | "cultura" | "organizacion" | "monograficos" | "finanzas";
 
 function tabFromHash(): Tab {
-  return location.hash === "#agenda" ? "agenda" : "dashboard";
+  return location.hash === "#agenda" ? "agenda" : location.hash === "#progreso" ? "dashboard" : "portada";
 }
 
 function TabIcon(props: { id: Tab }) {
   const pen = { width: 28, height: 28, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.75, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  if (props.id === "portada") return <svg {...pen}><path d="M5 4h11l3 3v13H5z" /><path d="M8 9h7M8 13h7M8 17h4" /></svg>;
   if (props.id === "dashboard") return <svg {...pen}><path d="M4 19V10M10 19V5M16 19v-7M22 19H2" /></svg>;
   if (props.id === "agenda") return <svg {...pen}><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 9.5h17M8 3.5V6.5M16 3.5V6.5" /></svg>;
   if (props.id === "cultura") return <svg {...pen}><path d="M4 14c2.2-4 4.2-6 8-6s5.8 2 8 6" /><path d="M8 14c1-2 2.2-3 4-3s3 1 4 3" /><path d="M9 18.5c.8-1.4 1.8-2 3-2s2.2.6 3 2" /></svg>;
@@ -34,6 +36,7 @@ export default function App() {
     setTab(id);
     const base = location.pathname + location.search;
     if (id === "agenda") location.hash = "agenda";
+    else if (id === "dashboard") location.hash = "progreso";
     else if (location.hash) history.replaceState(null, "", base);
   }
 
@@ -54,6 +57,7 @@ export default function App() {
       <main className="wrap">
         <div className="tabs icon-tabs" role="tablist" aria-label="Secciones">
           {([
+            ["portada", "Portada"],
             ["dashboard", "Resumen de progreso"],
             ["agenda", "Agenda"],
             ["cultura", "Cultura"],
@@ -66,6 +70,7 @@ export default function App() {
             </button>
           ))}
         </div>
+        {tab === "portada" ? <Portada hoy={hoy} onOpen={openTab} /> : null}
         {tab === "dashboard" ? <Dashboard hoy={hoy} /> : null}
         {tab === "agenda" ? <Planner hoy={hoy} /> : null}
         {tab === "cultura" ? <Cultura /> : null}
