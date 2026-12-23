@@ -2224,3 +2224,7 @@ button.plan-pill:focus-visible, .plan-add:focus-visible, .plan-form-acciones but
   .plan-pill { min-height: 32px; }
   .plan-add { min-height: 44px; }
 }
+
+/* Icono Mi Gym dentro de Mi Semana */
+.icon-tabs a.tab { text-decoration: none; }
+.icon-tabs .tab[data-tab="gym"] { background: linear-gradient(180deg, #FFE4C7, #FF9F43 55%, #D96C06); color: #fff; box-shadow: inset 0 1px 0 #fff, 0 6px 0 #A34E04, 0 10px 14px rgba(163,78,4,.3); }
