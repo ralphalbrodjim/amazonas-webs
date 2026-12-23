@@ -2006,8 +2006,8 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-cal-row:has(.home-cal-actualizado) .home-cal-fecha { color: #4ADE80; font-size: 12px; }
 
 .home-revista { grid-column: 1 / -1; border-radius: 18px; padding: 12px; background: radial-gradient(90% 70% at 0% 0%, rgba(250,204,21,.10), transparent 50%), #0D203A; box-shadow: inset 0 0 0 1px rgba(250,204,21,.28), 0 0 14px rgba(250,204,21,.07); }
-.home-revista.nueva { animation: revista-brillo 2.2s ease-in-out infinite; }
-@keyframes revista-brillo { 0%,100% { box-shadow: inset 0 0 0 1px rgba(250,204,21,.45), 0 0 10px rgba(250,204,21,.18); } 50% { box-shadow: inset 0 0 0 2px rgba(250,204,21,.95), 0 0 30px rgba(250,204,21,.5); } }
+.home-revista.nueva { animation: revista-brillo 3.6s ease-in-out infinite; }
+@keyframes revista-brillo { 0%,100% { box-shadow: inset 0 0 0 1px rgba(250,204,21,.35), 0 0 6px rgba(250,204,21,.10); } 50% { box-shadow: inset 0 0 0 1px rgba(250,204,21,.55), 0 0 12px rgba(250,204,21,.20); } }
 .home-revista-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
 .home-revista-head h2 { margin:0; font-size:16px; font-weight:900; color:#FDE68A; }
 .home-revista-badge { font-size:11px; font-weight:900; color:#0D1933; background:linear-gradient(90deg,#FACC15,#FDE047); border-radius:999px; padding:3px 9px; }
@@ -2046,11 +2046,16 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-revista-portada-cab { font-size: clamp(7px, 4.5cqi, 10px); font-weight: 900; letter-spacing: .08em; line-height: 1; }
 .home-revista-portada-ico { font-size: clamp(17px, 11cqi, 26px); line-height: 1.15; }
 .home-revista-portada-pie { font-size: clamp(7px, 4.5cqi, 10px); font-weight: 900; line-height: 1.1; white-space: nowrap; }
-.home-revista-portada-badge { position: absolute; top: -7px; right: -5px; color: #EF4444; font-size: 16px; line-height: 1; text-shadow: 0 0 8px rgba(239,68,68,.95); animation: revista-badge-late 1s ease-in-out infinite; }
-.home-revista-portada.nueva { animation: revista-portada-brillo 1.4s ease-in-out infinite; }
-@keyframes revista-portada-brillo { 0%,100% { box-shadow: 0 3px 0 #92400E, 0 0 14px 3px rgba(250,204,21,.75), 0 0 34px 8px rgba(250,204,21,.35); filter: brightness(1.05); } 50% { box-shadow: 0 3px 0 #92400E, 0 0 24px 7px rgba(250,204,21,1), 0 0 52px 16px rgba(250,204,21,.6); filter: brightness(1.28); } }
-@keyframes revista-badge-late { 0%,100% { transform: scale(1); } 50% { transform: scale(1.45); } }
+.home-revista-portada-badge { position: absolute; top: -6px; right: -4px; color: #F87171; font-size: 12px; line-height: 1; }
+.home-revista-portada.nueva { animation: revista-portada-brillo 3.6s ease-in-out infinite; }
+@keyframes revista-portada-brillo { 0%,100% { box-shadow: 0 3px 0 #92400E, 0 0 7px 1px rgba(250,204,21,.35); filter: brightness(1.02); } 50% { box-shadow: 0 3px 0 #92400E, 0 0 13px 2px rgba(250,204,21,.55); filter: brightness(1.09); } }
 .home-card .home-revista { margin-top: 10px; text-align: left; }
-.home-revista.nueva { animation: revista-brillo-fuerte 1.6s ease-in-out infinite; }
-@keyframes revista-brillo-fuerte { 0%,100% { box-shadow: inset 0 0 0 2px rgba(250,204,21,.8), 0 0 18px 4px rgba(250,204,21,.45); } 50% { box-shadow: inset 0 0 0 3px rgba(253,224,71,1), 0 0 38px 10px rgba(250,204,21,.75); } }
+/* Iluminar menos: la revista avisa suave, sin halo fuerte. */
+.home-revista.nueva { animation: revista-brillo 3.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .home-revista-portada.nueva, .home-revista-portada-badge, .home-revista.nueva { animation: none; } }
+
+.home-revista-sub { margin: 4px 0 0; color: #93C5FD; font-size: 12px; }
+.home-revista-ticker.economia { color: #7DD3FC; }
+.home-revista-resumen { flex: 1 1 100%; color: #BFDBFE; font-size: 12.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.home-revista-internet { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.home-revista-internet a { color: #BFDBFE; text-decoration: none; font-size: 12.5px; font-weight: 800; border: 1px solid rgba(147,197,253,.35); border-radius: 999px; padding: 6px 11px; background: rgba(37,99,235,.16); }

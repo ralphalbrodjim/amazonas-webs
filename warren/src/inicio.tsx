@@ -8,7 +8,7 @@ import { priceReturn, totalesFuente, type CarteraFuente } from "./math";
 import { arranqueObjetivo, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo } from "./objetivo";
 import { filasCartera, valorActual } from "./objetivo-ui";
 import { latestPriceUpdate } from "./stale";
-import { newsVisible, newsDay } from "./news";
+import { isEconomyNews, newsDay, newsOriginLabel, revistaNews } from "./news";
 import { companyView } from "./view";
 import type { Bundle, NewsItem, RadarItem, SyncRun } from "./types";
 
@@ -151,11 +151,8 @@ const FRASES: { texto: string; autor: string }[] = [
 ];
 
 function useRevista(news: NewsItem[] | undefined, today: string) {
-  const items = newsVisible(news ?? [])
-    .filter((item) => item.kind !== "comentario" && item.kind !== "idea")
-    .slice()
-    .sort((a, b) => (b.published_at ?? b.published_on).localeCompare(a.published_at ?? a.published_on))
-    .slice(0, 8);
+  // Empresas + economía de periódicos/internet, intercaladas.
+  const items = revistaNews(news ?? [], 10);
   const ultimaId = items[0] ? String(items[0].id) : null;
   const [vistaId, setVistaId] = useState<string | null>(() => {
     try { return localStorage.getItem("warren-revista-vista"); } catch { return null; }
@@ -201,24 +198,30 @@ function PanelRevista(props: { revista: RevistaState }) {
   return (
     <section className={"home-revista" + (hayNuevas ? " nueva" : "")} aria-label="Noticias de tus empresas y economía">
       <header className="home-revista-head">
-        <h2>🗞️ Noticias · tus empresas y economía</h2>
+        <h2>🗞️ Noticias · empresas, economía y periódicos</h2>
         {hayNuevas ? <span className="home-revista-badge">● Sin leer</span> : <span className="home-revista-badge calma">Al día</span>}
       </header>
+      <p className="home-revista-sub">Tus empresas y la economía de periódicos e internet, mezcladas.</p>
       {items.length === 0 ? (
-        <p className="home-revista-vacia">Todavía no han entrado noticias. En cuanto entre una de tus empresas o de economía, la revista junto a Polvorón se iluminará.</p>
+        <p className="home-revista-vacia">Todavía no han entrado noticias. En cuanto entre una de tus empresas o de economía de periódicos/internet, la revista junto a Polvorón se encenderá un poco.</p>
       ) : (
         <ul className="home-revista-list">
           {items.map((item) => (
             <li key={item.id}>
               <a href={item.url} target="_blank" rel="noopener noreferrer">
-                <span className="home-revista-ticker">{item.ticker ?? "Economía"}</span>
+                <span className={"home-revista-ticker" + (isEconomyNews(item) ? " economia" : "")}>{isEconomyNews(item) ? "🌍 Economía" : item.ticker}</span>
                 <span className="home-revista-titulo">{item.title}</span>
-                <span className="home-revista-meta">{item.source} · {newsDay(item).split("-").reverse().join("/")}</span>
+                {item.summary && item.summary.trim() && item.summary.trim() !== item.title.trim() ? <span className="home-revista-resumen">{item.summary}</span> : null}
+                <span className="home-revista-meta">{item.source} · {newsOriginLabel(item)} · {newsDay(item).split("-").reverse().join("/")}</span>
               </a>
             </li>
           ))}
         </ul>
       )}
+      <div className="home-revista-internet">
+        <a href="https://news.google.com/search?q=econom%C3%ADa%20bolsa%20mercados&hl=es&gl=ES&ceid=ES:es" target="_blank" rel="noopener noreferrer">🌍 Economía en internet ↗</a>
+        <a href={"https://news.google.com/search?q=" + encodeURIComponent([...new Set(items.filter((item) => !isEconomyNews(item) && item.ticker).map((item) => item.ticker as string))].slice(0, 8).join(" OR ") || "bolsa empresas") + "&hl=es&gl=ES&ceid=ES:es"} target="_blank" rel="noopener noreferrer">🏢 Mis empresas en internet ↗</a>
+      </div>
       {hayNuevas ? <button type="button" className="home-revista-vistas" onClick={marcarVistas}>Ya las he visto ✓</button> : null}
       <blockquote className="home-revista-frase">
         «{frase.texto}» <cite>— {frase.autor}</cite>
