@@ -1,9 +1,9 @@
 // Calendario de resultados del panel principal: próximos 30 días y,
 // tras presentar, la empresa se queda 10 días más con «Pendiente» rojo
-// y botoncito ✓; al marcarlo pasa a «✓ Actualizado» verde y a los
-// 5 días desaparece.
+// y botoncito ✓; al marcarlo pasa a «✓ Actualizada · fecha» verde
+// durante un mes, bajando al final de la lista, y luego desaparece.
 import { useState } from "react";
-import { estadoResultadoCalendario, fechaCalendarioConfirmada, type Resultado } from "./detalle-model";
+import { compararEntradasCalendario, estadoResultadoCalendario, fechaCalendarioConfirmada, type Resultado } from "./detalle-model";
 
 export type FilaCalendario = {
   ticker: string;
@@ -72,6 +72,7 @@ type Entrada = {
   iso: string;
   confirmada: boolean;
   estado: "pendiente" | "actualizado" | null;
+  marcado: string | null;
 };
 
 export function CalendarioResultados(props: {
@@ -84,10 +85,11 @@ export function CalendarioResultados(props: {
   const entradas: Entrada[] = [];
   for (const row of props.rows) {
     const presento = row.presento ?? (row.resultado?.kind === "estimated" ? sumarDias(row.resultado.iso, -90) : null);
+    const marcado = presento ? actualizados[row.ticker + "|" + presento] ?? null : null;
     const estado = estadoResultadoCalendario({
       today: props.today,
       presento,
-      marcado: presento ? actualizados[row.ticker + "|" + presento] ?? null : null,
+      marcado,
     });
     if (presento && estado) {
       entradas.push({
@@ -97,6 +99,7 @@ export function CalendarioResultados(props: {
         iso: presento,
         confirmada: true,
         estado,
+        marcado: estado === "actualizado" ? marcado : null,
       });
     }
     if (
@@ -112,10 +115,11 @@ export function CalendarioResultados(props: {
         iso: row.resultado.iso,
         confirmada: fechaCalendarioConfirmada({ resultado: row.resultado, nextDate: row.nextDate, certainty: row.certainty }),
         estado: null,
+        marcado: null,
       });
     }
   }
-  entradas.sort((a, b) => Number(b.estado !== null) - Number(a.estado !== null) || a.iso.localeCompare(b.iso) || a.name.localeCompare(b.name, "es"));
+  entradas.sort(compararEntradasCalendario);
 
   function marcar(entrada: Entrada) {
     const next = { ...actualizados, [entrada.ticker + "|" + entrada.iso]: props.today };
@@ -131,6 +135,7 @@ export function CalendarioResultados(props: {
           <span><IconoFecha confirmada={true} /> Confirmada</span>
           <span><IconoFecha confirmada={false} /> Estimada</span>
           <span className="home-cal-pendiente">Pendiente</span>
+          <span className="home-cal-actualizado">✓ Actualizada</span>
         </p>
       </header>
       {entradas.length === 0 ? (
@@ -175,7 +180,7 @@ export function CalendarioResultados(props: {
                     </span>
                   ) : entrada.estado === "actualizado" ? (
                     <span className="home-cal-estado">
-                      <span className="home-cal-actualizado">✓ Actualizado</span>
+                      <span className="home-cal-actualizado">✓ Actualizada{entrada.marcado ? " · " + fechaCorta(entrada.marcado) : ""}</span>
                     </span>
                   ) : null}
                 </div>

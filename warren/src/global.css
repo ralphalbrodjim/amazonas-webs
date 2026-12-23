@@ -1873,5 +1873,6 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-sources-col { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .home-flechas-top { display: inline-flex; gap: 4px; }
 .home-flechas-top .home-rank-flecha { width: 34px; height: 26px; font-size: 12px; }
-.home-cal-leyenda .home-cal-pendiente { text-transform: none; letter-spacing: 0; }
+.home-cal-leyenda .home-cal-pendiente, .home-cal-leyenda .home-cal-actualizado { text-transform: none; letter-spacing: 0; }
 .home-cal-row:has(.home-cal-pendiente) .home-cal-fecha { color: #FF8A80; font-size: 12px; }
+.home-cal-row:has(.home-cal-actualizado) .home-cal-fecha { color: #4ADE80; font-size: 12px; }

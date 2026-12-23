@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { estadoResultadoCalendario, fechaCalendarioConfirmada, ultimoResultadoDe } from "./detalle-model.ts";
+import { compararEntradasCalendario, estadoResultadoCalendario, fechaCalendarioConfirmada, ultimoResultadoDe } from "./detalle-model.ts";
 
 test("la fecha del calendario es confirmada solo con certainty confirmed sobre next_date", () => {
   assert.equal(fechaCalendarioConfirmada({
@@ -32,10 +32,22 @@ test("tras presentar se queda 10 días Pendiente y luego desaparece", () => {
   assert.equal(estadoResultadoCalendario({ today: "2026-12-22", presento: "2026-12-23", marcado: null }), null);
 });
 
-test("al marcar ✓ pasa a Actualizado y a los 5 días desaparece", () => {
+test("al marcar ✓ pasa a Actualizada en verde durante un mes y luego desaparece", () => {
   assert.equal(estadoResultadoCalendario({ today: "2026-12-24", presento: "2026-12-22", marcado: "2026-12-24" }), "actualizado");
-  assert.equal(estadoResultadoCalendario({ today: "2026-12-28", presento: "2026-12-22", marcado: "2026-12-24" }), "actualizado");
-  assert.equal(estadoResultadoCalendario({ today: "2026-12-29", presento: "2026-12-22", marcado: "2026-12-24" }), null);
+  assert.equal(estadoResultadoCalendario({ today: "2027-01-22", presento: "2026-12-22", marcado: "2026-12-24" }), "actualizado");
+  assert.equal(estadoResultadoCalendario({ today: "2027-01-23", presento: "2026-12-22", marcado: "2026-12-24" }), null);
+});
+
+test("las Actualizadas bajan al final: Pendiente, próximos y actualizadas de nueva a vieja", () => {
+  const entradas = [
+    { estado: "actualizado" as const, iso: "2026-12-10", marcado: "2026-12-12", name: "Vieja" },
+    { estado: null, iso: "2027-01-10", marcado: null, name: "LVMH" },
+    { estado: "actualizado" as const, iso: "2026-12-20", marcado: "2026-12-22", name: "Nueva" },
+    { estado: "pendiente" as const, iso: "2026-12-21", marcado: null, name: "Pendiente SA" },
+    { estado: null, iso: "2027-01-05", marcado: null, name: "Próxima" },
+  ];
+  entradas.sort(compararEntradasCalendario);
+  assert.deepEqual(entradas.map((e) => e.name), ["Pendiente SA", "Próxima", "LVMH", "Nueva", "Vieja"]);
 });
 
 test("la última presentación sale de next_date pasada, informe o avisos", () => {
