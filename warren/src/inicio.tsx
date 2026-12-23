@@ -123,7 +123,7 @@ const FRASES: { texto: string; autor: string }[] = [
 
 function useRevista(news: NewsItem[] | undefined, today: string) {
   // Empresas + economía de periódicos/internet, intercaladas.
-  const items = revistaNews(news ?? [], 10);
+  const items = revistaNews(news ?? [], 10, today);
   const ultimaId = items[0] ? String(items[0].id) : null;
   const [vistaId, setVistaId] = useState<string | null>(() => {
     try { return localStorage.getItem("warren-revista-vista"); } catch { return null; }
@@ -173,9 +173,9 @@ function PanelRevista(props: { revista: RevistaState }) {
         <h2>🗞️ Noticias · empresas, economía y periódicos</h2>
         {hayNuevas ? <span className="home-revista-badge">● Sin leer</span> : <span className="home-revista-badge calma">Al día</span>}
       </header>
-      <p className="home-revista-sub">Tus empresas y la economía de periódicos e internet, mezcladas.</p>
+      <p className="home-revista-sub">Solo últimos 7 días: tus empresas y la economía de periódicos e internet, mezcladas.</p>
       {items.length === 0 ? (
-        <p className="home-revista-vacia">Todavía no han entrado noticias. En cuanto entre una de tus empresas o de economía de periódicos/internet, la revista junto a Polvorón se encenderá un poco.</p>
+        <p className="home-revista-vacia">No hay noticias de los últimos 7 días. En cuanto entre una de tus empresas o de economía de periódicos/internet, la revista junto a Polvorón se encenderá un poco.</p>
       ) : (
         <ul className="home-revista-list">
           {items.map((item) => (

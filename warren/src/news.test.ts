@@ -38,3 +38,13 @@ test("la revista mezcla empresas con economía de periódicos e internet", () =>
   assert.equal(newsOriginLabel(rows[3]), "Periódico / internet");
   assert.equal(newsOriginLabel(rows[2]), "Empresa");
 });
+
+test("la revista solo muestra noticias de los últimos 7 días", () => {
+  const rows = [
+    { id: "hoy", ticker: "MSFT", kind: "press", published_on: "2026-12-24" },
+    { id: "semana", ticker: "NVDA", kind: "press", published_on: "2026-12-18" },
+    { id: "vieja", ticker: "META", kind: "press", published_on: "2026-12-17" },
+    { id: "mes", ticker: "AMZN", kind: "press", published_on: "2026-11-24" },
+  ];
+  assert.deepEqual(revistaNews(rows, 10, "2026-12-24").map((item) => item.id), ["hoy", "semana"]);
+});
