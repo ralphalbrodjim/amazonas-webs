@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { loadAnnualReturns, loadCapitalAportado, loadIsOwner, loadRealizados, saveAnnualReturn } from "./db";
 import {
-  aniosVisibles, cagrDe, centimos, euroCentimos, pctPuntos, pesoTexto, porAnio, porEmpresa, rentabilidadTotal, textoPct, tituloCagr, parsePctInput,
+  aniosVisibles, cagrDe, centimos, euroCentimos, pctPuntos, pesoTexto, porAnio, porEmpresaDeAnio, rentabilidadTotal, textoPct, tituloCagr, parsePctInput,
   type AnioRealizado, type ClaveRentabilidad, type Realizado, type RentabilidadAnual,
 } from "./realizados";
 
@@ -72,14 +72,16 @@ export function RealizadosCuerpo(props: {
   onToggleEdit: () => void;
   onSaved: (row: RentabilidadAnual) => void;
 }) {
+  const [anioSeleccionado, setAnioSeleccionado] = useState<number | null>(null);
   const years = porAnio(props.rows);
   const byYear = new Map(years.map((year) => [year.anio, year]));
   const byReturn = new Map(props.returns.map((row) => [row.year, row]));
   const visible = aniosVisibles(years.map((year) => year.anio), props.returns.map((row) => row.year));
-  const companies = porEmpresa(props.rows);
+  const companies = porEmpresaDeAnio(props.rows, anioSeleccionado);
   const maxYear = Math.max(1, ...years.map((year) => year.total));
   const maxCompany = Math.max(1, ...companies.map((company) => company.total));
   const total = centimos(props.rows) / 100;
+  const totalEmpresas = anioSeleccionado === null ? total : (byYear.get(anioSeleccionado)?.total ?? 0);
   const rent = rentabilidadTotal(total, props.capital ?? Number.NaN);
   return (
     <div className="rea-screen" role="dialog" aria-modal="true" aria-label="Euros realizados">
@@ -135,25 +137,39 @@ export function RealizadosCuerpo(props: {
                     const hecho = byYear.get(year);
                     const rentab = byReturn.get(year);
                     const amount = hecho?.total ?? 0;
+                    const seleccionado = anioSeleccionado === year;
                     return (
-                      <div className="rea-line" role="row" key={year}>
-                        <span role="cell" className="rea-year"><b>{year}</b><BarraTrimestres year={hecho} max={maxYear} /></span>
-                        <span role="cell"><Pastilla kind="real">{euroCentimos(amount)}</Pastilla></span>
-                        <span role="cell"><Pastilla kind="peso">{pesoTexto(amount, total)}</Pastilla></span>
+                      <button
+                        type="button"
+                        className={"rea-line" + (seleccionado ? " selected" : "")}
+                        key={year}
+                        aria-pressed={seleccionado}
+                        aria-label={(seleccionado ? "Quitar filtro de " : "Ver empresas de ") + year}
+                        onClick={() => setAnioSeleccionado(seleccionado ? null : year)}
+                      >
+                        <span className="rea-year"><b>{year}</b><BarraTrimestres year={hecho} max={maxYear} /></span>
+                        <span><Pastilla kind="real">{euroCentimos(amount)}</Pastilla></span>
+                        <span><Pastilla kind="peso">{pesoTexto(amount, total)}</Pastilla></span>
                         {CLAVES.map((column) => (
-                          <span role="cell" key={column.clave}><PastillaPct kind={column.kind} value={rentab?.[column.clave] ?? null} /></span>
+                          <span key={column.clave}><PastillaPct kind={column.kind} value={rentab?.[column.clave] ?? null} /></span>
                         ))}
-                      </div>
+                      </button>
                     );
                   })}
-                  <div className="rea-total" role="row">
-                    <span role="cell">Total</span>
-                    <span role="cell"><Pastilla kind="real">{euroCentimos(total)}</Pastilla></span>
-                    <span role="cell"><Pastilla kind="peso">{total > 0 ? "100,0 %" : "\u2014"}</Pastilla></span>
-                    <span role="cell" className="rea-dash">{"\u2014"}</span>
-                    <span role="cell" className="rea-dash">{"\u2014"}</span>
-                    <span role="cell" className="rea-dash">{"\u2014"}</span>
-                  </div>
+                  <button
+                    type="button"
+                    className={"rea-total" + (anioSeleccionado === null ? " selected" : "")}
+                    aria-pressed={anioSeleccionado === null}
+                    aria-label="Ver empresas de todos los años"
+                    onClick={() => setAnioSeleccionado(null)}
+                  >
+                    <span>Total</span>
+                    <span><Pastilla kind="real">{euroCentimos(total)}</Pastilla></span>
+                    <span><Pastilla kind="peso">{total > 0 ? "100,0 %" : "\u2014"}</Pastilla></span>
+                    <span className="rea-dash">{"\u2014"}</span>
+                    <span className="rea-dash">{"\u2014"}</span>
+                    <span className="rea-dash">{"\u2014"}</span>
+                  </button>
                   <div className="rea-cagr" role="row">
                     <span className="rea-cagr-title" role="cell"><IconoBarras />{tituloCagr(props.returns)}</span>
                     {CLAVES.map((column) => (
@@ -167,14 +183,18 @@ export function RealizadosCuerpo(props: {
             {props.editing ? <EditorRentabilidades years={visible} returns={props.returns} onSaved={props.onSaved} /> : null}
           </>
         ) : null}
-        {companies.length > 0 ? (
+        {companies.length > 0 || anioSeleccionado !== null ? (
           <article className="rea-card">
-            <h3>Por empresa</h3>
+            <h3>
+              <span>Por empresa{anioSeleccionado === null ? "" : " · " + anioSeleccionado}</span>
+              {anioSeleccionado !== null ? <button type="button" className="rea-edit" onClick={() => setAnioSeleccionado(null)}>Ver todos</button> : null}
+            </h3>
+            {companies.length === 0 ? <p className="rea-empty">Sin empresas realizadas en {anioSeleccionado}.</p> : null}
             {companies.map((company) => (
               <div key={company.nombre} className="rea-company">
                 <div className="rea-name">
                   <b>{company.nombre}</b>
-                  <span className="rea-company-sum">{euroCentimos(company.total)} <span>· {pesoTexto(company.total, total)}</span></span>
+                  <span className="rea-company-sum">{euroCentimos(company.total)} <span>· {pesoTexto(company.total, totalEmpresas)}</span></span>
                 </div>
                 <div className="rea-track">
                   {company.venta > 0 ? <i style={{ width: (company.venta / maxCompany) * 100 + "%", background: "#00D9DF" }} /> : null}

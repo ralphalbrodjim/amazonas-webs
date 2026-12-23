@@ -83,6 +83,11 @@ export function porEmpresa(rows: Realizado[]): EmpresaRealizada[] {
     .sort((a, b) => b.total - a.total || a.nombre.localeCompare(b.nombre, "es"));
 }
 
+/** Companies for one selected year; null means every year. */
+export function porEmpresaDeAnio(rows: Realizado[], anio: number | null): EmpresaRealizada[] {
+  return porEmpresa(anio === null ? rows : rows.filter((row) => row.anio === anio));
+}
+
 export function sumaTipo(rows: Realizado[], tipo: TipoRealizado): number {
   return centimos(rows.filter((row) => row.tipo === tipo)) / 100;
 }

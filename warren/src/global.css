@@ -633,8 +633,12 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
 .rea-head > span { color: #9DB3D5; font-size: 9px; font-weight: 700; line-height: 1.15; text-align: center; }
 .rea-head > span:first-child { text-align: left; padding-left: 2px; }
 .rea-head > span span { display: block; }
-.rea-line { margin-top: 5px; }
+.rea-line, .rea-total { width: 100%; border: 1px solid transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rea-line { margin-top: 5px; padding: 4px 2px; border-radius: 12px; background: transparent; transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
+.rea-line:hover, .rea-line:focus-visible, .rea-total:focus-visible { outline: none; border-color: rgba(0, 217, 223, 0.75); }
+.rea-line.selected { background: rgba(0, 217, 223, 0.14); border-color: #00D9DF; box-shadow: 0 0 12px rgba(0, 217, 223, 0.45); }
 .rea-total, .rea-cagr { margin-top: 6px; border-radius: 12px; padding: 6px 0; background: #14365F; box-shadow: 0 0 0 1px #168BFF, 0 0 12px rgba(22, 139, 255, 0.45); font-weight: 800; }
+.rea-total.selected { box-shadow: 0 0 0 2px #00D9DF, 0 0 14px rgba(0, 217, 223, 0.65); }
 .rea-cagr { background: #0E2C4E; box-shadow: 0 0 0 1px #3DB7FF, 0 0 14px rgba(0, 217, 223, 0.4); }
 .rea-year { display: flex; align-items: center; gap: 4px; min-width: 0; padding-left: 2px; }
 .rea-year b { color: #F5F8FF; font-size: 13px; font-weight: 800; }
