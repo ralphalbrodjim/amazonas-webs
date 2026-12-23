@@ -113,9 +113,9 @@ export function Ficha(props: {
   const pdf = enlaceAnalisis(companyLinks);
   const excel = enlacePlantilla(companyLinks);
   const tabs = [
-    { id: "evo" as const, label: "Evolución", tone: "esmeralda" },
-    { id: "val" as const, label: "Valoración", tone: "bosque" },
-    { id: "rent" as const, label: "Rentab.", tone: "teal" },
+    { id: "evo" as const, label: "Evolución", tone: "esmeralda", icono: "↗" },
+    { id: "val" as const, label: "Valoración", tone: "bosque", icono: "◎" },
+    { id: "rent" as const, label: "Rentab.", tone: "teal", icono: "%" },
   ];
   const objetivoBarra = props.view.target3 === null
     ? "—"
@@ -187,7 +187,8 @@ export function Ficha(props: {
 
       <div className="ficha-acciones" role="tablist" aria-label="Ficha de empresa">
         <button type="button" className="ficha-btn ficha-btn-warren" onClick={() => setWarrenAbierto(true)}>
-          Análisis Warren
+          <span className="ficha-btn-ico" aria-hidden="true">★</span>
+          <span>Análisis Warren</span>
         </button>
         {tabs.map((item) => (
             <button
@@ -198,7 +199,8 @@ export function Ficha(props: {
               className={"ficha-btn ficha-btn-" + item.tone + (props.tab === item.id ? " on" : "")}
               onClick={() => props.setTab(item.id)}
             >
-              {item.label}
+              <span className="ficha-btn-ico" aria-hidden="true">{item.icono}</span>
+              <span>{item.label}</span>
             </button>
         ))}
         <BotonDrive href={pdf} label="Análisis" sesion={props.sesion} onEmpty={() => setDriveEdit("analisis")} />
@@ -241,7 +243,7 @@ export function Ficha(props: {
       ) : null}
 
       {props.tab === "evo" ? (
-        <div className="ficha-pane">
+        <div className="ficha-pane" key="evo">
           <h2>Evolución financiera</h2>
           <Fila label="Ventas" value={foto.ventas === null ? "—" : cifraGrande(foto.ventas) + (foto.ventas >= 1_000_000_000 ? " miles M " : " ") + props.currency} detail={foto.ventasYoy === null ? foto.etiqueta : pct(foto.ventasYoy) + " interanual · " + foto.etiqueta} tono={tonoRentabilidad(foto.ventasYoy)} />
           <Fila label="EBITDA" value={foto.ebitda === null ? "—" : cifraGrande(foto.ebitda) + (foto.ebitda >= 1_000_000_000 ? " miles M " : " ") + props.currency} detail={[foto.ebitdaYoy === null ? null : pct(foto.ebitdaYoy), foto.margenEbitda === null ? null : "margen " + pct(foto.margenEbitda).replace("+", "")].filter(Boolean).join(" · ") || "—"} />
@@ -265,7 +267,7 @@ export function Ficha(props: {
       ) : null}
 
       {props.tab === "val" ? (
-        <div className="ficha-pane">
+        <div className="ficha-pane" key="val">
           <h2>Valoración</h2>
           <div className="ficha-pers">
             <Cuadro titulo="PER actual" valor={per.negativeEps ? "—" : per.value === null ? "—" : fmt(per.value, 1) + "x"} detalle={props.view.price === null ? "—" : "a " + dinero(props.view.price, props.view.priceCurrency)} />
@@ -294,7 +296,7 @@ export function Ficha(props: {
       ) : null}
 
       {props.tab === "rent" ? (
-        <div className="ficha-pane">
+        <div className="ficha-pane" key="rent">
           <h2>Rentabilidad</h2>
           <Fila label={"Rentabilidad 1 año (objetivo " + (props.view.target1 === null ? "—" : dinero(props.view.target1, props.currency)) + ", " + mes1.toLowerCase() + ")"} value={props.view.rent1 === null ? "—" : pct(props.view.rent1)} tono={tonoRentabilidad(props.view.rent1)} />
           <Fila label={"Potencial hasta objetivo 3 años (" + (props.view.target3 === null ? "—" : dinero(props.view.target3, props.currency)) + ", " + mes3.toLowerCase() + ")"} value={props.view.rent3 === null ? "—" : pct(props.view.rent3)} tono={tonoRentabilidad(props.view.rent3)} />
