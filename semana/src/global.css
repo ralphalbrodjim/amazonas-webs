@@ -2243,7 +2243,7 @@ button.plan-pill:focus-visible, .plan-add:focus-visible, .plan-form-acciones but
 .rev-fecha{margin:5px 0 0;font-weight:800;color:#15803D;text-transform:capitalize}
 @keyframes rev-slide{from{transform:translateX(-22px);opacity:0}to{transform:none;opacity:1}}
 .rev-polvoron-wrap{text-align:center;flex:0 0 auto;animation:rev-slide .6s .1s ease both}
-.rev-polvoron{width:min(92px,24vw);height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));animation:rev-float 3.2s ease-in-out infinite}
+.rev-polvoron{width:min(104px,27vw);height:auto;display:block;filter:drop-shadow(0 10px 14px rgba(23,50,77,.28));animation:rev-float 3.2s ease-in-out infinite}
 @keyframes rev-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
 .rev-bola{transform-origin:60px 94px;animation:rev-bola 1.6s ease-in-out infinite}
 @keyframes rev-bola{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
