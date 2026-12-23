@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 mkdirSync("dist", { recursive: true });
@@ -11,3 +11,5 @@ for (const name of readdirSync("ingles")) {
   if (!statSync(from).isFile()) continue;
   copyFileSync(from, join("dist/ingles", name));
 }
+
+cpSync("gym", "dist/gym", { recursive: true });
