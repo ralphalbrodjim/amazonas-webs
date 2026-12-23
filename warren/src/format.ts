@@ -46,6 +46,15 @@ export function pct(value: number | null): string {
   return (value > 0 ? "+" : "") + text + " %";
 }
 
+/** Signed percent without decimals for narrow cards: +12 %, -2 %, 0 %. */
+export function pctEntero(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return "N/D";
+  const rounded = Math.round(value * 100);
+  if (rounded === 0) return "0 %";
+  const text = rounded.toLocaleString("es-ES", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  return (rounded > 0 ? "+" : "") + text + " %";
+}
+
 export function fecha(iso: string | null): string {
   if (!iso) return "N/D";
   const [year, month, day] = iso.slice(0, 10).split("-");
