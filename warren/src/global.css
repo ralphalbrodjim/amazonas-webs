@@ -119,8 +119,9 @@ button:disabled {
   color: #E2EDFF;
   border-bottom: 1px solid rgba(147, 197, 253, 0.22);
 }
-.w-table.cartera-tabla tbody tr:nth-child(odd) td { background: rgba(37, 99, 235, 0.16); }
-.w-table.cartera-tabla tbody tr:nth-child(even) td { background: rgba(14, 165, 233, 0.10); }
+/* Fondos opacos: la columna fija no debe transparentar las celdas que pasan por debajo */
+.w-table.cartera-tabla tbody tr:nth-child(odd) td { background-color: #1B3F7E; }
+.w-table.cartera-tabla tbody tr:nth-child(even) td { background-color: #17366E; }
 .w-table.cartera-tabla .sticky {
   width: 84px;
   min-width: 84px;
@@ -128,18 +129,30 @@ button:disabled {
   box-sizing: border-box;
   padding-left: 10px;
   padding-right: 6px;
-  background: linear-gradient(90deg, #1E40AF 0%, #1D4ED8 100%);
+  z-index: 4;
+  background-color: #1D4ED8;
+  background-image: linear-gradient(90deg, #1E40AF 0%, #1D4ED8 100%);
   box-shadow: 8px 0 14px rgba(8, 20, 48, 0.45);
 }
-.w-table.cartera-tabla th.sticky {
-  background: linear-gradient(180deg, #2563EB 0%, #1E40AF 100%);
+.w-table.cartera-tabla thead th.sticky {
+  z-index: 5;
+  background-color: #1E40AF;
+  background-image: linear-gradient(180deg, #2563EB 0%, #1E40AF 100%);
+}
+.w-table.cartera-tabla tbody tr:nth-child(odd) td.sticky {
+  background-color: #1D4ED8;
+  background-image: linear-gradient(90deg, #1E40AF 0%, #1D4ED8 100%);
 }
 .w-table.cartera-tabla tbody tr:nth-child(even) td.sticky {
-  background: linear-gradient(90deg, #2456C4 0%, #2563EB 100%);
+  background-color: #2563EB;
+  background-image: linear-gradient(90deg, #2456C4 0%, #2563EB 100%);
 }
 .w-table.cartera-tabla td.sticky b { color: #FFFFFF; letter-spacing: 0.02em; }
-.w-table.cartera-tabla tr.hit:hover td { background: rgba(56, 189, 248, 0.24); }
-.w-table.cartera-tabla tr.hit:hover td.sticky { background: linear-gradient(90deg, #2563EB 0%, #0EA5E9 100%); }
+.w-table.cartera-tabla tbody tr.hit:hover td { background-color: #24508F; }
+.w-table.cartera-tabla tbody tr.hit:hover td.sticky {
+  background-color: #0EA5E9;
+  background-image: linear-gradient(90deg, #2563EB 0%, #0EA5E9 100%);
+}
 .boot-skel { display: grid; gap: 10px; margin-top: 8px; }
 .boot-skel i {
   display: block;
