@@ -74,6 +74,63 @@ function Pill(props: { value: number | null }) {
   return <span className={"home-pill " + kind}>{pct(mostrado(props.value))}</span>;
 }
 
+function PolvoronDia(props: { kind: string }) {
+  const feliz = props.kind === "up";
+  const triste = props.kind === "down";
+  const titulo = feliz ? "Polvorón feliz tirando dinero" : triste ? "Polvorón triste perdiendo dinero" : "Polvorón esperando";
+  return (
+    <svg className={"polv-dia " + props.kind} viewBox="0 0 76 58" role="img" aria-label={titulo}>
+      <title>{titulo}</title>
+      {feliz ? (
+        <>
+          <g className="polv-billete b1"><rect x="2" y="8" width="17" height="10" rx="2" fill="#22C55E" stroke="#0d1933" strokeWidth="1.2" transform="rotate(-18 10 13)" /><text x="10.5" y="16.5" textAnchor="middle" fontSize="8" fontWeight="800" fill="#ecfdf5">€</text></g>
+          <g className="polv-billete b2"><rect x="57" y="6" width="17" height="10" rx="2" fill="#16A34A" stroke="#0d1933" strokeWidth="1.2" transform="rotate(16 65 11)" /><text x="65.5" y="14.5" textAnchor="middle" fontSize="8" fontWeight="800" fill="#ecfdf5">€</text></g>
+          <g className="polv-billete b3"><circle cx="15" cy="26" r="5.5" fill="#FACC15" stroke="#0d1933" strokeWidth="1.2" /><text x="15" y="29.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#713f12">€</text></g>
+          <g className="polv-billete b4"><circle cx="62" cy="25" r="5.5" fill="#FDE047" stroke="#0d1933" strokeWidth="1.2" /><text x="62" y="28.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#713f12">€</text></g>
+        </>
+      ) : null}
+      {triste ? (
+        <>
+          <g className="polv-cae c1"><rect x="3" y="30" width="16" height="9.5" rx="2" fill="#65A30D" stroke="#0d1933" strokeWidth="1.2" transform="rotate(24 11 35)" opacity="0.85" /><text x="11" y="38" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#ecfccb">€</text></g>
+          <g className="polv-cae c2"><circle cx="64" cy="34" r="5.2" fill="#EAB308" stroke="#0d1933" strokeWidth="1.2" opacity="0.85" /><text x="64" y="37.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#713f12">€</text></g>
+          <path className="polv-flecha" d="M66 14 v10 M61.5 20 L66 25 L70.5 20" fill="none" stroke="#FF5570" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      ) : null}
+      <g className="polv-cuerpo">
+        <ellipse cx={feliz ? 22 : 24} cy={feliz ? 30 : 42} rx="5" ry="3.4" fill="#e8b87d" stroke="#0d1933" strokeWidth="1.2" transform={`rotate(${feliz ? -38 : 32} ${feliz ? 22 : 24} ${feliz ? 30 : 42})`} />
+        <ellipse cx={feliz ? 54 : 52} cy={feliz ? 30 : 42} rx="5" ry="3.4" fill="#e8b87d" stroke="#0d1933" strokeWidth="1.2" transform={`rotate(${feliz ? 38 : -32} ${feliz ? 54 : 52} ${feliz ? 30 : 42})`} />
+        <circle cx="38" cy="30" r="19" fill="#ffffff" stroke="#0d1933" strokeWidth="1.8" />
+        <ellipse cx="38" cy="27" rx="13.5" ry="12" fill="#e8b87d" stroke="#0d1933" strokeWidth="1.3" />
+        <ellipse cx="38" cy="27.6" rx="10" ry="9" fill="#ffe3b3" />
+        {triste ? (
+          <>
+            <path d="M29 21.5 L34.5 24 M47 21.5 L41.5 24" stroke="#0d1933" strokeWidth="1.7" strokeLinecap="round" />
+            <circle cx="32.5" cy="27.5" r="1.8" fill="#0d1933" />
+            <circle cx="43.5" cy="27.5" r="1.8" fill="#0d1933" />
+            <path d="M33 36.5 Q38 32.8 43 36.5" fill="none" stroke="#0d1933" strokeWidth="1.8" strokeLinecap="round" />
+            <path className="polv-lagrima" d="M29 30 q-2.6 4 0 5.6 q2.6 -1.6 0 -5.6" fill="#38BDF8" stroke="#0369A1" strokeWidth="0.8" />
+          </>
+        ) : feliz ? (
+          <>
+            <path d="M29.5 26.5 Q32.5 23.5 35.5 26.5 M40.5 26.5 Q43.5 23.5 46.5 26.5" fill="none" stroke="#0d1933" strokeWidth="2" strokeLinecap="round" />
+            <ellipse cx="30" cy="31.5" rx="2.8" ry="1.9" fill="#f2708a" />
+            <ellipse cx="46" cy="31.5" rx="2.8" ry="1.9" fill="#f2708a" />
+            <path d="M32.5 32.5 Q38 38.5 43.5 32.5 Q38 35 32.5 32.5" fill="#7f1d1d" stroke="#0d1933" strokeWidth="1.2" strokeLinejoin="round" />
+          </>
+        ) : (
+          <>
+            <circle cx="32.5" cy="26.5" r="1.9" fill="#0d1933" />
+            <circle cx="43.5" cy="26.5" r="1.9" fill="#0d1933" />
+            <path d="M34 34.5 h8" stroke="#0d1933" strokeWidth="1.8" strokeLinecap="round" />
+          </>
+        )}
+        <circle className="polv-bola" cx="38" cy="47" r="6" fill="#2563eb" stroke="#0d1933" strokeWidth="1.4" />
+        <circle cx="35.8" cy="44.8" r="1.6" fill="#ffffff" opacity="0.95" />
+      </g>
+    </svg>
+  );
+}
+
 function fuenteNombre(fuente: CarteraFuente): string {
   return fuente === "tikr" ? "TIKR" : fuente === "warren" ? "Warren" : "Mixto";
 }
@@ -356,7 +413,7 @@ export function Inicio(props: {
           <div className="home-card-inner">
             <div className="home-b1">
               <Ring value={variacion.desvio} />
-              <div className={"home-var " + tono(variacion.euros, true)}><span className="home-var-num">{euroSigno(mostrado(variacion.euros, true), true)}</span></div>
+              <div className={"home-var " + tono(variacion.euros, true)}><span className="home-var-num">{euroSigno(mostrado(variacion.euros, true), true)}</span><PolvoronDia kind={tono(variacion.euros, true)} /></div>
               <div className="home-sources-col">
               <div className="home-sources" role="group" aria-label="Fuente de valoración">
                 {fuentes.map((item) => (
