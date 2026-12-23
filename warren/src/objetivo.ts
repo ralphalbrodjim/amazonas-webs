@@ -290,3 +290,38 @@ export function variacionRespectoObjetivo(
   const euros = actual !== null && objetivoHoy !== null ? actual - objetivoHoy : null;
   return { desvio, euros, objetivoHoy };
 }
+
+export type TramoObjetivo = {
+  kind: "inicio" | "hoy" | "ano";
+  label: string;
+  iso: string;
+  value: number | null;
+};
+
+/**
+ * The dated tranches behind "Objetivo hoy" for one method.
+ * The plan starts at the last saved close (`inicio`) and walks in a straight
+ * line to the 1, 2 and 3 year totals, dated from that start. That is why the
+ * three methods sit almost on top of each other today: only the days since
+ * the start have elapsed, and each method only adds its own daily drift
+ * towards its year-1 tranche. They separate tranche by tranche.
+ */
+export function tramosObjetivo(
+  inicio: { fecha: string; valor: number },
+  today: string,
+  totales: { v1: number | null; v2: number | null; v3: number | null },
+): TramoObjetivo[] {
+  const knots = [totales.v1, totales.v2, totales.v3]
+    .map((value, index) => value === null ? null : { iso: fechaMasAnos(inicio.fecha, index + 1), value })
+    .filter((point): point is { iso: string; value: number } => point !== null);
+  return [
+    { kind: "inicio", label: "Inicio", iso: inicio.fecha.slice(0, 10), value: inicio.valor },
+    { kind: "hoy", label: "Objetivo hoy", iso: today.slice(0, 10), value: knots.length === 0 ? null : objetivoEnFecha(inicio.fecha, inicio.valor, today, knots) },
+    ...[totales.v1, totales.v2, totales.v3].map((value, index): TramoObjetivo => ({
+      kind: "ano",
+      label: "Año " + (index + 1),
+      iso: fechaMasAnos(inicio.fecha, index + 1),
+      value,
+    })),
+  ];
+}

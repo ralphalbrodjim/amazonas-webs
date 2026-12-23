@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { totalesFuente } from "./math.ts";
-import { anclaPrevia, arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, objetivosIguales, rentabilidadSobreCapital, variacionRespectoObjetivo } from "./objetivo.ts";
+import { anclaPrevia, arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, objetivosIguales, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
 
 test("targets match the cartera euro sums and capital falls back to 95.000", () => {
   assert.equal(capitalRegistrado([]), 95000);
@@ -103,4 +103,28 @@ test("objetivo hoy shows the percent gap versus the plan", () => {
   assert.equal(desvioObjetivo(100, 100), 0);
   assert.equal(desvioObjetivo(100, 0), null);
   assert.equal(desvioObjetivo(null, 100), null);
+});
+
+test("los tramos llevan fecha e importe y hoy solo suma la deriva desde la partida", () => {
+  // Cifras de la captura del 23/12/2026: partida en el cierre del 22/12.
+  const inicio = { fecha: "2026-12-22", valor: 144641 };
+  const mixto = tramosObjetivo(inicio, "2026-12-23", { v1: 162290, v2: 183752, v3: 208440 });
+  const tikr = tramosObjetivo(inicio, "2026-12-23", { v1: 182941, v2: 205726, v3: 232221 });
+  const warren = tramosObjetivo(inicio, "2026-12-23", { v1: 141639, v2: 161652, v3: 184660 });
+  assert.deepEqual(mixto.map((tramo) => [tramo.label, tramo.iso]), [
+    ["Inicio", "2026-12-22"],
+    ["Objetivo hoy", "2026-12-23"],
+    ["Año 1", "2027-12-22"],
+    ["Año 2", "2028-12-22"],
+    ["Año 3", "2029-12-22"],
+  ]);
+  assert.equal(mixto[0].value, 144641);
+  assert.equal(Math.round(mixto[1].value ?? 0), 144689);
+  assert.equal(Math.round(tikr[1].value ?? 0), 144746);
+  assert.equal(Math.round(warren[1].value ?? 0), 144633);
+  assert.deepEqual(mixto.slice(2).map((tramo) => tramo.value), [162290, 183752, 208440]);
+  // Warren baja en el tramo de 1 año: por eso su objetivo hoy queda por
+  // debajo de la partida aunque los tres vayan casi en línea hoy.
+  assert.ok((warren[1].value ?? 0) < inicio.valor);
+  assert.ok((tikr[1].value ?? 0) > (mixto[1].value ?? 0));
 });

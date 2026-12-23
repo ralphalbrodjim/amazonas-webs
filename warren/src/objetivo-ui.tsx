@@ -1,10 +1,10 @@
 import { Fragment, useEffect, useState } from "react";
 import { euroSigno } from "./cartera-chart";
 import { loadObjetivoHistory } from "./db";
-import { fechaHorizonte, isInformeSemanal } from "./detalle-model";
+import { isInformeSemanal } from "./detalle-model";
 import { fecha, fechaCorta, pct } from "./format";
 import { totalesFuente, type FilaValor, type TotalesHorizonte } from "./math";
-import { anclaPrevia, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, type FotoObjetivo, type FuenteId } from "./objetivo";
+import { anclaPrevia, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, tramosObjetivo, type FotoObjetivo, type FuenteId } from "./objetivo";
 import type { Bundle, RadarItem } from "./types";
 import { companyView } from "./view";
 
@@ -41,10 +41,6 @@ export function valorActual(rows: FilaValor[]): number | null {
 
 export function fotoDeFilas(today: string, rows: FilaValor[], capital: number): FotoObjetivo {
   return construirFoto(today, capital, valorActual(rows), totalesFuente(rows, "mixto"), totalesFuente(rows, "tikr"), totalesFuente(rows, "warren"));
-}
-
-function mes(base: string, years: number): string {
-  return fechaHorizonte(base, years, base)?.split(" · ")[1]?.replace(" ", ". ") ?? "";
 }
 
 function plusYears(iso: string, years: number): string {
@@ -104,6 +100,7 @@ export function ObjetivoPantalla(props: {
           <b>{actual === null ? "—" : euroSigno(actual)}</b>
         </div>
       </header>
+      <p className="obj-partida">Partida del plan: {previa ? "último cierre guardado" : "hoy"} · {fecha(inicio.fecha)} · {euroSigno(inicio.valor)}. Por eso hoy los tres van casi en línea: solo ha pasado el tiempo desde esa partida y cada método suma su deriva diaria hacia su tramo de 1 año. Se separan tramo a tramo, en la tabla de cada bloque.</p>
       <div className="obj-fuentes">
       {FUENTES.map((fuente) => {
         const totales: TotalesHorizonte = totalesFuente(filas, fuente.id);
@@ -120,15 +117,6 @@ export function ObjetivoPantalla(props: {
         return (
           <article key={fuente.id} className={"obj-block " + fuente.id} style={{ borderColor: fuente.color, boxShadow: "0 0 18px " + fuente.soft }}>
             <div className="obj-name" style={{ color: fuente.color }}>{fuente.label}</div>
-            <div className="obj-years">
-              {[totales.v1, totales.v2, totales.v3].map((value, index) => (
-                <div key={index}>
-                  <span className="obj-y">{fechas[index].slice(0, 4)}</span>
-                  <strong>{value === null ? "—" : euroSigno(value)}</strong>
-                  <span>({mes(inicio.fecha, index + 1)})</span>
-                </div>
-              ))}
-            </div>
             <div className="obj-barline">
               <div className="obj-track" aria-label={fuente.label + " frente a su objetivo a 3 años"}>
                 <i style={{ width: width + "%", background: "linear-gradient(90deg, transparent, " + fuente.color + ")" }} />
@@ -137,9 +125,20 @@ export function ObjetivoPantalla(props: {
               </div>
               <b>{totales.v3 === null ? "—" : euroSigno(totales.v3)}</b>
             </div>
-            <div className="obj-spot" style={{ background: fuente.wash, borderColor: fuente.color }}>
-              <p className="obj-hoy">Objetivo hoy: {hoyPlan === null ? "—" : euroSigno(hoyPlan)}{desvio === null ? null : <b className={tono}> · {pct(tono === "flat" ? 0 : desvio)}</b>}</p>
-            </div>
+            <table className="obj-tramos">
+              <thead><tr><th>Tramo</th><th>Fecha</th><th>Importe</th></tr></thead>
+              <tbody>
+                {tramosObjetivo(inicio, props.today, totales)
+                  .filter((tramo) => tramo.kind !== "inicio" || tramo.iso !== props.today.slice(0, 10))
+                  .map((tramo) => (
+                    <tr key={tramo.kind + tramo.iso} className={tramo.kind === "hoy" ? "hoy" : ""} style={tramo.kind === "hoy" ? { background: fuente.wash } : undefined}>
+                      <td>{tramo.label}</td>
+                      <td>{fecha(tramo.iso)}</td>
+                      <td><b>{tramo.value === null ? "—" : euroSigno(tramo.value)}</b>{tramo.kind === "hoy" && desvio !== null ? <span className={"obj-desvio " + tono}>{pct(tono === "flat" ? 0 : desvio)}</span> : null}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
           </article>
         );
       })}
@@ -169,7 +168,7 @@ function mensaje(filas: FilaValor[], inicio: { fecha: string; valor: number }, t
     return actual > plan ? "delante" as const : "detrás" as const;
   }).filter((item): item is "delante" | "detrás" | "línea" => item !== null);
   if (estados.length === 0) return "Faltan objetivos para decir si vas delante o detrás.";
-  if (estados.every((item) => item === "línea")) return "Estás en el punto de partida del objetivo temporal.";
+  if (estados.every((item) => item === "línea")) return "Hoy los tres van en línea porque el plan parte del último cierre guardado; mira los tramos: ahí se separan Mixto, TIKR y Warren.";
   if (estados.every((item) => item === "delante" || item === "línea")) return "Vas por delante del objetivo temporal en los tres bloques.";
   if (estados.every((item) => item === "detrás" || item === "línea")) return "Vas por detrás del objetivo temporal en los tres bloques.";
   return "Vas por delante en unos bloques y por detrás en otros.";
