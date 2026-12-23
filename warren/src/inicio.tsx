@@ -308,7 +308,7 @@ function RankCagr(props: {
         <>
           <RankCols />
           <ol className="home-rank-list">
-            {rows.map((row) => (
+            {rows.map((row, i) => (
               <li key={row.ticker}>
                 <RankRow
                   name={row.name}
@@ -318,7 +318,7 @@ function RankCagr(props: {
                   resultado={row.resultado}
                   companyTicker={row.companyTicker}
                   onOpenEmpresa={props.onOpenEmpresa}
-                  value={<span className={"home-rank-pct " + cagrTone(row.value)}>{pct(row.value)}</span>}
+                  value={<span className={"home-rank-pct " + cagrTone(row.value) + (direccion === "mejores" && i < 3 ? " top3" : "")}>{pct(row.value)}</span>}
                 />
               </li>
             ))}
