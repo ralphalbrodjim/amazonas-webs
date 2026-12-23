@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { totalesFuente } from "./math.ts";
-import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, objetivosIguales, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
+import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
 
 test("targets match the cartera euro sums and capital falls back to 95.000", () => {
   assert.equal(capitalRegistrado([]), 95000);
@@ -136,4 +136,11 @@ test("punto cero fijo hoy y objetivo hoy desde ese inicio hasta 3 años", () => 
   const alAno = variacionRespectoObjetivo(150000, inicio, "2027-12-23", totales.mixto);
   assert.equal(alAno.objetivoHoy, 162290);
   assert.ok(alAno.desvio !== null && alAno.desvio < -0.07);
+  // Resumen de arriba: % total a 3 años desde el punto cero, por categoría.
+  const total = (metodo: keyof typeof totales) => Math.round((pctTotalObjetivo(inicio.valor, totales[metodo].v3) ?? 0) * 1000) / 10;
+  assert.equal(total("mixto"), 44.1);
+  assert.equal(total("tikr"), 60.5);
+  assert.equal(total("warren"), 27.7);
+  assert.equal(pctTotalObjetivo(0, 208440), null);
+  assert.equal(pctTotalObjetivo(144641, null), null);
 });

@@ -137,6 +137,12 @@ export function pctDelObjetivo(valorHoy: number | null, objetivo: number | null)
   return valorHoy / objetivo;
 }
 
+/** Total gain the 3-year target implies from the point zero: (objetivo 3 años / punto cero) − 1. */
+export function pctTotalObjetivo(valorInicio: number | null, objetivo3: number | null): number | null {
+  if (valorInicio === null || objetivo3 === null || !(valorInicio > 0) || !Number.isFinite(objetivo3)) return null;
+  return objetivo3 / valorInicio - 1;
+}
+
 /** (valor actual / objetivo hoy) − 1. Missing when the plan has no positive value. */
 export function desvioObjetivo(actual: number | null, objetivoHoy: number | null): number | null {
   if (actual === null || objetivoHoy === null || !(objetivoHoy > 0) || !Number.isFinite(actual)) return null;
