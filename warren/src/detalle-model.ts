@@ -317,7 +317,8 @@ export function ultimoResultadoDe(input: { today: string; nextDate?: string | nu
 
 /**
  * Calendar state after presenting: stays 10 more days as «Pendiente»;
- * once marked, «Actualizado» for 5 days from the mark, then gone.
+ * once marked, «Actualizada» in green for a month (30 days) from the
+ * mark, then gone.
  */
 export function estadoResultadoCalendario(input: { today: string; presento: string | null; marcado: string | null }): "pendiente" | "actualizado" | null {
   const day = input.today.slice(0, 10);
@@ -325,11 +326,36 @@ export function estadoResultadoCalendario(input: { today: string; presento: stri
   if (!presento || presento > day) return null;
   const marcado = fechaIso(input.marcado);
   if (marcado && marcado >= presento) {
-    const fin = addDays(marcado, 5);
+    const fin = addDays(marcado, 30);
     return fin && day < fin ? "actualizado" : null;
   }
   const fin = addDays(presento, 11);
   return fin && day < fin ? "pendiente" : null;
+}
+
+export type EntradaCalendarioOrdenable = {
+  estado: "pendiente" | "actualizado" | null;
+  iso: string;
+  marcado?: string | null;
+  name: string;
+};
+
+/**
+ * Order in «Próximos resultados»: «Pendiente» first (needs action), then
+ * upcoming results by date, and «Actualizada» at the bottom sinking as
+ * they age — newest update first within that bottom block, oldest last.
+ */
+export function compararEntradasCalendario(a: EntradaCalendarioOrdenable, b: EntradaCalendarioOrdenable): number {
+  const grupo = (e: EntradaCalendarioOrdenable) => (e.estado === "pendiente" ? 0 : e.estado === "actualizado" ? 2 : 1);
+  const ga = grupo(a);
+  const gb = grupo(b);
+  if (ga !== gb) return ga - gb;
+  if (ga === 2) {
+    const ma = a.marcado ?? a.iso;
+    const mb = b.marcado ?? b.iso;
+    return mb.localeCompare(ma) || b.iso.localeCompare(a.iso) || a.name.localeCompare(b.name, "es");
+  }
+  return a.iso.localeCompare(b.iso) || a.name.localeCompare(b.name, "es");
 }
 
 /** Close used when a seguimiento company has no stored Warren analysis. */
