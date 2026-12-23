@@ -721,6 +721,16 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
 .obj-spot p + p { margin-top: 4px; }
 .obj-hoy { margin: 0; font-size: 13px; font-weight: 700; }
 .obj-hoy .flat, .obj-spot .flat { color: #C9D6F0; }
+.obj-partida { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: #12264A; border: 1px solid rgba(150, 190, 255, 0.35); color: #C9D6F0; font-size: 12px; line-height: 1.45; }
+.obj-tramos { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.obj-tramos th { text-align: left; color: #8FA6CF; font-size: 11px; font-weight: 800; padding: 4px 6px; border-bottom: 1px solid rgba(150, 190, 255, 0.35); }
+.obj-tramos th:last-child, .obj-tramos td:last-child { text-align: right; }
+.obj-tramos td { padding: 6px; font-size: 13px; color: #E7F3FF; border-bottom: 1px solid rgba(150, 190, 255, 0.16); }
+.obj-tramos tr.hoy td { font-weight: 800; color: #fff; }
+.obj-tramos .obj-desvio { display: block; font-size: 11px; font-weight: 800; }
+.obj-tramos .up { color: #3DDC97; }
+.obj-tramos .down { color: #FF6B6B; }
+.obj-tramos .flat { color: #C9D6F0; }
 .obj-msg { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: #16356B; color: #E7F3FF; border: 1px solid rgba(90, 160, 255, 0.4); }
 .obj-hist { min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #1A4E8A; color: #fff; font-weight: 800; }
 .obj-block.hist { border-color: rgba(150, 190, 255, 0.45); box-shadow: 0 0 14px rgba(80, 140, 255, 0.2); }
