@@ -60,9 +60,9 @@ export function Portada(props: { hoy: string; onOpen: (tab: "dashboard" | "agend
   const kg = (valor: number) => valor.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const ticker = [
     "🗞️ SEMANA " + semana.planPct + "%",
-    "🎯 " + titular.nombre.toUpperCase() + ": FALTAN " + formatoCantidad(titular.id, titular.falta) + " " + titular.unidad.toUpperCase(),
-    "🇬🇧 INGLÉS " + ingles.pct + "%",
-    pesoActual !== undefined ? "⚖️ " + kg(pesoActual) + " KG" : "⚖️ PESO POR REGISTRAR",
+    "🔥 " + mesNombre.toUpperCase() + " " + mes.planPct + "% · " + mes.puntos.toLocaleString("es-ES") + " PTS",
+    ...restantes.map((item) => ICONO[item.id] + " " + item.nombre.toUpperCase() + ": FALTAN " + formatoCantidad(item.id, item.falta) + " " + item.unidad.toUpperCase() + " (" + item.pct + "%)"),
+    pesoActual !== undefined ? "⚖️ PESO " + kg(pesoActual) + " KG · FALTAN " + kg(faltanKg ?? 0) + " KG" : "⚖️ PESO POR REGISTRAR",
   ].join("　✦　");
 
   return (
@@ -119,6 +119,29 @@ export function Portada(props: { hoy: string; onOpen: (tab: "dashboard" | "agend
           <small>{mes.puntos.toLocaleString("es-ES")} pts</small>
         </button>
       </div>
+
+      <section className="rev-mes" aria-label={"Mi mes de " + mesNombre}>
+        <div className="rev-mes-cabecera">
+          <h3>📆 MI MES · {mesNombre}</h3>
+          <b>{mes.planPct}%</b>
+        </div>
+        <div className="rev-mes-lista">
+          {restantes.map((item) => (
+            <div key={item.id} className="rev-mes-fila">
+              <span>{ICONO[item.id]} {item.nombre}</span>
+              <div className="rev-barra"><i style={{ width: item.pct + "%" }} /></div>
+              <b>{item.pct}%</b>
+              <small>faltan {formatoCantidad(item.id, item.falta)} {item.unidad}</small>
+            </div>
+          ))}
+          <div className="rev-mes-fila">
+            <span>⚖️ Peso</span>
+            <div className="rev-barra"><i style={{ width: (faltanKg === 0 ? 100 : 0) + "%" }} /></div>
+            <b>{pesoActual !== undefined ? kg(pesoActual) + " kg" : "—"}</b>
+            <small>{faltanKg !== null ? "faltan " + kg(faltanKg) + " kg" : "por registrar"}</small>
+          </div>
+        </div>
+      </section>
 
       <nav className="rev-menu" aria-label="Menú principal">
         <button type="button" onClick={() => props.onOpen("agenda")}>📅 Agenda</button>
