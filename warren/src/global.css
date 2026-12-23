@@ -2120,25 +2120,28 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-podium-ficha { margin-left: auto; border: 0; border-radius: 999px; padding: 6px 12px; background: linear-gradient(90deg,#2563EB,#0EA5E9); color: #fff; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #1E3A8A; }
 .home-podium-ficha:active { transform: translateY(2px); box-shadow: 0 1px 0 #1E3A8A; }
 
-/* Pódium súper pequeño bajo las flechitas */
-.home-podium.mini { margin-top: 2px; width: 100%; max-width: 150px; border-radius: 12px; padding: 4px 5px 5px; }
+/* Pódium micro bajo las flechitas: no estira la tarjeta ni descentra el círculo.
+   El detalle CAGR solo salta al tocar un logo, como desplegable flotante. */
+.home-podium.mini { position: relative; margin-top: 0; width: 124px; max-width: 124px; border-radius: 10px; padding: 3px 4px 4px; box-shadow: inset 0 0 0 1px rgba(250,204,21,.28); }
 .home-podium.mini .home-podium-head { justify-content: center; }
-.home-podium.mini .home-podium-head h2 { font-size: 9px; letter-spacing: .04em; text-transform: uppercase; }
-.home-podium.mini .home-podium-escena { gap: 2px; margin-top: 2px; }
-.home-podium.mini .home-podium-puesto { padding: 1px 0 0; gap: 0; border-radius: 8px; }
-.home-podium.mini .home-podium-medalla, .home-podium.mini .home-podium-puesto.p1 .home-podium-medalla { font-size: 10px; }
-.home-podium.mini .home-podium-logo { width: 22px; height: 22px; }
-.home-podium.mini .home-podium-puesto.p1 .home-podium-logo { width: 28px; height: 28px; }
-.home-podium.mini .home-podium-logo.letras { font-size: 8px; }
+.home-podium.mini .home-podium-head h2 { font-size: 7.5px; letter-spacing: .05em; text-transform: uppercase; line-height: 1; }
+.home-podium.mini .home-podium-escena { gap: 1px; margin-top: 2px; }
+.home-podium.mini .home-podium-puesto { padding: 0; gap: 0; border-radius: 6px; }
+.home-podium.mini .home-podium-medalla { display: none; }
+.home-podium.mini .home-podium-logo { width: 17px; height: 17px; box-shadow: 0 2px 6px rgba(0,0,0,.4), inset 0 0 0 1px rgba(250,204,21,.5); }
+.home-podium.mini .home-podium-puesto.p1 .home-podium-logo { width: 21px; height: 21px; box-shadow: 0 0 10px rgba(250,204,21,.45), 0 2px 6px rgba(0,0,0,.4), inset 0 0 0 1px #FACC15; }
+.home-podium.mini .home-podium-logo.letras { font-size: 7px; }
 .home-podium.mini .home-podium-puesto.on .home-podium-logo { outline-width: 2px; outline-offset: 1px; }
-.home-podium.mini .home-podium-ticker, .home-podium.mini .home-podium-puesto.p1 .home-podium-ticker { font-size: 8.5px; line-height: 1.1; }
-.home-podium.mini .home-podium-puntos { font-size: 8px; line-height: 1.1; }
-.home-podium.mini .home-podium-base { margin-top: 2px; font-size: 9px; border-radius: 5px 5px 3px 3px; }
-.home-podium.mini .home-podium-puesto.p1 .home-podium-base { height: 16px; }
-.home-podium.mini .home-podium-puesto.p2 .home-podium-base { height: 12px; }
-.home-podium.mini .home-podium-puesto.p3 .home-podium-base { height: 9px; }
-.home-podium.mini .home-podium-detalle { margin-top: 4px; gap: 2px 5px; border-radius: 8px; padding: 4px 5px; justify-content: center; text-align: center; }
-.home-podium.mini .home-podium-nombre { font-size: 9.5px; width: 100%; }
-.home-podium.mini .home-podium-cagr { font-size: 8.5px; }
+.home-podium.mini .home-podium-ticker, .home-podium.mini .home-podium-puesto.p1 .home-podium-ticker { font-size: 7.5px; line-height: 1.15; }
+.home-podium.mini .home-podium-puntos { font-size: 7px; line-height: 1.1; }
+.home-podium.mini .home-podium-base { margin-top: 1px; font-size: 7px; border-radius: 4px 4px 2px 2px; box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
+.home-podium.mini .home-podium-puesto.p1 .home-podium-base { height: 12px; }
+.home-podium.mini .home-podium-puesto.p2 .home-podium-base { height: 9px; }
+.home-podium.mini .home-podium-puesto.p3 .home-podium-base { height: 7px; }
+.home-podium.mini .home-podium-detalle { position: absolute; top: calc(100% + 5px); right: 0; z-index: 40; width: 150px; margin-top: 0; gap: 2px 6px; border-radius: 10px; padding: 6px 7px; justify-content: center; text-align: center; background: #0B1B31; border-color: rgba(250,204,21,.45); box-shadow: 0 12px 28px rgba(0,0,0,.55); animation: podium-detalle-salta .18s ease-out; }
+@keyframes podium-detalle-salta { from { opacity: 0; transform: translateY(-4px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .home-podium.mini .home-podium-detalle { animation: none; } }
+.home-podium.mini .home-podium-nombre { font-size: 10px; width: 100%; }
+.home-podium.mini .home-podium-cagr { font-size: 9px; }
 .home-podium.mini .home-podium-fuente { font-size: 7.5px; padding: 0 4px; }
-.home-podium.mini .home-podium-ficha { margin-left: 0; padding: 2px 7px; font-size: 8.5px; box-shadow: 0 2px 0 #1E3A8A; }
+.home-podium.mini .home-podium-ficha { margin-left: 0; padding: 2px 8px; font-size: 9px; box-shadow: 0 2px 0 #1E3A8A; }

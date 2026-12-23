@@ -347,7 +347,7 @@ const ORDEN_PODIUM = [1, 0, 2]; // en pantalla: 2º · 1º · 3º
 function PodiumPolvoron(props: { rows: FilaPodium[]; fuente: CarteraFuente; onOpenEmpresa?: (ticker: string) => void }) {
   const [elegida, setElegida] = useState<string | null>(null);
   if (props.rows.length === 0) return null;
-  const detalle = props.rows.find((row) => row.ticker === elegida) ?? props.rows[0];
+  const detalle = elegida ? props.rows.find((row) => row.ticker === elegida) ?? null : null;
   return (
     <section className="home-podium mini" aria-label="Pódium según los puntos de Polvorón">
       <header className="home-podium-head">
@@ -357,7 +357,7 @@ function PodiumPolvoron(props: { rows: FilaPodium[]; fuente: CarteraFuente; onOp
         {ORDEN_PODIUM.map((pos) => {
           const row = props.rows[pos];
           if (!row) return <span key={pos} aria-hidden="true" />;
-          const activa = detalle.ticker === row.ticker;
+          const activa = detalle?.ticker === row.ticker;
           return (
             <button
               key={row.ticker}
@@ -365,7 +365,7 @@ function PodiumPolvoron(props: { rows: FilaPodium[]; fuente: CarteraFuente; onOp
               className={"home-podium-puesto p" + (pos + 1) + (activa ? " on" : "")}
               aria-pressed={activa}
               aria-label={"Puesto " + (pos + 1) + ": " + row.name + ", " + row.puntos + " puntos. Pinchar para ver nombre y CAGR"}
-              onClick={() => setElegida(row.ticker)}
+              onClick={() => setElegida(activa ? null : row.ticker)}
             >
               <span className="home-podium-medalla" aria-hidden="true">{MEDALLAS[pos]}</span>
               <LogoEmpresa ticker={row.ticker} />
@@ -376,15 +376,17 @@ function PodiumPolvoron(props: { rows: FilaPodium[]; fuente: CarteraFuente; onOp
           );
         })}
       </div>
-      <div className="home-podium-detalle" aria-live="polite">
-        <span className="home-podium-nombre">{detalle.name}</span>
-        <span className="home-podium-cagr">CAGR 3 años <b className={tono(detalle.cagr3)}>{pct(detalle.cagr3)}</b></span>
-        <span className="home-podium-cagr">CAGR 1 año <b className={tono(detalle.cagr1)}>{pct(detalle.cagr1)}</b></span>
-        <span className="home-podium-fuente">{fuenteNombre(props.fuente)}</span>
-        {detalle.companyTicker && props.onOpenEmpresa ? (
-          <button type="button" className="home-podium-ficha" onClick={() => props.onOpenEmpresa?.(detalle.companyTicker!)}>Ficha →</button>
-        ) : null}
-      </div>
+      {detalle ? (
+        <div className="home-podium-detalle" aria-live="polite">
+          <span className="home-podium-nombre">{detalle.name}</span>
+          <span className="home-podium-cagr">CAGR 3 años <b className={tono(detalle.cagr3)}>{pct(detalle.cagr3)}</b></span>
+          <span className="home-podium-cagr">CAGR 1 año <b className={tono(detalle.cagr1)}>{pct(detalle.cagr1)}</b></span>
+          <span className="home-podium-fuente">{fuenteNombre(props.fuente)}</span>
+          {detalle.companyTicker && props.onOpenEmpresa ? (
+            <button type="button" className="home-podium-ficha" onClick={() => props.onOpenEmpresa?.(detalle.companyTicker!)}>Ficha →</button>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   );
 }
