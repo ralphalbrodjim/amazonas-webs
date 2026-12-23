@@ -692,6 +692,7 @@ export default function App() {
   return (
     <Page title="El Chef de Antracita · Recetario" summary={"Tu recetario personal: " + R.length + " recetas, calendario y lista de la compra."} width="wide" palette={["#B8742A", "#7A4A2A", "#C9A26B"]}>
       <Segmented value={vista} onChange={setVista} options={[{ value: "rec", label: "🍲 Recetario" }, { value: "cal", label: "📅 Calendario" }, { value: "compra", label: "🛒 Lista de compra" }, { value: "notas", label: "📝 Notas" }, { value: "datos", label: "⚙️ Datos y pendiente" }]} />
+      {vista !== "rec" && <div className="chef-menu-row"><button type="button" className="chef-menu-back" onClick={() => { setVista("rec"); window.scrollTo({ top: 0 }); }}>← Menú</button></div>}
       {msg && <Callout tone="info">{msg}</Callout>}
       <SyncBadge status={syncStatus} />
 
@@ -961,7 +962,7 @@ export default function App() {
       {rec && createPortal(
         <div className="rec-sheet" role="dialog" aria-modal="true" aria-labelledby="rec-sheet-title">
           <div className="rec-sheet-bar">
-            <button type="button" className="rec-sheet-close" onClick={() => setAbierta("")}>← Volver</button>
+            <button type="button" className="rec-sheet-close" onClick={() => { setAbierta(""); setVista("rec"); }}>← Volver al menú</button>
           </div>
           <div className="rec-sheet-body" id="rec-sheet-body">
             <FotoEjemplo grande nombre={rec.n} emoji={EMO(rec)} grad={GRADS[R.indexOf(rec) % GRADS.length]} />
