@@ -731,7 +731,8 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
 .obj-resumen h3 { margin: 0; font-size: 15px; font-weight: 800; }
 .obj-resumen p { margin: 8px 0 0; }
 .obj-resumen span { display: block; color: #8FA6CF; font-size: 10px; font-weight: 700; }
-.obj-resumen b { display: block; margin-top: 2px; font-size: 17px; font-variant-numeric: tabular-nums; }
+.obj-resumen b { display: block; margin-top: 2px; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.obj-resumen small { display: block; margin-top: 1px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .obj-resumen .up { color: #3DDC97; }
 .obj-resumen .down { color: #FF6B6B; }
 .obj-resumen .flat { color: #C9D6F0; }

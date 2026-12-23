@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { totalesFuente } from "./math.ts";
-import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
+import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
 
 test("targets match the cartera euro sums and capital falls back to 95.000", () => {
   assert.equal(capitalRegistrado([]), 95000);
@@ -140,6 +140,18 @@ test("punto cero fijo hoy y objetivo hoy desde ese inicio hasta 3 años", () => 
   assert.equal(total("warren"), 27.7);
   assert.equal(pctTotalObjetivo(0, 208440), null);
   assert.equal(pctTotalObjetivo(144641, null), null);
+  // Resumen: dinero a ganar para el presupuesto del año siguiente (Año 1)
+  // desde el punto cero, en € y %. Warren sale negativo: su Año 1
+  // (141.639 €) está por debajo del punto cero (144.641 €).
+  const ano1 = (metodo: keyof typeof totales) => gananciaObjetivo(inicio.valor, totales[metodo].v1);
+  assert.equal(ano1("mixto").euros, 17649);
+  assert.equal(Math.round((ano1("mixto").pct ?? 0) * 1000) / 10, 12.2);
+  assert.equal(ano1("tikr").euros, 38300);
+  assert.equal(Math.round((ano1("tikr").pct ?? 0) * 1000) / 10, 26.5);
+  assert.equal(ano1("warren").euros, -3002);
+  assert.equal(Math.round((ano1("warren").pct ?? 0) * 1000) / 10, -2.1);
+  assert.deepEqual(gananciaObjetivo(0, 162290), { euros: null, pct: null });
+  assert.deepEqual(gananciaObjetivo(144641, null), { euros: null, pct: null });
 });
 
 test("historico va acorde al punto cero, no a la primera fila guardada", () => {
