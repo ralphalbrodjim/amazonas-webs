@@ -1719,7 +1719,7 @@ button.mono-editar {
   bottom: 0;
   height: 0;
   border-radius: 6px 6px 0 0;
-  background: linear-gradient(180deg, #0075E8, #40C4FF);
+  background: linear-gradient(180deg, #22C55E, #15803D);
   transition: height .45s ease;
 }
 .pmes-pct {
@@ -1728,15 +1728,15 @@ button.mono-editar {
   right: 0;
   z-index: 1;
   color: #fff;
-  font-size: 7px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 900;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.08em;
   text-align: center;
-  text-shadow: 0 1px 1px rgba(7, 40, 100, .45);
+  text-shadow: 0 1px 2px rgba(20, 83, 45, .65);
   pointer-events: none;
 }
-.pmes-pct.arriba { color: #073573; text-shadow: none; }
+.pmes-pct.arriba { color: #14532D; text-shadow: 0 1px 0 rgba(255, 255, 255, .55); }
 .pmes-lab {
   display: block;
   max-width: 100%;
@@ -1764,7 +1764,7 @@ button.mono-editar {
 .pmes-det b { font-weight: 800; }
 @media (min-width: 480px) {
   .pmes-track { height: 132px; border-radius: 10px; }
-  .pmes-pct { font-size: 11px; }
+  .pmes-pct { font-size: 14px; }
   .pmes-lab { font-size: 11px; letter-spacing: -0.03em; }
 }
 @media (max-width: 420px) {

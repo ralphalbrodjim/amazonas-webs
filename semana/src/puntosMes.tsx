@@ -25,7 +25,7 @@ export function PuntosPorMes(props: { weeks: SemanaCargada[]; hoy: string }) {
       <div className="pmes-grid" role="list">
         {columnas.map((col) => {
           const alto = Math.min(100, Math.max(0, col.pct));
-          const pequeno = !col.vacio && alto < 18;
+          const pequeno = !col.vacio && alto < 28;
           return (
             <button
               key={col.mes}
@@ -39,7 +39,7 @@ export function PuntosPorMes(props: { weeks: SemanaCargada[]; hoy: string }) {
               <span className="pmes-track">
                 {col.vacio ? null : <i className="pmes-fill" style={{ height: alto + "%" }} />}
                 {col.vacio ? null : (
-                  <b className={pequeno ? "pmes-pct arriba" : "pmes-pct"} style={{ bottom: pequeno ? "calc(" + alto + "% + 2px)" : "calc(" + (alto / 2) + "% - 5px)" }}>{col.pct}%</b>
+                  <b className={pequeno ? "pmes-pct arriba" : "pmes-pct"} style={{ bottom: pequeno ? "calc(" + alto + "% + 3px)" : "calc(" + (alto / 2) + "% - 6px)" }}>{col.pct}%</b>
                 )}
               </span>
               <span className="pmes-lab">{col.etiqueta}</span>
