@@ -77,7 +77,7 @@ export function Portada(props: { hoy: string; onOpen: (tab: "dashboard" | "agend
         <div className="rev-polvoron-wrap">
           <div className="rev-polvoron-col">
             <Polvoron />
-            <p className="rev-bocadillo">Esta semana: <b>{semana.planPct}%</b>{semana.planPct >= 70 ? " 🚀" : semana.planPct >= 40 ? " 💪" : " 🔥"}</p>
+            <p className="rev-bocadillo">Este mes: <b>{mes.planPct}%</b> 🔥</p>
           </div>
           <div className="rev-dias">
             {dias.map((dia) => (
