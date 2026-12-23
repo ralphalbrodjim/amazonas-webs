@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from "react";
 import { euroSigno } from "./cartera-chart";
 import { loadObjetivoHistory } from "./db";
 import { isInformeSemanal } from "./detalle-model";
-import { fecha, fechaCorta, pct } from "./format";
+import { euroKSigno, fecha, fechaCorta, pct } from "./format";
 import { totalesFuente, type FilaValor, type TotalesHorizonte } from "./math";
 import { arranqueObjetivo, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, pctDelObjetivo, pctTotalObjetivo, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo, type FotoObjetivo, type FuenteId } from "./objetivo";
 import type { Bundle, RadarItem } from "./types";
@@ -110,7 +110,7 @@ export function ObjetivoPantalla(props: {
             <article key={fuente.id} style={{ borderColor: fuente.color, boxShadow: "0 0 14px " + fuente.soft }}>
               <h3 style={{ color: fuente.color }}>{fuente.label}</h3>
               <p><span>Hoy vs plan</span><b className={tono}>{desvio === null ? "—" : pct(tono === "flat" ? 0 : desvio)}</b></p>
-              <p><span>Año 1 · a ganar</span><b style={{ color: fuente.color }}>{ano1.euros === null ? "—" : euroSigno(ano1.euros, true)}</b><small style={{ color: fuente.color }}>{ano1.pct === null ? "—" : pct(ano1.pct)}</small></p>
+              <p><span>Año 1 · a ganar</span><b className="obj-ano1" style={{ color: fuente.color }}>{ano1.euros === null || ano1.pct === null ? "—" : euroKSigno(ano1.euros) + "·" + pct(ano1.pct).replace(" %", "%")}</b></p>
               <p><span>Total 3 años</span><b style={{ color: fuente.color }}>{total === null ? "—" : pct(total)}</b></p>
             </article>
           );

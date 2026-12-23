@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { eur, fechaActualizado, fechaCorta, fechaDiaMes, fechaHoraMadrid, fechaResultadoCorta, mostCommonDate, precioObjetivo } from "./format.ts";
+import { eur, euroKSigno, fechaActualizado, fechaCorta, fechaDiaMes, fechaHoraMadrid, fechaResultadoCorta, mostCommonDate, precioObjetivo } from "./format.ts";
 import { parseIbkrCsv } from "./ibkr.ts";
 
 test("the usual close is the most common date, and a tie keeps the first", () => {
@@ -11,6 +11,11 @@ test("the usual close is the most common date, and a tie keeps the first", () =>
   assert.equal(eur(1234), "1.234 EUR");
   assert.equal(eur(123493.4), "123.493 EUR");
   assert.equal(eur(-1234), "-1.234 EUR");
+  assert.equal(euroKSigno(17649), "+17,6K€");
+  assert.equal(euroKSigno(38300), "+38,3K€");
+  assert.equal(euroKSigno(-3002), "-3K€");
+  assert.equal(euroKSigno(500), "+500€");
+  assert.equal(euroKSigno(null), "—");
   assert.equal(fechaDiaMes("2026-11-17"), "17nov");
   assert.equal(fechaDiaMes("2026-12-09"), "09dic");
   assert.equal(fechaDiaMes("2026-12-10"), "10dic");

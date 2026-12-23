@@ -29,6 +29,17 @@ export function eur(value: number | null | undefined, digits = 0): string {
   return (negative ? "-" : "") + grouped + (frac ? "," + frac : "") + " EUR";
 }
 
+/** Signed compact euros for narrow cards: +17,6K€, -3K€, +500€. */
+export function euroKSigno(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return "—";
+  const sign = value > 0 ? "+" : value < 0 ? "-" : "";
+  const abs = Math.abs(value);
+  if (abs < 1000) return sign + Math.round(abs).toLocaleString("es-ES") + "€";
+  const digits = abs >= 100_000 ? 0 : 1;
+  const text = (abs / 1000).toLocaleString("es-ES", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return sign + text.replace(/,0$/, "") + "K€";
+}
+
 export function pct(value: number | null): string {
   if (value === null || !Number.isFinite(value)) return "N/D";
   const text = (value * 100).toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
