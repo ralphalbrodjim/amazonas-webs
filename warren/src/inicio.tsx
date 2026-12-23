@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { euroSigno } from "./cartera-chart"; import { CalendarioResultados } from "./calendario-resultados";
 import { bottomCagrInicio, cagrTone, earningsOf, rankingOroInicio, topCagrInicio, type FilaCagrInicio, type FilaOroInicio, type Resultado } from "./detalle-model";
@@ -154,16 +154,26 @@ function Revista(props: { news?: NewsItem[]; today: string }) {
     .slice()
     .sort((a, b) => (b.published_at ?? b.published_on).localeCompare(a.published_at ?? a.published_on))
     .slice(0, 5);
-  const limite = new Date(props.today + "T12:00:00");
-  limite.setDate(limite.getDate() - 2);
-  const hayNuevas = items.some((item) => new Date(newsDay(item) + "T12:00:00") >= limite);
+  const ultimaId = items[0] ? String(items[0].id) : null;
+  const [vistaId, setVistaId] = useState<string | null>(() => {
+    try { return localStorage.getItem("warren-revista-vista"); } catch { return null; }
+  });
+  useEffect(() => {
+    try { setVistaId(localStorage.getItem("warren-revista-vista")); } catch { /* sin almacenamiento */ }
+  }, []);
+  const hayNuevas = ultimaId !== null && vistaId !== ultimaId;
+  const marcarVistas = () => {
+    if (!ultimaId) return;
+    try { localStorage.setItem("warren-revista-vista", ultimaId); } catch { /* sin almacenamiento */ }
+    setVistaId(ultimaId);
+  };
   const dia = Math.floor(new Date(props.today + "T12:00:00").getTime() / 86400000);
   const frase = FRASES[((dia % FRASES.length) + FRASES.length) % FRASES.length];
   return (
     <section className={"home-revista" + (hayNuevas ? " nueva" : "")} aria-label="Revista de tus empresas">
       <header className="home-revista-head">
         <h2>🗞️ Revista de tus empresas</h2>
-        {hayNuevas ? <span className="home-revista-badge">● Noticias nuevas</span> : <span className="home-revista-badge calma">Sin novedades</span>}
+        {hayNuevas ? <span className="home-revista-badge">● Sin leer</span> : <span className="home-revista-badge calma">Al día</span>}
       </header>
       {items.length === 0 ? (
         <p className="home-revista-vacia">Aún no hay noticias guardadas. Cuando entren, se iluminará aquí.</p>
@@ -180,6 +190,7 @@ function Revista(props: { news?: NewsItem[]; today: string }) {
           ))}
         </ul>
       )}
+      {hayNuevas ? <button type="button" className="home-revista-vistas" onClick={marcarVistas}>Ya las he visto ✓</button> : null}
       <blockquote className="home-revista-frase">
         «{frase.texto}» <cite>— {frase.autor}</cite>
       </blockquote>
