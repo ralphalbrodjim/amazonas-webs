@@ -60,6 +60,9 @@ export default function App() {
               <TabIcon id={id} />
             </button>
           ))}
+          <a className="tab" data-tab="gym" href="../gym/" aria-label="Mi Gym" title="Mi Gym">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11" /></svg>
+          </a>
         </div>
         {tab === "dashboard" ? <Dashboard hoy={hoy} /> : null}
         {tab === "agenda" ? <Planner hoy={hoy} /> : null}
