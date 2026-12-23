@@ -315,10 +315,10 @@ body.curso-on .app { display: none; }
   border-left: 3px solid #c9a227;
   font-size: .95em;
   line-height: 1.5;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   max-width: 100%;
 }
-.enunciado { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.enunciado { display: block; white-space: pre-wrap; overflow-wrap: break-word; }
 .audio-episodio { margin: .6rem 0 0; }
 .audio-episodio a.btn { display: inline-block; text-decoration: none; }
 @media (max-width: 720px) {
