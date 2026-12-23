@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { aniosVisibles, cagr, cagrDe, centimos, euroCentimos, nombreEmpresa, ordenPorFecha, parsePctInput, pctPuntos, pesoTexto, porEmpresa, rentabilidadTotal, sumaTipo, tipoDe, tituloCagr, type Realizado, type RentabilidadAnual } from "./realizados.ts";
+import { aniosVisibles, cagr, cagrDe, centimos, euroCentimos, nombreEmpresa, ordenPorFecha, parsePctInput, pctPuntos, pesoTexto, porEmpresa, porEmpresaDeAnio, rentabilidadTotal, sumaTipo, tipoDe, tituloCagr, type Realizado, type RentabilidadAnual } from "./realizados.ts";
 
 const csv = `2024,4T,Broadcom,720.08
 2025,1T,Sap,88.53
@@ -47,6 +47,20 @@ test("the attached book is 22 rows and 24.512,97 euros", () => {
   assert.equal(ordenPorFecha(rows)[0].anio, 2026);
   assert.equal(pesoTexto(zegona?.total ?? 0, centimos(rows) / 100), "51,8 %");
   assert.equal(pesoTexto(0, 0), "—");
+});
+
+test("selecting a year only returns that year's companies and amounts", () => {
+  const rows = filas();
+  const empresas2025 = porEmpresaDeAnio(rows, 2025);
+  assert.equal(empresas2025.some((row) => row.nombre === "Zegona"), false);
+  assert.equal(empresas2025.find((row) => row.nombre === "Broadcom")?.total, 365.25);
+  assert.equal(Math.round(empresas2025.reduce((sum, row) => sum + row.total, 0) * 100), 1047428);
+
+  const empresas2026 = porEmpresaDeAnio(rows, 2026);
+  assert.deepEqual(empresas2026.map((row) => row.nombre), ["Zegona", "Duolingo", "UNH", "GNLG"]);
+  assert.equal(Math.round((empresas2026[0]?.total ?? 0) * 100), 1269895);
+  assert.equal(porEmpresaDeAnio(rows, null).length, porEmpresa(rows).length);
+  assert.deepEqual(porEmpresaDeAnio(rows, 2027), []);
 });
 
 const semilla: RentabilidadAnual[] = [
