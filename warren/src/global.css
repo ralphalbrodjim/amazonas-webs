@@ -2119,3 +2119,26 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-podium-fuente { color: #93C5FD; font-size: 11px; font-weight: 800; border: 1px solid rgba(147,197,253,.4); border-radius: 999px; padding: 2px 8px; }
 .home-podium-ficha { margin-left: auto; border: 0; border-radius: 999px; padding: 6px 12px; background: linear-gradient(90deg,#2563EB,#0EA5E9); color: #fff; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #1E3A8A; }
 .home-podium-ficha:active { transform: translateY(2px); box-shadow: 0 1px 0 #1E3A8A; }
+
+/* Pódium súper pequeño bajo las flechitas */
+.home-podium.mini { margin-top: 2px; width: 100%; max-width: 150px; border-radius: 12px; padding: 4px 5px 5px; }
+.home-podium.mini .home-podium-head { justify-content: center; }
+.home-podium.mini .home-podium-head h2 { font-size: 9px; letter-spacing: .04em; text-transform: uppercase; }
+.home-podium.mini .home-podium-escena { gap: 2px; margin-top: 2px; }
+.home-podium.mini .home-podium-puesto { padding: 1px 0 0; gap: 0; border-radius: 8px; }
+.home-podium.mini .home-podium-medalla, .home-podium.mini .home-podium-puesto.p1 .home-podium-medalla { font-size: 10px; }
+.home-podium.mini .home-podium-logo { width: 22px; height: 22px; }
+.home-podium.mini .home-podium-puesto.p1 .home-podium-logo { width: 28px; height: 28px; }
+.home-podium.mini .home-podium-logo.letras { font-size: 8px; }
+.home-podium.mini .home-podium-puesto.on .home-podium-logo { outline-width: 2px; outline-offset: 1px; }
+.home-podium.mini .home-podium-ticker, .home-podium.mini .home-podium-puesto.p1 .home-podium-ticker { font-size: 8.5px; line-height: 1.1; }
+.home-podium.mini .home-podium-puntos { font-size: 8px; line-height: 1.1; }
+.home-podium.mini .home-podium-base { margin-top: 2px; font-size: 9px; border-radius: 5px 5px 3px 3px; }
+.home-podium.mini .home-podium-puesto.p1 .home-podium-base { height: 16px; }
+.home-podium.mini .home-podium-puesto.p2 .home-podium-base { height: 12px; }
+.home-podium.mini .home-podium-puesto.p3 .home-podium-base { height: 9px; }
+.home-podium.mini .home-podium-detalle { margin-top: 4px; gap: 2px 5px; border-radius: 8px; padding: 4px 5px; justify-content: center; text-align: center; }
+.home-podium.mini .home-podium-nombre { font-size: 9.5px; width: 100%; }
+.home-podium.mini .home-podium-cagr { font-size: 8.5px; }
+.home-podium.mini .home-podium-fuente { font-size: 7.5px; padding: 0 4px; }
+.home-podium.mini .home-podium-ficha { margin-left: 0; padding: 2px 7px; font-size: 8.5px; box-shadow: 0 2px 0 #1E3A8A; }
