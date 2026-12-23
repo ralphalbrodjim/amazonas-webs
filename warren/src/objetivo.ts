@@ -84,8 +84,6 @@ export function construirFoto(asOf: string, capital: number, valor: number | nul
   };
 }
 
-type FilaAncla = { as_of: string; valor_actual: number | null; capital_aportado?: number | null };
-
 /**
  * Cash that can be compared across days.
  * Missing or non-positive figures are ignored.
@@ -106,24 +104,6 @@ function valorAnclaConAportacion(valorAncla: number, capitalAncla: number | null
   const hasta = capitalAportadoComparable(capitalActual);
   if (desde === null || hasta === null) return valorAncla;
   return valorAncla + (hasta - desde);
-}
-
-function capitalDelDia(rows: FilaAncla[], day: string, capitalHoy?: number | null): number | null | undefined {
-  if (capitalHoy !== undefined) return capitalHoy;
-  const coinciden = rows.filter((row) => row.as_of.slice(0, 10) === day);
-  coinciden.sort((a, b) => a.as_of < b.as_of ? -1 : 1);
-  return coinciden.length === 0 ? null : coinciden[coinciden.length - 1].capital_aportado;
-}
-
-/** Latest saved close before today. New cash since that close is added to the start, so a deposit is not a gain. The path does not start at 95.000 €. */
-export function anclaPrevia(rows: FilaAncla[], today: string, capitalHoy?: number | null): { fecha: string; valor: number } | null {
-  const day = today.slice(0, 10);
-  const prev = rows.filter((row) => row.as_of.slice(0, 10) < day && row.valor_actual !== null && Number.isFinite(row.valor_actual));
-  prev.sort((a, b) => a.as_of < b.as_of ? -1 : 1);
-  const last = prev[prev.length - 1];
-  if (!last || last.valor_actual === null) return null;
-  const valor = valorAnclaConAportacion(last.valor_actual, last.capital_aportado, capitalDelDia(rows, day, capitalHoy));
-  return { fecha: last.as_of.slice(0, 10), valor };
 }
 
 /** Where the plan says the portfolio should be on `today`, starting from today's value on the update date. */
@@ -266,14 +246,26 @@ export type VariacionObjetivo = {
   objetivoHoy: number | null;
 };
 
-/** Where the objective screen starts the plan: the previous saved close, adjusted for cash added since then, or today when none exists. */
-export function arranqueObjetivo(rows: FotoObjetivo[], today: string, actual: number | null, capitalHoy?: number | null): { fecha: string; valor: number } {
-  return anclaPrevia(rows, today, capitalHoy) ?? { fecha: today, valor: actual ?? 0 };
+/**
+ * Fixed point zero of the 3-year plan, set on 2026-12-23 at that day's
+ * portfolio value. It does not move: "Objetivo hoy" is always measured from
+ * this start towards the year 1, 2 and 3 tranches (2027, 2028 and 2029),
+ * never re-anchored to the previous close, which would put every method
+ * back in line every morning. Only net cash added or withdrawn since then
+ * adjusts the start value, so a deposit is not counted as a gain.
+ */
+export const PUNTO_CERO_OBJETIVO = { fecha: "2026-12-23", valor: 144641, capital: 95000 } as const;
+
+export function arranqueObjetivo(capitalHoy?: number | null): { fecha: string; valor: number } {
+  return {
+    fecha: PUNTO_CERO_OBJETIVO.fecha,
+    valor: valorAnclaConAportacion(PUNTO_CERO_OBJETIVO.valor, PUNTO_CERO_OBJETIVO.capital, capitalHoy),
+  };
 }
 
 /**
  * Variation versus the plan for one source.
- * Same knots as the objective screen: year 1, 2 and 3 totals dated from the anchor,
+ * Same knots as the objective screen: year 1, 2 and 3 totals dated from the fixed point zero,
  * then desvioObjetivo(actual, objetivoEnFecha(...)). Euros are actual − objetivo hoy.
  */
 export function variacionRespectoObjetivo(
@@ -300,11 +292,11 @@ export type TramoObjetivo = {
 
 /**
  * The dated tranches behind "Objetivo hoy" for one method.
- * The plan starts at the last saved close (`inicio`) and walks in a straight
- * line to the 1, 2 and 3 year totals, dated from that start. That is why the
- * three methods sit almost on top of each other today: only the days since
- * the start have elapsed, and each method only adds its own daily drift
- * towards its year-1 tranche. They separate tranche by tranche.
+ * The plan starts at the fixed point zero (`inicio`, 2026-12-23) and walks
+ * in a straight line to the 1, 2 and 3 year totals, dated from that start.
+ * On the point-zero day "Objetivo hoy" is the point zero itself for every
+ * method; from then on each method adds its own daily drift towards its
+ * year-1 tranche and the deviation accumulates instead of resetting.
  */
 export function tramosObjetivo(
   inicio: { fecha: string; valor: number },
@@ -315,7 +307,7 @@ export function tramosObjetivo(
     .map((value, index) => value === null ? null : { iso: fechaMasAnos(inicio.fecha, index + 1), value })
     .filter((point): point is { iso: string; value: number } => point !== null);
   return [
-    { kind: "inicio", label: "Inicio", iso: inicio.fecha.slice(0, 10), value: inicio.valor },
+    { kind: "inicio", label: "Punto cero", iso: inicio.fecha.slice(0, 10), value: inicio.valor },
     { kind: "hoy", label: "Objetivo hoy", iso: today.slice(0, 10), value: knots.length === 0 ? null : objetivoEnFecha(inicio.fecha, inicio.valor, today, knots) },
     ...[totales.v1, totales.v2, totales.v3].map((value, index): TramoObjetivo => ({
       kind: "ano",

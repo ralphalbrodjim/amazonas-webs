@@ -4,7 +4,7 @@ import { loadObjetivoHistory } from "./db";
 import { isInformeSemanal } from "./detalle-model";
 import { fecha, fechaCorta, pct } from "./format";
 import { totalesFuente, type FilaValor, type TotalesHorizonte } from "./math";
-import { anclaPrevia, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, tramosObjetivo, type FotoObjetivo, type FuenteId } from "./objetivo";
+import { arranqueObjetivo, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, pctDelObjetivo, rentabilidadSobreCapital, tramosObjetivo, type FotoObjetivo, type FuenteId } from "./objetivo";
 import type { Bundle, RadarItem } from "./types";
 import { companyView } from "./view";
 
@@ -77,8 +77,7 @@ export function ObjetivoPantalla(props: {
     });
     return () => { stop = true; };
   }, [props.today, props.bundle, props.radar]);
-  const previa = anclaPrevia(historial, props.today, capital);
-  const inicio = previa ?? { fecha: props.today, valor: actual ?? 0 };
+  const inicio = arranqueObjetivo(capital);
   const fechas = [1, 2, 3].map((year) => plusYears(inicio.fecha, year));
   if (vista === "hist") return <Historico rows={historial} aviso={aviso} capital={capital} onBack={() => setVista("hoy")} onClose={props.onClose} />;
   return (
@@ -100,7 +99,7 @@ export function ObjetivoPantalla(props: {
           <b>{actual === null ? "—" : euroSigno(actual)}</b>
         </div>
       </header>
-      <p className="obj-partida">Partida del plan: {previa ? "último cierre guardado" : "hoy"} · {fecha(inicio.fecha)} · {euroSigno(inicio.valor)}. Por eso hoy los tres van casi en línea: solo ha pasado el tiempo desde esa partida y cada método suma su deriva diaria hacia su tramo de 1 año. Se separan tramo a tramo, en la tabla de cada bloque.</p>
+      <p className="obj-partida">Punto cero fijo: {fecha(inicio.fecha)} · {euroSigno(inicio.valor)}. Desde ahí hasta el objetivo a 3 años ({fecha(fechas[2])}): «Objetivo hoy» se calcula desde ese inicio y no se reancla cada día, así que el desvío se acumula. En el punto cero coincide con la partida en los tres métodos; desde ahí, cada método suma su deriva hacia su tramo de 1 año.</p>
       <div className="obj-fuentes">
       {FUENTES.map((fuente) => {
         const totales: TotalesHorizonte = totalesFuente(filas, fuente.id);
@@ -129,7 +128,6 @@ export function ObjetivoPantalla(props: {
               <thead><tr><th>Tramo</th><th>Fecha</th><th>Importe</th></tr></thead>
               <tbody>
                 {tramosObjetivo(inicio, props.today, totales)
-                  .filter((tramo) => tramo.kind !== "inicio" || tramo.iso !== props.today.slice(0, 10))
                   .map((tramo) => (
                     <tr key={tramo.kind + tramo.iso} className={tramo.kind === "hoy" ? "hoy" : ""} style={tramo.kind === "hoy" ? { background: fuente.wash } : undefined}>
                       <td>{tramo.label}</td>
@@ -168,7 +166,7 @@ function mensaje(filas: FilaValor[], inicio: { fecha: string; valor: number }, t
     return actual > plan ? "delante" as const : "detrás" as const;
   }).filter((item): item is "delante" | "detrás" | "línea" => item !== null);
   if (estados.length === 0) return "Faltan objetivos para decir si vas delante o detrás.";
-  if (estados.every((item) => item === "línea")) return "Hoy los tres van en línea porque el plan parte del último cierre guardado; mira los tramos: ahí se separan Mixto, TIKR y Warren.";
+  if (estados.every((item) => item === "línea")) return "En línea con el plan desde el punto cero; mira los tramos: ahí se separan Mixto, TIKR y Warren.";
   if (estados.every((item) => item === "delante" || item === "línea")) return "Vas por delante del objetivo temporal en los tres bloques.";
   if (estados.every((item) => item === "detrás" || item === "línea")) return "Vas por detrás del objetivo temporal en los tres bloques.";
   return "Vas por delante en unos bloques y por detrás en otros.";
