@@ -1698,7 +1698,7 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .ficha-barra-track i { position: absolute; top: -6px; z-index: 1; width: 5px; height: 24px; margin-left: -2.5px; border-radius: 4px; background: #FFE27A; box-shadow: 0 0 0 1px rgba(13,25,51,0.55); }
 .ficha-barra-track em { position: absolute; top: 18px; transform: translateX(-50%); font-style: normal; font-size: 11px; font-weight: 800; color: #FFE27A; white-space: nowrap; }
 .ficha-cuadros, .ficha-pers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ficha-cuadro { background: linear-gradient(180deg, rgba(168, 206, 255, 0.28) 0%, rgba(72, 112, 168, 0.16) 100%); border: 1px solid #f5c542; border-radius: 14px; padding: 12px 12px 11px; min-width: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 16px rgba(4, 10, 24, 0.28); }
+.ficha-cuadro { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, rgba(168, 206, 255, 0.28) 0%, rgba(72, 112, 168, 0.16) 100%); border: 1px solid #f5c542; border-radius: 14px; padding: 12px 12px 11px; min-width: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 16px rgba(4, 10, 24, 0.28); transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; animation: ficha-caja-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .ficha-cuadro-k { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #f5c542; }
 .ficha-cuadro-v { font-size: 22px; font-weight: 900; margin-top: 4px; line-height: 1.1; }
 .ficha-cuadro-v.grande { font-size: 30px; color: #f5c542; }
@@ -1727,10 +1727,38 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 @keyframes ficha-pane-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ficha-btn, .ficha-btn::before, .ficha-pane { transition: none; animation: none; } }
 .ficha-muse { display: block; }
+
+/* Flow: muñequitos con vida y cajas con brillo que fluye */
+.ficha-cuadro::before { content: ""; position: absolute; inset: -40% -60%; z-index: -1; background: linear-gradient(115deg, transparent 42%, rgba(255,226,122,0.20) 50%, rgba(255,255,255,0.10) 54%, transparent 62%); transform: translateX(-72%); animation: ficha-caja-flow 6s ease-in-out infinite; pointer-events: none; }
+.ficha-cuadros .ficha-cuadro:nth-child(2) { animation-delay: 0.08s; }
+.ficha-cuadros .ficha-cuadro:nth-child(2)::before { animation-delay: 1.5s; }
+.ficha-cuadros .ficha-cuadro:nth-child(3) { animation-delay: 0.16s; }
+.ficha-cuadros .ficha-cuadro:nth-child(3)::before { animation-delay: 3s; }
+.ficha-cuadros .ficha-cuadro:nth-child(4) { animation-delay: 0.24s; }
+.ficha-cuadros .ficha-cuadro:nth-child(4)::before { animation-delay: 4.5s; }
+.ficha-cuadro:hover { transform: translateY(-2px); border-color: #FFE27A; box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 12px 22px rgba(4,10,24,0.34), 0 0 0 1px rgba(245,197,66,0.25); }
+.ficha-fila:hover { transform: translateX(2px); background: rgba(120,180,255,0.19); border-color: rgba(130,170,230,0.28); }
+@keyframes ficha-caja-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes ficha-caja-flow { 0%, 58% { transform: translateX(-72%); } 88%, 100% { transform: translateX(72%); } }
+.ficha-muse { transform-origin: 50% 88%; animation: ficha-muse-flow 2.6s ease-in-out infinite; will-change: transform; }
+.ficha-acciones .ficha-btn-muse:last-child .ficha-muse { animation-delay: -1.3s; }
+.ficha-muse-ojo { transform-box: fill-box; transform-origin: center; animation: ficha-muse-parpadeo 4.4s ease-in-out infinite; }
+.ficha-acciones .ficha-btn-muse:last-child .ficha-muse-ojo { animation-delay: -2.2s; }
+.ficha-muse-bola { transform-box: fill-box; transform-origin: center; animation: ficha-muse-bola 2.6s ease-in-out infinite; }
+.ficha-acciones .ficha-btn-muse:last-child .ficha-muse-bola { animation-delay: -1.3s; }
+.ficha-muse-brillo { animation: ficha-muse-brillo 2.6s ease-in-out infinite; }
+.ficha-btn-muse:hover .ficha-muse, .ficha-btn-muse:focus-visible .ficha-muse { animation: ficha-muse-salta 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.ficha-btn-muse:active .ficha-muse { animation: ficha-muse-salta 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes ficha-muse-flow { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-2.5px) rotate(3deg); } }
+@keyframes ficha-muse-salta { 0% { transform: translateY(0) rotate(0) scale(1); } 45% { transform: translateY(-5px) rotate(-7deg) scale(1.12); } 75% { transform: translateY(0) rotate(5deg) scale(1.05); } 100% { transform: translateY(-1px) rotate(0) scale(1.08); } }
+@keyframes ficha-muse-parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.12); } }
+@keyframes ficha-muse-bola { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.13); } }
+@keyframes ficha-muse-brillo { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ficha-cuadro, .ficha-cuadro::before, .ficha-fila, .ficha-muse, .ficha-muse-ojo, .ficha-muse-bola, .ficha-muse-brillo { animation: none; transition: none; } .ficha-cuadro:hover, .ficha-fila:hover { transform: none; } }
 .ficha-sesion, .ficha-fuentes { margin: 0; color: #8FA6CF; font-size: 12px; font-weight: 500; }
 .ficha-pane { display: grid; gap: 8px; }
 .ficha-pane h2 { margin: 4px 0 0; font-size: 20px; }
-.ficha-fila { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; background: rgba(120,180,255,0.12); border-radius: 12px; padding: 10px 12px; }
+.ficha-fila { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; background: rgba(120,180,255,0.12); border: 1px solid rgba(130,170,230,0.10); border-radius: 12px; padding: 10px 12px; transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease; animation: ficha-caja-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .ficha-fila-k { font-size: 15px; font-weight: 700; }
 .ficha-fila-d { color: #8FA6CF; font-size: 13px; margin-top: 2px; }
 .ficha-fila-v { font-size: 22px; font-weight: 900; white-space: nowrap; }
