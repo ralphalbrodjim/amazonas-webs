@@ -96,22 +96,53 @@ document.querySelectorAll('.flashcard').forEach((b,i)=>b.onclick=()=>{const f=b.
 </script>
 
 <style>
-#volver-temario{display:none;margin:0 0 14px;background:#2563eb;color:#fff;border-radius:999px;padding:11px 18px;font-size:15px;box-shadow:0 4px 14px rgba(20,45,67,.25)}
-body.tema-abierto{background:#eef3f8}
+#volver-temario{display:none;margin:0 0 14px;border:0;background:linear-gradient(180deg,#3d86f5,#1d4ed8);color:#fff;border-radius:999px;padding:13px 22px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(29,78,216,.35)}
+#volver-temario:active{transform:scale(.97)}
+body.tema-abierto{background:linear-gradient(180deg,#dbeafe 0,#eef3f8 260px)}
 body.tema-abierto header{display:none}
-body.tema-abierto main{max-width:900px;padding-top:16px}
+body.tema-abierto main{max-width:880px;padding:16px 14px 44px}
 body.tema-abierto main>*{display:none!important}
 body.tema-abierto main>#volver-temario{display:inline-block!important}
-body.tema-abierto main>details.unit.activa{display:block!important;margin:0;border-radius:16px;box-shadow:0 8px 28px rgba(20,45,67,.14)}
-body.tema-abierto details.unit.activa>summary{font-size:19px;padding:20px;cursor:default}
+body.tema-abierto main>details.unit.activa{display:block!important;margin:0;border:0;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 14px 38px rgba(20,45,67,.18)}
+body.tema-abierto details.unit.activa>summary{font-size:21px;line-height:1.25;padding:24px 22px;cursor:default;color:#fff;background:linear-gradient(135deg,#142d43,#1d4ed8)}
 body.tema-abierto details.unit.activa>summary:after{display:none}
+body.tema-abierto details.unit.activa>summary .num{background:rgba(255,255,255,.18);color:#fff;border-radius:12px;padding:6px 10px}
+body.tema-abierto details.unit.activa>summary .status{color:#dbeafe;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;white-space:nowrap}
+body.tema-abierto .unit.activa .unit-body{padding:16px 14px 22px;counter-reset:apartado}
+.ruta-estudio{background:linear-gradient(135deg,#eff6ff,#ecfdf5);border:1px solid #bfdbfe;border-radius:18px;padding:16px;margin:0 0 16px}
+.ruta-cab{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.ruta-cab b{display:block;font-size:19px;color:#142d43}
+.ruta-cab span{display:block;color:#52677d;font-size:14px;line-height:1.45;margin-top:3px}
+.ruta-n{font-size:20px;color:#15803d;white-space:nowrap}
+.ruta-barra{height:10px;background:#dbeafe;border-radius:999px;overflow:hidden;margin:12px 0}
+.ruta-barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#2563eb);border-radius:999px;transition:width .35s ease}
+.ruta-chips{display:flex;flex-wrap:wrap;gap:7px}
+.ruta-chips button{border:1px solid #bfdbfe;background:#fff;color:#1e40af;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:650;cursor:pointer}
+.ruta-chips button:active{transform:scale(.96)}
+body.tema-abierto .unit.activa details.sub{counter-increment:apartado;border:1px solid #dbe5f0;border-radius:16px;margin:0 0 14px;overflow:hidden;background:#fff;box-shadow:0 4px 16px rgba(20,45,67,.07);scroll-margin-top:14px}
+body.tema-abierto .unit.activa details.sub>summary{font-size:17px;padding:16px 18px;background:#f8fbff;color:#142d43}
+body.tema-abierto .unit.activa details.sub>summary:before{content:counter(apartado,decimal-leading-zero);flex:0 0 auto;background:#2563eb;color:#fff;border-radius:9px;padding:3px 8px;font-size:13px;font-weight:800}
+body.tema-abierto .unit.activa details.sub>section{padding:6px 20px 20px;font-size:17px;line-height:1.7;scroll-margin-top:14px}
+body.tema-abierto .unit.activa details.sub h3{font-size:19px;color:#1d4ed8;background:#eff6ff;border-left:5px solid #2563eb;border-radius:0 10px 10px 0;padding:7px 12px;margin:22px 0 10px}
+body.tema-abierto .unit.activa label.done{display:inline-flex;align-items:center;gap:9px;background:#ecfdf5;border:1px solid #86efac;color:#166534;border-radius:999px;padding:9px 15px;font-weight:700;margin-top:16px;cursor:pointer}
+body.tema-abierto .unit.activa label.done input{width:19px;height:19px;accent-color:#16a34a}
+.tema-final{text-align:center;padding:8px 0 2px}
+.tema-final button{border:0;background:linear-gradient(180deg,#3d86f5,#1d4ed8);color:#fff;border-radius:999px;padding:13px 22px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(29,78,216,.3)}
+@media(max-width:600px){body.tema-abierto details.unit.activa>summary{font-size:18px;padding:20px 16px}body.tema-abierto .unit.activa details.sub>section{padding:4px 15px 17px;font-size:16.5px}}
 </style>
 
 <script>
 (()=>{const main=document.querySelector('main');if(!main)return;const back=document.createElement('button');back.id='volver-temario';back.type='button';back.textContent='\u2190 Volver al temario';main.prepend(back);let activa=null;
 const avisar=abierto=>{try{parent.postMessage({type:'biblia-tema',abierto},location.origin)}catch(e){}};
-const abrir=u=>{if(!u)return;document.querySelectorAll('details.unit.activa').forEach(x=>x.classList.remove('activa'));activa=u;u.classList.add('activa');u.open=true;document.body.classList.add('tema-abierto');history.replaceState(null,'','#'+u.id);window.scrollTo(0,0);avisar(true)};
-const cerrar=()=>{document.body.classList.remove('tema-abierto');avisar(false);if(activa){activa.classList.remove('activa');activa.open=false;const y=activa.getBoundingClientRect().top+window.scrollY-90;history.replaceState(null,'','#temario');window.scrollTo(0,Math.max(0,y));activa=null}};
+const actualizarRuta=u=>{const ruta=u.querySelector('.ruta-estudio');if(!ruta)return;const cajas=[...u.querySelectorAll('label.done input[type="checkbox"]')];const hechas=cajas.filter(c=>c.checked).length;ruta.querySelector('.ruta-n').textContent=hechas+' / '+cajas.length;ruta.querySelector('.ruta-barra i').style.width=(cajas.length?Math.round(hechas*100/cajas.length):0)+'%'};
+const montarRuta=u=>{const body=u.querySelector('.unit-body');if(!body)return;body.querySelectorAll('.ruta-estudio,.tema-final').forEach(x=>x.remove());const subs=[...body.querySelectorAll(':scope > details.sub')];subs.forEach(d=>{d.open=true});
+const ruta=document.createElement('nav');ruta.className='ruta-estudio';ruta.setAttribute('aria-label','Ruta de estudio del tema');ruta.innerHTML='<div class="ruta-cab"><div><b>\u{1F4DA} Ruta de estudio</b><span>Tema entero abierto, en orden: lee, practica y marca cada apartado al terminarlo.</span></div><strong class="ruta-n"></strong></div><div class="ruta-barra"><i></i></div><div class="ruta-chips"></div>';
+const chips=ruta.querySelector('.ruta-chips');subs.forEach((d,i)=>{const sec=d.querySelector(':scope > section');const sum=d.querySelector(':scope > summary');const clon=sum?sum.cloneNode(true):null;if(clon)clon.querySelectorAll('.substatus').forEach(x=>x.remove());const titulo=clon?clon.textContent.trim():'Apartado '+(i+1);const b=document.createElement('button');b.type='button';b.textContent=(i+1)+' \u00B7 '+titulo;b.onclick=()=>{d.open=true;(sec||d).scrollIntoView({behavior:'smooth',block:'start'})};chips.append(b)});
+body.prepend(ruta);
+const fin=document.createElement('div');fin.className='tema-final';const b2=document.createElement('button');b2.type='button';b2.textContent='\u2190 Volver al temario';b2.onclick=()=>cerrar();fin.append(b2);body.append(fin);
+if(!u.dataset.rutaListener){u.dataset.rutaListener='1';u.addEventListener('change',()=>actualizarRuta(u))}actualizarRuta(u)};
+const abrir=u=>{if(!u)return;document.querySelectorAll('details.unit.activa').forEach(x=>x.classList.remove('activa'));activa=u;u.classList.add('activa');u.open=true;montarRuta(u);document.body.classList.add('tema-abierto');history.replaceState(null,'','#'+u.id);window.scrollTo(0,0);avisar(true)};
+const cerrar=()=>{document.body.classList.remove('tema-abierto');avisar(false);if(activa){activa.querySelectorAll('.ruta-estudio,.tema-final').forEach(x=>x.remove());activa.querySelectorAll(':scope > .unit-body > details.sub').forEach(d=>{d.open=false});activa.classList.remove('activa');activa.open=false;const y=activa.getBoundingClientRect().top+window.scrollY-90;history.replaceState(null,'','#temario');window.scrollTo(0,Math.max(0,y));activa=null}};
 back.onclick=cerrar;
 document.querySelectorAll('details.unit').forEach(u=>{const s=u.querySelector(':scope>summary');if(s)s.addEventListener('click',e=>{e.preventDefault();if(!document.body.classList.contains('tema-abierto'))abrir(u);else u.open=true})});
 const inicial=document.querySelector(location.hash.startsWith('#unit-')?location.hash:'');if(inicial)abrir(inicial);
