@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { euroSigno } from "./cartera-chart"; import { CalendarioResultados } from "./calendario-resultados";
-import { loadObjetivoHistory } from "./db";
 import { bottomCagrInicio, cagrTone, earningsOf, rankingOroInicio, topCagrInicio, type FilaCagrInicio, type FilaOroInicio, type Resultado } from "./detalle-model";
 import { fechaActualizado, fechaResultadoCorta, pct, precioObjetivo } from "./format";
 import { cifrasDeListado, resultadoDeListado, ultimoResultadoDeListado } from "./listado-metricas";
@@ -270,29 +269,13 @@ export function Inicio(props: {
 }) {
   const [fuente, setFuente] = useState<CarteraFuente>("mixto");
   const [direccion, setDireccion] = useState<"mejores" | "peores">("mejores");
-  const [historial, setHistorial] = useState<FotoObjetivo[] | null>(props.history ?? null);
   const [refreshing, setRefreshing] = useState(false);
-  const controlado = props.history !== undefined;
-
-  useEffect(() => {
-    if (controlado) {
-      setHistorial(props.history ?? []);
-      return;
-    }
-    let stop = false;
-    void loadObjetivoHistory().then((loaded) => {
-      if (!stop) setHistorial(loaded.rows);
-    });
-    return () => { stop = true; };
-  }, [controlado, props.history, props.bundle, props.radar, props.today]);
 
   const filas = filasCartera(props.bundle, props.radar, props.today);
   const actual = valorActual(filas);
   const totales = totalesFuente(filas, fuente);
-  const ancla = historial === null ? null : arranqueObjetivo(historial, props.today, actual, props.capital);
-  const variacion = ancla === null
-    ? { desvio: null, euros: null, objetivoHoy: null }
-    : variacionRespectoObjetivo(actual, ancla, props.today, totales);
+  const ancla = arranqueObjetivo(props.capital);
+  const variacion = variacionRespectoObjetivo(actual, ancla, props.today, totales);
   const upside = priceReturn(totales.v3, actual);
   const brecha = actual !== null && totales.v3 !== null ? totales.v3 - actual : null;
   const beneficio = actual === null ? null : actual - props.capital;

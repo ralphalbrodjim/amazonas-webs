@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { totalesFuente } from "./math.ts";
-import { anclaPrevia, arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, objetivosIguales, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
+import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, objetivoEnFecha, objetivosIguales, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
 
 test("targets match the cartera euro sums and capital falls back to 95.000", () => {
   assert.equal(capitalRegistrado([]), 95000);
@@ -22,7 +22,7 @@ test("targets match the cartera euro sums and capital falls back to 95.000", () 
   assert.ok(halfway > 140 && halfway < 160);
 });
 
-test("a history row stores each method and the path starts from the previous close", () => {
+test("a history row stores each method with target dates counted from its day", () => {
   const foto = construirFoto("2026-12-05", 85000, 100000,
     { v1: 110000, v2: 120000, v3: 130000 },
     { v1: null, v2: null, v3: null },
@@ -32,11 +32,6 @@ test("a history row stores each method and the path starts from the previous clo
   assert.equal(foto.mixto_1y_on, "2027-12-05");
   assert.equal(foto.tikr_1y_on, null);
   assert.equal(foto.warren_2y, 95000);
-  assert.equal(anclaPrevia([
-    { as_of: "2026-12-05", valor_actual: 100000 },
-    { as_of: "2026-12-04", valor_actual: 99000 },
-  ], "2026-12-05")?.valor, 99000);
-  assert.equal(anclaPrevia([{ as_of: "2026-12-05", valor_actual: 100000 }], "2026-12-05"), null);
 });
 
 test("configured capital stays at 95.000 until Ralph stores another amount", () => {
@@ -69,23 +64,23 @@ test("a 10.000 € cash deposit does not inflate the gap versus the objective", 
   const vacio = { v1: null, v2: null, v3: null };
   const ancla = construirFoto("2026-12-09", 85000, cierre, nudos, nudos, nudos);
   const legacy = construirFoto("2026-12-05", 113648.95, 113648.95, vacio, vacio, vacio);
-  const partida = arranqueObjetivo([legacy, ancla], "2026-12-12", hoy, 95000);
-  assert.equal(partida.fecha, "2026-12-09");
-  assert.equal(partida.valor, cierre + (95000 - 85000));
-  assert.equal(anclaPrevia([ancla], "2026-12-12", 95000)?.valor, cierre + 10000);
-  assert.equal(anclaPrevia([ancla], "2026-12-12", 85000)?.valor, cierre);
-  assert.equal(anclaPrevia([legacy], "2026-12-12", 95000)?.valor, 113648.95);
-  assert.equal(arranqueObjetivo([legacy], "2026-12-12", hoy, 95000).valor, 113648.95);
+  // El punto cero es fijo (23/12/2026 · 144.641 € con 95.000 € aportados):
+  // solo lo mueve el dinero neto añadido o retirado desde entonces.
+  const partida = arranqueObjetivo(95000);
+  assert.deepEqual(partida, { fecha: "2026-12-23", valor: 144641 });
+  assert.deepEqual(arranqueObjetivo(), partida);
+  assert.equal(arranqueObjetivo(105000).valor, 144641 + 10000);
+  assert.equal(arranqueObjetivo(85000).valor, 144641 - 10000);
 
-  const conDeposito = variacionRespectoObjetivo(hoy, partida, "2026-12-12", nudos);
-  const soloMercado = variacionRespectoObjetivo(hoy - 10000, { fecha: "2026-12-09", valor: cierre }, "2026-12-12", nudos);
-  const inflada = variacionRespectoObjetivo(hoy, { fecha: "2026-12-09", valor: cierre }, "2026-12-12", nudos);
+  const conDeposito = variacionRespectoObjetivo(144641 + 10000, arranqueObjetivo(105000), "2026-12-23", nudos);
+  const soloMercado = variacionRespectoObjetivo(144641, partida, "2026-12-23", nudos);
+  const inflada = variacionRespectoObjetivo(144641 + 10000, partida, "2026-12-23", nudos);
   assert.ok(conDeposito.euros !== null && soloMercado.euros !== null && inflada.euros !== null);
-  assert.ok(inflada.euros > 10000);
-  assert.ok(conDeposito.euros < 2500);
-  assert.ok(Math.abs(conDeposito.euros - soloMercado.euros) < 400);
-  assert.ok(conDeposito.desvio !== null && conDeposito.desvio < 0.02);
-  assert.ok(inflada.desvio !== null && inflada.desvio > 0.07);
+  assert.equal(inflada.euros, 10000);
+  assert.equal(conDeposito.euros, 0);
+  assert.equal(soloMercado.euros, 0);
+  assert.equal(conDeposito.desvio, 0);
+  assert.ok(inflada.desvio !== null && inflada.desvio > 0.06);
 
   const fila = construirFoto("2026-12-12", 95000, hoy, nudos, nudos, nudos);
   const mercado = construirFoto("2026-12-12", 85000, hoy - 10000, nudos, nudos, nudos);
@@ -105,26 +100,40 @@ test("objetivo hoy shows the percent gap versus the plan", () => {
   assert.equal(desvioObjetivo(null, 100), null);
 });
 
-test("los tramos llevan fecha e importe y hoy solo suma la deriva desde la partida", () => {
-  // Cifras de la captura del 23/12/2026: partida en el cierre del 22/12.
-  const inicio = { fecha: "2026-12-22", valor: 144641 };
-  const mixto = tramosObjetivo(inicio, "2026-12-23", { v1: 162290, v2: 183752, v3: 208440 });
-  const tikr = tramosObjetivo(inicio, "2026-12-23", { v1: 182941, v2: 205726, v3: 232221 });
-  const warren = tramosObjetivo(inicio, "2026-12-23", { v1: 141639, v2: 161652, v3: 184660 });
+test("punto cero fijo hoy y objetivo hoy desde ese inicio hasta 3 años", () => {
+  // Cifras de la captura del 23/12/2026: punto cero ese día, 144.641 €.
+  const inicio = arranqueObjetivo(95000);
+  const totales = {
+    mixto: { v1: 162290, v2: 183752, v3: 208440 },
+    tikr: { v1: 182941, v2: 205726, v3: 232221 },
+    warren: { v1: 141639, v2: 161652, v3: 184660 },
+  };
+  const mixto = tramosObjetivo(inicio, "2026-12-23", totales.mixto);
   assert.deepEqual(mixto.map((tramo) => [tramo.label, tramo.iso]), [
-    ["Inicio", "2026-12-22"],
+    ["Punto cero", "2026-12-23"],
     ["Objetivo hoy", "2026-12-23"],
-    ["Año 1", "2027-12-22"],
-    ["Año 2", "2028-12-22"],
-    ["Año 3", "2029-12-22"],
+    ["Año 1", "2027-12-23"],
+    ["Año 2", "2028-12-23"],
+    ["Año 3", "2029-12-23"],
   ]);
-  assert.equal(mixto[0].value, 144641);
-  assert.equal(Math.round(mixto[1].value ?? 0), 144689);
-  assert.equal(Math.round(tikr[1].value ?? 0), 144746);
-  assert.equal(Math.round(warren[1].value ?? 0), 144633);
+  // En el punto cero, objetivo hoy es la partida en los tres métodos.
+  for (const metodo of ["mixto", "tikr", "warren"] as const) {
+    assert.equal(tramosObjetivo(inicio, "2026-12-23", totales[metodo])[1].value, 144641);
+  }
   assert.deepEqual(mixto.slice(2).map((tramo) => tramo.value), [162290, 183752, 208440]);
-  // Warren baja en el tramo de 1 año: por eso su objetivo hoy queda por
-  // debajo de la partida aunque los tres vayan casi en línea hoy.
-  assert.ok((warren[1].value ?? 0) < inicio.valor);
-  assert.ok((tikr[1].value ?? 0) > (mixto[1].value ?? 0));
+  // Al día siguiente ya no se reancla: cada método suma su deriva desde el
+  // punto cero (Warren baja hacia su tramo de 1 año, TIKR sube más).
+  const manana = (metodo: keyof typeof totales) => tramosObjetivo(inicio, "2026-12-24", totales[metodo])[1].value ?? 0;
+  assert.equal(Math.round(manana("mixto")), 144689);
+  assert.equal(Math.round(manana("tikr")), 144746);
+  assert.equal(Math.round(manana("warren")), 144633);
+  // Y al año, objetivo hoy es el tramo de 1 año de cada método: el desvío
+  // se acumula desde el punto cero en vez de volver a cero cada mañana.
+  for (const metodo of ["mixto", "tikr", "warren"] as const) {
+    assert.equal(tramosObjetivo(inicio, "2027-12-23", totales[metodo])[1].value, totales[metodo].v1);
+    assert.equal(tramosObjetivo(inicio, "2029-12-23", totales[metodo])[1].value, totales[metodo].v3);
+  }
+  const alAno = variacionRespectoObjetivo(150000, inicio, "2027-12-23", totales.mixto);
+  assert.equal(alAno.objetivoHoy, 162290);
+  assert.ok(alAno.desvio !== null && alAno.desvio < -0.07);
 });
