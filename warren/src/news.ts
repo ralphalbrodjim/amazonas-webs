@@ -76,9 +76,11 @@ export function newsOriginLabel(item: RevistaNews): string {
  * periódicos/internet para que unas no tapen a las otras. La primera
  * sigue siendo la más reciente de todas (manda en el aviso sin leer).
  */
-export function revistaNews<T extends RevistaNews>(items: T[], limit = 10): T[] {
+export function revistaNews<T extends RevistaNews>(items: T[], limit = 10, today?: string): T[] {
+  const cutoff = today ? new Date(today + "T12:00:00Z").getTime() - 6 * 86400000 : null;
   const sorted = newsVisible(items)
     .filter((item) => item.kind !== "comentario" && item.kind !== "idea")
+    .filter((item) => cutoff === null || new Date(newsDay(item) + "T12:00:00Z").getTime() >= cutoff)
     .slice()
     .sort((a, b) =>
       (b.published_at ?? b.published_on).localeCompare(a.published_at ?? a.published_on) ||
