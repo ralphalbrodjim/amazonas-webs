@@ -17,6 +17,30 @@ main{max-width:860px;margin:0 auto;padding:28px 16px 90px}h1{font-size:42px;marg
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{background:#dcfce7;color:#166534;border-radius:99px;padding:6px 12px;font-size:14px;font-weight:800}.chip.blue{background:#dbeafe;color:#1d4ed8}
 .ex{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}.ex video{width:150px;height:150px;object-fit:cover;border-radius:16px;background:#e3f0fb}.ph{width:150px;height:150px;border-radius:16px;background:linear-gradient(145deg,#bbf7d0,#bfdbfe);display:grid;place-items:center;font-size:52px}.ex h3{margin:2px 0 6px;font-size:20px}.ex p{margin:4px 0;color:#4b6472;font-size:17px}.tag{display:inline-block;background:#dcfce7;color:#166534;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:800}
 @media(min-width:1024px){main{max-width:1080px;padding:36px 32px 90px}#prog,#rut{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}#prog .card,#rut .card{margin:0}}
+
+.ex{cursor:pointer}.ex video,.anim{width:150px;height:150px;border-radius:16px;background:linear-gradient(145deg,#dcfce7,#dbeafe);object-fit:cover}
+.cue{font-size:14px!important;line-height:1.35;color:#33604d!important}.play{font-size:12px;font-weight:900;color:#15803d}
+.anim{display:grid;place-items:center;overflow:hidden;position:relative}
+.anim svg{width:92%;height:92%}
+@keyframes updown{0%,100%{transform:translateY(10px)}50%{transform:translateY(-12px)}}
+@keyframes curlm{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-52deg)}}
+@keyframes latm{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-38deg)}}
+@keyframes squatm{0%,100%{transform:translateY(0)}50%{transform:translateY(14px)}}
+@keyframes pullm{0%,100%{transform:translateY(-10px)}50%{transform:translateY(12px)}}
+@keyframes calf{0%,100%{transform:translateY(4px)}50%{transform:translateY(-8px)}}
+.mv-up{animation:updown 1.8s ease-in-out infinite;transform-origin:60px 62px}
+.mv-curl{animation:curlm 1.8s ease-in-out infinite;transform-origin:72px 66px}
+.mv-lat{animation:latm 1.8s ease-in-out infinite;transform-origin:60px 48px}
+.mv-squat{animation:squatm 2s ease-in-out infinite}
+.mv-pull{animation:pullm 1.8s ease-in-out infinite}
+.mv-calf{animation:calf 1.4s ease-in-out infinite}
+.modal{position:fixed;inset:0;background:rgba(10,35,28,.88);z-index:100000;display:grid;place-items:center;padding:18px}
+.modal[hidden]{display:none}.mbox{background:#fff;border-radius:24px;padding:18px;max-width:520px;width:100%;text-align:center}
+.mbox video,.mbox .anim{width:min(78vw,360px);height:min(78vw,360px);margin:auto}
+.mbox h3{font-size:24px;margin:12px 0 6px}.mbox p{color:#33604d;line-height:1.45}
+.mclose{border:0;border-radius:99px;padding:13px 22px;background:#16a34a;color:#fff;font-weight:900;font-size:16px;width:100%}
+@media(max-width:560px){.ex video,.anim{width:104px;height:104px}}
+@media(prefers-reduced-motion:reduce){.mv-up,.mv-curl,.mv-lat,.mv-squat,.mv-pull,.mv-calf{animation:none}}
 @media(max-width:560px){.ex{grid-template-columns:104px 1fr}.ex video,.ph{width:104px;height:104px}h1{font-size:36px}}
 </style></head><body><main>
 <div class="k">ROCKY · AMAZONAS</div><h1>🥊 Mi Gym</h1>
@@ -41,14 +65,16 @@ main{max-width:860px;margin:0 auto;padding:28px 16px 90px}h1{font-size:42px;marg
 </section>
 </main>
 <a href="../semana/" target="_top" aria-label="Volver a Mi Semana" title="Mi Semana" style="position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:99999;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#1F3B34;color:#fff;font-size:22px;line-height:1;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.85)">🏠</a>
+<div class="modal" id="modal" hidden onclick="if(event.target===this)closeEx()"><div class="mbox"><div id="mmedia"></div><h3 id="mtitle"></h3><p id="mcue"></p><button class="mclose" onclick="closeEx()">← Volver</button></div></div>
+<script src="videos.js?v=20261224videos"></script>
 <script>
 const LEVELS=[[0,"Amateur"],[600,"Principiante"],[1800,"Constante"],[3600,"En forma"],[6000,"Atlético"],[9000,"Fuerte"],[13000,"Avanzado"],[18000,"Élite"],[24000,"Pro"],[31000,"Experto"]];
 const SETS={Inicio:"2×12",Básico:"3×12",Intermedio:"4×10",Experto:"4×8 + 1×15"};
 const ABS={Inicio:"2×15",Básico:"3×20",Intermedio:"3×30",Experto:"4×40"};
 const ROUTES={
-A:{name:"A · Pecho y tríceps",ex:[["Press de pecho con discos","a01"],["Press de pecho máquina BH L070","a03"],["Aperturas máquina / pec deck","a02"],["Press inclinado mancuernas",null],["Press cerrado mancuernas",null],["Extensión tríceps sobre cabeza",null],["Abdominales","abs"]]},
-B:{name:"B · Espalda y bíceps",ex:[["Remo sentado en máquina","b01"],["Remo mancuerna a una mano",null],["Jalón / dominada asistida",null],["Hiperextensiones lumbar","b02"],["Curl bíceps mancuernas",null],["Curl martillo mancuernas",null],["Abdominales","abs"]]},
-C:{name:"C · Piernas y hombros",ex:[["Prensa de pierna BH L050","c01"],["Sentadilla goblet mancuerna",null],["Peso muerto rumano mancuernas",null],["BH de pierna",null],["Press hombros mancuernas",null],["Elevaciones laterales",null],["Gemelo de pie mancuerna",null],["Abdominales","abs"]]}};
+A:{name:"A · Pecho y tríceps",ex:[["Press de pecho con discos","a01","Espalda pegada al banco · empuja hacia arriba sin bloquear codos · baja despacio"],["Press de pecho máquina BH L070","a03","Asiento a la altura del pecho · empuja al frente · vuelve sin soltar el peso"],["Aperturas máquina / pec deck","a02","Codos un poco doblados · junta como abrazando un árbol · abre despacio"],["Press inclinado mancuernas","up","Banco inclinado · mancuernas a la altura del pecho · empuja arriba y junta"],["Press cerrado mancuernas","up","Mancuernas pegadas sobre el pecho · codos cerca del cuerpo · empuja arriba"],["Extensión tríceps sobre cabeza","curl","Codos pegados a la cabeza · baja detrás · estira arriba sin mover hombros"],["Abdominales","abs","Sube soplando · barbilla sin pegar al pecho · baja despacio"]]},
+B:{name:"B · Espalda y bíceps",ex:[["Remo sentado en máquina","b01","Pecho fuera · tira con los codos hacia atrás · aprieta la espalda"],["Remo mancuerna a una mano","pull","Espalda recta · tira la mancuerna a la cadera · baja despacio"],["Jalón / dominada asistida","pull","Agarra ancho · baja la barra al pecho · sube controlando"],["Hiperextensiones lumbar","b02","Cadera en el apoyo · baja recto · sube hasta alinear, sin arquear de más"],["Curl bíceps mancuernas","curl","Codos pegados al cuerpo · sube girando la palma · baja despacio"],["Curl martillo mancuernas","curl","Palmas mirándose · codos quietos · sube y baja sin balanceo"],["Abdominales","abs","Sube soplando · barbilla sin pegar al pecho · baja despacio"]]},
+C:{name:"C · Piernas y hombros",ex:[["Prensa de pierna BH L050","c01","Pies a la anchura de hombros · baja sin despegar la espalda · empuja con talones"],["Sentadilla goblet mancuerna","squat","Mancuerna al pecho · culo atrás y abajo · rodillas en línea con los pies"],["Peso muerto rumano mancuernas","squat","Cadera atrás · espalda recta · mancuernas pegadas a las piernas"],["BH de pierna","pull","Ajusta el rodillo sobre el tobillo · estira la pierna · baja despacio"],["Press hombros mancuernas","up","Mancuernas a la altura de orejas · empuja arriba · no arquees la espalda"],["Elevaciones laterales","lat","Codos un poco doblados · sube hasta hombros · baja despacio"],["Gemelo de pie mancuerna","calf","Apóyate con una mano · sube de puntillas · aguanta arriba 1 segundo"],["Abdominales","abs","Sube soplando · barbilla sin pegar al pecho · baja despacio"]]}};
 let route="A",lvl="Inicio";
 const CATS=[[0,"Inicio"],[600,"Básico"],[1800,"Intermedio"],[3600,"Experto"]];
 let st=JSON.parse(localStorage.getItem("migym")||'{"minYear":30,"minMonth":30,"prevMonth":0,"groups":{"A":0,"B":0,"C":0}}');
@@ -72,11 +98,24 @@ function renderProg(){
  const names={A:"Pecho/Tríceps",B:"Espalda/Bíceps",C:"Piernas/Hombros"},max=Math.max(4,...Object.values(st.groups));
  document.getElementById("groupcols").innerHTML=Object.keys(names).map(k=>`<div class="col"><div class="track"><div class="fill" style="height:${st.groups[k]/max*100}%"></div></div><b>${st.groups[k]}</b>${names[k]}</div>`).join("");
 }
+
+const VIDS=["a01","a02","a03","b01","b02","c01","abs"];
+function animSVG(kind){
+ const cls={up:"mv-up",curl:"mv-curl",lat:"mv-lat",squat:"mv-squat",pull:"mv-pull",calf:"mv-calf"}[kind]||"mv-up";
+ const label={up:"⬆ empuja",curl:"↻ dobla",lat:"↗ sube",squat:"⬇ baja · ⬆ sube",pull:"⬇ tira",calf:"⬆ puntillas"}[kind]||"";
+ return `<div class="anim" aria-label="Animación del ejercicio"><svg viewBox="0 0 120 120"><circle cx="60" cy="26" r="11" fill="#fde68a" stroke="#17352b" stroke-width="3"/><path d="M60 37 L60 72 M60 72 L46 98 M60 72 L76 98" stroke="#17352b" stroke-width="6" stroke-linecap="round" fill="none"/><g class="${cls}"><path d="M60 48 L38 62 M60 48 L84 62" stroke="#15803d" stroke-width="6" stroke-linecap="round"/><rect x="28" y="54" width="18" height="14" rx="4" fill="#2563eb"/><rect x="76" y="54" width="18" height="14" rx="4" fill="#2563eb"/></g><path d="M18 108 H104" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><text x="60" y="116" text-anchor="middle" font-size="10" font-weight="800" fill="#15803d">${label}</text></svg></div>`;
+}
+function mediaHTML(e,big){
+ if(VIDS.includes(e[1])) return `<video src="${window.GYM_VIDEOS[e[1]]}" autoplay muted loop playsinline ${big?"controls":""}></video>`;
+ return animSVG(e[1]);
+}
+function openEx(routeKey,j){const e=ROUTES[routeKey].ex[j];document.getElementById("mmedia").innerHTML=mediaHTML(e,true);document.getElementById("mtitle").textContent=e[0];document.getElementById("mcue").textContent=e[2];document.getElementById("modal").hidden=false}
+function closeEx(){document.getElementById("modal").hidden=true;document.getElementById("mmedia").innerHTML=""}
 function renderRoute(){
  route=autoRoute();lvl=autoCat();
  document.getElementById("autonow").textContent=`Hoy · ${ROUTES[route].name}`;
  document.getElementById("catchip").textContent=lvl;
- document.getElementById("exercises").innerHTML=ROUTES[route].ex.map((e,j)=>`<div class="card ex">${e[1]?`<video src="media/${e[1]}.mp4" autoplay muted loop playsinline></video>`:`<div class="ph">🏋️</div>`}<div><span class="tag">${j+1}</span><h3>${e[0]}</h3><p><b>${e[0]==="Abdominales"?ABS[lvl]:SETS[lvl]}</b></p></div></div>`).join("");
+ document.getElementById("exercises").innerHTML=ROUTES[route].ex.map((e,j)=>`<div class="card ex" onclick="openEx('${route}',${j})">${mediaHTML(e)}<div><span class="tag">${j+1}</span><h3>${e[0]}</h3><p><b>${e[0]==="Abdominales"?ABS[lvl]:SETS[lvl]}</b></p><p class="cue">${e[2]}</p><span class="play">▶ Toca para verlo grande</span></div></div>`).join("");
 }
 function addMin(m){st.minYear=Math.max(0,st.minYear+m);st.minMonth=Math.max(0,st.minMonth+m);save();renderProg();renderRoute()}
 function markDone(){const done=autoRoute();st.groups[done]++;addMin(60);alert("✓ "+ROUTES[done].name+" hecha. +60 min.")}
