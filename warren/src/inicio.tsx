@@ -520,6 +520,10 @@ function PanelPatrimonio(props: {
   const realHoy = props.actual === null ? null : props.actual + LIQUIDO_PATRIMONIO;
   const prorataHoy = objetivoPatrimonioProrrateado(props.inicio, props.meses, props.today);
   const faltaHoy = realHoy !== null && prorataHoy !== null ? prorataHoy.objetivo - realHoy : null;
+  const variacionHoy = faltaHoy === null ? null : -faltaHoy;
+  const variacionHoyPct = variacionHoy === null || prorataHoy === null || prorataHoy.objetivo === 0 ? null : (variacionHoy / prorataHoy.objetivo) * 100;
+  const variacionClase = variacionHoy === null ? "" : variacionHoy > 0 ? " pos" : variacionHoy < 0 ? " neg" : "";
+  const variacionBarra = realHoy === null || prorataHoy === null || prorataHoy.objetivo === 0 ? 0 : Math.max(0, Math.min(100, (realHoy / prorataHoy.objetivo) * 100));
   const antesDe2027 = props.meses.length > 0 && props.today.slice(0, 7) < props.meses[0].iso.slice(0, 7);
   // Diciembre de 2026 metido como fila de partida: bolsa de hoy (congelada en
   // 146.770 € al pasar a 2027) + 5.000 € líquidos en el real.
@@ -537,6 +541,13 @@ function PanelPatrimonio(props: {
         <h2 className="home-patrimonio-cerdo"><CerdoHucha /><span className="home-sr-only">Mi patrimonio</span></h2>
         <span className="home-patrimonio-hoy">📅 Hoy · {fechaHoyLabel(props.today)}</span>
       </header>
+      <div className={"home-patrimonio-variacion" + variacionClase} aria-label="Variación de hoy frente al objetivo prorrateado">
+        <span className="home-patrimonio-variacion-label">Variación hoy</span>
+        <b className="home-patrimonio-variacion-importe">{variacionHoy === null ? "—" : (variacionHoy > 0 ? "▲ " : variacionHoy < 0 ? "▼ " : "") + euroSigno(variacionHoy, true)}</b>
+        <span className="home-patrimonio-variacion-pct">{variacionHoyPct === null ? "—" : pctFino(variacionHoyPct / 100)}</span>
+        <span className="home-patrimonio-variacion-barra" aria-hidden="true"><i style={{ width: variacionBarra + "%" }} /></span>
+        <small>{variacionHoy === null ? "Sin datos de hoy" : variacionHoy > 0 ? "Por delante del prorata 🎉" : variacionHoy < 0 ? "Por detrás del prorata" : "Justo en el prorata"}</small>
+      </div>
       <div className="home-patrimonio-cards">
         <div className="home-patrimonio-card grande">
           <span>Real bolsa hoy</span>
@@ -546,7 +557,7 @@ function PanelPatrimonio(props: {
         <div className="home-patrimonio-card objetivo">
           <span>Objetivo hoy · prorata</span>
           <b>{euroSigno(prorataHoy?.objetivo ?? null)}</b>
-          <small>{faltaHoy === null ? "N/D" : faltaHoy > 0 ? "Te faltan " + euroSigno(faltaHoy) : "Vas " + euroSigno(-faltaHoy) + " por delante 🎉"}{mesActual ? " · " + mesPatrimonioLabel(mesActual.iso) + ": " + euroSigno(mesActual.objetivo) : ""}</small>
+          <small>{mesActual ? mesPatrimonioLabel(mesActual.iso) + ": " + euroSigno(mesActual.objetivo) : "N/D"}</small>
         </div>
       </div>
       </div>

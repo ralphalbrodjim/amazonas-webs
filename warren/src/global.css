@@ -2295,3 +2295,18 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-patrimonio-card b { font-size:clamp(30px,8vw,40px); line-height:1.05; }
 .home-patrimonio-card small { font-size:13px; line-height:1.5; max-width:34ch; }
 @media (max-width:640px){ .home-patrimonio-top{padding:18px 14px 14px} .home-patrimonio-cerdo-svg{width:116px} .home-patrimonio-card{padding:14px 12px 12px} .home-patrimonio-card b{font-size:32px} .home-patrimonio-card small{font-size:12.5px} }
+
+/* Patrimonio: variación arriba, en horizontal y estética (2026-12-26) */
+.home-patrimonio-variacion { margin-top:14px; padding:12px 16px 13px; border-radius:999px; border:1px solid rgba(148,163,184,.4); background:linear-gradient(90deg,rgba(148,163,184,.16),rgba(56,189,248,.10)); box-shadow:0 10px 26px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.18); display:grid; grid-template-columns:auto 1fr auto; align-items:center; column-gap:12px; row-gap:7px; text-align:left; }
+.home-patrimonio-variacion.pos { border-color:rgba(74,222,128,.65); background:linear-gradient(90deg,rgba(34,197,94,.34),rgba(16,185,129,.14) 55%,rgba(250,204,21,.16)); box-shadow:0 10px 28px rgba(22,163,74,.28), inset 0 1px 0 rgba(255,255,255,.22); }
+.home-patrimonio-variacion.neg { border-color:rgba(251,113,133,.65); background:linear-gradient(90deg,rgba(244,63,94,.32),rgba(244,63,94,.12) 55%,rgba(250,204,21,.10)); box-shadow:0 10px 28px rgba(225,29,72,.24), inset 0 1px 0 rgba(255,255,255,.20); }
+.home-patrimonio-variacion-label { color:#E0F2FE; font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:.10em; white-space:nowrap; }
+.home-patrimonio-variacion-importe { color:#fff; font-size:clamp(24px,6vw,32px); line-height:1; font-weight:900; letter-spacing:-.02em; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:center; text-shadow:0 2px 14px rgba(0,0,0,.35); }
+.home-patrimonio-variacion.pos .home-patrimonio-variacion-importe { color:#BBF7D0; }
+.home-patrimonio-variacion.neg .home-patrimonio-variacion-importe { color:#FECDD3; }
+.home-patrimonio-variacion-pct { padding:5px 10px; border-radius:999px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); color:#fff; font-size:13px; font-weight:900; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.home-patrimonio-variacion-barra { grid-column:1 / -1; height:6px; border-radius:999px; background:rgba(255,255,255,.16); overflow:hidden; }
+.home-patrimonio-variacion-barra i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#FACC15,#4ADE80); box-shadow:0 0 12px rgba(74,222,128,.75); transition:width .6s ease; }
+.home-patrimonio-variacion.neg .home-patrimonio-variacion-barra i { background:linear-gradient(90deg,#FACC15,#FB7185); box-shadow:0 0 12px rgba(251,113,133,.7); }
+.home-patrimonio-variacion small { grid-column:1 / -1; color:#DBEAFE; font-size:12px; font-weight:700; text-align:center; line-height:1.2; }
+@media (max-width:640px){ .home-patrimonio-variacion{padding:11px 13px 12px; column-gap:9px; border-radius:24px} .home-patrimonio-variacion-label{font-size:10px; letter-spacing:.07em} .home-patrimonio-variacion-importe{font-size:25px} .home-patrimonio-variacion-pct{font-size:12px; padding:4px 8px} }
