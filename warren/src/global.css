@@ -2246,3 +2246,15 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
   .home-patrimonio-fila b { font-size: 13.5px; }
   .home-patrimonio-btn { width:52px; height:47px; } .home-patrimonio-casa { width:50px; height:44px; }
 }
+
+/* Patrimonio: Bolsa teórica y Aport. teórica ocultas tipo Excel, con botoncito +/− */
+.home-patrimonio-toolbar { max-width: 980px; margin: 12px auto 0; display: flex; justify-content: flex-end; }
+.home-patrimonio-toggle { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(250,204,21,.55); border-radius: 999px; padding: 6px 12px 6px 7px; background: rgba(250,204,21,.12); color: #FDE68A; font-size: 12.5px; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease, background .15s ease; }
+.home-patrimonio-toggle span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: linear-gradient(180deg, #FACC15, #D97706); color: #1C1005; font-size: 16px; font-weight: 900; line-height: 1; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 2px 6px rgba(0,0,0,.35); }
+.home-patrimonio-toggle:hover { background: rgba(250,204,21,.22); transform: translateY(-1px); }
+.home-patrimonio-toggle:active { transform: translateY(1px) scale(.98); }
+.home-patrimonio-toggle:focus-visible { outline: 2px solid #FACC15; outline-offset: 2px; }
+.home-patrimonio-toolbar + .home-patrimonio-scroll { margin-top: 8px; }
+.home-patrimonio-tabla.teorico-oculto { min-width: 932px; }
+.home-patrimonio-tabla.teorico-oculto .home-patrimonio-fila { grid-template-columns: 92px 104px 132px 118px 96px 104px 118px 84px; }
+.home-patrimonio-tabla.teorico-oculto .home-patrimonio-fila.grupo { grid-template-columns: 92px 244px 334px 210px; }
