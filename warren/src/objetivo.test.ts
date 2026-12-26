@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { totalesFuente } from "./math.ts";
-import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, aportacionPatrimonioMes, ahorroPatrimonioAcumulado, LIQUIDO_OBJETIVO_DIC_2027, LIQUIDO_PATRIMONIO, objetivoPatrimonioMensual, objetivoPatrimonioProrrateado, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
+import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, aportacionPatrimonioMes, ahorroPatrimonioAcumulado, LIQUIDO_TEORICO_PATRIMONIO, LIQUIDO_PATRIMONIO, BOLSA_TEORICA_DIC_2026, TEORICO_DIC_2026, objetivoPatrimonioMensual, objetivoPatrimonioProrrateado, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
 
 test("targets match the cartera euro sums and capital falls back to 95.000", () => {
   assert.equal(capitalRegistrado([]), 95000);
@@ -204,6 +204,12 @@ test("patrimonio: líquido de 5.000 € en el real", () => {
   assert.equal(LIQUIDO_PATRIMONIO, 5000);
 });
 
+test("patrimonio: teórico de dic 2026 = bolsa 146.000 + líquido 6.000", () => {
+  assert.equal(BOLSA_TEORICA_DIC_2026, 146000);
+  assert.equal(LIQUIDO_TEORICO_PATRIMONIO, 6000);
+  assert.equal(TEORICO_DIC_2026, 152000);
+});
+
 test("patrimonio: solo 2027, objetivo = bolsa mixta + ahorro, realidad en cero", () => {
   const inicio = arranqueObjetivo(95000);
   const mixto = { v1: 162290, v2: 183752, v3: 208440 };
@@ -212,12 +218,12 @@ test("patrimonio: solo 2027, objetivo = bolsa mixta + ahorro, realidad en cero",
   assert.equal(meses[0].iso, "2027-01-23");
   assert.equal(meses[0].aportacion, 700);
   // Diciembre de 2027: bolsa mixta Año 1 (162.290) + un año de ahorro
-  // (15.400) + líquido objetivo a 31/12/2027 (6.000).
+  // (15.400) + líquido teórico (6.000).
   const dic27 = meses[11];
   assert.equal(dic27.iso, "2027-12-23");
   assert.equal(Math.round(dic27.bolsaMixta ?? 0), 162290);
-  assert.equal(dic27.liquidoObjetivo, 6000);
-  assert.equal(LIQUIDO_OBJETIVO_DIC_2027, 6000);
+  assert.equal(dic27.liquidoTeorico, 6000);
+  assert.equal(LIQUIDO_TEORICO_PATRIMONIO, 6000);
   assert.equal(Math.round(dic27.objetivo ?? 0), 162290 + 15400 + 6000);
   // Solo 2027: el último mes es diciembre de 2027, sin 2028 ni 2029.
   assert.equal(meses[meses.length - 1].iso, "2027-12-23");
@@ -233,9 +239,9 @@ test("patrimonio: solo 2027, objetivo = bolsa mixta + ahorro, realidad en cero",
     // Sin real dictado no hay diferencia contra el teórico.
     assert.equal(mes.diferencia, null);
     assert.equal(mes.diferenciaPct, null);
-    // Columnas teóricas: teórico = bolsa + ahorro acum. (+ líquido obj. en dic).
-    assert.equal(Math.round(mes.objetivo ?? 0), Math.round((mes.bolsaMixta ?? 0) + mes.ahorroAcumulado + mes.liquidoObjetivo));
-    if (mes.iso !== "2027-12-23") assert.equal(mes.liquidoObjetivo, 0);
+    // Columnas teóricas: teórico = bolsa + ahorro acum. (+ líquido teórico).
+    assert.equal(Math.round(mes.objetivo ?? 0), Math.round((mes.bolsaMixta ?? 0) + mes.ahorroAcumulado + mes.liquidoTeorico));
+    assert.equal(mes.liquidoTeorico, 6000);
   }
   // Sin totales mixtos no se inventa objetivo, pero el ahorro sigue.
   const sinBolsa = objetivoPatrimonioMensual(inicio, { v1: null, v2: null, v3: null });
@@ -247,14 +253,14 @@ test("patrimonio: objetivo de hoy prorrateado por días entre hitos", () => {
   const inicio = arranqueObjetivo(95000);
   const mixto = { v1: 162290, v2: 183752, v3: 208440 };
   const meses = objetivoPatrimonioMensual(inicio, mixto);
-  // En el punto cero, el objetivo prorrateado es la partida.
-  assert.equal(objetivoPatrimonioProrrateado(inicio, meses, "2026-12-23")?.objetivo, 144641);
+  // En el punto cero, la prorata es la bolsa de partida + líquido teórico.
+  assert.equal(objetivoPatrimonioProrrateado(inicio, meses, "2026-12-23")?.objetivo, 144641 + 6000);
   // 26/12/2026: 3 de los 31 días entre el punto cero y ene 2027.
   const dic26 = objetivoPatrimonioProrrateado(inicio, meses, "2026-12-26");
   assert.equal(dic26?.desdeIso, "2026-12-23");
   assert.equal(dic26?.hastaIso, "2027-01-23");
   assert.ok(Math.abs((dic26?.fraccion ?? 0) - 3 / 31) < 1e-9);
-  const esperadoDic26 = 144641 + ((meses[0].objetivo ?? 0) - 144641) * (3 / 31);
+  const esperadoDic26 = 150641 + ((meses[0].objetivo ?? 0) - 150641) * (3 / 31);
   assert.ok(Math.abs((dic26?.objetivo ?? 0) - esperadoDic26) < 1e-6);
   // En el hito del mes coincide con el objetivo de la tabla.
   assert.equal(objetivoPatrimonioProrrateado(inicio, meses, "2027-01-23")?.objetivo, meses[0].objetivo);

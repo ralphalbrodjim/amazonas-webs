@@ -2223,10 +2223,10 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-patrimonio-card b { color: #F5F8FF; font-size: clamp(19px, 4.6vw, 30px); font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .home-patrimonio-card small { color: #BFDBFE; font-size: 12px; line-height: 1.35; font-variant-numeric: tabular-nums; }
 .home-patrimonio-scroll { margin-top: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid rgba(147,197,253,.25); border-radius: 16px; }
-.home-patrimonio-tabla { min-width: 624px; width: 100%; }
-.home-patrimonio-fila { display: grid; grid-template-columns: 56px 60px 46px 62px 60px 42px 46px 62px 44px 52px 38px; gap: 4px; align-items: center; padding: 6px 6px; color: #DBEAFE; font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.home-patrimonio-tabla { min-width: 670px; width: 100%; }
+.home-patrimonio-fila { display: grid; grid-template-columns: 56px 60px 42px 46px 62px 60px 42px 46px 62px 44px 52px 38px; gap: 4px; align-items: center; padding: 6px 6px; color: #DBEAFE; font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .home-patrimonio-fila:nth-child(even) { background: rgba(255,255,255,.04); }
-.home-patrimonio-fila.grupo { grid-template-columns: 56px 176px 270px 94px; padding: 6px 6px 4px; background: #0B2447; font-weight: 900; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.home-patrimonio-fila.grupo { grid-template-columns: 56px 222px 270px 94px; padding: 6px 6px 4px; background: #0B2447; font-weight: 900; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
 .home-patrimonio-fila.grupo .teorico { color: #FDE68A; text-align: center; }
 .home-patrimonio-fila.grupo .real { color: #6EE7B7; text-align: center; }
 .home-patrimonio-fila.grupo .dif { color: #FDA4AF; text-align: center; }
@@ -2268,9 +2268,9 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-patrimonio-tabla.teorico-oculto { min-width: 510px; }
 .home-patrimonio-tabla.teorico-oculto .home-patrimonio-fila { grid-template-columns: 56px 62px 60px 42px 46px 62px 44px 52px 38px; }
 .home-patrimonio-tabla.teorico-oculto .home-patrimonio-fila.grupo { grid-template-columns: 56px 62px 270px 94px; }
-.home-patrimonio-tabla.real-oculto { min-width: 460px; }
-.home-patrimonio-tabla.real-oculto .home-patrimonio-fila { grid-template-columns: 56px 60px 46px 62px 62px 44px 52px 38px; }
-.home-patrimonio-tabla.real-oculto .home-patrimonio-fila.grupo { grid-template-columns: 56px 176px 110px 94px; }
+.home-patrimonio-tabla.real-oculto { min-width: 506px; }
+.home-patrimonio-tabla.real-oculto .home-patrimonio-fila { grid-template-columns: 56px 60px 42px 46px 62px 62px 44px 52px 38px; }
+.home-patrimonio-tabla.real-oculto .home-patrimonio-fila.grupo { grid-template-columns: 56px 222px 110px 94px; }
 .home-patrimonio-tabla.teorico-oculto.real-oculto { min-width: 344px; }
 .home-patrimonio-tabla.teorico-oculto.real-oculto .home-patrimonio-fila { grid-template-columns: 56px 62px 62px 44px 52px 38px; }
 .home-patrimonio-tabla.teorico-oculto.real-oculto .home-patrimonio-fila.grupo { grid-template-columns: 56px 62px 110px 94px; }
