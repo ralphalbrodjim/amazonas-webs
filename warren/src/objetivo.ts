@@ -339,3 +339,86 @@ export function tramosObjetivo(
     })),
   ];
 }
+
+/**
+ * Patrimonio: objetivo de cada mes = bolsa (plan mixto) + ahorro aportado.
+ * Ahorro de Alberto desde enero de 2027: 700 € al mes, más 4.000 € extra
+ * en marzo y 1.500 € extra en julio y en diciembre (15.400 € al año).
+ * El ahorro se suma tal cual, sin revalorizarlo: es dinero nuevo que entra,
+ * no rentabilidad de la bolsa.
+ */
+export const AHORRO_PATRIMONIO = {
+  desde: "2027-01",
+  mensual: 700,
+  extraMarzo: 4000,
+  extraJulio: 1500,
+  extraDiciembre: 1500,
+} as const;
+
+/** Aportación de un mes concreto (1-12): 700 € y el extra si toca. */
+export function aportacionPatrimonioMes(mes: number): number {
+  const extra = mes === 3 ? AHORRO_PATRIMONIO.extraMarzo
+    : mes === 7 ? AHORRO_PATRIMONIO.extraJulio
+    : mes === 12 ? AHORRO_PATRIMONIO.extraDiciembre
+    : 0;
+  return AHORRO_PATRIMONIO.mensual + extra;
+}
+
+/** Ahorro acumulado desde enero de 2027 hasta ese mes incluido. Antes, 0. */
+export function ahorroPatrimonioAcumulado(iso: string): number {
+  const match = /^(\d{4})-(\d{2})/.exec(iso);
+  if (!match) return 0;
+  const [desdeAno, desdeMes] = AHORRO_PATRIMONIO.desde.split("-").map(Number);
+  let ano = desdeAno;
+  let mes = desdeMes;
+  const hastaAno = Number(match[1]);
+  const hastaMes = Number(match[2]);
+  let total = 0;
+  while (ano < hastaAno || (ano === hastaAno && mes <= hastaMes)) {
+    total += aportacionPatrimonioMes(mes);
+    mes += 1;
+    if (mes > 12) { mes = 1; ano += 1; }
+  }
+  return total;
+}
+
+export type MesPatrimonio = {
+  iso: string;
+  aportacion: number;
+  ahorroAcumulado: number;
+  bolsaMixta: number | null;
+  objetivo: number | null;
+};
+
+/**
+ * Objetivo de patrimonio mes a mes (enero de 2027 a diciembre de 2029),
+ * el día 23 de cada mes para casar con el punto cero (23/12/2026) y con
+ * los tramos del plan mixto (23/12/2027, 2028 y 2029).
+ */
+export function objetivoPatrimonioMensual(
+  inicio: { fecha: string; valor: number },
+  totalesMixto: { v1: number | null; v2: number | null; v3: number | null },
+  meses = 36,
+): MesPatrimonio[] {
+  const knots = [totalesMixto.v1, totalesMixto.v2, totalesMixto.v3]
+    .map((value, index) => value === null ? null : { iso: fechaMasAnos(inicio.fecha, index + 1), value })
+    .filter((point): point is { iso: string; value: number } => point !== null);
+  const [desdeAno, desdeMes] = AHORRO_PATRIMONIO.desde.split("-").map(Number);
+  const rows: MesPatrimonio[] = [];
+  for (let i = 0; i < meses; i += 1) {
+    const mesIndex = desdeMes - 1 + i;
+    const ano = desdeAno + Math.floor(mesIndex / 12);
+    const mes = (mesIndex % 12) + 1;
+    const iso = ano + "-" + String(mes).padStart(2, "0") + "-23";
+    const bolsaMixta = knots.length === 0 ? null : objetivoEnFecha(inicio.fecha, inicio.valor, iso, knots);
+    const ahorroAcumulado = ahorroPatrimonioAcumulado(iso);
+    rows.push({
+      iso,
+      aportacion: aportacionPatrimonioMes(mes),
+      ahorroAcumulado,
+      bolsaMixta,
+      objetivo: bolsaMixta === null ? null : bolsaMixta + ahorroAcumulado,
+    });
+  }
+  return rows;
+}

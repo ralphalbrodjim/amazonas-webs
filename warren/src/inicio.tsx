@@ -5,7 +5,7 @@ import { bottomCagrInicio, cagrTone, earningsOf, isInformeSemanal, rankingOroIni
 import { fechaActualizado, fechaResultadoCorta, pct, precioObjetivo } from "./format";
 import { cifrasDeListado, resultadoDeListado, ultimoResultadoDeListado } from "./listado-metricas";
 import { priceReturn, totalesFuente, type CarteraFuente } from "./math";
-import { arranqueObjetivo, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo } from "./objetivo";
+import { AHORRO_PATRIMONIO, arranqueObjetivo, objetivoPatrimonioMensual, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo, type MesPatrimonio } from "./objetivo";
 import { filasCartera, valorActual } from "./objetivo-ui";
 import { latestPriceUpdate } from "./stale";
 import { isEconomyNews, newsDay, newsOriginLabel, revistaNews } from "./news";
@@ -448,6 +448,70 @@ function Ring(props: { value: number | null }) {
   );
 }
 
+
+const MESES_PATRIMONIO = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+function mesPatrimonioLabel(iso: string): string {
+  const mes = Number(iso.slice(5, 7));
+  return (MESES_PATRIMONIO[mes - 1] ?? "") + " " + iso.slice(0, 4);
+}
+
+function PanelPatrimonio(props: {
+  abierto: boolean;
+  onCerrar: () => void;
+  actual: number | null;
+  capital: number;
+  beneficio: number | null;
+  meses: MesPatrimonio[];
+  today: string;
+}) {
+  if (!props.abierto) return null;
+  const mesActual = props.meses.find((row) => row.iso.slice(0, 7) >= props.today.slice(0, 7)) ?? props.meses[props.meses.length - 1];
+  const faltaMes = props.actual !== null && mesActual?.objetivo != null ? mesActual.objetivo - props.actual : null;
+  const dic29 = props.meses[props.meses.length - 1];
+  return (
+    <section className="home-patrimonio home-patrimonio-pagina" aria-label="Mi patrimonio">
+      <button type="button" className="home-revista-volver" onClick={props.onCerrar}>← Volver</button>
+      <header className="home-patrimonio-head">
+        <h2>🏦 Mi patrimonio</h2>
+        <p>Objetivo de cada mes = bolsa mixta + tu ahorro: {euroSigno(AHORRO_PATRIMONIO.mensual)}/mes, +{euroSigno(AHORRO_PATRIMONIO.extraMarzo)} en marzo y +{euroSigno(AHORRO_PATRIMONIO.extraJulio)} en julio y diciembre ({euroSigno(15400)}/año).</p>
+      </header>
+      <div className="home-patrimonio-cards">
+        <div className="home-patrimonio-card grande">
+          <span>Patrimonio hoy (bolsa)</span>
+          <b>{euroSigno(props.actual)}</b>
+          <small>Capital {euroSigno(props.capital)} · Beneficio {euroSigno(mostrado(props.beneficio, true), true)}</small>
+        </div>
+        <div className="home-patrimonio-card">
+          <span>Objetivo {mesActual ? mesPatrimonioLabel(mesActual.iso) : ""}</span>
+          <b>{euroSigno(mesActual?.objetivo ?? null)}</b>
+          <small>{faltaMes === null ? "N/D" : faltaMes > 0 ? "Te faltan " + euroSigno(faltaMes) : "Vas " + euroSigno(-faltaMes) + " por delante 🎉"}</small>
+        </div>
+        <div className="home-patrimonio-card">
+          <span>Objetivo dic 2029</span>
+          <b>{euroSigno(dic29?.objetivo ?? null)}</b>
+          <small>Bolsa mixta {euroSigno(dic29?.bolsaMixta ?? null)} + ahorro {euroSigno(dic29?.ahorroAcumulado ?? null)}</small>
+        </div>
+      </div>
+      <div className="home-patrimonio-tabla" role="table" aria-label="Objetivo de patrimonio por mes">
+        <div className="home-patrimonio-fila cab" role="row">
+          <span>Mes</span><span>Aportas</span><span>Bolsa mixta</span><span>Objetivo</span>
+        </div>
+        {props.meses.map((row) => (
+          <div key={row.iso} role="row" className={"home-patrimonio-fila" + (row.iso === mesActual?.iso ? " actual" : "") + (row.iso.slice(5, 7) === "12" ? " diciembre" : "")}>
+            <span>{mesPatrimonioLabel(row.iso)}{row.iso === mesActual?.iso ? " ●" : ""}</span>
+            <span>{euroSigno(row.aportacion)}</span>
+            <span>{euroSigno(row.bolsaMixta)}</span>
+            <b>{euroSigno(row.objetivo)}</b>
+          </div>
+        ))}
+      </div>
+      <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hacia sus objetivos de 1, 2 y 3 años. El ahorro se suma tal cual entra, sin revalorizarlo.</p>
+      <button type="button" className="home-revista-volver abajo" onClick={props.onCerrar}>← Volver</button>
+    </section>
+  );
+}
+
 export function InicioHeader(props: { onExit: () => void }) {
   return (
     <header className="home-top">
@@ -485,6 +549,7 @@ export function Inicio(props: {
   const [fuente, setFuente] = useState<CarteraFuente>("mixto");
   const [direccion, setDireccion] = useState<"mejores" | "peores">("mejores");
   const [refreshing, setRefreshing] = useState(false);
+  const [patrimonioAbierto, setPatrimonioAbierto] = useState(false);
   const revista = useRevista(props.news, props.today);
 
   const filas = filasCartera(props.bundle, props.radar, props.today);
@@ -492,6 +557,7 @@ export function Inicio(props: {
   const totales = totalesFuente(filas, fuente);
   const ancla = arranqueObjetivo(props.capital);
   const variacion = variacionRespectoObjetivo(actual, ancla, props.today, totales);
+  const mesesPatrimonio = useMemo(() => objetivoPatrimonioMensual(ancla, totalesFuente(filas, "mixto")), [ancla.fecha, ancla.valor, filas]);
   const upside = priceReturn(totales.v3, actual);
   const brecha = actual !== null && totales.v3 !== null ? totales.v3 - actual : null;
   const beneficio = actual === null ? null : actual - props.capital;
@@ -576,7 +642,12 @@ export function Inicio(props: {
         <section className="home-card" aria-label="Cartera">
           <div className="home-card-inner">
             <div className="home-b1">
-              <Ring value={variacion.desvio} />
+              <div className="home-ring-col">
+                <button type="button" className="home-patrimonio-btn" onClick={() => setPatrimonioAbierto(true)} aria-label="Ver mi patrimonio" title="Mi patrimonio">
+                  <span aria-hidden="true">🏦</span><span>Patrimonio</span>
+                </button>
+                <Ring value={variacion.desvio} />
+              </div>
               <div className={"home-var " + tono(variacion.euros, true)}><span className="home-var-num">{euroSigno(mostrado(variacion.euros, true), true)}</span><div className="home-polv-revista"><PolvoronDia kind={tono(variacion.euros, true)} /><PortadaRevista revista={revista} /></div></div>
               <div className="home-sources-col">
               <div className="home-sources" role="group" aria-label="Fuente de valoración">
@@ -596,6 +667,7 @@ export function Inicio(props: {
             </div>
             <TickerEmpresas rows={tickerRows} />
             <PanelRevista revista={revista} />
+            <PanelPatrimonio abierto={patrimonioAbierto} onCerrar={() => setPatrimonioAbierto(false)} actual={actual} capital={props.capital} beneficio={beneficio} meses={mesesPatrimonio} today={props.today} />
             <hr className="home-rule" />
             <div className="home-b2">
               <div>
