@@ -2035,7 +2035,7 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-ticker-item { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; border-radius: 999px; border: 1px solid rgba(125,211,252,.38); background: linear-gradient(135deg, rgba(30,64,175,.62), rgba(8,47,73,.72)); box-shadow: 0 3px 10px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.16); animation: home-ticker-bob 2.8s ease-in-out infinite; }
 .home-ticker-item.up { border-color: rgba(74,222,128,.65); box-shadow: 0 0 12px rgba(34,197,94,.28), inset 0 1px 0 rgba(255,255,255,.18); }
 .home-ticker-item.down { border-color: rgba(251,113,133,.62); box-shadow: 0 0 12px rgba(244,63,94,.24), inset 0 1px 0 rgba(255,255,255,.14); }
-.home-ticker-rank { display:inline-grid; place-items:center; min-width:26px; height:22px; padding:0 6px; border-radius:999px; background:linear-gradient(145deg,#FDE68A,#F59E0B); color:#451A03; font-size:12.5px; font-weight:950; box-shadow:0 0 10px rgba(245,158,11,.55), inset 0 1px 0 rgba(255,255,255,.75); }
+.home-ticker-rank { display:inline-grid; place-items:center; min-width:19px; height:16px; padding:0 4px; margin-right:-2px; border-radius:999px; background:linear-gradient(145deg,#FDE68A,#F59E0B); color:#451A03; font-size:9.5px; font-weight:950; line-height:1; box-shadow:0 0 7px rgba(245,158,11,.5), inset 0 1px 0 rgba(255,255,255,.75); }
 .home-ticker-item b { color: #FFFFFF; font-weight: 900; letter-spacing: .03em; text-shadow: 0 0 8px rgba(125,211,252,.65); }
 .home-ticker-pct { font-weight: 900; font-size: 15px; }
 .home-ticker-pct.up, .home-ticker-dia.up { color: #55F58A; text-shadow: 0 0 9px rgba(85,245,138,.55); }
