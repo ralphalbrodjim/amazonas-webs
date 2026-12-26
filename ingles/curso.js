@@ -1,5 +1,5 @@
 import { BLOQUES, BLOQUES_CERRADOS, actividadHecha, bloqueAbierto, bloqueCompleto, buscarActividad, desfaseCurso, estadoActividad, fechaCorta, fechaLarga, mesesDelCamino, posicionTiempo, rango, resumen } from "./curso-model.mjs?v=20261219a";
-import { answersFieldHtml, audioEpisodioHtml, enunciadoHtml, passageShows, textoLecturaHtml } from "./bank-live.mjs?v=20261212a";
+import { answersFieldHtml, audioEpisodioHtml, enunciadoHtml, passageShows, textoLecturaHtml } from "./bank-live.mjs?v=20261226audio";
 
 const root = document.getElementById("curso-root");
 const audioAbierto = {};
@@ -267,7 +267,12 @@ function pintarActividad(id) {
   root.innerHTML = '<div class="camino actividad"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><p class="kicker">' + escapeHtml(found.bloque.kicker) + " · " + fechaLarga(actividad.fecha) + "</p><h1>" + escapeHtml(actividad.titulo) + "</h1>" + hecha + cuerpo + "</div></div>";
   document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
   engancharTop();
-  root.querySelectorAll("[data-audio]").forEach((link) => { link.addEventListener("click", () => { audioAbierto[link.dataset.audio] = true; }); });
+  root.querySelectorAll("[data-audio]").forEach((link) => {
+    const mark = () => { audioAbierto[link.dataset.audio] = true; };
+    link.addEventListener("click", mark);
+    const player = link.parentElement && link.parentElement.querySelector("audio.audio-inline");
+    if (player) player.addEventListener("play", mark);
+  });
   root.querySelectorAll("[data-enviar]").forEach((button) => { button.onclick = () => enviarEjercicio(button.dataset.enviar); });
   const writing = document.getElementById("curso-writing");
   if (writing) writing.onclick = () => enviarWriting(actividad);

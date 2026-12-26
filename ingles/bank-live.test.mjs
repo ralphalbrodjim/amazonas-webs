@@ -6,6 +6,7 @@ import {
   answersFieldHtml,
   audioEpisodioHtml,
   enunciadoHtml,
+  isDirectAudioUrl,
   exerciseBankPath,
   hydrateExerciseLists,
   itemFromRow,
@@ -209,9 +210,35 @@ test("listening renders a direct episode link with duration and accent", () => {
   assert.match(html, /target="_blank"/);
   assert.match(html, /rel="noopener noreferrer"/);
   assert.match(html, /data-mock-audio="lis-1"/);
+  assert.match(html, /Abrir audio en otra pestaña/);
   assert.match(html, /≈6 min · Británico/);
   assert.match(html, /Supply &amp; &quot;war&quot;/);
+  assert.equal(html.includes("<audio"), false);
   assert.equal(audioEpisodioHtml({ audioUrl: "" }), "");
+});
+
+test("audioEpisodioHtml opens in a new tab, keeps attrs, and adds a player for audio files", () => {
+  const page = audioEpisodioHtml({ audioUrl: "https://www.bbc.co.uk/learningenglish/ep-220929" }, 'id="open-audio"');
+  assert.match(page, /target="_blank"/);
+  assert.match(page, /rel="noopener noreferrer"/);
+  assert.match(page, /id="open-audio"/);
+  assert.match(page, /Abrir audio en otra pestaña/);
+  assert.equal(page.includes("preventDefault"), false);
+  assert.equal(page.includes("<audio"), false);
+
+  const file = audioEpisodioHtml({ audioUrl: "https://cdn.example.test/clip.mp3?token=1" }, 'data-audio="lis-1"');
+  assert.match(file, /target="_blank"/);
+  assert.match(file, /rel="noopener noreferrer"/);
+  assert.match(file, /data-audio="lis-1"/);
+  assert.match(file, /<audio class="audio-inline" controls preload="none" src="https:\/\/cdn\.example\.test\/clip\.mp3\?token=1"><\/audio>/);
+
+  for (const ext of ["m4a", "ogg", "wav", "aac", "MP3"]) {
+    const html = audioEpisodioHtml({ audioUrl: "https://cdn.example.test/clip." + ext });
+    assert.match(html, /<audio[^>]*\scontrols[\s>]/);
+    assert.match(html, /preload="none"/);
+  }
+  assert.equal(isDirectAudioUrl("https://cdn.example.test/clip.mp3?download=1"), true);
+  assert.equal(isDirectAudioUrl("https://www.bbc.co.uk/learningenglish/ep-220929"), false);
 });
 
 test("course blocks on the real camino pick up a new part-5 question without dropping part 6", () => {

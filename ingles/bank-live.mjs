@@ -235,12 +235,21 @@ export function enunciadoHtml(question) {
   return '<b class="enunciado">' + escapeHtml(question ?? "") + "</b>";
 }
 
+export function isDirectAudioUrl(url) {
+  const path = String(url || "").trim().split("#")[0].split("?")[0];
+  return /\.(mp3|m4a|ogg|wav|aac)$/i.test(path);
+}
+
 export function audioEpisodioHtml(item, attrs) {
   if (!item || !item.audioUrl) return "";
   const extra = attrs ? " " + attrs : "";
   const bits = [item.duration, item.accent].filter((bit) => String(bit || "").trim());
   const meta = bits.length ? ' <span class="mini">' + bits.map((bit) => escapeHtml(bit)).join(" · ") + "</span>" : "";
-  return '<p class="audio-episodio"><a class="btn small primary" href="' + escapeHtml(item.audioUrl) + '" target="_blank" rel="noopener noreferrer"' + extra + ">Abrir el episodio</a>" + meta + "</p>";
+  const href = escapeHtml(item.audioUrl);
+  const player = isDirectAudioUrl(item.audioUrl)
+    ? '<audio class="audio-inline" controls preload="none" src="' + href + '"></audio>'
+    : "";
+  return '<p class="audio-episodio"><a class="btn small primary" href="' + href + '" target="_blank" rel="noopener noreferrer"' + extra + ">Abrir audio en otra pestaña</a>" + meta + player + "</p>";
 }
 
 export function answersFieldHtml(item, options = {}) {

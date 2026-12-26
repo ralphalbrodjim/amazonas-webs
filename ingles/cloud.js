@@ -48,7 +48,7 @@
   }
   async function loadBankModule() {
     if (window.chBankLive && window.chBankLive.hydrateExerciseLists) return window.chBankLive;
-    const mod = await import("./bank-live.mjs?v=20261212a");
+    const mod = await import("./bank-live.mjs?v=20261226audio");
     window.chBankLive = mod;
     return mod;
   }
@@ -86,7 +86,11 @@
     const field = item.type === "choice"
       ? (item.answers || []).map((option) => '<label><input type="radio" name="' + options.name + '" value="' + String(option).replace(/"/g, "&quot;") + '"> ' + option + "</label>").join("")
       : '<input class="input" type="text" ' + (options.textAttribute || "data-texto") + '="' + item.code + '" placeholder="' + (options.placeholder || "Tu respuesta") + '">';
-    const audio = item.audioUrl ? '<p class="audio-episodio"><a href="' + item.audioUrl + '" target="_blank" rel="noopener noreferrer">Abrir el episodio</a></p>' : "";
+    const href = item.audioUrl ? String(item.audioUrl).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char])) : "";
+    const path = item.audioUrl ? String(item.audioUrl).split("#")[0].split("?")[0] : "";
+    const player = href && /\.(mp3|m4a|ogg|wav|aac)$/i.test(path) ? '<audio class="audio-inline" controls preload="none" src="' + href + '"></audio>' : "";
+    const extra = options && options.audioAttrs ? " " + options.audioAttrs : "";
+    const audio = href ? '<p class="audio-episodio"><a href="' + href + '" target="_blank" rel="noopener noreferrer"' + extra + ">Abrir audio en otra pestaña</a>" + player + "</p>" : "";
     const texto = show && item.texto ? '<div class="texto-lectura">' + item.texto + "</div>" : "";
     return texto + '<b class="enunciado">' + (item.q || "") + "</b>" + audio + field;
   }
@@ -383,7 +387,12 @@
       }) + "</div>";
     }).join("") + '<button class="btn primary" id="mock-finish" type="button">Finalizar</button>';
     const audioOpened = {};
-    questions.querySelectorAll("[data-mock-audio]").forEach((link) => link.onclick = () => { audioOpened[link.dataset.mockAudio] = true; });
+    questions.querySelectorAll("[data-mock-audio]").forEach((link) => {
+      const mark = () => { audioOpened[link.dataset.mockAudio] = true; };
+      link.onclick = mark;
+      const player = link.parentElement && link.parentElement.querySelector("audio.audio-inline");
+      if (player) player.addEventListener("play", mark);
+    });
     clearInterval(mockTicker);
     mockTicker = setInterval(() => {
       const left = Math.max(0, end - Date.now());
