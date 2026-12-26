@@ -497,32 +497,51 @@ function PanelPatrimonio(props: {
         </div>
       </div>
       </div>
-      <div className="home-patrimonio-tabla" role="table" aria-label="Patrimonio 2027 mes a mes">
+      <div className="home-patrimonio-scroll">
+      <div className="home-patrimonio-tabla" role="table" aria-label="Patrimonio 2027 mes a mes: teórico, real y variación">
+        <div className="home-patrimonio-fila grupo" role="row">
+          <span></span><span className="teorico">Teórico</span><span className="real">Real</span><span className="dif">Diferencia</span>
+        </div>
         <div className="home-patrimonio-fila cab" role="row">
-          <span>Mes</span><span>Objetivo</span><span>Real bolsa</span><span>Aport.</span><span>Variación</span>
+          <span>Mes</span><span>Bolsa teórica</span><span>Aport. teórica</span><span>Ahorro acum.</span><span>Patrimonio teórico</span><span>Real bolsa</span><span>Aport. real</span><span>Variación</span><span>Dif. vs teórico</span><span>Dif. %</span>
         </div>
         {antesDe2027 ? (
           <div role="row" className="home-patrimonio-fila actual">
             <span>{mesPatrimonioLabel(props.today)} ● hoy</span>
             <span>—</span>
+            <span>{euroSigno(0)}</span>
+            <span>{euroSigno(0)}</span>
+            <span>—</span>
             <b>{euroSigno(props.actual)}</b>
             <span>{euroSigno(0)}</span>
             <span>{euroSigno(0, true)}</span>
+            <span>—</span>
+            <span>—</span>
           </div>
         ) : null}
         {props.meses.map((row) => {
           const real = row.iso.slice(0, 7) === props.today.slice(0, 7) ? props.actual : row.realBolsa;
+          const diferencia = real === null || row.objetivo === null ? row.diferencia : real - row.objetivo;
+          const diferenciaPct = diferencia === null || row.objetivo === null || row.objetivo === 0 ? row.diferenciaPct : (diferencia / row.objetivo) * 100;
+          const difClase = diferencia === null ? "" : diferencia > 0 ? " pos" : diferencia < 0 ? " neg" : "";
           return (
             <div key={row.iso} role="row" className={"home-patrimonio-fila" + (row.iso === mesActual?.iso && !antesDe2027 ? " actual" : "") + (row.iso.slice(5, 7) === "12" ? " diciembre" : "")}>
               <span>{mesPatrimonioLabel(row.iso)}{row.iso === mesActual?.iso && !antesDe2027 ? " ●" : ""}</span>
+              <span>{euroSigno(row.bolsaMixta)}</span>
+              <span>{euroSigno(row.aportacion)}</span>
+              <span>{euroSigno(row.ahorroAcumulado)}</span>
               <b>{euroSigno(row.objetivo)}</b>
               <span>{real === null ? "—" : euroSigno(real)}</span>
               <span>{euroSigno(row.aportacionReal)}</span>
               <span>{euroSigno(row.variacion, true)}</span>
+              <span className={"home-patrimonio-dif" + difClase}>{diferencia === null ? "—" : euroSigno(diferencia, true)}</span>
+              <span className={"home-patrimonio-dif" + difClase}>{diferenciaPct === null ? "—" : pctFino(diferenciaPct / 100)}</span>
             </div>
           );
         })}
       </div>
+      </div>
+      <p className="home-patrimonio-scroll-nota">Desliza la tabla → teórico, real y variación, columna a columna.</p>
       <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hasta su objetivo de Año 1. El ahorro previsto se suma tal cual entraría, sin revalorizarlo. Cuando me digas la realidad de un mes —real de la bolsa, aportación y variación— te la meto en su fila.</p>
       <button type="button" className="home-revista-volver abajo" onClick={props.onCerrar}>← Volver</button>
     </section>
