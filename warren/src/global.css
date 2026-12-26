@@ -2334,3 +2334,27 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-patrimonio-card b { font-size:clamp(20px,5.5vw,24px); line-height:1.08; }
 .home-patrimonio-card small { font-size:11px; line-height:1.35; }
 @media (max-width:640px){ .home-patrimonio-top{padding:10px 10px 9px} .home-patrimonio-cerdo-svg{width:56px} .home-patrimonio-variacion{padding:8px 10px 9px; border-radius:20px; column-gap:7px} .home-patrimonio-variacion-importe{font-size:22px} .home-patrimonio-card{padding:7px 9px 6px} .home-patrimonio-card b{font-size:21px} .home-patrimonio-card small{font-size:11px} }
+
+/* Patrimonio: todo en horizontal, sin pegote vertical (2026-12-26) */
+.home-patrimonio-top { max-width:760px; margin-top:6px; padding:10px 12px 12px; text-align:left; border-radius:20px; }
+.home-patrimonio-head { flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:10px; }
+.home-patrimonio-cerdo-svg { width:58px; }
+.home-patrimonio-hoy { margin-left:auto; font-size:11px; padding:5px 10px; }
+.home-patrimonio-variacion { margin-top:8px; padding:9px 14px 10px; border-radius:18px; }
+.home-patrimonio-variacion-importe { font-size:clamp(21px,5vw,27px); }
+.home-patrimonio-cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
+.home-patrimonio-card { align-items:flex-start; text-align:left; padding:9px 12px 8px; border-radius:15px; gap:2px; }
+.home-patrimonio-card span { font-size:10px; letter-spacing:.07em; white-space:nowrap; }
+.home-patrimonio-card b { font-size:clamp(19px,4.8vw,25px); line-height:1.08; }
+.home-patrimonio-card small { font-size:10.5px; line-height:1.35; max-width:none; }
+@media (max-width:640px){
+  .home-patrimonio-top{padding:9px 10px 10px}
+  .home-patrimonio-cerdo-svg{width:50px}
+  .home-patrimonio-hoy{font-size:10.5px;padding:4px 8px}
+  .home-patrimonio-variacion{padding:8px 11px 9px;border-radius:17px}
+  .home-patrimonio-variacion-importe{font-size:22px}
+  .home-patrimonio-cards{gap:7px}
+  .home-patrimonio-card{padding:8px 10px 7px}
+  .home-patrimonio-card b{font-size:19px}
+  .home-patrimonio-card small{font-size:10px}
+}
