@@ -217,6 +217,7 @@ function TickerEmpresas(props: { rows: { ticker: string; rent: number | null; di
       <div className="home-ticker-track">
         {cinta.map((row, i) => (
           <span key={row.ticker + "-" + i} className={"home-ticker-item " + tono(row.dia)} style={{ animationDelay: (i % props.rows.length) * 0.18 + "s" }} aria-hidden={i >= props.rows.length}>
+            <span className="home-ticker-rank">{(i % props.rows.length) + 1}º</span>
             <b>{row.ticker}</b>
             <span className={"home-ticker-pct " + tono(row.rent)}>{row.rent === null ? "N/D" : pctFino(mostrado(row.rent)).replace(" %", "%")}</span>
             <span className={"home-ticker-dia " + tono(row.dia)}>{pctDia(row.dia)}</span>
@@ -660,11 +661,27 @@ export function Inicio(props: {
             <div className="home-b1">
               <div className="home-ring-col">
                 <button type="button" className="home-patrimonio-btn" onClick={() => setPatrimonioAbierto(true)} aria-label="Ver mi patrimonio">
-                  <svg className="home-patrimonio-casa" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-                    <path d="M7 23 24 8l17 15" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M12 21v17a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V21" fill="rgba(125,211,252,.28)" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
-                    <path d="M20 40V29a4 4 0 0 1 8 0v11" fill="#FACC15" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
-                    <circle cx="24" cy="20" r="2.6" fill="#FDE68A" />
+                  <svg className="home-patrimonio-casa" viewBox="0 0 64 56" aria-hidden="true" focusable="false">
+                    <defs>
+                      <linearGradient id="casa-tejado" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FDE68A" /><stop offset=".55" stopColor="#F59E0B" /><stop offset="1" stopColor="#B45309" /></linearGradient>
+                      <linearGradient id="casa-pared" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFF7E0" /><stop offset="1" stopColor="#F3D9A4" /></linearGradient>
+                      <linearGradient id="casa-cristal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#BAE6FD" /><stop offset=".5" stopColor="#38BDF8" /><stop offset="1" stopColor="#0369A1" /></linearGradient>
+                      <linearGradient id="casa-puerta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#92400E" /><stop offset="1" stopColor="#451A03" /></linearGradient>
+                    </defs>
+                    <ellipse cx="32" cy="51" rx="24" ry="3.4" fill="rgba(0,0,0,.45)" />
+                    <path d="M14 27v20a3 3 0 0 0 3 3h30a3 3 0 0 0 3-3V27L32 15Z" fill="url(#casa-pared)" />
+                    <path d="M32 4 58 27a2.6 2.6 0 0 1-1.7 4.6H51L32 15 13 31.6H7.7A2.6 2.6 0 0 1 6 27Z" fill="url(#casa-tejado)" />
+                    <path d="M32 4 58 27a2.6 2.6 0 0 1-1.7 4.6H51L32 15Z" fill="rgba(255,255,255,.22)" />
+                    <rect x="43" y="10" width="6" height="11" rx="1.6" fill="#B45309" />
+                    <rect x="42" y="8" width="8" height="3.4" rx="1.7" fill="#92400E" />
+                    <circle cx="32" cy="24" r="4.6" fill="url(#casa-cristal)" stroke="#FFF7E0" strokeWidth="1.8" />
+                    <path d="M29.6 21.4a3.4 3.4 0 0 1 2-1.6" fill="none" stroke="#E0F2FE" strokeWidth="1.4" strokeLinecap="round" />
+                    <rect x="17.5" y="33" width="9" height="10" rx="2" fill="url(#casa-cristal)" stroke="#FFF7E0" strokeWidth="1.6" />
+                    <path d="M22 33v10M17.5 38h9" stroke="#E0F2FE" strokeWidth="1.1" />
+                    <path d="M38 50V37a4.5 4.5 0 0 1 9 0v13Z" fill="url(#casa-puerta)" stroke="#FFF7E0" strokeWidth="1.6" />
+                    <circle cx="44.6" cy="43.6" r="1.25" fill="#FDE68A" />
+                    <path d="M8 50h48" stroke="#22C55E" strokeWidth="3" strokeLinecap="round" opacity=".85" />
+                    <path d="M11 47.5c1.6-2.4 3.4-2.4 5 0M48 47.5c1.6-2.4 3.4-2.4 5 0" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" />
                   </svg>
                 </button>
                 <Ring value={variacion.desvio} />
