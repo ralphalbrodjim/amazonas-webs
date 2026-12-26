@@ -2204,17 +2204,19 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-patrimonio-btn:active { transform: translateY(2px) scale(.98); }
 .home-patrimonio-btn:focus-visible { outline: 2px solid #FACC15; outline-offset: 2px; }
 .home-patrimonio-pagina { position: fixed; inset: 0; z-index: 91; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); background: radial-gradient(90% 50% at 0% 0%, rgba(250,204,21,.14), transparent 55%), #081A33; text-align: left; }
-.home-patrimonio-head, .home-patrimonio-cards, .home-patrimonio-tabla, .home-patrimonio-nota { max-width: 760px; margin-left: auto; margin-right: auto; }
-.home-patrimonio-head { margin-top: 14px; }
-.home-patrimonio-head h2 { margin: 0; font-size: clamp(26px, 6vw, 36px); line-height: 1.15; color: #F5F8FF; }
-.home-patrimonio-head p { margin: 8px 0 0; color: #BFDBFE; font-size: 15px; line-height: 1.45; }
-.home-patrimonio-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 16px; }
-.home-patrimonio-card { border: 1px solid rgba(147,197,253,.3); border-radius: 16px; padding: 14px 16px; background: linear-gradient(180deg, #10233F, #0B1B31); display: flex; flex-direction: column; gap: 4px; }
-.home-patrimonio-card.grande { border-color: rgba(250,204,21,.55); }
-.home-patrimonio-card span { color: #93C5FD; font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
-.home-patrimonio-card b { color: #F5F8FF; font-size: clamp(24px, 5vw, 32px); font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.home-patrimonio-card small { color: #BFDBFE; font-size: 13px; font-variant-numeric: tabular-nums; }
-.home-patrimonio-tabla { margin-top: 18px; border: 1px solid rgba(147,197,253,.25); border-radius: 16px; overflow: hidden; }
+.home-patrimonio-top, .home-patrimonio-tabla, .home-patrimonio-nota { max-width: 760px; margin-left: auto; margin-right: auto; }
+.home-patrimonio-top { margin-top: 12px; padding: 18px 18px 14px; border: 1px solid rgba(250,204,21,.45); border-radius: 22px; background: radial-gradient(120% 140% at 0% 0%, rgba(250,204,21,.22), transparent 52%), linear-gradient(160deg, #14305C, #0B1B31 68%); box-shadow: 0 14px 34px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.14); }
+.home-patrimonio-head h2 { margin: 0; font-size: clamp(25px, 6vw, 34px); line-height: 1.12; color: #F5F8FF; letter-spacing: -.01em; }
+.home-patrimonio-head p { margin: 6px 0 0; color: #BFDBFE; font-size: 13.5px; line-height: 1.45; }
+.home-patrimonio-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; border: 1px solid rgba(147,197,253,.28); border-radius: 16px; overflow: hidden; background: rgba(255,255,255,.045); }
+.home-patrimonio-card { padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.home-patrimonio-card + .home-patrimonio-card { border-left: 1px solid rgba(147,197,253,.22); }
+.home-patrimonio-card.grande { background: linear-gradient(180deg, rgba(250,204,21,.2), rgba(250,204,21,.06)); }
+.home-patrimonio-card.grande span { color: #FDE68A; }
+.home-patrimonio-card span { color: #93C5FD; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.home-patrimonio-card b { color: #F5F8FF; font-size: clamp(19px, 4.6vw, 30px); font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.home-patrimonio-card small { color: #BFDBFE; font-size: 12px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.home-patrimonio-tabla { margin-top: 12px; border: 1px solid rgba(147,197,253,.25); border-radius: 16px; overflow: hidden; }
 .home-patrimonio-fila { display: grid; grid-template-columns: .95fr 1.05fr 1.05fr .7fr .85fr; gap: 8px; align-items: center; padding: 9px 14px; color: #DBEAFE; font-size: 14.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .home-patrimonio-fila:nth-child(even) { background: rgba(255,255,255,.04); }
 .home-patrimonio-fila.cab { background: linear-gradient(90deg, #1D4ED8, #0EA5E9); color: #fff; font-weight: 900; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
@@ -2224,6 +2226,11 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-patrimonio-fila span:nth-child(n+2), .home-patrimonio-fila b { text-align: right; }
 .home-patrimonio-nota { margin-top: 14px; color: #93C5FD; font-size: 13px; line-height: 1.5; }
 @media (max-width: 480px) {
+  .home-patrimonio-top { padding: 14px 12px 10px; border-radius: 18px; }
+  .home-patrimonio-card { padding: 10px 9px; }
+  .home-patrimonio-card span { font-size: 10px; }
+  .home-patrimonio-card b { font-size: 17px; }
+  .home-patrimonio-card small { font-size: 10.5px; }
   .home-patrimonio-fila { grid-template-columns: .9fr 1fr 1fr .62fr .78fr; padding: 8px 9px; font-size: 12px; gap: 4px; }
   .home-patrimonio-fila b { font-size: 13px; }
   .home-patrimonio-btn { font-size: 11.5px; padding: 4px 9px; }
