@@ -13,3 +13,6 @@ for (const name of readdirSync("ingles")) {
 }
 
 cpSync("gym", "dist/gym", { recursive: true });
+mkdirSync("dist/shared", { recursive: true });
+copyFileSync("shared/highlights.css", "dist/shared/highlights.css");
+

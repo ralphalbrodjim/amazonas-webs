@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { colaFinanzas, colaMonograficos, entrarMonograficos, sesionMonograficos, type ColaOps } from "./monograficosDb";
 import { etiquetaEstado, etiquetaFecha, moverCola, partirTemas, type AutorTema, type EstadoTema, type InformeTema, type Tema } from "./monograficosModel";
+import { Highlightable } from "../../shared/Highlightable";
+import { appDocumentUrl, readHighlightLink } from "../../shared/highlights/deeplink";
+import { getHighlight } from "../../shared/highlights/api";
 
 type ColaProps = {
   titulo: string;
@@ -12,7 +15,7 @@ type ColaProps = {
   cola: ColaOps;
 };
 
-export function ColaTemas(props: ColaProps) {
+export function ColaTemas(props: ColaProps & { onMissing?: () => void }) {
   const [rows, setRows] = useState<Tema[]>([]);
   const [missing, setMissing] = useState(false);
   const [msg, setMsg] = useState("");
@@ -36,6 +39,25 @@ export function ColaTemas(props: ColaProps) {
   }
 
   useEffect(() => { void pull(); }, []);
+  useEffect(() => {
+    if (!listo) return;
+    const link = readHighlightLink();
+    const wanted = link.doc || "";
+    const prefix = props.autor === "warren" ? "finanzas:" : "monografico:";
+    const openId = wanted.startsWith(prefix) ? wanted.slice(prefix.length) : "";
+    const found = openId ? rows.find((row) => row.id === openId) : null;
+    if (found) setAbierto(found);
+    else if (link.highlightId) {
+      void getHighlight(link.highlightId).then((loaded) => {
+        if (!loaded.row) return;
+        if (!loaded.row.document_id.startsWith(prefix)) return;
+        const id = loaded.row.document_id.slice(prefix.length);
+        const row = rows.find((item) => item.id === id);
+        if (row) setAbierto(row);
+        else props.onMissing?.();
+      });
+    } else if (openId) props.onMissing?.();
+  }, [listo, rows, props.autor]);
 
   async function crear() {
     const error = await props.cola.addTema(titulo);
@@ -69,7 +91,7 @@ export function ColaTemas(props: ColaProps) {
     if (error) await pull();
   }
 
-  if (abierto) return <Informe tema={abierto} onClose={() => setAbierto(null)} />;
+  if (abierto) return <Informe tema={abierto} autor={props.autor} onClose={() => setAbierto(null)} />;
 
   return (
     <section className="mono">
@@ -162,15 +184,25 @@ function Entrada(props: { onDone: () => Promise<void> }) {
   );
 }
 
-function Informe(props: { tema: Tema; onClose: () => void }) {
+function Informe(props: { tema: Tema; autor: ColaProps["autor"]; onClose: () => void }) {
   const informe = props.tema.informe;
+  const finanzas = props.autor === "warren";
+  const docId = (finanzas ? "finanzas:" : "monografico:") + props.tema.id;
   return (
     <section className="mono mono-informe">
       <button type="button" className="mono-volver" onClick={props.onClose}>← Volver</button>
       <p className="mono-kicker">{etiquetaEstado(props.tema.estado)} · Fecha deseada {etiquetaFecha(props.tema.fecha_deseada)}</p>
-      <h2>{informe?.titulo || props.tema.titulo}</h2>
-      <p className="mono-cuando">{etiquetaFecha(informe?.fecha || null)}</p>
-      {informe ? <Cuerpo informe={informe} /> : <p className="mono-nota">Todavía no hay informe de este tema.</p>}
+      <Highlightable
+        appId={finanzas ? "warren" : "ateneo"}
+        appName={finanzas ? "Warren" : "Ateneo"}
+        documentId={docId}
+        documentName={informe?.titulo || props.tema.titulo}
+        documentUrl={appDocumentUrl("semana", { doc: docId }, finanzas ? "#finanzas" : "#monograficos")}
+      >
+        <h2>{informe?.titulo || props.tema.titulo}</h2>
+        <p className="mono-cuando">{etiquetaFecha(informe?.fecha || null)}</p>
+        {informe ? <Cuerpo informe={informe} /> : <p className="mono-nota">Todavía no hay informe de este tema.</p>}
+      </Highlightable>
     </section>
   );
 }
@@ -214,9 +246,10 @@ function obra(titulo: string, quien: string, anio: number | null, enlace: string
   return enlace ? <a href={enlace} target="_blank" rel="noopener noreferrer">{texto}</a> : texto;
 }
 
-export function Monograficos() {
+export function Monograficos(props: { onMissing?: () => void }) {
   return (
     <ColaTemas
+      onMissing={props.onMissing}
       titulo="Monográficos"
       nota="Don Ateneo escribe dos informes por semana, los de las posiciones 1 y 2. 👤 Alberto · 🎭 Don Ateneo."
       migracion="supabase/migrations/20261205200000_semana_monograficos.sql"
@@ -228,9 +261,10 @@ export function Monograficos() {
   );
 }
 
-export function Finanzas() {
+export function Finanzas(props: { onMissing?: () => void }) {
   return (
     <ColaTemas
+      onMissing={props.onMissing}
       titulo="Finanzas"
       nota="Warren escribe dos informes por semana, los de las posiciones 1 y 2. 👤 Alberto · 💼 Warren."
       migracion="supabase/migrations/20261205210000_semana_finanzas.sql"

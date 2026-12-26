@@ -9,11 +9,23 @@ import { Dashboard } from "./dashboard";
 import { Portada } from "./portada";
 import { Planner } from "./planner";
 import { Finanzas, Monograficos } from "./monograficos";
+import { readHighlightLink } from "../../shared/highlights/deeplink";
+import { getHighlight } from "../../shared/highlights/api";
+import { MissingDocumentNotice } from "../../shared/Highlightable";
 
 type Tab = "portada" | "dashboard" | "agenda" | "cultura" | "organizacion" | "monograficos" | "finanzas";
 
 function tabFromHash(): Tab {
-  return location.hash === "#agenda" ? "agenda" : location.hash === "#progreso" ? "dashboard" : "portada";
+  if (location.hash === "#agenda") return "agenda";
+  if (location.hash === "#progreso") return "dashboard";
+  if (location.hash === "#cultura") return "cultura";
+  if (location.hash === "#monograficos") return "monograficos";
+  if (location.hash === "#finanzas") return "finanzas";
+  const doc = new URLSearchParams(location.search).get("doc") || "";
+  if (doc.startsWith("monografico:")) return "monograficos";
+  if (doc.startsWith("finanzas:")) return "finanzas";
+  if (doc.startsWith("cultura:") || doc.startsWith("cultura-edicion:")) return "cultura";
+  return "portada";
 }
 
 function TabIcon(props: { id: Tab }) {
@@ -31,12 +43,27 @@ export default function App() {
   const hoy = madridToday();
   const [tab, setTab] = useState<Tab>(tabFromHash);
   const [contentRev, setContentRev] = useState(0);
+  const [missingDoc, setMissingDoc] = useState(false);
   useEffect(() => watchContent("semana", (rows) => { applySemanaContent(rows); setContentRev((n) => n + 1); }), []);
+  useEffect(() => {
+    const link = readHighlightLink();
+    if (!link.highlightId) return;
+    void getHighlight(link.highlightId).then((loaded) => {
+      if (!loaded.row) return;
+      const doc = loaded.row.document_id;
+      if (doc.startsWith("monografico:")) setTab("monograficos");
+      else if (doc.startsWith("finanzas:")) setTab("finanzas");
+      else if (doc.startsWith("cultura:") || doc.startsWith("cultura-edicion:")) setTab("cultura");
+    });
+  }, []);
   function openTab(id: Tab) {
     setTab(id);
     const base = location.pathname + location.search;
     if (id === "agenda") location.hash = "agenda";
     else if (id === "dashboard") location.hash = "progreso";
+    else if (id === "cultura") location.hash = "cultura";
+    else if (id === "monograficos") location.hash = "monograficos";
+    else if (id === "finanzas") location.hash = "finanzas";
     else if (location.hash) history.replaceState(null, "", base);
   }
 
@@ -49,9 +76,12 @@ export default function App() {
             <h1>Mi semana</h1>
             <p>Agenda y cultura</p>
           </div>
-          <a className="gym-top" href="../gym/" aria-label="Mi Gym" title="Mi Gym">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11" /></svg>
-          </a>
+          <div className="header-actions">
+            <a className="fav-top" href="./favoritos.html" aria-label="Favoritos" title="Favoritos">⭐ Favoritos</a>
+            <a className="gym-top" href="../gym/" aria-label="Mi Gym" title="Mi Gym">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11" /></svg>
+            </a>
+          </div>
         </div>
       </header>
       <main className="wrap">
@@ -70,13 +100,14 @@ export default function App() {
             </button>
           ))}
         </div>
+        <MissingDocumentNotice show={missingDoc} />
         {tab === "portada" ? <Portada hoy={hoy} onOpen={openTab} /> : null}
         {tab === "dashboard" ? <Dashboard hoy={hoy} /> : null}
         {tab === "agenda" ? <Planner hoy={hoy} /> : null}
         {tab === "cultura" ? <Cultura /> : null}
         {tab === "organizacion" ? <Organizacion /> : null}
-        {tab === "monograficos" ? <Monograficos /> : null}
-        {tab === "finanzas" ? <Finanzas /> : null}
+        {tab === "monograficos" ? <Monograficos onMissing={() => setMissingDoc(true)} /> : null}
+        {tab === "finanzas" ? <Finanzas onMissing={() => setMissingDoc(true)} /> : null}
       </main>
     </div>
     </CloudSync>

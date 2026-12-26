@@ -21,6 +21,9 @@ import { filasCartera, fotoDeFilas, ObjetivoPantalla } from "./objetivo-ui";
 import { RealizadosPantalla } from "./realizados-ui";
 import { Ficha } from "./ficha";
 import { CAPITAL_BASE_EUR, objetivosIguales } from "./objetivo";
+import { readHighlightLink } from "../../shared/highlights/deeplink";
+import { getHighlight } from "../../shared/highlights/api";
+import { MissingDocumentNotice } from "../../shared/Highlightable";
 
 function radarFor(rows: RadarItem[], companyId: string, ticker: string): RadarItem | null {
   return rows.find((row) => row.company_id === companyId) ?? rows.find((row) => row.ticker.toUpperCase() === ticker.toUpperCase()) ?? null;
@@ -281,6 +284,27 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
   const view = company ? companyView(bundle, company.id, "warren", today, radarTarget3Of(phase2.radar, company.id, company.ticker), radarTarget1Of(phase2.radar, company.id, company.ticker)) : null;
 
   const [sheetFrom, setSheetFrom] = useState<Screen>("detalle");
+  const [missingDoc, setMissingDoc] = useState(false);
+  useEffect(() => {
+    if (booting) return;
+    const link = readHighlightLink();
+    const apply = (doc: string) => {
+      if (!doc.startsWith("informe:")) return;
+      const wanted = doc.slice("informe:".length);
+      const row = bundle.companies.find((item) => item.ticker === wanted);
+      if (!row) { setMissingDoc(true); return; }
+      if (isInformeSemanal(row)) { setDetallePane("informes"); setScreen("detalle"); return; }
+      setTicker(row.ticker);
+      setSheetFrom("detalle");
+      setScreen("ficha");
+    };
+    if (link.doc) apply(link.doc);
+    else if (link.highlightId) {
+      void getHighlight(link.highlightId).then((loaded) => {
+        if (loaded.row?.app_id === "warren") apply(loaded.row.document_id);
+      });
+    }
+  }, [booting, bundle.companies]);
 
   function open(next: string, origin: Screen = "resumen") {
     setTicker(next);
@@ -309,6 +333,7 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
           ))}
         </nav>
       ) : null}
+      <MissingDocumentNotice show={missingDoc} />
       {missing ? <Banner>Migración pendiente. No hay tablas de Warren todavía, así que todo sale en N/D y no se guarda nada. Ejecuta <b>supabase/warren_phase1.sql</b>.</Banner> : null}
       {error ? <Banner>No se han podido leer los datos: {error}</Banner> : null}
       {booting && !enInicio ? <BootSkeleton /> : null}

@@ -5,10 +5,12 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test:warren": "node --experimental-strip-types --test warren/src/math.test.ts warren/src/format.test.ts warren/src/stale.test.ts warren/src/years.test.ts warren/src/news.test.ts warren/src/markdown.test.ts warren/src/pendientes.test.ts warren/src/detalle-model.test.ts warren/src/inicio-model.test.ts warren/src/inicio-nav.test.ts warren/src/inicio-rankings.test.ts warren/src/objetivo.test.ts warren/src/ficha-model.test.ts warren/src/calendario-resultados.test.ts warren/src/podium.test.ts",
+    "test:highlights": "node --experimental-strip-types --test shared/highlights.test.ts",
     "build:chef": "vite build --config chef/vite.config.ts",
     "build:warren": "vite build --config warren/vite.config.ts",
     "build:semana": "vite build --config semana/vite.config.ts",
-    "build": "npm run typecheck && npm run build:chef && npm run build:warren && npm run build:semana && node scripts/assemble.mjs",
+    "build:highlights": "vite build --config highlights.vite.config.ts",
+    "build": "npm run typecheck && npm run build:chef && npm run build:warren && npm run build:semana && npm run build:highlights && node scripts/assemble.mjs",
     "dev:chef": "vite --config chef/vite.config.ts",
     "dev:warren": "vite --config warren/vite.config.ts",
     "preview:chef": "vite preview --config chef/vite.config.ts",

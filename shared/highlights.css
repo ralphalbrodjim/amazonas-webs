@@ -1,0 +1,72 @@
+.hl-root { position: relative; }
+.hl-root ::selection { background: rgba(255, 214, 90, 0.45); }
+
+mark.hl-mark {
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+mark.hl-mark[data-hl-color="yellow"] { background: #ffe58a; }
+mark.hl-mark[data-hl-color="green"] { background: #b7f0c8; }
+mark.hl-mark[data-hl-color="blue"] { background: #b9ddff; }
+mark.hl-mark[data-hl-color="pink"] { background: #ffc6dc; }
+mark.hl-mark.hl-flash { outline: 2px solid #f5c542; box-shadow: 0 0 0 6px rgba(245, 197, 66, 0.35); }
+
+.hl-menu {
+  position: fixed;
+  z-index: 1000000;
+  min-width: 220px;
+  max-width: min(320px, calc(100vw - 16px));
+  background: #0d1b33;
+  color: #fff;
+  border: 1px solid rgba(140, 180, 230, 0.35);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  font: 14px/1.35 -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.hl-menu-colors { display: flex; gap: 8px; margin-bottom: 8px; }
+.hl-menu-colors button {
+  width: 36px; height: 36px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); cursor: pointer;
+}
+.hl-menu-colors button[data-color="yellow"] { background: #ffe58a; }
+.hl-menu-colors button[data-color="green"] { background: #b7f0c8; }
+.hl-menu-colors button[data-color="blue"] { background: #b9ddff; }
+.hl-menu-colors button[data-color="pink"] { background: #ffc6dc; }
+.hl-menu button.hl-action {
+  display: block; width: 100%; text-align: left; margin-top: 6px;
+  background: transparent; color: #fff; border: 0; padding: 8px 6px; border-radius: 8px; cursor: pointer; font-weight: 700;
+}
+.hl-menu button.hl-action:hover { background: rgba(255,255,255,.08); }
+.hl-menu textarea {
+  width: 100%; min-height: 72px; margin-top: 6px; border-radius: 8px; border: 1px solid rgba(140,180,230,.35);
+  background: #10203c; color: #fff; padding: 8px; box-sizing: border-box; font: inherit;
+}
+.hl-login {
+  position: fixed; inset: 0; z-index: 1000001; background: rgba(7, 16, 32, .72);
+  display: grid; place-items: center; padding: 16px;
+}
+.hl-login form {
+  width: min(380px, 100%); background: #0d1b33; color: #fff; border-radius: 16px; padding: 18px;
+  display: grid; gap: 10px; font: 15px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.hl-login input {
+  width: 100%; box-sizing: border-box; border-radius: 10px; border: 1px solid rgba(140,180,230,.35);
+  background: #10203c; color: #fff; padding: 10px 12px;
+}
+.hl-login button { min-height: 42px; border: 0; border-radius: 10px; font-weight: 800; cursor: pointer; }
+.hl-login .hl-login-go { background: #f5c542; color: #1a1a1a; }
+.hl-login .hl-login-cancel { background: transparent; color: #c9d7ef; }
+.hl-missing {
+  margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #fff4d6; color: #5a4308;
+  border: 1px solid #e6c56a; font: 15px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.hl-pdf { display: grid; gap: 12px; }
+.hl-pdf-page { position: relative; background: #fff; box-shadow: 0 8px 22px rgba(0,0,0,.12); }
+.hl-pdf-page canvas { display: block; width: 100%; height: auto; }
+.hl-pdf-text { position: absolute; inset: 0; overflow: hidden; line-height: 1; opacity: 0.25; }
+.hl-pdf-text span { position: absolute; white-space: pre; transform-origin: 0 0; color: #111; }
