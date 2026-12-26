@@ -394,6 +394,10 @@ export type MesPatrimonio = {
   aportacionReal: number;
   /** Variación real del mes: en cero hasta que Alberto la diga. */
   variacion: number;
+  /** Real menos patrimonio teórico; null hasta que haya real y teórico. */
+  diferencia: number | null;
+  /** Esa diferencia en % sobre el patrimonio teórico. */
+  diferenciaPct: number | null;
 };
 
 /**
@@ -429,15 +433,20 @@ export function objetivoPatrimonioMensual(
     const bolsaMixta = knots.length === 0 ? null : objetivoEnFecha(inicio.fecha, inicio.valor, iso, knots);
     const ahorroAcumulado = ahorroPatrimonioAcumulado(iso);
     const realidad = REALIDAD_PATRIMONIO_2027[iso.slice(0, 7)];
+    const objetivo = bolsaMixta === null ? null : bolsaMixta + ahorroAcumulado;
+    const realBolsa = realidad?.realBolsa ?? null;
+    const diferencia = realBolsa === null || objetivo === null ? null : realBolsa - objetivo;
     rows.push({
       iso,
       aportacion: aportacionPatrimonioMes(mes),
       ahorroAcumulado,
       bolsaMixta,
-      objetivo: bolsaMixta === null ? null : bolsaMixta + ahorroAcumulado,
-      realBolsa: realidad?.realBolsa ?? null,
+      objetivo,
+      realBolsa,
       aportacionReal: realidad?.aportacionReal ?? 0,
       variacion: realidad?.variacion ?? 0,
+      diferencia,
+      diferenciaPct: diferencia === null || objetivo === null || objetivo === 0 ? null : (diferencia / objetivo) * 100,
     });
   }
   return rows;

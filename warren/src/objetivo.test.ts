@@ -219,6 +219,11 @@ test("patrimonio: solo 2027, objetivo = bolsa mixta + ahorro, realidad en cero",
     assert.equal(mes.realBolsa, null);
     assert.equal(mes.aportacionReal, 0);
     assert.equal(mes.variacion, 0);
+    // Sin real dictado no hay diferencia contra el teórico.
+    assert.equal(mes.diferencia, null);
+    assert.equal(mes.diferenciaPct, null);
+    // Columnas teóricas: patrimonio teórico = bolsa teórica + ahorro acum.
+    assert.equal(Math.round(mes.objetivo ?? 0), Math.round((mes.bolsaMixta ?? 0) + mes.ahorroAcumulado));
   }
   // Sin totales mixtos no se inventa objetivo, pero el ahorro sigue.
   const sinBolsa = objetivoPatrimonioMensual(inicio, { v1: null, v2: null, v3: null });
