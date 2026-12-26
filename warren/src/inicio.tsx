@@ -217,6 +217,7 @@ function TickerEmpresas(props: { rows: { ticker: string; rent: number | null; di
       <div className="home-ticker-track">
         {cinta.map((row, i) => (
           <span key={row.ticker + "-" + i} className={"home-ticker-item " + tono(row.dia)} style={{ animationDelay: (i % props.rows.length) * 0.18 + "s" }} aria-hidden={i >= props.rows.length}>
+            <span className="home-ticker-rank">{(i % props.rows.length) + 1}</span>
             <b>{row.ticker}</b>
             <span className={"home-ticker-pct " + tono(row.rent)}>{row.rent === null ? "N/D" : pctEntero(row.rent).replace(" %", "%")}</span>
             <span className={"home-ticker-dia " + tono(row.dia)}>{pctDia(row.dia)}</span>
