@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { totalesFuente } from "./math.ts";
-import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
+import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, aportacionPatrimonioMes, ahorroPatrimonioAcumulado, objetivoPatrimonioMensual, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
 
 test("targets match the cartera euro sums and capital falls back to 95.000", () => {
   assert.equal(capitalRegistrado([]), 95000);
@@ -185,4 +185,39 @@ test("historico va acorde al punto cero, no a la primera fila guardada", () => {
     desvioDeFila(fila("2027-06-23", 155000), "mixto"),
     variacionRespectoObjetivo(155000, inicio, "2027-06-23", totales.mixto).desvio,
   );
+});
+
+test("patrimonio: 700 al mes + 4.000 en marzo + 1.500 en julio y diciembre", () => {
+  assert.equal(aportacionPatrimonioMes(1), 700);
+  assert.equal(aportacionPatrimonioMes(3), 4700);
+  assert.equal(aportacionPatrimonioMes(7), 2200);
+  assert.equal(aportacionPatrimonioMes(12), 2200);
+  assert.equal(ahorroPatrimonioAcumulado("2026-12-23"), 0);
+  assert.equal(ahorroPatrimonioAcumulado("2027-01-23"), 700);
+  assert.equal(ahorroPatrimonioAcumulado("2027-03-23"), 6100);
+  assert.equal(ahorroPatrimonioAcumulado("2027-07-23"), 10400);
+  assert.equal(ahorroPatrimonioAcumulado("2027-12-23"), 15400);
+  assert.equal(ahorroPatrimonioAcumulado("2029-12-23"), 46200);
+});
+
+test("patrimonio: objetivo del mes = bolsa mixta del plan + ahorro acumulado", () => {
+  const inicio = arranqueObjetivo(95000);
+  const mixto = { v1: 162290, v2: 183752, v3: 208440 };
+  const meses = objetivoPatrimonioMensual(inicio, mixto);
+  assert.equal(meses.length, 36);
+  assert.equal(meses[0].iso, "2027-01-23");
+  assert.equal(meses[0].aportacion, 700);
+  // Diciembre de 2027: bolsa mixta Año 1 (162.290) + un año de ahorro (15.400).
+  const dic27 = meses[11];
+  assert.equal(dic27.iso, "2027-12-23");
+  assert.equal(Math.round(dic27.bolsaMixta ?? 0), 162290);
+  assert.equal(Math.round(dic27.objetivo ?? 0), 162290 + 15400);
+  // Diciembre de 2029: objetivo mixto 3 años + 3 años de ahorro.
+  const dic29 = meses[35];
+  assert.equal(dic29.iso, "2029-12-23");
+  assert.equal(Math.round(dic29.objetivo ?? 0), 208440 + 46200);
+  // Sin totales mixtos no se inventa objetivo, pero el ahorro sigue.
+  const sinBolsa = objetivoPatrimonioMensual(inicio, { v1: null, v2: null, v3: null });
+  assert.equal(sinBolsa[0].objetivo, null);
+  assert.equal(sinBolsa[0].ahorroAcumulado, 700);
 });
