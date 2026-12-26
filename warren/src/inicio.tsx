@@ -5,7 +5,7 @@ import { bottomCagrInicio, cagrTone, earningsOf, isInformeSemanal, rankingOroIni
 import { fechaActualizado, fechaResultadoCorta, pct, precioObjetivo } from "./format";
 import { cifrasDeListado, resultadoDeListado, ultimoResultadoDeListado } from "./listado-metricas";
 import { priceReturn, totalesFuente, type CarteraFuente } from "./math";
-import { arranqueObjetivo, LIQUIDO_PATRIMONIO, objetivoPatrimonioMensual, objetivoPatrimonioProrrateado, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo, type MesPatrimonio } from "./objetivo";
+import { arranqueObjetivo, BOLSA_TEORICA_DIC_2026, LIQUIDO_PATRIMONIO, LIQUIDO_TEORICO_PATRIMONIO, TEORICO_DIC_2026, objetivoPatrimonioMensual, objetivoPatrimonioProrrateado, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo, type MesPatrimonio } from "./objetivo";
 import { filasCartera, valorActual } from "./objetivo-ui";
 import { latestPriceUpdate } from "./stale";
 import { isEconomyNews, newsDay, newsOriginLabel, revistaNews } from "./news";
@@ -525,6 +525,10 @@ function PanelPatrimonio(props: {
   // 146.770 € al pasar a 2027) + 5.000 € líquidos en el real.
   const dic26Bolsa = antesDe2027 ? props.actual : 146770;
   const dic26Real = dic26Bolsa === null ? null : dic26Bolsa + LIQUIDO_PATRIMONIO;
+  // Teórico de dic 2026 dictado por Alberto: bolsa 146.000 € + líquido 6.000 €.
+  const dic26Dif = dic26Real === null ? null : dic26Real - TEORICO_DIC_2026;
+  const dic26DifPct = dic26Dif === null ? null : (dic26Dif / TEORICO_DIC_2026) * 100;
+  const dic26DifClase = dic26Dif === null ? "" : dic26Dif > 0 ? " pos" : dic26Dif < 0 ? " neg" : "";
   return (
     <section className="home-patrimonio home-patrimonio-pagina" aria-label="Mi patrimonio">
       <button type="button" className="home-revista-volver" onClick={props.onCerrar}>← Volver</button>
@@ -547,8 +551,8 @@ function PanelPatrimonio(props: {
       </div>
       </div>
       <div className="home-patrimonio-toolbar">
-        <button type="button" className="home-patrimonio-toggle" onClick={() => setTeoricoVisible((v) => !v)} aria-expanded={teoricoVisible} aria-controls="patrimonio-tabla" title={teoricoVisible ? "Ocultar Bolsa teórica y Aport. teórica" : "Mostrar Bolsa teórica y Aport. teórica"}>
-          <span aria-hidden="true">{teoricoVisible ? "−" : "+"}</span> Bolsa / Aport. teórica
+        <button type="button" className="home-patrimonio-toggle" onClick={() => setTeoricoVisible((v) => !v)} aria-expanded={teoricoVisible} aria-controls="patrimonio-tabla" title={teoricoVisible ? "Ocultar Bolsa, líquido y Aport. teórica" : "Mostrar Bolsa, líquido y Aport. teórica"}>
+          <span aria-hidden="true">{teoricoVisible ? "−" : "+"}</span> Bolsa / Líq. / Aport. teórica
         </button>
         <button type="button" className="home-patrimonio-toggle real" onClick={() => setRealVisible((v) => !v)} aria-expanded={realVisible} aria-controls="patrimonio-tabla" title={realVisible ? "Ocultar Bolsa, líquido y Aport. real" : "Mostrar Bolsa, líquido y Aport. real"}>
           <span aria-hidden="true">{realVisible ? "−" : "+"}</span> Bolsa / Líq. / Aport. real
@@ -560,17 +564,17 @@ function PanelPatrimonio(props: {
           <span></span><span className="teorico">Teórico</span><span className="real">Real</span><span className="dif">Diferencia</span>
         </div>
         <div className="home-patrimonio-fila cab" role="row">
-          <span>Mes</span>{teoricoVisible ? <><span>Bolsa</span><span>Aport.</span></> : null}<span>Teórico</span>{realVisible ? <><span>Bolsa</span><span>Líq.</span><span>Aport.</span></> : null}<span>Real</span><span>Variac.</span><span>Dif.</span><span>Dif. %</span>
+          <span>Mes</span>{teoricoVisible ? <><span>Bolsa</span><span>Líq.</span><span>Aport.</span></> : null}<span>Teórico</span>{realVisible ? <><span>Bolsa</span><span>Líq.</span><span>Aport.</span></> : null}<span>Real</span><span>Variac.</span><span>Dif.</span><span>Dif. %</span>
         </div>
         <div role="row" className={"home-patrimonio-fila diciembre" + (antesDe2027 ? " actual" : "")}>
           <span>dic 2026{antesDe2027 ? " ●" : ""}</span>
-          {teoricoVisible ? <><span>—</span><span>{euroSigno(0)}</span></> : null}
-          <span>—</span>
+          {teoricoVisible ? <><span>{euroSigno(BOLSA_TEORICA_DIC_2026)}</span><span>{euroSigno(LIQUIDO_TEORICO_PATRIMONIO)}</span><span>{euroSigno(0)}</span></> : null}
+          <b>{euroSigno(TEORICO_DIC_2026)}</b>
           {realVisible ? <><span>{euroSigno(dic26Bolsa)}</span><span>{euroSigno(LIQUIDO_PATRIMONIO)}</span><span>{euroSigno(0)}</span></> : null}
           <b className="home-patrimonio-real">{euroSigno(dic26Real)}</b>
           <span>{euroSigno(0, true)}</span>
-          <span>—</span>
-          <span>—</span>
+          <span className={"home-patrimonio-dif" + dic26DifClase}>{dic26Dif === null ? "—" : euroSigno(dic26Dif, true)}</span>
+          <span className={"home-patrimonio-dif" + dic26DifClase}>{dic26DifPct === null ? "—" : pctFino(dic26DifPct / 100)}</span>
         </div>
         {props.meses.map((row) => {
           const real = row.iso.slice(0, 7) === props.today.slice(0, 7) ? props.actual : row.realBolsa;
@@ -581,7 +585,7 @@ function PanelPatrimonio(props: {
           return (
             <div key={row.iso} role="row" className={"home-patrimonio-fila" + (row.iso === mesActual?.iso && !antesDe2027 ? " actual" : "") + (row.iso.slice(5, 7) === "12" ? " diciembre" : "")}>
               <span>{mesPatrimonioLabel(row.iso)}{row.iso === mesActual?.iso && !antesDe2027 ? " ●" : ""}</span>
-              {teoricoVisible ? <><span>{euroSigno(row.bolsaMixta)}</span><span>{euroSigno(row.aportacion)}</span></> : null}
+              {teoricoVisible ? <><span>{euroSigno(row.bolsaMixta)}</span><span>{euroSigno(row.liquidoTeorico)}</span><span>{euroSigno(row.aportacion)}</span></> : null}
               <b>{euroSigno(row.objetivo)}</b>
               {realVisible ? <><span>{real === null ? "—" : euroSigno(real)}</span><span>{euroSigno(row.liquido)}</span><span>{euroSigno(row.aportacionReal)}</span></> : null}
               <b className="home-patrimonio-real">{patrimonioReal === null ? "—" : euroSigno(patrimonioReal)}</b>
@@ -593,7 +597,7 @@ function PanelPatrimonio(props: {
         })}
       </div>
       </div>
-      <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hasta su objetivo de Año 1. El ahorro previsto se suma tal cual entraría, sin revalorizarlo. El real suma la bolsa + 5.000 € líquidos y el objetivo a 31/12/2027 lleva 6.000 € líquidos. Arriba, el objetivo de hoy va prorrateado por días entre el hito anterior y el siguiente (día 23 de cada mes), así que sube un poquito cada día. Cuando me digas la realidad de un mes —real de la bolsa, aportación y variación— te la meto en su fila.</p>
+      <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hasta su objetivo de Año 1. El ahorro previsto se suma tal cual entraría, sin revalorizarlo. El teórico de dic 2026 es bolsa 146.000 € + líquido 6.000 € = 152.000 €, y el teórico de cada mes suma esos 6.000 € líquidos. El real suma la bolsa + 5.000 € líquidos. Arriba, el objetivo de hoy va prorrateado por días entre el hito anterior y el siguiente (día 23 de cada mes), así que sube un poquito cada día. Cuando me digas la realidad de un mes —real de la bolsa, aportación y variación— te la meto en su fila.</p>
       <button type="button" className="home-revista-volver abajo" onClick={props.onCerrar}>← Volver</button>
     </section>
   );
