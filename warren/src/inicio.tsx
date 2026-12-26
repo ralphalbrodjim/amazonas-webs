@@ -466,6 +466,7 @@ function PanelPatrimonio(props: {
   meses: MesPatrimonio[];
   today: string;
 }) {
+  const [teoricoVisible, setTeoricoVisible] = useState(false);
   if (!props.abierto) return null;
   const mesActual = props.meses.find((row) => row.iso.slice(0, 7) >= props.today.slice(0, 7)) ?? props.meses[props.meses.length - 1];
   const faltaMes = props.actual !== null && mesActual?.objetivo != null ? mesActual.objetivo - props.actual : null;
@@ -497,19 +498,23 @@ function PanelPatrimonio(props: {
         </div>
       </div>
       </div>
+      <div className="home-patrimonio-toolbar">
+        <button type="button" className="home-patrimonio-toggle" onClick={() => setTeoricoVisible((v) => !v)} aria-expanded={teoricoVisible} aria-controls="patrimonio-tabla" title={teoricoVisible ? "Ocultar Bolsa teórica y Aport. teórica" : "Mostrar Bolsa teórica y Aport. teórica"}>
+          <span aria-hidden="true">{teoricoVisible ? "−" : "+"}</span> Bolsa / Aport. teórica
+        </button>
+      </div>
       <div className="home-patrimonio-scroll">
-      <div className="home-patrimonio-tabla" role="table" aria-label="Patrimonio 2027 mes a mes: teórico, real, patrimonio real y variación">
+      <div id="patrimonio-tabla" className={"home-patrimonio-tabla" + (teoricoVisible ? "" : " teorico-oculto")} role="table" aria-label="Patrimonio 2027 mes a mes: teórico, real, patrimonio real y variación">
         <div className="home-patrimonio-fila grupo" role="row">
           <span></span><span className="teorico">Teórico</span><span className="real">Real</span><span className="dif">Diferencia</span>
         </div>
         <div className="home-patrimonio-fila cab" role="row">
-          <span>Mes</span><span>Bolsa teórica</span><span>Aport. teórica</span><span>Ahorro acum.</span><span>Patrimonio teórico</span><span>Real bolsa</span><span>Aport. real</span><span>Variación</span><span>Patrimonio real</span><span>Dif. vs teórico</span><span>Dif. %</span>
+          <span>Mes</span>{teoricoVisible ? <><span>Bolsa teórica</span><span>Aport. teórica</span></> : null}<span>Ahorro acum.</span><span>Patrimonio teórico</span><span>Real bolsa</span><span>Aport. real</span><span>Variación</span><span>Patrimonio real</span><span>Dif. vs teórico</span><span>Dif. %</span>
         </div>
         {antesDe2027 ? (
           <div role="row" className="home-patrimonio-fila actual">
             <span>{mesPatrimonioLabel(props.today)} ● hoy</span>
-            <span>—</span>
-            <span>{euroSigno(0)}</span>
+            {teoricoVisible ? <><span>—</span><span>{euroSigno(0)}</span></> : null}
             <span>{euroSigno(0)}</span>
             <span>—</span>
             <b>{euroSigno(props.actual)}</b>
@@ -529,8 +534,7 @@ function PanelPatrimonio(props: {
           return (
             <div key={row.iso} role="row" className={"home-patrimonio-fila" + (row.iso === mesActual?.iso && !antesDe2027 ? " actual" : "") + (row.iso.slice(5, 7) === "12" ? " diciembre" : "")}>
               <span>{mesPatrimonioLabel(row.iso)}{row.iso === mesActual?.iso && !antesDe2027 ? " ●" : ""}</span>
-              <span>{euroSigno(row.bolsaMixta)}</span>
-              <span>{euroSigno(row.aportacion)}</span>
+              {teoricoVisible ? <><span>{euroSigno(row.bolsaMixta)}</span><span>{euroSigno(row.aportacion)}</span></> : null}
               <span>{euroSigno(row.ahorroAcumulado)}</span>
               <b>{euroSigno(row.objetivo)}</b>
               <span>{real === null ? "—" : euroSigno(real)}</span>
