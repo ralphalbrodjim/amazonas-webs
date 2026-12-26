@@ -4,6 +4,9 @@ import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { watchContent, type ContentRow } from "../../shared/content";
 import { SyncBadge } from "../../shared/SyncBadge";
 import { createSync, type SyncStatus } from "../../shared/sync";
+import { Highlightable, MissingDocumentNotice } from "../../shared/Highlightable";
+import { appDocumentUrl, readHighlightLink } from "../../shared/highlights/deeplink";
+import { getHighlight } from "../../shared/highlights/api";
 
 const C = { green: "#1F3B34", green2: "#2F5A4B", kicker: "#4F7A63", cream: "#F5F1E8", card: "#FFFDF7", line: "#E4DDCF", text: "#1E2B27", muted: "#6B746F", soft: "#E6EEE7" };
 const SERIF = "Georgia, 'Times New Roman', serif";
@@ -670,6 +673,23 @@ export default function App() {
   const factor = rec ? (racR || rec.rac) / rec.rac : 1;
   const noEsc = rec ? rec.ing.filter((i: string[]) => scaleQty(i[0], 2) === null || NOSCALE.test(i[0])).map((i: string[]) => `${i[1]} (${i[0]})`) : [];
   const abrirReceta = (n: string) => { setAbierta(n); setRacR(0); };
+  const [missingDoc, setMissingDoc] = useState(false);
+  useEffect(() => {
+    const link = readHighlightLink();
+    const fromDoc = (link.doc || "").startsWith("receta:") ? decodeURIComponent((link.doc || "").slice("receta:".length)) : new URLSearchParams(location.search).get("receta");
+    if (fromDoc) {
+      if (R.some((row: Rec) => row.n === fromDoc)) abrirReceta(fromDoc);
+      else setMissingDoc(true);
+      return;
+    }
+    if (!link.highlightId) return;
+    void getHighlight(link.highlightId).then((loaded) => {
+      if (!loaded.row || loaded.row.app_id !== "chef") return;
+      const name = loaded.row.document_id.startsWith("receta:") ? loaded.row.document_id.slice("receta:".length) : loaded.row.document_name;
+      if (R.some((row: Rec) => row.n === name)) abrirReceta(name);
+      else setMissingDoc(true);
+    });
+  }, []);
   useEffect(() => {
     if (!abierta) return;
     const sheet = document.getElementById("rec-sheet-body");
@@ -693,6 +713,7 @@ export default function App() {
     <Page title="El Chef de Antracita · Recetario" summary={"Tu recetario personal: " + R.length + " recetas, calendario y lista de la compra."} width="wide" palette={["#B8742A", "#7A4A2A", "#C9A26B"]}>
       <Segmented value={vista} onChange={setVista} options={[{ value: "rec", label: "🍲 Recetario" }, { value: "cal", label: "📅 Calendario" }, { value: "compra", label: "🛒 Lista de compra" }, { value: "notas", label: "📝 Notas" }, { value: "datos", label: "⚙️ Datos y pendiente" }]} />
       {msg && <Callout tone="info">{msg}</Callout>}
+      <MissingDocumentNotice show={missingDoc} />
       <SyncBadge status={syncStatus} />
 
       {vista === "rec" && (
@@ -964,6 +985,13 @@ export default function App() {
             <button type="button" className="rec-sheet-close" onClick={() => setAbierta("")}>← Volver</button>
           </div>
           <div className="rec-sheet-body" id="rec-sheet-body">
+            <Highlightable
+              appId="chef"
+              appName="Chef de Antracita"
+              documentId={"receta:" + rec.n}
+              documentName={rec.n}
+              documentUrl={appDocumentUrl("chef", { doc: "receta:" + rec.n, receta: rec.n })}
+            >
             <FotoEjemplo grande nombre={rec.n} emoji={EMO(rec)} grad={GRADS[R.indexOf(rec) % GRADS.length]} />
             <h2 id="rec-sheet-title" style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 28, color: C.green, margin: "0 0 8px", lineHeight: 1.2 }}>{rec.n}</h2>
             <div style={{ ...muted, marginBottom: 4 }}>{rec.t} min · {rec.dif} · {rec.cc} · {rec.sana === "Sí" ? "Sana" : rec.sana}</div>
@@ -985,8 +1013,9 @@ export default function App() {
             <Text>{"Comentarios: " + rec.com}</Text>
             <Properties items={[
               { label: "Ingrediente principal", value: rec.pr }, { label: "Comida / Cena", value: rec.cc }, { label: "Tiempo", value: rec.t + " min" }, { label: "Dificultad", value: rec.dif },
-              { label: "¿Es sana?", value: rec.sana }, { label: "¿Thermomix?", value: rec.tm }, { label: "¿Se congela?", value: rec.cong }, { label: "Nevera (días tras hacerla)", value: rec.nev },
+              { label: "¿Es sana?", value: rec.sana }, { label: "¿Thermomix?", value: rec.tm }, { label: "¿Se congela?", value: rec.cong },               { label: "Nevera (días tras hacerla)", value: rec.nev },
             ]} />
+            </Highlightable>
           </div>
         </div>,
         document.documentElement

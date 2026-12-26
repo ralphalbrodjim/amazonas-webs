@@ -12,6 +12,12 @@ export default defineConfig({
   build: {
     outDir: resolve(here, "../dist/semana"),
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: resolve(here, "index.html"),
+        favoritos: resolve(here, "favoritos.html"),
+      },
+    },
   },
   server: { fs: { allow: [resolve(here, "..")] } },
 });

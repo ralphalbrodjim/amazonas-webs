@@ -6,6 +6,9 @@ import { fecha, fmt, pct } from "./format";
 import { trayectoria, type CarteraFuente } from "./math";
 import { multiplosDe } from "./multiplo";
 import { AnalysisReader } from "./markdown";
+import { readHighlightLink } from "../../shared/highlights/deeplink";
+import { getHighlight } from "../../shared/highlights/api";
+import { MissingDocumentNotice } from "../../shared/Highlightable";
 import { FuenteToggle, Horizonte, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
 import { analysisColor, cagrTone, compareListado, estrellasOrden, fechaAnalisis, mtdReturn, mtdTone, pasaCagr, perActual, perBajo, perForward, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
@@ -357,9 +360,27 @@ function Notas(props: { rows: Listed[] }) {
 
 function Informes(props: { reports: Company[] }) {
   const [open, setOpen] = useState<Company | null>(null);
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    const link = readHighlightLink();
+    const doc = link.doc || "";
+    const ticker = doc.startsWith("informe:") ? doc.slice("informe:".length) : "";
+    const found = ticker ? props.reports.find((row) => row.ticker === ticker) : null;
+    if (found) setOpen(found);
+    else if (link.highlightId) {
+      void getHighlight(link.highlightId).then((loaded) => {
+        if (!loaded.row || loaded.row.app_id !== "warren") return;
+        const id = loaded.row.document_id.startsWith("informe:") ? loaded.row.document_id.slice("informe:".length) : "";
+        const row = props.reports.find((item) => item.ticker === id);
+        if (row) setOpen(row);
+        else if (id) setMissing(true);
+      });
+    } else if (ticker) setMissing(true);
+  }, [props.reports]);
   if (props.reports.length === 0) return <p style={{ color: INK3 }}>No hay informes guardados.</p>;
   return (
     <>
+      <MissingDocumentNotice show={missing} />
       <ul className="informes-lista">
         {props.reports.map((company) => {
           const sent = company.report_sent_on ? fecha(company.report_sent_on.slice(0, 10)) : "";

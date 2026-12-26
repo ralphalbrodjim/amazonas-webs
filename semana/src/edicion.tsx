@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { formatDay, madridToday, shiftDay } from "./dates";
 import type { CulturaDia, CulturaPropuestaDia } from "./liveContent";
+import { Highlightable } from "../../shared/Highlightable";
+import { appDocumentUrl } from "../../shared/highlights/deeplink";
 import { emojiDe, mismoTipo, tipoDe, tipoVisible, type Propuesta } from "./cultura";
 
 function seguro(value: string): string {
@@ -91,6 +93,13 @@ export function Edicion(props: {
         </article>
       ) : delDia.map((edicion) => (
         <article key={edicion.id} className="edition">
+          <Highlightable
+            appId="ateneo"
+            appName="Ateneo"
+            documentId={"cultura-edicion:" + edicion.id}
+            documentName={edicion.titulo || "Edición de Don Ateneo"}
+            documentUrl={appDocumentUrl("semana", { doc: "cultura-edicion:" + edicion.id }, "#cultura")}
+          >
           <header className="edition-cover">
             <p className="edition-kicker">Edición de Don Ateneo</p>
             <h2>{edicion.titulo || "La carta del día"}</h2>
@@ -134,6 +143,7 @@ export function Edicion(props: {
               </section>
             );
           })}
+          </Highlightable>
         </article>
       ))}
     </div>

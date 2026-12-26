@@ -4,6 +4,9 @@ import { entrada15, entradaHit } from "./pendientes";
 import { saveCompanyDriveUrls, saveManualPrice } from "./db";
 import { BotonDrive } from "./drive-botones";
 import { AnalysisReader } from "./markdown";
+import { readHighlightLink } from "../../shared/highlights/deeplink";
+import { getHighlight } from "../../shared/highlights/api";
+import { MissingDocumentNotice } from "../../shared/Highlightable";
 import {
   baseCalendario,
   bpaForecast,
@@ -84,6 +87,17 @@ export function Ficha(props: {
 }) {
   const [driveEdit, setDriveEdit] = useState<"analisis" | "plantilla" | "ambos" | null>(null);
   const [warrenAbierto, setWarrenAbierto] = useState(false);
+  useEffect(() => {
+    const link = readHighlightLink();
+    if (link.doc === "informe:" + props.ticker || link.highlightId) {
+      if (link.doc === "informe:" + props.ticker) setWarrenAbierto(true);
+      else if (link.highlightId) {
+        void getHighlight(link.highlightId).then((loaded) => {
+          if (loaded.row?.document_id === "informe:" + props.ticker) setWarrenAbierto(true);
+        });
+      }
+    }
+  }, [props.ticker]);
   const [analisisUrl, setAnalisisUrl] = useState(props.company.analisis_url ?? "");
   const [plantillaUrl, setPlantillaUrl] = useState(props.company.plantilla_url ?? "");
   useEffect(() => {

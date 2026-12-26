@@ -4,6 +4,8 @@ import seedData from "../data/cultura.json";
 import { getCultura, getCulturaDias } from "./liveContent";
 import { formatDay, madridToday } from "./dates";
 import { Edicion } from "./edicion";
+import { Highlightable } from "../../shared/Highlightable";
+import { appDocumentUrl } from "../../shared/highlights/deeplink";
 
 const KEY = "semana-cultura-v1";
 
@@ -292,6 +294,13 @@ export function Cultura() {
           const hecho = hecha(item.id);
           return (
             <article key={item.id} className="card cult-card">
+              <Highlightable
+                appId="semana"
+                appName="Mi Semana"
+                documentId={"cultura:" + item.id}
+                documentName={item.titulo}
+                documentUrl={appDocumentUrl("semana", { doc: "cultura:" + item.id }, "#cultura")}
+              >
               <div className="cult-title">
                 <span className="cult-ico" aria-hidden="true">{emojiDe(item.tipo)}</span>
                 <h3>{item.titulo}</h3>
@@ -304,6 +313,7 @@ export function Cultura() {
                 </div>
               ) : null}
               {url ? <a className="cult-link" href={url} target="_blank" rel="noopener noreferrer">{url}</a> : null}
+              </Highlightable>
               <div className="cult-actions">
                 <button type="button" className={hecho ? "tap done-on" : "tap done-off"} aria-pressed={hecho} onClick={() => toggle(item.id)}>
                   {hecho ? "Hecho" : "Pendiente"}

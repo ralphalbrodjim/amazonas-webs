@@ -6,6 +6,8 @@ import { asReport } from "./report";
 import { ReportDocument } from "./report-view";
 import { resumenEstructurado, resumenFinal } from "./resumen";
 import { ResumenFinalBloque } from "./resumen-final";
+import { Highlightable } from "../../shared/Highlightable";
+import { appDocumentUrl } from "../../shared/highlights/deeplink";
 
 const NAVY = "#0D1933";
 const PANEL = "#2C446C";
@@ -114,6 +116,13 @@ export function AnalysisReader(props: { ticker: string; name?: string | null; se
         <div style={{ position: "sticky", top: 0, background: light ? "#F1F4F7" : NAVY, paddingBottom: 10, zIndex: 2 }}>
           <button type="button" style={{ ...btn(false), width: "100%", minHeight: 52, fontSize: 17, ...(light ? { color: "#173D69", borderColor: "#173D69" } : {}) }} onClick={props.onClose}>← Cerrar</button>
         </div>
+        <Highlightable
+          appId="warren"
+          appName="Warren"
+          documentId={"informe:" + props.ticker}
+          documentName={(props.name || props.ticker) + (dated ? " · " + dated : "")}
+          documentUrl={appDocumentUrl("warren", { doc: "informe:" + props.ticker })}
+        >
         {structured ? <ReportDocument doc={structured} ticker={props.ticker} name={props.name} date={dated} resumen={resumen} bloque={bloque} /> : (
           <>
             <p style={{ background: PANEL, letterSpacing: "0.08em", fontWeight: 800, padding: "12px 14px", borderRadius: 12 }}>WARREN • {props.ticker}{dated ? " • " + dated : ""}</p>
@@ -127,6 +136,7 @@ export function AnalysisReader(props: { ticker: string; name?: string | null; se
             ) : null}
           </>
         )}
+        </Highlightable>
       </div>
     </div>
   );

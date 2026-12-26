@@ -58,6 +58,17 @@ button { -webkit-tap-highlight-color: transparent; }
   justify-content: space-between;
   gap: 16px;
 }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.fav-top {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 14px;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 999px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
 
 .header h1 {
   font-family: var(--sans);

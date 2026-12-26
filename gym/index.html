@@ -18,7 +18,8 @@ main{max-width:860px;margin:0 auto;padding:28px 16px 90px}h1{font-size:42px;marg
 .ex{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}.ex video{width:150px;height:150px;object-fit:cover;border-radius:16px;background:#e3f0fb}.ph{width:150px;height:150px;border-radius:16px;background:linear-gradient(145deg,#bbf7d0,#bfdbfe);display:grid;place-items:center;font-size:52px}.ex h3{margin:2px 0 6px;font-size:20px}.ex p{margin:4px 0;color:#4b6472;font-size:17px}.tag{display:inline-block;background:#dcfce7;color:#166534;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:800}
 @media(min-width:1024px){main{max-width:1080px;padding:36px 32px 90px}#prog,#rut{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}#prog .card,#rut .card{margin:0}}
 
-.ex{cursor:pointer}.ex video,.anim{width:150px;height:150px;border-radius:16px;background:linear-gradient(145deg,#dcfce7,#dbeafe);object-fit:cover}
+.ex{cursor:pointer}
+.ex .cue,.ex h3{-webkit-user-select:text;user-select:text}.ex video,.anim{width:150px;height:150px;border-radius:16px;background:linear-gradient(145deg,#dcfce7,#dbeafe);object-fit:cover}
 .cue{font-size:14px!important;line-height:1.35;color:#33604d!important}.play{font-size:12px;font-weight:900;color:#15803d}
 .anim{display:grid;place-items:center;overflow:hidden;position:relative}
 .anim svg{width:92%;height:92%}
@@ -115,9 +116,12 @@ function renderRoute(){
  route=autoRoute();lvl=autoCat();
  document.getElementById("autonow").textContent=`Hoy · ${ROUTES[route].name}`;
  document.getElementById("catchip").textContent=lvl;
- document.getElementById("exercises").innerHTML=ROUTES[route].ex.map((e,j)=>`<div class="card ex" onclick="openEx('${route}',${j})">${mediaHTML(e)}<div><span class="tag">${j+1}</span><h3>${e[0]}</h3><p><b>${e[0]==="Abdominales"?ABS[lvl]:SETS[lvl]}</b></p><p class="cue">${e[2]}</p><span class="play">▶ Toca para verlo grande</span></div></div>`).join("");
+ document.getElementById("exercises").innerHTML=ROUTES[route].ex.map((e,j)=>`<div class="card ex" onclick="if(String(getSelection()||'').trim())return;openEx('${route}',${j})">${mediaHTML(e)}<div><span class="tag">${j+1}</span><h3>${e[0]}</h3><p><b>${e[0]==="Abdominales"?ABS[lvl]:SETS[lvl]}</b></p><p class="cue">${e[2]}</p><span class="play">▶ Toca para verlo grande</span></div></div>`).join("");
 }
 function addMin(m){st.minYear=Math.max(0,st.minYear+m);st.minMonth=Math.max(0,st.minMonth+m);save();renderProg();renderRoute()}
 function markDone(){const done=autoRoute();st.groups[done]++;addMin(60);alert("✓ "+ROUTES[done].name+" hecha. +60 min.")}
 renderProg();renderRoute();
-</script></body></html>
+</script>
+<link rel="stylesheet" href="../shared/highlights.css">
+<script type="module" src="../shared/highlights-gym.js"></script>
+</body></html>

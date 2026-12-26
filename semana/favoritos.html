@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#071428" />
+    <meta name="description" content="Favoritos: textos destacados de todas mis aplicaciones." />
+    <title>Favoritos</title>
+    <meta name="build" content="20261226favoritos" />
+    <script>
+      (function () {
+        var v = "20261226favoritos";
+        var u = new URL(location.href);
+        if (u.searchParams.get("v") !== v) {
+          u.searchParams.set("v", v);
+          location.replace(u.toString());
+        }
+      })();
+    </script>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F5C542'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/favoritos-main.tsx"></script>
+  </body>
+</html>
