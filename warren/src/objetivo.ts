@@ -394,7 +394,9 @@ export type MesPatrimonio = {
   aportacionReal: number;
   /** Aportaciones reales acumuladas hasta este mes incluido. */
   aportacionRealAcumulada: number;
-  /** Patrimonio real = real bolsa + aportaciones reales acumuladas; null sin real. */
+  /** Líquido en cuenta que suma al real (5.000 € desde dic 2026). */
+  liquido: number;
+  /** Patrimonio real = real bolsa + líquido + aportaciones reales acumuladas; null sin real. */
   patrimonioReal: number | null;
   /** Variación real del mes: en cero hasta que Alberto la diga. */
   variacion: number;
@@ -409,6 +411,9 @@ export type MesPatrimonio = {
  * diciendo y se mete aquí; los meses que no estén van con real sin poner,
  * aportaciones en cero y variaciones en cero.
  */
+/** Líquido que Alberto tiene en cuenta: suma al patrimonio real. */
+export const LIQUIDO_PATRIMONIO = 5000;
+
 export const REALIDAD_PATRIMONIO_2027: Record<string, { realBolsa: number | null; aportacionReal: number; variacion: number }> = {};
 
 /**
@@ -441,7 +446,7 @@ export function objetivoPatrimonioMensual(
     const objetivo = bolsaMixta === null ? null : bolsaMixta + ahorroAcumulado;
     const realBolsa = realidad?.realBolsa ?? null;
     aportacionRealAcumulada += realidad?.aportacionReal ?? 0;
-    const patrimonioReal = realBolsa === null ? null : realBolsa + aportacionRealAcumulada;
+    const patrimonioReal = realBolsa === null ? null : realBolsa + LIQUIDO_PATRIMONIO + aportacionRealAcumulada;
     const diferencia = patrimonioReal === null || objetivo === null ? null : patrimonioReal - objetivo;
     rows.push({
       iso,
@@ -452,6 +457,7 @@ export function objetivoPatrimonioMensual(
       realBolsa,
       aportacionReal: realidad?.aportacionReal ?? 0,
       aportacionRealAcumulada,
+      liquido: LIQUIDO_PATRIMONIO,
       patrimonioReal,
       variacion: realidad?.variacion ?? 0,
       diferencia,
