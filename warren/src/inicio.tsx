@@ -543,7 +543,7 @@ function PanelPatrimonio(props: {
           <b>{euroSigno(props.actual)}</b>
           <small>Líquido {euroSigno(LIQUIDO_PATRIMONIO)} · Real {euroSigno(realHoy)} · Capital {euroSigno(props.capital)}</small>
         </div>
-        <div className="home-patrimonio-card">
+        <div className="home-patrimonio-card objetivo">
           <span>Objetivo hoy · prorata</span>
           <b>{euroSigno(prorataHoy?.objetivo ?? null)}</b>
           <small>{faltaHoy === null ? "N/D" : faltaHoy > 0 ? "Te faltan " + euroSigno(faltaHoy) : "Vas " + euroSigno(-faltaHoy) + " por delante 🎉"}{mesActual ? " · " + mesPatrimonioLabel(mesActual.iso) + ": " + euroSigno(mesActual.objetivo) : ""}</small>
