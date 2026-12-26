@@ -388,17 +388,33 @@ export type MesPatrimonio = {
   ahorroAcumulado: number;
   bolsaMixta: number | null;
   objetivo: number | null;
+  /** Realidad que Alberto irá dictando mes a mes; hasta entonces, sin real. */
+  realBolsa: number | null;
+  /** Aportación real del mes: en cero hasta que Alberto la diga. */
+  aportacionReal: number;
+  /** Variación real del mes: en cero hasta que Alberto la diga. */
+  variacion: number;
 };
 
 /**
- * Objetivo de patrimonio mes a mes (enero de 2027 a diciembre de 2029),
- * el día 23 de cada mes para casar con el punto cero (23/12/2026) y con
- * los tramos del plan mixto (23/12/2027, 2028 y 2029).
+ * Realidad de 2027, mes a mes ("2027-01", "2027-02", ...). Alberto la irá
+ * diciendo y se mete aquí; los meses que no estén van con real sin poner,
+ * aportaciones en cero y variaciones en cero.
+ */
+export const REALIDAD_PATRIMONIO_2027: Record<string, { realBolsa: number | null; aportacionReal: number; variacion: number }> = {};
+
+/**
+ * Objetivo de patrimonio mes a mes, solo 2027 (enero a diciembre), como
+ * pidió Alberto: nada de 2028/2029 en esta tabla. El día 23 de cada mes
+ * para casar con el punto cero (23/12/2026) y con el tramo Año 1 del
+ * plan mixto (23/12/2027). La realidad de cada mes sale de
+ * REALIDAD_PATRIMONIO_2027; sin dato, real sin poner y aportaciones y
+ * variaciones en cero.
  */
 export function objetivoPatrimonioMensual(
   inicio: { fecha: string; valor: number },
   totalesMixto: { v1: number | null; v2: number | null; v3: number | null },
-  meses = 36,
+  meses = 12,
 ): MesPatrimonio[] {
   const knots = [totalesMixto.v1, totalesMixto.v2, totalesMixto.v3]
     .map((value, index) => value === null ? null : { iso: fechaMasAnos(inicio.fecha, index + 1), value })
@@ -412,12 +428,16 @@ export function objetivoPatrimonioMensual(
     const iso = ano + "-" + String(mes).padStart(2, "0") + "-23";
     const bolsaMixta = knots.length === 0 ? null : objetivoEnFecha(inicio.fecha, inicio.valor, iso, knots);
     const ahorroAcumulado = ahorroPatrimonioAcumulado(iso);
+    const realidad = REALIDAD_PATRIMONIO_2027[iso.slice(0, 7)];
     rows.push({
       iso,
       aportacion: aportacionPatrimonioMes(mes),
       ahorroAcumulado,
       bolsaMixta,
       objetivo: bolsaMixta === null ? null : bolsaMixta + ahorroAcumulado,
+      realBolsa: realidad?.realBolsa ?? null,
+      aportacionReal: realidad?.aportacionReal ?? 0,
+      variacion: realidad?.variacion ?? 0,
     });
   }
   return rows;
