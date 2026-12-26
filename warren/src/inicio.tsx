@@ -659,8 +659,13 @@ export function Inicio(props: {
           <div className="home-card-inner">
             <div className="home-b1">
               <div className="home-ring-col">
-                <button type="button" className="home-patrimonio-btn" onClick={() => setPatrimonioAbierto(true)} aria-label="Ver mi patrimonio" title="Mi patrimonio">
-                  <span aria-hidden="true">🏦</span><span>Patrimonio</span>
+                <button type="button" className="home-patrimonio-btn" onClick={() => setPatrimonioAbierto(true)} aria-label="Ver mi patrimonio">
+                  <svg className="home-patrimonio-casa" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                    <path d="M7 23 24 8l17 15" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M12 21v17a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V21" fill="rgba(125,211,252,.28)" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" />
+                    <path d="M20 40V29a4 4 0 0 1 8 0v11" fill="#FACC15" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
+                    <circle cx="24" cy="20" r="2.6" fill="#FDE68A" />
+                  </svg>
                 </button>
                 <Ring value={variacion.desvio} />
               </div>

@@ -2200,7 +2200,8 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 /* Patrimonio: icono encima del círculo % y página con objetivo por mes
    (bolsa mixta + 700 €/mes, +4.000 marzo, +1.500 julio y diciembre) */
 .home-ring-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.home-patrimonio-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid rgba(250,204,21,.65); border-radius: 999px; padding: 5px 11px; background: linear-gradient(135deg, rgba(250,204,21,.28), rgba(245,158,11,.18)); color: #FDE68A; font: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: .02em; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25); -webkit-tap-highlight-color: transparent; }
+.home-patrimonio-btn { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(250,204,21,.65); border-radius: 14px; padding: 5px; background: linear-gradient(145deg, rgba(250,204,21,.32), rgba(14,165,233,.22)); color: #FDE68A; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.3); -webkit-tap-highlight-color: transparent; }
+.home-patrimonio-casa { width: 30px; height: 30px; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
 .home-patrimonio-btn:active { transform: translateY(2px) scale(.98); }
 .home-patrimonio-btn:focus-visible { outline: 2px solid #FACC15; outline-offset: 2px; }
 .home-patrimonio-pagina { position: fixed; inset: 0; z-index: 91; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); background: radial-gradient(90% 50% at 0% 0%, rgba(250,204,21,.14), transparent 55%), #081A33; text-align: left; }
@@ -2233,5 +2234,5 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
   .home-patrimonio-card small { font-size: 10.5px; }
   .home-patrimonio-fila { grid-template-columns: .9fr 1fr 1fr .62fr .78fr; padding: 8px 9px; font-size: 12px; gap: 4px; }
   .home-patrimonio-fila b { font-size: 13px; }
-  .home-patrimonio-btn { font-size: 11.5px; padding: 4px 9px; }
+  .home-patrimonio-btn { width: 38px; height: 38px; border-radius: 12px; } .home-patrimonio-casa { width: 27px; height: 27px; }
 }
