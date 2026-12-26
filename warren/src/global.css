@@ -2212,6 +2212,13 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-patrimonio-top { margin-top: 12px; padding: 18px 18px 14px; border: 1px solid rgba(250,204,21,.45); border-radius: 22px; background: radial-gradient(120% 140% at 0% 0%, rgba(250,204,21,.22), transparent 52%), linear-gradient(160deg, #14305C, #0B1B31 68%); box-shadow: 0 14px 34px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.14); }
 .home-patrimonio-head h2 { margin: 0; font-size: clamp(25px, 6vw, 34px); line-height: 1.12; color: #F5F8FF; letter-spacing: -.01em; }
 .home-patrimonio-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.home-patrimonio-cerdo { display: inline-flex; align-items: center; line-height: 0; }
+.home-patrimonio-cerdo-svg { width: 104px; height: auto; filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); animation: home-cerdo-balanceo 3.2s ease-in-out infinite; transform-origin: 50% 85%; }
+.home-patrimonio-moneda { animation: home-cerdo-moneda 3.2s ease-in-out infinite; }
+.home-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@keyframes home-cerdo-balanceo { 0%, 100% { transform: rotate(-1.2deg) translateY(0); } 50% { transform: rotate(1.2deg) translateY(-2px); } }
+@keyframes home-cerdo-moneda { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5px); } }
+@media (prefers-reduced-motion: reduce) { .home-patrimonio-cerdo-svg, .home-patrimonio-moneda { animation: none; } }
 .home-patrimonio-hoy { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border: 1px solid rgba(250,204,21,.55); border-radius: 999px; background: rgba(250,204,21,.14); color: #FDE68A; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
 .home-patrimonio-head p { margin: 6px 0 0; color: #BFDBFE; font-size: 13.5px; line-height: 1.45; }
 .home-patrimonio-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; border: 1px solid rgba(147,197,253,.28); border-radius: 16px; overflow: hidden; background: rgba(255,255,255,.045); }
