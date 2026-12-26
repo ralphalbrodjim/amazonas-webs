@@ -493,7 +493,7 @@ function PanelPatrimonio(props: {
       <button type="button" className="home-revista-volver" onClick={props.onCerrar}>← Volver</button>
       <div className="home-patrimonio-top">
       <header className="home-patrimonio-head">
-        <h2>🏦 Mi patrimonio · 2027</h2>
+        <h2>🏦 Mi patrimonio</h2>
         <span className="home-patrimonio-hoy">📅 Hoy · {fechaHoyLabel(props.today)}</span>
       </header>
       <div className="home-patrimonio-cards">
