@@ -468,17 +468,18 @@ function PanelPatrimonio(props: {
   if (!props.abierto) return null;
   const mesActual = props.meses.find((row) => row.iso.slice(0, 7) >= props.today.slice(0, 7)) ?? props.meses[props.meses.length - 1];
   const faltaMes = props.actual !== null && mesActual?.objetivo != null ? mesActual.objetivo - props.actual : null;
-  const dic29 = props.meses[props.meses.length - 1];
+  const dic27 = props.meses[props.meses.length - 1];
+  const antesDe2027 = props.meses.length > 0 && props.today.slice(0, 7) < props.meses[0].iso.slice(0, 7);
   return (
     <section className="home-patrimonio home-patrimonio-pagina" aria-label="Mi patrimonio">
       <button type="button" className="home-revista-volver" onClick={props.onCerrar}>← Volver</button>
       <header className="home-patrimonio-head">
-        <h2>🏦 Mi patrimonio</h2>
-        <p>Objetivo de cada mes = bolsa mixta + tu ahorro: {euroSigno(AHORRO_PATRIMONIO.mensual)}/mes, +{euroSigno(AHORRO_PATRIMONIO.extraMarzo)} en marzo y +{euroSigno(AHORRO_PATRIMONIO.extraJulio)} en julio y diciembre ({euroSigno(15400)}/año).</p>
+        <h2>🏦 Mi patrimonio · 2027</h2>
+        <p>Solo 2027. Objetivo de cada mes = bolsa mixta + tu ahorro previsto: {euroSigno(AHORRO_PATRIMONIO.mensual)}/mes, +{euroSigno(AHORRO_PATRIMONIO.extraMarzo)} en marzo y +{euroSigno(AHORRO_PATRIMONIO.extraJulio)} en julio y diciembre ({euroSigno(15400)}/año). El real de la bolsa de hoy ya está puesto; las aportaciones y las variaciones van en cero hasta que me digas la realidad de cada mes.</p>
       </header>
       <div className="home-patrimonio-cards">
         <div className="home-patrimonio-card grande">
-          <span>Patrimonio hoy (bolsa)</span>
+          <span>Real bolsa hoy</span>
           <b>{euroSigno(props.actual)}</b>
           <small>Capital {euroSigno(props.capital)} · Beneficio {euroSigno(mostrado(props.beneficio, true), true)}</small>
         </div>
@@ -488,25 +489,38 @@ function PanelPatrimonio(props: {
           <small>{faltaMes === null ? "N/D" : faltaMes > 0 ? "Te faltan " + euroSigno(faltaMes) : "Vas " + euroSigno(-faltaMes) + " por delante 🎉"}</small>
         </div>
         <div className="home-patrimonio-card">
-          <span>Objetivo dic 2029</span>
-          <b>{euroSigno(dic29?.objetivo ?? null)}</b>
-          <small>Bolsa mixta {euroSigno(dic29?.bolsaMixta ?? null)} + ahorro {euroSigno(dic29?.ahorroAcumulado ?? null)}</small>
+          <span>Objetivo dic 2027</span>
+          <b>{euroSigno(dic27?.objetivo ?? null)}</b>
+          <small>Bolsa mixta {euroSigno(dic27?.bolsaMixta ?? null)} + ahorro {euroSigno(dic27?.ahorroAcumulado ?? null)}</small>
         </div>
       </div>
-      <div className="home-patrimonio-tabla" role="table" aria-label="Objetivo de patrimonio por mes">
+      <div className="home-patrimonio-tabla" role="table" aria-label="Patrimonio 2027 mes a mes">
         <div className="home-patrimonio-fila cab" role="row">
-          <span>Mes</span><span>Aportas</span><span>Bolsa mixta</span><span>Objetivo</span>
+          <span>Mes</span><span>Objetivo</span><span>Real bolsa</span><span>Aport.</span><span>Variación</span>
         </div>
-        {props.meses.map((row) => (
-          <div key={row.iso} role="row" className={"home-patrimonio-fila" + (row.iso === mesActual?.iso ? " actual" : "") + (row.iso.slice(5, 7) === "12" ? " diciembre" : "")}>
-            <span>{mesPatrimonioLabel(row.iso)}{row.iso === mesActual?.iso ? " ●" : ""}</span>
-            <span>{euroSigno(row.aportacion)}</span>
-            <span>{euroSigno(row.bolsaMixta)}</span>
-            <b>{euroSigno(row.objetivo)}</b>
+        {antesDe2027 ? (
+          <div role="row" className="home-patrimonio-fila actual">
+            <span>{mesPatrimonioLabel(props.today)} ● hoy</span>
+            <span>—</span>
+            <b>{euroSigno(props.actual)}</b>
+            <span>{euroSigno(0)}</span>
+            <span>{euroSigno(0, true)}</span>
           </div>
-        ))}
+        ) : null}
+        {props.meses.map((row) => {
+          const real = row.iso.slice(0, 7) === props.today.slice(0, 7) ? props.actual : row.realBolsa;
+          return (
+            <div key={row.iso} role="row" className={"home-patrimonio-fila" + (row.iso === mesActual?.iso && !antesDe2027 ? " actual" : "") + (row.iso.slice(5, 7) === "12" ? " diciembre" : "")}>
+              <span>{mesPatrimonioLabel(row.iso)}{row.iso === mesActual?.iso && !antesDe2027 ? " ●" : ""}</span>
+              <b>{euroSigno(row.objetivo)}</b>
+              <span>{real === null ? "—" : euroSigno(real)}</span>
+              <span>{euroSigno(row.aportacionReal)}</span>
+              <span>{euroSigno(row.variacion, true)}</span>
+            </div>
+          );
+        })}
       </div>
-      <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hacia sus objetivos de 1, 2 y 3 años. El ahorro se suma tal cual entra, sin revalorizarlo.</p>
+      <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hasta su objetivo de Año 1. El ahorro previsto se suma tal cual entraría, sin revalorizarlo. Cuando me digas la realidad de un mes —real de la bolsa, aportación y variación— te la meto en su fila.</p>
       <button type="button" className="home-revista-volver abajo" onClick={props.onCerrar}>← Volver</button>
     </section>
   );

@@ -200,11 +200,11 @@ test("patrimonio: 700 al mes + 4.000 en marzo + 1.500 en julio y diciembre", () 
   assert.equal(ahorroPatrimonioAcumulado("2029-12-23"), 46200);
 });
 
-test("patrimonio: objetivo del mes = bolsa mixta del plan + ahorro acumulado", () => {
+test("patrimonio: solo 2027, objetivo = bolsa mixta + ahorro, realidad en cero", () => {
   const inicio = arranqueObjetivo(95000);
   const mixto = { v1: 162290, v2: 183752, v3: 208440 };
   const meses = objetivoPatrimonioMensual(inicio, mixto);
-  assert.equal(meses.length, 36);
+  assert.equal(meses.length, 12);
   assert.equal(meses[0].iso, "2027-01-23");
   assert.equal(meses[0].aportacion, 700);
   // Diciembre de 2027: bolsa mixta Año 1 (162.290) + un año de ahorro (15.400).
@@ -212,10 +212,14 @@ test("patrimonio: objetivo del mes = bolsa mixta del plan + ahorro acumulado", (
   assert.equal(dic27.iso, "2027-12-23");
   assert.equal(Math.round(dic27.bolsaMixta ?? 0), 162290);
   assert.equal(Math.round(dic27.objetivo ?? 0), 162290 + 15400);
-  // Diciembre de 2029: objetivo mixto 3 años + 3 años de ahorro.
-  const dic29 = meses[35];
-  assert.equal(dic29.iso, "2029-12-23");
-  assert.equal(Math.round(dic29.objetivo ?? 0), 208440 + 46200);
+  // Solo 2027: el último mes es diciembre de 2027, sin 2028 ni 2029.
+  assert.equal(meses[meses.length - 1].iso, "2027-12-23");
+  // Realidad aún sin dictar: real sin poner, aportaciones y variaciones a cero.
+  for (const mes of meses) {
+    assert.equal(mes.realBolsa, null);
+    assert.equal(mes.aportacionReal, 0);
+    assert.equal(mes.variacion, 0);
+  }
   // Sin totales mixtos no se inventa objetivo, pero el ahorro sigue.
   const sinBolsa = objetivoPatrimonioMensual(inicio, { v1: null, v2: null, v3: null });
   assert.equal(sinBolsa[0].objetivo, null);
