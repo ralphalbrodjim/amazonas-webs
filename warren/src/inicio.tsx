@@ -467,6 +467,7 @@ function PanelPatrimonio(props: {
   today: string;
 }) {
   const [teoricoVisible, setTeoricoVisible] = useState(false);
+  const [realVisible, setRealVisible] = useState(false);
   if (!props.abierto) return null;
   const mesActual = props.meses.find((row) => row.iso.slice(0, 7) >= props.today.slice(0, 7)) ?? props.meses[props.meses.length - 1];
   const faltaMes = props.actual !== null && mesActual?.objetivo != null ? mesActual.objetivo - props.actual : null;
@@ -502,24 +503,26 @@ function PanelPatrimonio(props: {
         <button type="button" className="home-patrimonio-toggle" onClick={() => setTeoricoVisible((v) => !v)} aria-expanded={teoricoVisible} aria-controls="patrimonio-tabla" title={teoricoVisible ? "Ocultar Bolsa teórica y Aport. teórica" : "Mostrar Bolsa teórica y Aport. teórica"}>
           <span aria-hidden="true">{teoricoVisible ? "−" : "+"}</span> Bolsa / Aport. teórica
         </button>
+        <button type="button" className="home-patrimonio-toggle real" onClick={() => setRealVisible((v) => !v)} aria-expanded={realVisible} aria-controls="patrimonio-tabla" title={realVisible ? "Ocultar Real bolsa y Aport. real" : "Mostrar Real bolsa y Aport. real"}>
+          <span aria-hidden="true">{realVisible ? "−" : "+"}</span> Bolsa / Aport. real
+        </button>
       </div>
       <div className="home-patrimonio-scroll">
-      <div id="patrimonio-tabla" className={"home-patrimonio-tabla" + (teoricoVisible ? "" : " teorico-oculto")} role="table" aria-label="Patrimonio 2027 mes a mes: teórico, real, patrimonio real y variación">
+      <div id="patrimonio-tabla" className={"home-patrimonio-tabla" + (teoricoVisible ? "" : " teorico-oculto") + (realVisible ? "" : " real-oculto")} role="table" aria-label="Patrimonio 2027 mes a mes: teórico, real y variación">
         <div className="home-patrimonio-fila grupo" role="row">
           <span></span><span className="teorico">Teórico</span><span className="real">Real</span><span className="dif">Diferencia</span>
         </div>
         <div className="home-patrimonio-fila cab" role="row">
-          <span>Mes</span>{teoricoVisible ? <><span>Bolsa teórica</span><span>Aport. teórica</span></> : null}<span>Patrimonio teórico</span><span>Real bolsa</span><span>Aport. real</span><span>Variación</span><span>Patrimonio real</span><span>Dif. vs teórico</span><span>Dif. %</span>
+          <span>Mes</span>{teoricoVisible ? <><span>Bolsa teórica</span><span>Aport. teórica</span></> : null}<span>Teórico</span>{realVisible ? <><span>Real bolsa</span><span>Aport. real</span></> : null}<span>Real</span><span>Variación</span><span>Dif. vs teórico</span><span>Dif. %</span>
         </div>
         {antesDe2027 ? (
           <div role="row" className="home-patrimonio-fila actual">
             <span>{mesPatrimonioLabel(props.today)} ● hoy</span>
             {teoricoVisible ? <><span>—</span><span>{euroSigno(0)}</span></> : null}
             <span>—</span>
-            <b>{euroSigno(props.actual)}</b>
-            <span>{euroSigno(0)}</span>
-            <span>{euroSigno(0, true)}</span>
+            {realVisible ? <><b>{euroSigno(props.actual)}</b><span>{euroSigno(0)}</span></> : null}
             <b className="home-patrimonio-real">{euroSigno(props.actual)}</b>
+            <span>{euroSigno(0, true)}</span>
             <span>—</span>
             <span>—</span>
           </div>
@@ -535,10 +538,9 @@ function PanelPatrimonio(props: {
               <span>{mesPatrimonioLabel(row.iso)}{row.iso === mesActual?.iso && !antesDe2027 ? " ●" : ""}</span>
               {teoricoVisible ? <><span>{euroSigno(row.bolsaMixta)}</span><span>{euroSigno(row.aportacion)}</span></> : null}
               <b>{euroSigno(row.objetivo)}</b>
-              <span>{real === null ? "—" : euroSigno(real)}</span>
-              <span>{euroSigno(row.aportacionReal)}</span>
-              <span>{euroSigno(row.variacion, true)}</span>
+              {realVisible ? <><span>{real === null ? "—" : euroSigno(real)}</span><span>{euroSigno(row.aportacionReal)}</span></> : null}
               <b className="home-patrimonio-real">{patrimonioReal === null ? "—" : euroSigno(patrimonioReal)}</b>
+              <span>{euroSigno(row.variacion, true)}</span>
               <span className={"home-patrimonio-dif" + difClase}>{diferencia === null ? "—" : euroSigno(diferencia, true)}</span>
               <span className={"home-patrimonio-dif" + difClase}>{diferenciaPct === null ? "—" : pctFino(diferenciaPct / 100)}</span>
             </div>
