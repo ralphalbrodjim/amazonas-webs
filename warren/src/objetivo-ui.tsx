@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from "react";
 import { euroSigno } from "./cartera-chart";
 import { loadObjetivoHistory } from "./db";
 import { isInformeSemanal } from "./detalle-model";
-import { euroKSigno, fecha, fechaCorta, pct, pctEntero } from "./format";
+import { euroKSigno, fecha, fechaCorta, pct, pct2, pctEntero } from "./format";
 import { totalesFuente, type FilaValor, type TotalesHorizonte } from "./math";
 import { arranqueObjetivo, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, pctDelObjetivo, pctTotalObjetivo, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo, type FotoObjetivo, type FuenteId } from "./objetivo";
 import type { Bundle, RadarItem } from "./types";
@@ -250,7 +250,7 @@ function Historico(props: { rows: FotoObjetivo[]; aviso: string | null; capital:
                   <tr onClick={() => setAbierta(abierta === row.as_of ? null : row.as_of)}>
                     <td>{fechaCorta(row.as_of)}</td>
                     <td>{row.valor_actual === null ? "—" : euroSigno(row.valor_actual)}</td>
-                    <td className={rent === null ? "" : rent < 0 ? "down" : "up"}>{rent === null ? "—" : pct(rent)}</td>
+                    <td className={rent === null ? "" : rent < 0 ? "down" : "up"} style={{ whiteSpace: "nowrap" }}>{rent === null ? "—" : pct2(rent)}</td>
                     {metodos.map((metodo) => {
                       const desvio = desvioDeFila(row, metodo);
                       const tono = desvio === null ? "" : Math.abs(desvio) < 0.0005 ? "flat" : desvio > 0 ? "up" : "down";
@@ -258,7 +258,7 @@ function Historico(props: { rows: FotoObjetivo[]; aviso: string | null; capital:
                       const anterior = previo ? previo[metodo + "_3y" as keyof FotoObjetivo] as number | null : null;
                       return (
                         <td key={metodo} className="hist-met" style={{ background: calor(desvio) }}>
-                          <b className={tono}>{desvio === null ? "—" : pct(tono === "flat" ? 0 : desvio)}</b>
+                          <b className={tono} style={{ whiteSpace: "nowrap" }}>{desvio === null ? "—" : pct2(tono === "flat" ? 0 : desvio)}</b>
                           <span>{miles(objetivo)}{flecha(objetivo, anterior)}</span>
                           <span className="hist-fecha">{fechaCorta(row.as_of)}</span>
                         </td>
