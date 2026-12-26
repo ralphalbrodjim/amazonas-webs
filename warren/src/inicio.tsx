@@ -508,9 +508,9 @@ function PanelPatrimonio(props: {
           <small>{faltaHoy === null ? "N/D" : faltaHoy > 0 ? "Te faltan " + euroSigno(faltaHoy) : "Vas " + euroSigno(-faltaHoy) + " por delante 🎉"}{mesActual ? " · " + mesPatrimonioLabel(mesActual.iso) + ": " + euroSigno(mesActual.objetivo) : ""}</small>
         </div>
         <div className="home-patrimonio-card">
-          <span>Objetivo dic 2027</span>
+          <span>Objetivo 31 dic 2027</span>
           <b>{euroSigno(dic27?.objetivo ?? null)}</b>
-          <small>Bolsa mixta {euroSigno(dic27?.bolsaMixta ?? null)} + ahorro {euroSigno(dic27?.ahorroAcumulado ?? null)}</small>
+          <small>Bolsa mixta {euroSigno(dic27?.bolsaMixta ?? null)} + ahorro {euroSigno(dic27?.ahorroAcumulado ?? null)} + líquido {euroSigno(dic27?.liquidoObjetivo ?? null)}</small>
         </div>
       </div>
       </div>
@@ -561,7 +561,7 @@ function PanelPatrimonio(props: {
         })}
       </div>
       </div>
-      <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hasta su objetivo de Año 1. El ahorro previsto se suma tal cual entraría, sin revalorizarlo. El real suma la bolsa + 5.000 € líquidos. Arriba, el objetivo de hoy va prorrateado por días entre el hito anterior y el siguiente (día 23 de cada mes), así que sube un poquito cada día. Cuando me digas la realidad de un mes —real de la bolsa, aportación y variación— te la meto en su fila.</p>
+      <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hasta su objetivo de Año 1. El ahorro previsto se suma tal cual entraría, sin revalorizarlo. El real suma la bolsa + 5.000 € líquidos y el objetivo a 31/12/2027 lleva 6.000 € líquidos. Arriba, el objetivo de hoy va prorrateado por días entre el hito anterior y el siguiente (día 23 de cada mes), así que sube un poquito cada día. Cuando me digas la realidad de un mes —real de la bolsa, aportación y variación— te la meto en su fila.</p>
       <button type="button" className="home-revista-volver abajo" onClick={props.onCerrar}>← Volver</button>
     </section>
   );

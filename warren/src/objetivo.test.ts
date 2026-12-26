@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { totalesFuente } from "./math.ts";
-import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, aportacionPatrimonioMes, ahorroPatrimonioAcumulado, LIQUIDO_PATRIMONIO, objetivoPatrimonioMensual, objetivoPatrimonioProrrateado, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
+import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, aportacionPatrimonioMes, ahorroPatrimonioAcumulado, LIQUIDO_OBJETIVO_DIC_2027, LIQUIDO_PATRIMONIO, objetivoPatrimonioMensual, objetivoPatrimonioProrrateado, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
 
 test("targets match the cartera euro sums and capital falls back to 95.000", () => {
   assert.equal(capitalRegistrado([]), 95000);
@@ -211,11 +211,14 @@ test("patrimonio: solo 2027, objetivo = bolsa mixta + ahorro, realidad en cero",
   assert.equal(meses.length, 12);
   assert.equal(meses[0].iso, "2027-01-23");
   assert.equal(meses[0].aportacion, 700);
-  // Diciembre de 2027: bolsa mixta Año 1 (162.290) + un año de ahorro (15.400).
+  // Diciembre de 2027: bolsa mixta Año 1 (162.290) + un año de ahorro
+  // (15.400) + líquido objetivo a 31/12/2027 (6.000).
   const dic27 = meses[11];
   assert.equal(dic27.iso, "2027-12-23");
   assert.equal(Math.round(dic27.bolsaMixta ?? 0), 162290);
-  assert.equal(Math.round(dic27.objetivo ?? 0), 162290 + 15400);
+  assert.equal(dic27.liquidoObjetivo, 6000);
+  assert.equal(LIQUIDO_OBJETIVO_DIC_2027, 6000);
+  assert.equal(Math.round(dic27.objetivo ?? 0), 162290 + 15400 + 6000);
   // Solo 2027: el último mes es diciembre de 2027, sin 2028 ni 2029.
   assert.equal(meses[meses.length - 1].iso, "2027-12-23");
   // Realidad aún sin dictar: real sin poner, aportaciones y variaciones a cero.
@@ -230,8 +233,9 @@ test("patrimonio: solo 2027, objetivo = bolsa mixta + ahorro, realidad en cero",
     // Sin real dictado no hay diferencia contra el teórico.
     assert.equal(mes.diferencia, null);
     assert.equal(mes.diferenciaPct, null);
-    // Columnas teóricas: patrimonio teórico = bolsa teórica + ahorro acum.
-    assert.equal(Math.round(mes.objetivo ?? 0), Math.round((mes.bolsaMixta ?? 0) + mes.ahorroAcumulado));
+    // Columnas teóricas: teórico = bolsa + ahorro acum. (+ líquido obj. en dic).
+    assert.equal(Math.round(mes.objetivo ?? 0), Math.round((mes.bolsaMixta ?? 0) + mes.ahorroAcumulado + mes.liquidoObjetivo));
+    if (mes.iso !== "2027-12-23") assert.equal(mes.liquidoObjetivo, 0);
   }
   // Sin totales mixtos no se inventa objetivo, pero el ahorro sigue.
   const sinBolsa = objetivoPatrimonioMensual(inicio, { v1: null, v2: null, v3: null });
