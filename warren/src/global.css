@@ -812,7 +812,7 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
 .hist-heat th.mixto { color: #FFE14A; }
 .hist-heat th.tikr { color: #56D3EC; }
 .hist-heat th.warren { color: #C084FC; }
-.hist-heat td { border-radius: 8px; background: #12264A; text-align: center; vertical-align: middle; padding: 4px 1px; font-size: 10px; font-weight: 800; color: #fff;  white-space: nowrap; }
+.hist-heat td { border-radius: 8px; background: #12264A; text-align: center; vertical-align: middle; padding: 4px 1px; font-size: 10px; font-weight: 800; color: #fff; }
 .hist-heat .up { color: #3DDC97; }
 .hist-heat .down { color: #FF6B6B; }
 .hist-heat .flat { color: #fff; }
