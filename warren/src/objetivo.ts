@@ -466,3 +466,60 @@ export function objetivoPatrimonioMensual(
   }
   return rows;
 }
+
+export type ObjetivoPatrimonioHoy = {
+  iso: string;
+  objetivo: number;
+  desdeIso: string;
+  hastaIso: string;
+  /** 0 en el hito anterior, 1 en el siguiente. */
+  fraccion: number;
+};
+
+/**
+ * Objetivo teórico de hoy, prorrateado por días: interpolación lineal entre
+ * el hito anterior y el siguiente. Los hitos son el punto cero
+ * (23/12/2026) y el día 23 de cada mes de 2027, los mismos de la tabla,
+ * así que el ahorro del mes también entra poco a poco, día a día, en vez
+ * de contar entero desde el día 1. Antes del punto cero se queda en la
+ * partida y después del último hito, en el objetivo de dic 2027.
+ */
+export function objetivoPatrimonioProrrateado(
+  inicio: { fecha: string; valor: number },
+  meses: MesPatrimonio[],
+  today: string,
+): ObjetivoPatrimonioHoy | null {
+  const stamp = (iso: string) => Date.parse(iso.slice(0, 10) + "T00:00:00Z");
+  const puntos = [
+    { iso: inicio.fecha.slice(0, 10), objetivo: inicio.valor as number | null },
+    ...meses.map((mes) => ({ iso: mes.iso, objetivo: mes.objetivo })),
+  ].sort((a, b) => stamp(a.iso) - stamp(b.iso));
+  const hoy = stamp(today);
+  if (!Number.isFinite(hoy) || puntos.length === 0) return null;
+  const primero = puntos[0];
+  const ultimo = puntos[puntos.length - 1];
+  if (primero.objetivo === null || ultimo.objetivo === null) return null;
+  if (hoy <= stamp(primero.iso)) {
+    return { iso: today.slice(0, 10), objetivo: primero.objetivo, desdeIso: primero.iso, hastaIso: primero.iso, fraccion: 0 };
+  }
+  if (hoy >= stamp(ultimo.iso)) {
+    return { iso: today.slice(0, 10), objetivo: ultimo.objetivo, desdeIso: ultimo.iso, hastaIso: ultimo.iso, fraccion: 1 };
+  }
+  for (let i = 1; i < puntos.length; i += 1) {
+    const desde = puntos[i - 1];
+    const hasta = puntos[i];
+    if (hoy <= stamp(hasta.iso)) {
+      if (desde.objetivo === null || hasta.objetivo === null) return null;
+      const span = stamp(hasta.iso) - stamp(desde.iso);
+      const fraccion = span <= 0 ? 1 : (hoy - stamp(desde.iso)) / span;
+      return {
+        iso: today.slice(0, 10),
+        objetivo: desde.objetivo + (hasta.objetivo - desde.objetivo) * fraccion,
+        desdeIso: desde.iso,
+        hastaIso: hasta.iso,
+        fraccion,
+      };
+    }
+  }
+  return null;
+}
