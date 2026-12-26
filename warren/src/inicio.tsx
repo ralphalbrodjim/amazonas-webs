@@ -509,13 +509,12 @@ function PanelPatrimonio(props: {
           <span></span><span className="teorico">Teórico</span><span className="real">Real</span><span className="dif">Diferencia</span>
         </div>
         <div className="home-patrimonio-fila cab" role="row">
-          <span>Mes</span>{teoricoVisible ? <><span>Bolsa teórica</span><span>Aport. teórica</span></> : null}<span>Ahorro acum.</span><span>Patrimonio teórico</span><span>Real bolsa</span><span>Aport. real</span><span>Variación</span><span>Patrimonio real</span><span>Dif. vs teórico</span><span>Dif. %</span>
+          <span>Mes</span>{teoricoVisible ? <><span>Bolsa teórica</span><span>Aport. teórica</span></> : null}<span>Patrimonio teórico</span><span>Real bolsa</span><span>Aport. real</span><span>Variación</span><span>Patrimonio real</span><span>Dif. vs teórico</span><span>Dif. %</span>
         </div>
         {antesDe2027 ? (
           <div role="row" className="home-patrimonio-fila actual">
             <span>{mesPatrimonioLabel(props.today)} ● hoy</span>
             {teoricoVisible ? <><span>—</span><span>{euroSigno(0)}</span></> : null}
-            <span>{euroSigno(0)}</span>
             <span>—</span>
             <b>{euroSigno(props.actual)}</b>
             <span>{euroSigno(0)}</span>
@@ -535,7 +534,6 @@ function PanelPatrimonio(props: {
             <div key={row.iso} role="row" className={"home-patrimonio-fila" + (row.iso === mesActual?.iso && !antesDe2027 ? " actual" : "") + (row.iso.slice(5, 7) === "12" ? " diciembre" : "")}>
               <span>{mesPatrimonioLabel(row.iso)}{row.iso === mesActual?.iso && !antesDe2027 ? " ●" : ""}</span>
               {teoricoVisible ? <><span>{euroSigno(row.bolsaMixta)}</span><span>{euroSigno(row.aportacion)}</span></> : null}
-              <span>{euroSigno(row.ahorroAcumulado)}</span>
               <b>{euroSigno(row.objetivo)}</b>
               <span>{real === null ? "—" : euroSigno(real)}</span>
               <span>{euroSigno(row.aportacionReal)}</span>
