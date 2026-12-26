@@ -45,6 +45,13 @@ export function pct(value: number | null): string {
   return (value > 0 ? "+" : "") + text + " %";
 }
 
+/** Signed percent with two decimals for the Histórico heat table: +54,50 %, -14,90 %. */
+export function pct2(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return "N/D";
+  const text = (value * 100).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (value > 0 ? "+" : "") + text + " %";
+}
+
 /** Signed percent without decimals for narrow cards: +12 %, -2 %, 0 %. */
 export function pctEntero(value: number | null): string {
   if (value === null || !Number.isFinite(value)) return "N/D";
