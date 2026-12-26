@@ -218,6 +218,9 @@ test("patrimonio: solo 2027, objetivo = bolsa mixta + ahorro, realidad en cero",
   for (const mes of meses) {
     assert.equal(mes.realBolsa, null);
     assert.equal(mes.aportacionReal, 0);
+    assert.equal(mes.aportacionRealAcumulada, 0);
+    // Sin real dictado tampoco hay patrimonio real.
+    assert.equal(mes.patrimonioReal, null);
     assert.equal(mes.variacion, 0);
     // Sin real dictado no hay diferencia contra el teórico.
     assert.equal(mes.diferencia, null);

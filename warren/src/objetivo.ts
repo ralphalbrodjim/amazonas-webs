@@ -392,9 +392,13 @@ export type MesPatrimonio = {
   realBolsa: number | null;
   /** Aportación real del mes: en cero hasta que Alberto la diga. */
   aportacionReal: number;
+  /** Aportaciones reales acumuladas hasta este mes incluido. */
+  aportacionRealAcumulada: number;
+  /** Patrimonio real = real bolsa + aportaciones reales acumuladas; null sin real. */
+  patrimonioReal: number | null;
   /** Variación real del mes: en cero hasta que Alberto la diga. */
   variacion: number;
-  /** Real menos patrimonio teórico; null hasta que haya real y teórico. */
+  /** Patrimonio real menos patrimonio teórico; null hasta que haya ambos. */
   diferencia: number | null;
   /** Esa diferencia en % sobre el patrimonio teórico. */
   diferenciaPct: number | null;
@@ -425,6 +429,7 @@ export function objetivoPatrimonioMensual(
     .filter((point): point is { iso: string; value: number } => point !== null);
   const [desdeAno, desdeMes] = AHORRO_PATRIMONIO.desde.split("-").map(Number);
   const rows: MesPatrimonio[] = [];
+  let aportacionRealAcumulada = 0;
   for (let i = 0; i < meses; i += 1) {
     const mesIndex = desdeMes - 1 + i;
     const ano = desdeAno + Math.floor(mesIndex / 12);
@@ -435,7 +440,9 @@ export function objetivoPatrimonioMensual(
     const realidad = REALIDAD_PATRIMONIO_2027[iso.slice(0, 7)];
     const objetivo = bolsaMixta === null ? null : bolsaMixta + ahorroAcumulado;
     const realBolsa = realidad?.realBolsa ?? null;
-    const diferencia = realBolsa === null || objetivo === null ? null : realBolsa - objetivo;
+    aportacionRealAcumulada += realidad?.aportacionReal ?? 0;
+    const patrimonioReal = realBolsa === null ? null : realBolsa + aportacionRealAcumulada;
+    const diferencia = patrimonioReal === null || objetivo === null ? null : patrimonioReal - objetivo;
     rows.push({
       iso,
       aportacion: aportacionPatrimonioMes(mes),
@@ -444,6 +451,8 @@ export function objetivoPatrimonioMensual(
       objetivo,
       realBolsa,
       aportacionReal: realidad?.aportacionReal ?? 0,
+      aportacionRealAcumulada,
+      patrimonioReal,
       variacion: realidad?.variacion ?? 0,
       diferencia,
       diferenciaPct: diferencia === null || objetivo === null || objetivo === 0 ? null : (diferencia / objetivo) * 100,
