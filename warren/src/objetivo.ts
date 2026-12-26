@@ -396,6 +396,8 @@ export type MesPatrimonio = {
   aportacionRealAcumulada: number;
   /** Líquido en cuenta que suma al real (5.000 € desde dic 2026). */
   liquido: number;
+  /** Líquido objetivo a 31/12/2027 (6.000 €); 0 en el resto de meses. */
+  liquidoObjetivo: number;
   /** Patrimonio real = real bolsa + líquido + aportaciones reales acumuladas; null sin real. */
   patrimonioReal: number | null;
   /** Variación real del mes: en cero hasta que Alberto la diga. */
@@ -413,6 +415,9 @@ export type MesPatrimonio = {
  */
 /** Líquido que Alberto tiene en cuenta: suma al patrimonio real. */
 export const LIQUIDO_PATRIMONIO = 5000;
+
+/** Líquido objetivo a 31 de diciembre de 2027: suma al teórico de dic 2027. */
+export const LIQUIDO_OBJETIVO_DIC_2027 = 6000;
 
 export const REALIDAD_PATRIMONIO_2027: Record<string, { realBolsa: number | null; aportacionReal: number; variacion: number }> = {};
 
@@ -443,7 +448,8 @@ export function objetivoPatrimonioMensual(
     const bolsaMixta = knots.length === 0 ? null : objetivoEnFecha(inicio.fecha, inicio.valor, iso, knots);
     const ahorroAcumulado = ahorroPatrimonioAcumulado(iso);
     const realidad = REALIDAD_PATRIMONIO_2027[iso.slice(0, 7)];
-    const objetivo = bolsaMixta === null ? null : bolsaMixta + ahorroAcumulado;
+    const liquidoObjetivo = iso === "2027-12-23" ? LIQUIDO_OBJETIVO_DIC_2027 : 0;
+    const objetivo = bolsaMixta === null ? null : bolsaMixta + ahorroAcumulado + liquidoObjetivo;
     const realBolsa = realidad?.realBolsa ?? null;
     aportacionRealAcumulada += realidad?.aportacionReal ?? 0;
     const patrimonioReal = realBolsa === null ? null : realBolsa + LIQUIDO_PATRIMONIO + aportacionRealAcumulada;
@@ -458,6 +464,7 @@ export function objetivoPatrimonioMensual(
       aportacionReal: realidad?.aportacionReal ?? 0,
       aportacionRealAcumulada,
       liquido: LIQUIDO_PATRIMONIO,
+      liquidoObjetivo,
       patrimonioReal,
       variacion: realidad?.variacion ?? 0,
       diferencia,
