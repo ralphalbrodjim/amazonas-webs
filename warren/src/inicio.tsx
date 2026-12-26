@@ -473,9 +473,10 @@ function PanelPatrimonio(props: {
   return (
     <section className="home-patrimonio home-patrimonio-pagina" aria-label="Mi patrimonio">
       <button type="button" className="home-revista-volver" onClick={props.onCerrar}>← Volver</button>
+      <div className="home-patrimonio-top">
       <header className="home-patrimonio-head">
         <h2>🏦 Mi patrimonio · 2027</h2>
-        <p>Solo 2027. Objetivo de cada mes = bolsa mixta + tu ahorro previsto: {euroSigno(AHORRO_PATRIMONIO.mensual)}/mes, +{euroSigno(AHORRO_PATRIMONIO.extraMarzo)} en marzo y +{euroSigno(AHORRO_PATRIMONIO.extraJulio)} en julio y diciembre ({euroSigno(15400)}/año). El real de la bolsa de hoy ya está puesto; las aportaciones y las variaciones van en cero hasta que me digas la realidad de cada mes.</p>
+        <p>Objetivo del mes = bolsa mixta + ahorro: {euroSigno(AHORRO_PATRIMONIO.mensual)}/mes · +{euroSigno(AHORRO_PATRIMONIO.extraMarzo)} en marzo · +{euroSigno(AHORRO_PATRIMONIO.extraJulio)} en julio y diciembre ({euroSigno(15400)}/año). Real de hoy puesto; aportaciones y variaciones en cero hasta que me digas la realidad.</p>
       </header>
       <div className="home-patrimonio-cards">
         <div className="home-patrimonio-card grande">
@@ -493,6 +494,7 @@ function PanelPatrimonio(props: {
           <b>{euroSigno(dic27?.objetivo ?? null)}</b>
           <small>Bolsa mixta {euroSigno(dic27?.bolsaMixta ?? null)} + ahorro {euroSigno(dic27?.ahorroAcumulado ?? null)}</small>
         </div>
+      </div>
       </div>
       <div className="home-patrimonio-tabla" role="table" aria-label="Patrimonio 2027 mes a mes">
         <div className="home-patrimonio-fila cab" role="row">
