@@ -482,7 +482,6 @@ function PanelPatrimonio(props: {
   const realHoy = props.actual === null ? null : props.actual + LIQUIDO_PATRIMONIO;
   const prorataHoy = objetivoPatrimonioProrrateado(props.inicio, props.meses, props.today);
   const faltaHoy = realHoy !== null && prorataHoy !== null ? prorataHoy.objetivo - realHoy : null;
-  const dic27 = props.meses[props.meses.length - 1];
   const antesDe2027 = props.meses.length > 0 && props.today.slice(0, 7) < props.meses[0].iso.slice(0, 7);
   // Diciembre de 2026 metido como fila de partida: bolsa de hoy (congelada en
   // 146.770 € al pasar a 2027) + 5.000 € líquidos en el real.
@@ -506,11 +505,6 @@ function PanelPatrimonio(props: {
           <span>Objetivo hoy · prorata</span>
           <b>{euroSigno(prorataHoy?.objetivo ?? null)}</b>
           <small>{faltaHoy === null ? "N/D" : faltaHoy > 0 ? "Te faltan " + euroSigno(faltaHoy) : "Vas " + euroSigno(-faltaHoy) + " por delante 🎉"}{mesActual ? " · " + mesPatrimonioLabel(mesActual.iso) + ": " + euroSigno(mesActual.objetivo) : ""}</small>
-        </div>
-        <div className="home-patrimonio-card">
-          <span>Objetivo 31 dic 2027</span>
-          <b>{euroSigno(dic27?.objetivo ?? null)}</b>
-          <small>Bolsa mixta {euroSigno(dic27?.bolsaMixta ?? null)} + ahorro {euroSigno(dic27?.ahorroAcumulado ?? null)} + líquido {euroSigno(dic27?.liquidoObjetivo ?? null)}</small>
         </div>
       </div>
       </div>
