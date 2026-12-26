@@ -498,12 +498,12 @@ function PanelPatrimonio(props: {
       </div>
       </div>
       <div className="home-patrimonio-scroll">
-      <div className="home-patrimonio-tabla" role="table" aria-label="Patrimonio 2027 mes a mes: teórico, real y variación">
+      <div className="home-patrimonio-tabla" role="table" aria-label="Patrimonio 2027 mes a mes: teórico, real, patrimonio real y variación">
         <div className="home-patrimonio-fila grupo" role="row">
           <span></span><span className="teorico">Teórico</span><span className="real">Real</span><span className="dif">Diferencia</span>
         </div>
         <div className="home-patrimonio-fila cab" role="row">
-          <span>Mes</span><span>Bolsa teórica</span><span>Aport. teórica</span><span>Ahorro acum.</span><span>Patrimonio teórico</span><span>Real bolsa</span><span>Aport. real</span><span>Variación</span><span>Dif. vs teórico</span><span>Dif. %</span>
+          <span>Mes</span><span>Bolsa teórica</span><span>Aport. teórica</span><span>Ahorro acum.</span><span>Patrimonio teórico</span><span>Real bolsa</span><span>Aport. real</span><span>Variación</span><span>Patrimonio real</span><span>Dif. vs teórico</span><span>Dif. %</span>
         </div>
         {antesDe2027 ? (
           <div role="row" className="home-patrimonio-fila actual">
@@ -515,13 +515,15 @@ function PanelPatrimonio(props: {
             <b>{euroSigno(props.actual)}</b>
             <span>{euroSigno(0)}</span>
             <span>{euroSigno(0, true)}</span>
+            <b className="home-patrimonio-real">{euroSigno(props.actual)}</b>
             <span>—</span>
             <span>—</span>
           </div>
         ) : null}
         {props.meses.map((row) => {
           const real = row.iso.slice(0, 7) === props.today.slice(0, 7) ? props.actual : row.realBolsa;
-          const diferencia = real === null || row.objetivo === null ? row.diferencia : real - row.objetivo;
+          const patrimonioReal = real === null ? null : real + row.aportacionRealAcumulada;
+          const diferencia = patrimonioReal === null || row.objetivo === null ? row.diferencia : patrimonioReal - row.objetivo;
           const diferenciaPct = diferencia === null || row.objetivo === null || row.objetivo === 0 ? row.diferenciaPct : (diferencia / row.objetivo) * 100;
           const difClase = diferencia === null ? "" : diferencia > 0 ? " pos" : diferencia < 0 ? " neg" : "";
           return (
@@ -534,6 +536,7 @@ function PanelPatrimonio(props: {
               <span>{real === null ? "—" : euroSigno(real)}</span>
               <span>{euroSigno(row.aportacionReal)}</span>
               <span>{euroSigno(row.variacion, true)}</span>
+              <b className="home-patrimonio-real">{patrimonioReal === null ? "—" : euroSigno(patrimonioReal)}</b>
               <span className={"home-patrimonio-dif" + difClase}>{diferencia === null ? "—" : euroSigno(diferencia, true)}</span>
               <span className={"home-patrimonio-dif" + difClase}>{diferenciaPct === null ? "—" : pctFino(diferenciaPct / 100)}</span>
             </div>
