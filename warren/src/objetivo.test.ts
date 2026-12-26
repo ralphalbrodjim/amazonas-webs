@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { totalesFuente } from "./math.ts";
-import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, aportacionPatrimonioMes, ahorroPatrimonioAcumulado, objetivoPatrimonioMensual, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
+import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, aportacionPatrimonioMes, ahorroPatrimonioAcumulado, LIQUIDO_PATRIMONIO, objetivoPatrimonioMensual, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
 
 test("targets match the cartera euro sums and capital falls back to 95.000", () => {
   assert.equal(capitalRegistrado([]), 95000);
@@ -200,6 +200,10 @@ test("patrimonio: 700 al mes + 4.000 en marzo + 1.500 en julio y diciembre", () 
   assert.equal(ahorroPatrimonioAcumulado("2029-12-23"), 46200);
 });
 
+test("patrimonio: líquido de 5.000 € en el real", () => {
+  assert.equal(LIQUIDO_PATRIMONIO, 5000);
+});
+
 test("patrimonio: solo 2027, objetivo = bolsa mixta + ahorro, realidad en cero", () => {
   const inicio = arranqueObjetivo(95000);
   const mixto = { v1: 162290, v2: 183752, v3: 208440 };
@@ -219,7 +223,8 @@ test("patrimonio: solo 2027, objetivo = bolsa mixta + ahorro, realidad en cero",
     assert.equal(mes.realBolsa, null);
     assert.equal(mes.aportacionReal, 0);
     assert.equal(mes.aportacionRealAcumulada, 0);
-    // Sin real dictado tampoco hay patrimonio real.
+    // Sin real dictado tampoco hay patrimonio real; el líquido es 5.000 €.
+    assert.equal(mes.liquido, 5000);
     assert.equal(mes.patrimonioReal, null);
     assert.equal(mes.variacion, 0);
     // Sin real dictado no hay diferencia contra el teórico.
