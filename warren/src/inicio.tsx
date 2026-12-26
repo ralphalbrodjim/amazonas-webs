@@ -5,7 +5,7 @@ import { bottomCagrInicio, cagrTone, earningsOf, isInformeSemanal, rankingOroIni
 import { fechaActualizado, fechaResultadoCorta, pct, precioObjetivo } from "./format";
 import { cifrasDeListado, resultadoDeListado, ultimoResultadoDeListado } from "./listado-metricas";
 import { priceReturn, totalesFuente, type CarteraFuente } from "./math";
-import { arranqueObjetivo, LIQUIDO_PATRIMONIO, objetivoPatrimonioMensual, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo, type MesPatrimonio } from "./objetivo";
+import { arranqueObjetivo, LIQUIDO_PATRIMONIO, objetivoPatrimonioMensual, objetivoPatrimonioProrrateado, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo, type MesPatrimonio } from "./objetivo";
 import { filasCartera, valorActual } from "./objetivo-ui";
 import { latestPriceUpdate } from "./stale";
 import { isEconomyNews, newsDay, newsOriginLabel, revistaNews } from "./news";
@@ -457,6 +457,14 @@ function mesPatrimonioLabel(iso: string): string {
   return (MESES_PATRIMONIO[mes - 1] ?? "") + " " + iso.slice(0, 4);
 }
 
+/** Fecha de hoy en bonito: «sábado 26 dic 2026». */
+function fechaHoyLabel(iso: string): string {
+  const fecha = new Date(iso.slice(0, 10) + "T12:00:00Z");
+  if (!Number.isFinite(fecha.getTime())) return iso.slice(0, 10);
+  const texto = new Intl.DateTimeFormat("es-ES", { timeZone: "UTC", weekday: "long", day: "numeric", month: "short", year: "numeric" }).format(fecha);
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
 function PanelPatrimonio(props: {
   abierto: boolean;
   onCerrar: () => void;
@@ -465,13 +473,15 @@ function PanelPatrimonio(props: {
   beneficio: number | null;
   meses: MesPatrimonio[];
   today: string;
+  inicio: { fecha: string; valor: number };
 }) {
   const [teoricoVisible, setTeoricoVisible] = useState(false);
   const [realVisible, setRealVisible] = useState(false);
   if (!props.abierto) return null;
   const mesActual = props.meses.find((row) => row.iso.slice(0, 7) >= props.today.slice(0, 7)) ?? props.meses[props.meses.length - 1];
   const realHoy = props.actual === null ? null : props.actual + LIQUIDO_PATRIMONIO;
-  const faltaMes = realHoy !== null && mesActual?.objetivo != null ? mesActual.objetivo - realHoy : null;
+  const prorataHoy = objetivoPatrimonioProrrateado(props.inicio, props.meses, props.today);
+  const faltaHoy = realHoy !== null && prorataHoy !== null ? prorataHoy.objetivo - realHoy : null;
   const dic27 = props.meses[props.meses.length - 1];
   const antesDe2027 = props.meses.length > 0 && props.today.slice(0, 7) < props.meses[0].iso.slice(0, 7);
   // Diciembre de 2026 metido como fila de partida: bolsa de hoy (congelada en
@@ -484,6 +494,7 @@ function PanelPatrimonio(props: {
       <div className="home-patrimonio-top">
       <header className="home-patrimonio-head">
         <h2>🏦 Mi patrimonio · 2027</h2>
+        <span className="home-patrimonio-hoy">📅 Hoy · {fechaHoyLabel(props.today)}</span>
       </header>
       <div className="home-patrimonio-cards">
         <div className="home-patrimonio-card grande">
@@ -492,9 +503,9 @@ function PanelPatrimonio(props: {
           <small>Líquido {euroSigno(LIQUIDO_PATRIMONIO)} · Real {euroSigno(realHoy)} · Capital {euroSigno(props.capital)}</small>
         </div>
         <div className="home-patrimonio-card">
-          <span>Objetivo {mesActual ? mesPatrimonioLabel(mesActual.iso) : ""}</span>
-          <b>{euroSigno(mesActual?.objetivo ?? null)}</b>
-          <small>{faltaMes === null ? "N/D" : faltaMes > 0 ? "Te faltan " + euroSigno(faltaMes) : "Vas " + euroSigno(-faltaMes) + " por delante 🎉"}</small>
+          <span>Objetivo hoy · prorata</span>
+          <b>{euroSigno(prorataHoy?.objetivo ?? null)}</b>
+          <small>{faltaHoy === null ? "N/D" : faltaHoy > 0 ? "Te faltan " + euroSigno(faltaHoy) : "Vas " + euroSigno(-faltaHoy) + " por delante 🎉"}{mesActual ? " · " + mesPatrimonioLabel(mesActual.iso) + ": " + euroSigno(mesActual.objetivo) : ""}</small>
         </div>
         <div className="home-patrimonio-card">
           <span>Objetivo dic 2027</span>
@@ -550,7 +561,7 @@ function PanelPatrimonio(props: {
         })}
       </div>
       </div>
-      <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hasta su objetivo de Año 1. El ahorro previsto se suma tal cual entraría, sin revalorizarlo. El real suma la bolsa + 5.000 € líquidos. Cuando me digas la realidad de un mes —real de la bolsa, aportación y variación— te la meto en su fila.</p>
+      <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hasta su objetivo de Año 1. El ahorro previsto se suma tal cual entraría, sin revalorizarlo. El real suma la bolsa + 5.000 € líquidos. Arriba, el objetivo de hoy va prorrateado por días entre el hito anterior y el siguiente (día 23 de cada mes), así que sube un poquito cada día. Cuando me digas la realidad de un mes —real de la bolsa, aportación y variación— te la meto en su fila.</p>
       <button type="button" className="home-revista-volver abajo" onClick={props.onCerrar}>← Volver</button>
     </section>
   );
@@ -732,7 +743,7 @@ export function Inicio(props: {
             </div>
             <TickerEmpresas rows={tickerRows} />
             <PanelRevista revista={revista} />
-            <PanelPatrimonio abierto={patrimonioAbierto} onCerrar={() => setPatrimonioAbierto(false)} actual={actual} capital={props.capital} beneficio={beneficio} meses={mesesPatrimonio} today={props.today} />
+            <PanelPatrimonio abierto={patrimonioAbierto} onCerrar={() => setPatrimonioAbierto(false)} actual={actual} capital={props.capital} beneficio={beneficio} meses={mesesPatrimonio} today={props.today} inicio={ancla} />
             <hr className="home-rule" />
             <div className="home-b2">
               <div>
