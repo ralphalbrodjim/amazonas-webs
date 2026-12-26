@@ -465,6 +465,44 @@ function fechaHoyLabel(iso: string): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
+/** Cerdo hucha que sustituye al título «Mi patrimonio». */
+function CerdoHucha() {
+  return (
+    <svg className="home-patrimonio-cerdo-svg" viewBox="0 0 124 88" role="img" aria-label="Cerdo hucha">
+      <defs>
+        <linearGradient id="cerdo-cuerpo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FBCFE8" />
+          <stop offset="55%" stopColor="#F9A8D4" />
+          <stop offset="100%" stopColor="#EC4899" />
+        </linearGradient>
+        <linearGradient id="cerdo-moneda" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FDE68A" />
+          <stop offset="100%" stopColor="#F59E0B" />
+        </linearGradient>
+      </defs>
+      <path d="M24 46c-8-2-11-10-6-15 4-4 10-1 9 4" fill="none" stroke="#DB2777" strokeWidth="4" strokeLinecap="round" />
+      <rect x="40" y="68" width="10" height="13" rx="4" fill="#DB2777" />
+      <rect x="76" y="68" width="10" height="13" rx="4" fill="#DB2777" />
+      <ellipse cx="62" cy="52" rx="40" ry="25" fill="url(#cerdo-cuerpo)" stroke="#BE185D" strokeWidth="2.5" />
+      <ellipse cx="50" cy="60" rx="22" ry="12" fill="#FCE7F3" opacity=".55" />
+      <path d="M78 30l4-11 10 8c-4 4-9 5-14 3z" fill="#F472B6" stroke="#BE185D" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M82 29l2-6 5 4c-2 2-4 3-7 2z" fill="#FBCFE8" />
+      <ellipse cx="98" cy="54" rx="11" ry="9" fill="#FBCFE8" stroke="#BE185D" strokeWidth="2.5" />
+      <circle cx="94.5" cy="54" r="1.8" fill="#9D174D" />
+      <circle cx="101.5" cy="54" r="1.8" fill="#9D174D" />
+      <circle cx="84" cy="45" r="3.2" fill="#500724" />
+      <circle cx="85.2" cy="43.8" r="1.1" fill="#FFFFFF" />
+      <ellipse cx="88" cy="58" rx="6" ry="3.6" fill="#F472B6" opacity=".65" />
+      <rect x="46" y="27" width="26" height="5" rx="2.5" fill="#9D174D" transform="rotate(-4 59 29)" />
+      <g className="home-patrimonio-moneda">
+        <circle cx="59" cy="15" r="12" fill="url(#cerdo-moneda)" stroke="#B45309" strokeWidth="2.5" />
+        <circle cx="59" cy="15" r="8.6" fill="none" stroke="#FDE68A" strokeWidth="1.6" />
+        <text x="59" y="20" textAnchor="middle" fontSize="13" fontWeight="900" fill="#92400E">€</text>
+      </g>
+    </svg>
+  );
+}
+
 function PanelPatrimonio(props: {
   abierto: boolean;
   onCerrar: () => void;
@@ -493,7 +531,7 @@ function PanelPatrimonio(props: {
       <button type="button" className="home-revista-volver" onClick={props.onCerrar}>← Volver</button>
       <div className="home-patrimonio-top">
       <header className="home-patrimonio-head">
-        <h2>🏦 Mi patrimonio</h2>
+        <h2 className="home-patrimonio-cerdo"><CerdoHucha /><span className="home-sr-only">Mi patrimonio</span></h2>
         <span className="home-patrimonio-hoy">📅 Hoy · {fechaHoyLabel(props.today)}</span>
       </header>
       <div className="home-patrimonio-cards">
