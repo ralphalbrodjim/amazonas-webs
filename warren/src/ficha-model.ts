@@ -399,7 +399,10 @@ export function serieVentas(years: YearRow[]): SerieVentas {
     currency,
     puntos: puntos.map((punto, index) => {
       const prev = puntos[index - 1];
-      const yoy = punto.ventas !== null && prev?.ventas ? (punto.ventas - prev.ventas) / prev.ventas : null;
+      const year = anioDe(punto.etiqueta, null);
+      const prevYear = prev ? anioDe(prev.etiqueta, null) : null;
+      const consecutive = year !== null && prevYear !== null && year === prevYear + 1;
+      const yoy = consecutive && punto.ventas !== null && prev?.ventas ? (punto.ventas - prev.ventas) / prev.ventas : null;
       return { ...punto, yoy };
     }),
   };

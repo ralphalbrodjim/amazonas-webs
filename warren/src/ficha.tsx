@@ -31,7 +31,7 @@ import {
   urlHttps,
   type TonoDato,
 } from "./ficha-model";
-import { etiquetaBaseBpa } from "./detalle-model";
+import { etiquetaBaseBpa, etiquetaPerActual } from "./detalle-model";
 import type { Bundle, Company, RadarItem } from "./types";
 import type { CompanyView } from "./view";
 
@@ -288,7 +288,7 @@ export function Ficha(props: {
         <div className="ficha-pane" key="val">
           <h2>Valoración</h2>
           <div className="ficha-pers">
-            <Cuadro titulo="PER actual" valor={per.negativeEps ? "—" : per.value === null ? "—" : fmt(per.value, 1) + "x"} detalle={[props.view.price === null ? null : "a " + dinero(props.view.price, props.view.priceCurrency), etiquetaBaseBpa(per.base)].filter(Boolean).join(" · ") || "—"} />
+            <Cuadro titulo="PER actual" valor={per.negativeEps ? "—" : per.value === null ? "—" : fmt(per.value, 1) + "x"} detalle={[props.view.price === null ? null : "a " + dinero(props.view.price, props.view.priceCurrency), etiquetaPerActual(per)].filter(Boolean).join(" · ") || "—"} tono={per.negativeEps ? "malo" : undefined} />
             <Cuadro titulo="PER medio últimos 3 años" valor={pers.medio === null ? "—" : fmt(pers.medio, 1) + "x"} detalle={pers.anos.length === 3 ? [pers.anos.map((row) => fmt(row.per, 1) + "x").join(" · "), etiquetaBaseBpa(pers.base)].filter(Boolean).join(" · ") : "—"} />
           </div>
           <Fila label="PER 1a" value={per1.negativeEps ? "—" : per1.value === null ? "—" : fmt(per1.value, 1) + "x"} detail={per1.base === "normalizado" ? "BPA normalizado est." : etiquetaBaseBpa(per1.base)} />

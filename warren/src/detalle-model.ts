@@ -503,9 +503,18 @@ export type PerYear = {
 
 export type BaseBpa = "gaap" | "normalizado";
 
-export type PerLectura = { value: number | null; asOf: string | null; note: string | null; negativeEps: boolean; base: BaseBpa | null };
+export type PerLectura = {
+  value: number | null;
+  asOf: string | null;
+  note: string | null;
+  negativeEps: boolean;
+  base: BaseBpa | null;
+  period: string | null;
+  source: string | null;
+  periodEnd: string | null;
+};
 
-const EMPTY_PER: PerLectura = { value: null, asOf: null, note: null, negativeEps: false, base: null };
+const EMPTY_PER: PerLectura = { value: null, asOf: null, note: null, negativeEps: false, base: null, period: null, source: null, periodEnd: null };
 
 export function monedaNormalizada(value: string | null | undefined): string {
   const currency = (value ?? "").trim().toUpperCase();
@@ -571,6 +580,16 @@ export function etiquetaBaseBpa(base: BaseBpa | null | undefined): string | null
   return null;
 }
 
+export function etiquetaPeriodoPer(lectura: Pick<PerLectura, "period" | "source">): string | null {
+  const bits = [lectura.period, lectura.source].filter(Boolean);
+  return bits.length ? bits.join(" ") : null;
+}
+
+export function etiquetaPerActual(lectura: PerLectura): string | null {
+  const bits = [etiquetaPeriodoPer(lectura), etiquetaBaseBpa(lectura.base)].filter(Boolean);
+  return bits.length ? bits.join(" · ") : null;
+}
+
 const QUARTER = /Q[1-4]$/i;
 
 function daysBetween(later: string, earlier: string): number {
@@ -616,12 +635,12 @@ function isYahooActual(year: PerYear): boolean {
   return sourceIs(year, "YAHOO") && isReportedActual(year);
 }
 
-function fromBpa(price: number, priceDate: string | null, bpa: number, asOf: string | null | undefined, note: string, base: BaseBpa): PerLectura {
-  return { value: price / bpa, asOf: latestDate([priceDate, asOf]), note, negativeEps: false, base };
+function fromBpa(price: number, priceDate: string | null, bpa: number, asOf: string | null | undefined, note: string, base: BaseBpa, period: string | null = null, source: string | null = null, periodEnd: string | null = null): PerLectura {
+  return { value: price / bpa, asOf: latestDate([priceDate, asOf]), note, negativeEps: false, base, period, source, periodEnd };
 }
 
-function negativePer(priceDate: string | null, asOf: string | null | undefined, note: string, base: BaseBpa): PerLectura {
-  return { value: null, asOf: latestDate([priceDate, asOf]), note, negativeEps: true, base };
+function negativePer(priceDate: string | null, asOf: string | null | undefined, note: string, base: BaseBpa, period: string | null = null, source: string | null = null, periodEnd: string | null = null): PerLectura {
+  return { value: null, asOf: latestDate([priceDate, asOf]), note, negativeEps: true, base, period, source, periodEnd };
 }
 
 function yearsParaPer(years: PerYear[], listingCurrency: string | null | undefined): PerYear[] {
@@ -634,56 +653,103 @@ export function perBajo(value: number | null): boolean {
   return value !== null && value > 0 && value < 15;
 }
 
-function negativeActual(priceDate: string | null, years: PerYear[], day: string, vendor: string): PerLectura | null {
-  const rows = years.filter((year) => isReportedKind(year) && finiteEps(year));
-  const ltm = rows
-    .filter((year) => /^(LTM|TTM)$/i.test(year.fiscal_label.trim()))
-    .sort((a, b) => (a.as_of ?? "") < (b.as_of ?? "") ? 1 : -1)[0];
-  if (ltm && !positiveEps(ltm)) return negativePer(priceDate, ltm.as_of, "BPA LTM " + vendor, baseBpaDe(ltm));
-  const closed = rows
-    .filter((year) => /^(FY)?\d{4}$/i.test(year.fiscal_label.trim()) && (!year.period_end || year.period_end.slice(0, 10) < day))
-    .sort((a, b) => (a.period_end ?? a.fiscal_label) < (b.period_end ?? b.fiscal_label) ? 1 : -1)[0];
-  if (closed && !positiveEps(closed)) return negativePer(priceDate, closed.as_of, "BPA " + closed.fiscal_label.trim() + " " + vendor, baseBpaDe(closed));
+type CandidatoPer = {
+  periodEnd: string;
+  period: string;
+  source: "TIKR" | "Yahoo" | "SEC";
+  bpa: number;
+  asOf: string | null;
+  base: BaseBpa;
+  note: string;
+};
+
+function fuentePerActual(year: PerYear): CandidatoPer["source"] | null {
+  if (isTikr(year)) return "TIKR";
+  if (sourceIs(year, "YAHOO")) return "Yahoo";
+  if ((year.source ?? "SEC").toUpperCase().includes("SEC")) return "SEC";
   return null;
 }
 
-function lecturaActual(price: number, priceDate: string | null, actuals: PerYear[], day: string, vendor: string): PerLectura | null {
-  const ltm = actuals
-    .filter((year) => /^(LTM|TTM)$/i.test(year.fiscal_label.trim()))
-    .sort((a, b) => (a.as_of ?? "") < (b.as_of ?? "") ? 1 : -1)[0];
-  if (ltm && positiveEps(ltm)) return fromBpa(price, priceDate, ltm.bpa!, ltm.as_of, "BPA LTM " + vendor, baseBpaDe(ltm));
-  const closed = actuals
-    .filter((year) => /^(FY)?\d{4}$/i.test(year.fiscal_label.trim()) && (!year.period_end || year.period_end.slice(0, 10) < day))
-    .sort((a, b) => (a.period_end ?? a.fiscal_label) < (b.period_end ?? b.fiscal_label) ? 1 : -1)[0];
-  if (closed && positiveEps(closed)) return fromBpa(price, priceDate, closed.bpa!, closed.as_of, "BPA " + closed.fiscal_label.trim() + " " + vendor, baseBpaDe(closed));
-  return null;
+function rangoFuentePer(source: CandidatoPer["source"]): number {
+  return source === "TIKR" ? 0 : source === "Yahoo" ? 1 : 2;
 }
 
-/** Current PER. TIKR LTM wins, then the last closed TIKR year. Yahoo LTM is the fallback when no TIKR actual exists. Four recent SEC quarters remain the last resort. */
-export function perActual(price: number | null, priceDate: string | null, years: PerYear[], today: string, listingCurrency?: string | null): PerLectura {
-  if (price === null || !(price > 0)) return EMPTY_PER;
-  const day = today.slice(0, 10);
-  const usable = yearsParaPer(years, listingCurrency);
-  const tikr = lecturaActual(price, priceDate, usable.filter(isTikrActual), day, "TIKR");
-  if (tikr) return tikr;
-  const yahoo = lecturaActual(price, priceDate, usable.filter(isYahooActual), day, "Yahoo");
-  if (yahoo) return yahoo;
-  const quarters = usable
+function esLtmLabel(label: string): boolean {
+  return /^(LTM|TTM)$/i.test(label.trim());
+}
+
+function esAnualCerrado(year: PerYear, day: string): boolean {
+  const label = year.fiscal_label.trim();
+  if (!/^(FY)?\d{4}$/i.test(label)) return false;
+  const end = year.period_end?.slice(0, 10) ?? "";
+  return Boolean(end && end <= day);
+}
+
+function candidatosDoceMeses(years: PerYear[], day: string): CandidatoPer[] {
+  const out: CandidatoPer[] = [];
+  for (const year of years) {
+    if (!isReportedKind(year) || !finiteEps(year) || !year.period_end) continue;
+    const source = fuentePerActual(year);
+    if (source !== "TIKR" && source !== "Yahoo") continue;
+    const end = year.period_end.slice(0, 10);
+    if (esLtmLabel(year.fiscal_label)) {
+      out.push({
+        periodEnd: end,
+        period: "LTM",
+        source,
+        bpa: year.bpa!,
+        asOf: year.as_of ?? null,
+        base: baseBpaDe(year),
+        note: "BPA LTM " + source,
+      });
+      continue;
+    }
+    if (!esAnualCerrado(year, day)) continue;
+    out.push({
+      periodEnd: end,
+      period: year.fiscal_label.trim(),
+      source,
+      bpa: year.bpa!,
+      asOf: year.as_of ?? null,
+      base: baseBpaDe(year),
+      note: "BPA " + year.fiscal_label.trim() + " " + source,
+    });
+  }
+  const quarters = years
     .filter((year) => (year.source ?? "SEC").toUpperCase() === "SEC" && year.kind === "historico" && QUARTER.test(year.fiscal_label) && year.bpa !== null && year.period_end)
     .slice()
     .sort((a, b) => (a.period_end! < b.period_end! ? 1 : a.period_end! > b.period_end! ? -1 : 0));
   const four = quarters.slice(0, 4);
-  const newest = four[0]?.period_end;
-  const oldest = four[3]?.period_end;
-  const fresh = Boolean(four.length >= 4 && newest && oldest && daysBetween(today, newest) <= 450 && daysBetween(newest, oldest) <= 400);
-  const ttm = fresh ? four.reduce((sum, year) => sum + (year.bpa ?? 0), 0) : null;
-  if (ttm !== null && ttm > 0) return fromBpa(price, priceDate, ttm, latestDate(four.map((year) => year.as_of)), "BPA ttm SEC", "gaap");
-  const tikrLoss = negativeActual(priceDate, usable.filter(isTikr), day, "TIKR");
-  if (tikrLoss) return tikrLoss;
-  const yahooLoss = negativeActual(priceDate, usable.filter((year) => sourceIs(year, "YAHOO")), day, "Yahoo");
-  if (yahooLoss) return yahooLoss;
-  if (ttm !== null && Number.isFinite(ttm) && ttm <= 0) return negativePer(priceDate, latestDate(four.map((year) => year.as_of)), "BPA ttm SEC", "gaap");
-  return EMPTY_PER;
+  const newest = four[0]?.period_end?.slice(0, 10) ?? null;
+  const oldest = four[3]?.period_end?.slice(0, 10) ?? null;
+  const fresh = Boolean(four.length >= 4 && newest && oldest && daysBetween(day, newest) <= 450 && daysBetween(newest, oldest) <= 400);
+  if (fresh && newest) {
+    out.push({
+      periodEnd: newest,
+      period: "TTM",
+      source: "SEC",
+      bpa: four.reduce((sum, year) => sum + (year.bpa ?? 0), 0),
+      asOf: latestDate(four.map((year) => year.as_of)),
+      base: "gaap",
+      note: "BPA ttm SEC",
+    });
+  }
+  return out;
+}
+
+/** Current PER uses the latest twelve-month period by period_end. TIKR wins for that period; Yahoo or SEC TTM only if TIKR lacks it. A non-positive EPS on that period is not meaningful. */
+export function perActual(price: number | null, priceDate: string | null, years: PerYear[], today: string, listingCurrency?: string | null): PerLectura {
+  if (price === null || !(price > 0)) return EMPTY_PER;
+  const day = today.slice(0, 10);
+  const candidates = candidatosDoceMeses(yearsParaPer(years, listingCurrency), day);
+  if (candidates.length === 0) return EMPTY_PER;
+  const latestEnd = candidates.map((row) => row.periodEnd).sort().at(-1)!;
+  const chosen = candidates
+    .filter((row) => row.periodEnd === latestEnd)
+    .sort((a, b) => rangoFuentePer(a.source) - rangoFuentePer(b.source) || (b.asOf ?? "").localeCompare(a.asOf ?? ""))[0];
+  if (!chosen) return EMPTY_PER;
+  if (!(chosen.bpa > 0)) return negativePer(priceDate, chosen.asOf, chosen.note, chosen.base, chosen.period, chosen.source, chosen.periodEnd);
+  return fromBpa(price, priceDate, chosen.bpa, chosen.asOf, chosen.note, chosen.base, chosen.period, chosen.source, chosen.periodEnd);
 }
 
 function nextOpenEstimate(years: PerYear[], source: string, day: string): PerYear | undefined {

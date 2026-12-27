@@ -253,18 +253,31 @@ test("JD three-year PER uses TIKR EPS per ADS, not SEC EPS per ordinary share", 
   assert.ok(pers.anos.every((row) => row.per < 16));
 });
 
-test("CSU three-year PER skips USD historical EPS against a CAD listing", () => {
+test("CSU three-year PER uses CAD-converted TIKR EPS against CAD closes", () => {
   const years = [
-    year({ fiscal_label: "2023", fiscal_year: 2023, kind: "historico", source: "TIKR", currency: "USD", bpa: 38.250435, period_end: "2023-12-31", note: "TIKR Financials historicals" }),
-    year({ fiscal_label: "2024", fiscal_year: 2024, kind: "historico", source: "TIKR", currency: "USD", bpa: 49.47018, period_end: "2024-12-31", note: "TIKR Financials historicals" }),
-    year({ fiscal_label: "2025", fiscal_year: 2025, kind: "historico", source: "TIKR", currency: "USD", bpa: 34.649213, period_end: "2025-12-31", note: "TIKR Financials historicals" }),
+    year({ fiscal_label: "2023", fiscal_year: 2023, kind: "historico", source: "TIKR", currency: "USD", bpa: 38.250435, period_end: "2023-12-31", note: "BPA convertido de USD a CAD · BPA GAAP diluido" }),
+    year({ fiscal_label: "2024", fiscal_year: 2024, kind: "historico", source: "TIKR", currency: "USD", bpa: 49.47018, period_end: "2024-12-31", note: "BPA convertido de USD a CAD · BPA GAAP diluido" }),
+    year({ fiscal_label: "2025", fiscal_year: 2025, kind: "historico", source: "TIKR", currency: "USD", bpa: 34.649213, period_end: "2025-12-31", note: "BPA convertido de USD a CAD · BPA GAAP diluido" }),
   ];
   const quotes: Quote[] = [
-    { id: "q23", company_id: "csu", price: 3557.48, currency: "CAD", price_date: "2023-12-31", fetched_at: "2023-12-31", source: "TIKR", manual: false, note: null },
-    { id: "q24", company_id: "csu", price: 4435.82, currency: "CAD", price_date: "2024-12-31", fetched_at: "2024-12-31", source: "TIKR", manual: false, note: null },
-    { id: "q25", company_id: "csu", price: 3450.96, currency: "CAD", price_date: "2025-12-31", fetched_at: "2025-12-31", source: "TIKR", manual: false, note: null },
+    { id: "q23", company_id: "csu", price: 3557.476973, currency: "CAD", price_date: "2023-12-31", fetched_at: "2023-12-31", source: "TIKR", manual: false, note: null },
+    { id: "q24", company_id: "csu", price: 4435.816575, currency: "CAD", price_date: "2024-12-31", fetched_at: "2024-12-31", source: "TIKR", manual: false, note: null },
+    { id: "q25", company_id: "csu", price: 3450.961133, currency: "CAD", price_date: "2025-12-31", fetched_at: "2025-12-31", source: "TIKR", manual: false, note: null },
   ];
-  assert.deepEqual(persUltimos3Anios(years, quotes, "CAD"), { medio: null, anos: [], base: null });
+  const pers = persUltimos3Anios(years, quotes, "CAD");
+  assert.deepEqual(pers.anos.map((row) => row.year), ["2023", "2024", "2025"]);
+  assert.ok(pers.medio !== null && Math.abs(pers.medio - 94.1) < 0.05);
+});
+
+test("sales YoY stays empty across a missing fiscal year", () => {
+  const serie = serieVentas([
+    year({ fiscal_label: "2023", fiscal_year: 2023, kind: "historico", source: "TIKR", currency: "USD", sales: 100 }),
+    year({ fiscal_label: "2025", fiscal_year: 2025, kind: "historico", source: "TIKR", currency: "USD", sales: 130 }),
+    year({ fiscal_label: "2026", fiscal_year: 2026, kind: "estimado", source: "TIKR", currency: "USD", sales: 143 }),
+  ]);
+  assert.deepEqual(serie.puntos.map((row) => row.etiqueta), ["2023", "2025", "2026F"]);
+  assert.equal(serie.puntos[1].yoy, null);
+  assert.ok(Math.abs((serie.puntos[2].yoy ?? 0) - 0.1) < 1e-12);
 });
 
 test("IDR sales series skips 2026 9M and keeps EUR", () => {

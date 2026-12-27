@@ -11,7 +11,7 @@ import { getHighlight } from "../../shared/highlights/api";
 import { MissingDocumentNotice } from "../../shared/Highlightable";
 import { FuenteToggle, Horizonte, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
-import { analysisColor, cagrTone, compareListado, estrellasOrden, etiquetaBaseBpa, fechaAnalisis, mtdReturn, mtdTone, pasaCagr, perActual, perBajo, perForward, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
+import { analysisColor, cagrTone, compareListado, estrellasOrden, etiquetaBaseBpa, etiquetaPerActual, fechaAnalisis, mtdReturn, mtdTone, pasaCagr, perActual, perBajo, perForward, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
 import { cifrasDeListado, precioDeListado, radarDeListado, resultadoDeListado } from "./listado-metricas";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { GraficaEmpresa, objetivosDe } from "./grafica";
@@ -55,7 +55,7 @@ const HEADS: { id: ListSortKey; label: string; title: string }[] = [
   { id: "empresa", label: "Empresa", title: "Empresa" },
   { id: "cagr3", label: "CAGR 3a", title: "CAGR 3 años" },
   { id: "cagr1", label: "CAGR 1a", title: "CAGR 1 año" },
-  { id: "per", label: "PER", title: "PER actual · BPA GAAP" },
+  { id: "per", label: "PER", title: "PER actual · último periodo de 12 meses" },
   { id: "per1", label: "PER 1a", title: "PER forward · BPA normalizado estimado" },
   { id: "mtd", label: "MTD", title: "Rentabilidad MTD" },
   { id: "resultados", label: "Result.", title: "Fecha resultados" },
@@ -168,7 +168,7 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
             <td className="col-oro">{row.oro ? <MarcaOro pct={row.oro} /> : null}</td>
             <td className="cagr-cell" style={{ textAlign: "right" }}>{row.cagr3 === null ? "—" : <ValueChip tone={cagrTone(row.cagr3)}>{pct(row.cagr3)}</ValueChip>}<Horizonte base={row.warren} years={3} today={props.today} /></td>
             <td className="cagr-cell" style={{ textAlign: "right" }}>{row.cagr1 === null ? "—" : <ValueChip tone={cagrTone(row.cagr1)}>{pct(row.cagr1)}</ValueChip>}<Horizonte base={row.warren} years={1} today={props.today} /></td>
-            <td style={{ textAlign: "right" }}><PerCell lectura={row.per} /></td>
+            <td style={{ textAlign: "right" }}><PerCell lectura={row.per} actual /></td>
             <td style={{ textAlign: "right" }}><PerCell lectura={row.per1} /></td>
             <td style={{ textAlign: "right" }}>{row.mtd === null ? "—" : <ValueChip tone={mtdTone(row.mtd)}>{pct(row.mtd)}</ValueChip>}</td>
             <td style={{ textAlign: "right" }}><ResultadoCell value={row.resultado} /></td>
@@ -228,13 +228,25 @@ function GraficaAbierta(props: { row: ListLine; radar: RadarItem[]; bundle: Bund
   );
 }
 
-function PerCell(props: { lectura: PerLectura }) {
-  if (props.lectura.negativeEps) return <span className="per-neg" title="BPA negativo" aria-label="BPA negativo">—</span>;
+function PerCell(props: { lectura: PerLectura; actual?: boolean }) {
+  const meta = props.actual ? etiquetaPerActual(props.lectura) : etiquetaBaseBpa(props.lectura.base);
+  if (props.lectura.negativeEps) {
+    return (
+      <span className="per-cell">
+        <span className="per-neg" title={meta ? "BPA negativo · " + meta : "BPA negativo"} aria-label="BPA negativo">—</span>
+        {props.actual && meta ? <small className="per-meta">{meta}</small> : null}
+      </span>
+    );
+  }
   if (props.lectura.value === null) return null;
   const when = props.lectura.asOf ? " · " + fecha(props.lectura.asOf) : "";
-  const base = etiquetaBaseBpa(props.lectura.base);
   const low = perBajo(props.lectura.value);
-  return <span className={low ? "per-low" : undefined} title={[props.lectura.note ?? "PER", base, when.replace(/^ · /, "")].filter(Boolean).join(" · ")}>{fmt(props.lectura.value, 1)}</span>;
+  return (
+    <span className="per-cell">
+      <span className={low ? "per-low" : undefined} title={[props.lectura.note ?? "PER", meta, when.replace(/^ · /, "")].filter(Boolean).join(" · ")}>{fmt(props.lectura.value, 1)}</span>
+      {props.actual && meta ? <small className="per-meta">{meta}</small> : null}
+    </span>
+  );
 }
 
 function MarcaOro(props: { pct: string }) {
