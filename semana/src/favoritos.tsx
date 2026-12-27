@@ -116,20 +116,22 @@ export function Favoritos() {
                 return (
                   <article key={row.id} className="fav-row">
                     <button type="button" className="fav-star" aria-label="Menú del favorito" onClick={() => setMenuId(menuId === row.id ? null : row.id)}>★</button>
-                    <div className={"fav-pill " + row.highlight_color}>{row.highlighted_text}</div>
-                    <div className="fav-app">
-                      <span className="fav-badge" style={{ background: badge.bg, color: badge.fg }}>{badge.mark}</span>
-                      <div>
-                        <b>{row.app_name}</b>
-                        <small>{row.document_name}</small>
+                    <div className="fav-main">
+                      <div className={"fav-pill " + row.highlight_color}>{row.highlighted_text}</div>
+                      <div className="fav-meta">
+                        <span className="fav-app">
+                          <span className="fav-badge" style={{ background: badge.bg, color: badge.fg }}>{badge.mark}</span>
+                          <b>{row.app_name}</b>
+                          <small>{row.document_name}</small>
+                        </span>
+                        <span className="fav-date"><CalendarIcon /><span>{formatHighlightDate(row.created_at)}</span></span>
+                        <span className="fav-comment">
+                          <CommentIcon />
+                          <button type="button" onClick={() => { setEdit(row); setCommentDraft(row.personal_comment ?? ""); }}>
+                            {row.personal_comment || "Añadir comentario"}
+                          </button>
+                        </span>
                       </div>
-                    </div>
-                    <div className="fav-date"><CalendarIcon /><span>{formatHighlightDate(row.created_at)}</span></div>
-                    <div className="fav-comment">
-                      <CommentIcon />
-                      <button type="button" onClick={() => { setEdit(row); setCommentDraft(row.personal_comment ?? ""); }}>
-                        {row.personal_comment || "Añadir comentario"}
-                      </button>
                     </div>
                     <div className="fav-actions">
                       <a className="fav-open" href={highlightOpenUrl(row)} aria-label="Abrir documento original"><OpenIcon /></a>
