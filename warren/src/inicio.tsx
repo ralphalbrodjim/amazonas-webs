@@ -548,18 +548,9 @@ function PanelPatrimonio(props: {
         <span className="home-patrimonio-variacion-barra" aria-hidden="true"><i style={{ width: variacionBarra + "%" }} /></span>
         <small>{variacionHoy === null ? "Sin datos de hoy" : variacionHoy > 0 ? "Por delante del prorata 🎉" : variacionHoy < 0 ? "Por detrás del prorata" : "Justo en el prorata"}</small>
       </div>
-      <div className="home-patrimonio-cards">
-        <div className="home-patrimonio-card grande">
-          <span>Real bolsa · hoy</span>
-          <b>{euroSigno(props.actual)}</b>
-        </div>
-        <div className="home-patrimonio-card objetivo">
-          <span>Objetivo · prorata</span>
-          <b>{euroSigno(prorataHoy?.objetivo ?? null)}</b>
-          <small>{mesActual ? mesPatrimonioLabel(mesActual.iso) + ": " + euroSigno(mesActual.objetivo) : "N/D"}</small>
-        </div>
-      </div>
-      <small className="home-patrimonio-liquidez" aria-label={"Bolsa " + euroSigno(props.actual) + " más líquido " + euroSigno(LIQUIDO_PATRIMONIO) + " igual a total " + euroSigno(realHoy) + ". Capital " + euroSigno(props.capital)}><span aria-hidden="true">📈 Bolsa <b>{euroSigno(props.actual)}</b> + 💧 Líquido <b>{euroSigno(LIQUIDO_PATRIMONIO)}</b> = Total <b>{euroSigno(realHoy)}</b> · Cap. {euroSigno(props.capital)}</span></small>
+      <small className="home-patrimonio-liquidez" aria-label={"Real: bolsa " + euroSigno(props.actual) + " más líquido " + euroSigno(LIQUIDO_PATRIMONIO) + " igual a total " + euroSigno(realHoy)}><span aria-hidden="true">📈 Bolsa <b>{euroSigno(props.actual)}</b> + 💧 Líquido <b>{euroSigno(LIQUIDO_PATRIMONIO)}</b> = Total <b>{euroSigno(realHoy)}</b></span></small>
+      <small className="home-patrimonio-liquidez presupuesto" aria-label={"Presupuesto de hoy: bolsa " + euroSigno(prorataHoy === null ? null : prorataHoy.objetivo - LIQUIDO_TEORICO_PATRIMONIO) + " más líquido " + euroSigno(LIQUIDO_TEORICO_PATRIMONIO) + " igual a total " + euroSigno(prorataHoy?.objetivo ?? null)}><span aria-hidden="true">Presupuesto 📈 Bolsa <b>{euroSigno(prorataHoy === null ? null : prorataHoy.objetivo - LIQUIDO_TEORICO_PATRIMONIO)}</b> + 💧 Líquido <b>{euroSigno(LIQUIDO_TEORICO_PATRIMONIO)}</b> = Total <b>{euroSigno(prorataHoy?.objetivo ?? null)}</b></span></small>
+      <small className={"home-patrimonio-liquidez variacion-linea" + variacionClase} aria-label={"Variación de hoy frente al presupuesto: " + (variacionHoy === null ? "sin datos" : euroSigno(variacionHoy, true) + ", " + (variacionHoyPct === null ? "sin porcentaje" : pctFino(variacionHoyPct / 100)))}><span aria-hidden="true">Variación <b>{variacionHoy === null ? "—" : (variacionHoy > 0 ? "▲ " : variacionHoy < 0 ? "▼ " : "") + euroSigno(variacionHoy, true)}</b> · <b>{variacionHoyPct === null ? "—" : pctFino(variacionHoyPct / 100)}</b></span></small>
       </div>
       <div className="home-patrimonio-toolbar">
         <button type="button" className="home-patrimonio-toggle" onClick={() => setTeoricoVisible((v) => !v)} aria-expanded={teoricoVisible} aria-controls="patrimonio-tabla" title={teoricoVisible ? "Ocultar Bolsa, líquido y Aport. teórica" : "Mostrar Bolsa, líquido y Aport. teórica"}>
