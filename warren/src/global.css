@@ -2230,16 +2230,18 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-patrimonio-card b { color: #F5F8FF; font-size: clamp(19px, 4.6vw, 30px); font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .home-patrimonio-card small { color: #BFDBFE; font-size: 12px; line-height: 1.35; font-variant-numeric: tabular-nums; }
 .home-patrimonio-scroll { margin-top: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid rgba(147,197,253,.25); border-radius: 16px; }
-.home-patrimonio-tabla { min-width: 670px; width: 100%; }
-.home-patrimonio-fila { display: grid; grid-template-columns: 56px 60px 42px 46px 62px 60px 42px 46px 62px 44px 52px 38px; gap: 4px; align-items: center; padding: 6px 6px; color: #DBEAFE; font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.home-patrimonio-tabla { min-width: 622px; width: 100%; }
+.home-patrimonio-fila { display: grid; grid-template-columns: 56px 60px 42px 46px 62px 60px 42px 46px 62px 52px 38px; gap: 4px; align-items: center; padding: 6px 6px; color: #DBEAFE; font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .home-patrimonio-fila:nth-child(even) { background: rgba(255,255,255,.04); }
-.home-patrimonio-fila.grupo { grid-template-columns: 56px 222px 270px 94px; padding: 6px 6px 4px; background: #0B2447; font-weight: 900; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.home-patrimonio-fila.grupo { grid-template-columns: 56px 222px 222px 94px; padding: 6px 6px 4px; background: #0B2447; font-weight: 900; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
 .home-patrimonio-fila.grupo .teorico { color: #FDE68A; text-align: center; }
 .home-patrimonio-fila.grupo .real { color: #6EE7B7; text-align: center; }
 .home-patrimonio-fila.grupo .dif { color: #FDA4AF; text-align: center; }
 .home-patrimonio-fila.cab { background: linear-gradient(90deg, #1D4ED8, #0EA5E9); color: #fff; font-weight: 900; font-size: 9.5px; text-transform: uppercase; letter-spacing: .03em; }
 .home-patrimonio-fila.diciembre { background: rgba(250,204,21,.13); font-weight: 800; }
-.home-patrimonio-fila.actual { outline: 2px solid #FACC15; outline-offset: -2px; background: linear-gradient(90deg, rgba(250,204,21,.38), rgba(74,222,128,.30)); box-shadow: inset 0 0 18px rgba(250,204,21,.55), 0 0 14px rgba(250,204,21,.45); font-weight: 900; color: #fff; }
+.home-patrimonio-fila.actual { position: relative; z-index: 1; outline: 2px solid #FDE047; outline-offset: -2px; border-radius: 10px; background: linear-gradient(90deg, rgba(250,204,21,.55), rgba(74,222,128,.45), rgba(34,211,238,.35)); box-shadow: inset 0 0 22px rgba(253,224,71,.75), inset 0 0 4px rgba(255,255,255,.8), 0 0 18px rgba(250,204,21,.75), 0 0 34px rgba(74,222,128,.45); font-weight: 900; color: #fff; text-shadow: 0 0 8px rgba(253,224,71,.65); animation: patrimonio-mes-neon 1.8s ease-in-out infinite; }
+@keyframes patrimonio-mes-neon { 0%, 100% { box-shadow: inset 0 0 16px rgba(253,224,71,.55), inset 0 0 3px rgba(255,255,255,.7), 0 0 12px rgba(250,204,21,.55), 0 0 24px rgba(74,222,128,.35); filter: brightness(1.02); } 50% { box-shadow: inset 0 0 28px rgba(253,224,71,.95), inset 0 0 6px rgba(255,255,255,.95), 0 0 24px rgba(250,204,21,.95), 0 0 46px rgba(74,222,128,.65); filter: brightness(1.14); } }
+@media (prefers-reduced-motion: reduce) { .home-patrimonio-fila.actual { animation: none; } }
 .home-patrimonio-fila b { color: #FDE68A; font-size: 11px; }
 .home-patrimonio-fila b.home-patrimonio-real { color: #6EE7B7; }
 .home-patrimonio-fila span:nth-child(n+2), .home-patrimonio-fila b { text-align: right; }
@@ -2272,15 +2274,15 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-patrimonio-toggle.real span { background: linear-gradient(180deg, #34D399, #059669); color: #04150D; }
 .home-patrimonio-toggle.real:hover { background: rgba(52,211,153,.22); }
 .home-patrimonio-toggle.real:focus-visible { outline-color: #34D399; }
-.home-patrimonio-tabla.teorico-oculto { min-width: 510px; }
-.home-patrimonio-tabla.teorico-oculto .home-patrimonio-fila { grid-template-columns: 56px 62px 60px 42px 46px 62px 44px 52px 38px; }
-.home-patrimonio-tabla.teorico-oculto .home-patrimonio-fila.grupo { grid-template-columns: 56px 62px 270px 94px; }
-.home-patrimonio-tabla.real-oculto { min-width: 506px; }
-.home-patrimonio-tabla.real-oculto .home-patrimonio-fila { grid-template-columns: 56px 60px 42px 46px 62px 62px 44px 52px 38px; }
-.home-patrimonio-tabla.real-oculto .home-patrimonio-fila.grupo { grid-template-columns: 56px 222px 110px 94px; }
-.home-patrimonio-tabla.teorico-oculto.real-oculto { min-width: 344px; }
-.home-patrimonio-tabla.teorico-oculto.real-oculto .home-patrimonio-fila { grid-template-columns: 56px 62px 62px 44px 52px 38px; }
-.home-patrimonio-tabla.teorico-oculto.real-oculto .home-patrimonio-fila.grupo { grid-template-columns: 56px 62px 110px 94px; }
+.home-patrimonio-tabla.teorico-oculto { min-width: 462px; }
+.home-patrimonio-tabla.teorico-oculto .home-patrimonio-fila { grid-template-columns: 56px 62px 60px 42px 46px 62px 52px 38px; }
+.home-patrimonio-tabla.teorico-oculto .home-patrimonio-fila.grupo { grid-template-columns: 56px 62px 222px 94px; }
+.home-patrimonio-tabla.real-oculto { min-width: 458px; }
+.home-patrimonio-tabla.real-oculto .home-patrimonio-fila { grid-template-columns: 56px 60px 42px 46px 62px 62px 52px 38px; }
+.home-patrimonio-tabla.real-oculto .home-patrimonio-fila.grupo { grid-template-columns: 56px 222px 62px 94px; }
+.home-patrimonio-tabla.teorico-oculto.real-oculto { min-width: 296px; }
+.home-patrimonio-tabla.teorico-oculto.real-oculto .home-patrimonio-fila { grid-template-columns: 56px 62px 62px 52px 38px; }
+.home-patrimonio-tabla.teorico-oculto.real-oculto .home-patrimonio-fila.grupo { grid-template-columns: 56px 62px 62px 94px; }
 
 /* Patrimonio: arriba en vertical, claro y con diseño (2026-12-26) */
 .home-patrimonio-top { max-width:560px; padding:22px 18px 18px; text-align:center; border-radius:28px; background:radial-gradient(90% 55% at 50% 0%, rgba(250,204,21,.30), transparent 62%), radial-gradient(80% 60% at 50% 115%, rgba(56,189,248,.22), transparent 65%), linear-gradient(180deg,#173A6B,#0B1B31 72%); }
