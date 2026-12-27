@@ -580,9 +580,15 @@ export function etiquetaBaseBpa(base: BaseBpa | null | undefined): string | null
   return null;
 }
 
-export function etiquetaPeriodoPer(lectura: Pick<PerLectura, "period" | "source">): string | null {
-  const bits = [lectura.period, lectura.source].filter(Boolean);
-  return bits.length ? bits.join(" ") : null;
+function fechaPeriodoPer(iso: string | null | undefined): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? "");
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : null;
+}
+
+export function etiquetaPeriodoPer(lectura: Pick<PerLectura, "period" | "source" | "periodEnd">): string | null {
+  const periodo = [lectura.period, fechaPeriodoPer(lectura.periodEnd)].filter(Boolean).join(" ");
+  const bits = [periodo || null, lectura.source].filter(Boolean);
+  return bits.length ? bits.join(" · ") : null;
 }
 
 export function etiquetaPerActual(lectura: PerLectura): string | null {

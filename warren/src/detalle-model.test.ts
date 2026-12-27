@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, analysisColor, cagrTone, cierreHasta, compareListado, compareResumen, estrellasOrden, etiquetaOroMixto1a, fechaAnalisis, fechaHorizonte, fechaInformeResultados, fechasResultado, isInformeSemanal, marcaMixto30, mediaEquiponderada, mtdReturn, mtdTone, oroOrden, pasaCagr, pctEnteroCompacto, perActual, perBajo, perForward, potencialMixto1a, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, analysisColor, cagrTone, cierreHasta, compareListado, compareResumen, estrellasOrden, etiquetaOroMixto1a, etiquetaPerActual, fechaAnalisis, fechaHorizonte, fechaInformeResultados, fechasResultado, isInformeSemanal, marcaMixto30, mediaEquiponderada, mtdReturn, mtdTone, oroOrden, pasaCagr, pctEnteroCompacto, perActual, perBajo, perForward, potencialMixto1a, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -248,29 +248,28 @@ test("current PER is GAAP and forward PER is normalized estimated EPS", () => {
   assert.ok(Math.abs((next.value ?? 0) - 27.32 / 3.0746) < 1e-12);
 });
 
-test("JD current PER uses Yahoo LTM EPS per ADS when it is newer than TIKR FY2025", () => {
+test("JD current PER uses TIKR LTM EPS per ADS and labels the period end date", () => {
   const fy = { fiscal_label: "2025", kind: "historico", bpa: 1.9310, as_of: "2026-12-26", source: "TIKR", period_end: "2025-12-31", currency: "CNY", note: "BPA por ADS convertido de CNY a USD · GAAP diluido" };
   const sec = { fiscal_label: "2025", kind: "historico", bpa: 0.92, as_of: "2026-04-16", source: "SEC", period_end: "2025-12-31", currency: "USD", note: "SEC 20-F · real" };
-  const ltm = { fiscal_label: "LTM", kind: "historico", data_type: "actual", bpa: 1.63, as_of: "2026-12-11", source: "Yahoo", period_end: "2026-09-30", currency: "USD", note: "Yahoo Finance trailingEps (BPA diluido GAAP 12m, último trimestre 2026-09-30) · consultado 12/12/2026 · ojo: Yahoo lo da por ADS; JD reporta en CNY" };
-  const lectura = perActual(27.32, "2026-12-24", [fy, sec, ltm], "2026-12-27", "USD");
-  assert.ok(Math.abs((lectura.value ?? 0) - 27.32 / 1.63) < 1e-12);
-  assert.equal(lectura.note, "BPA LTM Yahoo");
+  const yahoo = { fiscal_label: "LTM", kind: "historico", data_type: "actual", bpa: 1.63, as_of: "2026-12-11", source: "Yahoo", period_end: "2026-09-30", currency: "USD", note: "Yahoo Finance trailingEps · ojo: Yahoo lo da por ADS; JD reporta en CNY" };
+  const tikr = { fiscal_label: "LTM", kind: "historico", data_type: "actual", bpa: 1.642068, as_of: "2026-12-27", source: "TIKR", period_end: "2026-09-30", currency: "CNY", note: "BPA por ADS convertido de CNY a USD · GAAP diluido" };
+  const lectura = perActual(27.32, "2026-12-24", [fy, sec, yahoo, tikr], "2026-12-27", "USD");
+  assert.ok(Math.abs((lectura.value ?? 0) - 27.32 / 1.642068) < 1e-12);
+  assert.equal(lectura.source, "TIKR");
   assert.equal(lectura.period, "LTM");
-  assert.equal(lectura.source, "Yahoo");
-  assert.equal(lectura.base, "gaap");
+  assert.equal(lectura.periodEnd, "2026-09-30");
+  assert.equal(etiquetaPerActual(lectura), "LTM 30/09/2026 · TIKR · BPA GAAP");
   assert.notEqual(lectura.value, 27.32 / 0.92);
 });
 
-test("CSU current PER uses Yahoo LTM CAD because that period is newer than TIKR FY2025", () => {
+test("CSU current PER uses TIKR LTM CAD and labels the period end date", () => {
   const fy = { fiscal_label: "2025", kind: "historico", bpa: 34.649213, as_of: "2026-12-26", source: "TIKR", period_end: "2025-12-31", currency: "USD", note: "BPA convertido de USD a CAD · BPA GAAP diluido" };
-  const ltm = { fiscal_label: "LTM", kind: "historico", data_type: "actual", bpa: 90.5041, as_of: "2026-12-11", source: "Yahoo", period_end: "2026-09-30", currency: "CAD", note: "convertido de 63.08 USD a CAD" };
-  const lectura = perActual(2818.18, "2026-12-24", [fy, ltm], "2026-12-27", "CAD");
-  assert.ok(Math.abs((lectura.value ?? 0) - 2818.18 / 90.5041) < 1e-9);
-  assert.equal(lectura.note, "BPA LTM Yahoo");
-  assert.equal(lectura.period, "LTM");
-  assert.equal(lectura.source, "Yahoo");
-  assert.equal(lectura.base, "gaap");
-  assert.notEqual(Math.round((lectura.value ?? 0) * 10) / 10, 81.3);
+  const yahoo = { fiscal_label: "LTM", kind: "historico", data_type: "actual", bpa: 90.5041, as_of: "2026-12-11", source: "Yahoo", period_end: "2026-09-30", currency: "CAD", note: "convertido de 63.08 USD a CAD" };
+  const tikr = { fiscal_label: "LTM", kind: "historico", data_type: "actual", bpa: 65.195040, as_of: "2026-12-27", source: "TIKR", period_end: "2026-09-30", currency: "USD", note: "BPA convertido de USD a CAD · BPA GAAP diluido" };
+  const lectura = perActual(2818.18, "2026-12-24", [fy, yahoo, tikr], "2026-12-27", "CAD");
+  assert.ok(Math.abs((lectura.value ?? 0) - 2818.18 / 65.195040) < 1e-9);
+  assert.equal(Math.round((lectura.value ?? 0) * 10) / 10, 43.2);
+  assert.equal(etiquetaPerActual(lectura), "LTM 30/09/2026 · TIKR · BPA GAAP");
 });
 
 test("TIKR wins when it has the same latest twelve-month period as Yahoo", () => {
@@ -280,16 +279,19 @@ test("TIKR wins when it has the same latest twelve-month period as Yahoo", () =>
   assert.equal(lectura.value, 5);
   assert.equal(lectura.source, "TIKR");
   assert.equal(lectura.period, "LTM");
+  assert.equal(etiquetaPerActual(lectura), "LTM 30/09/2026 · TIKR · BPA GAAP");
 });
 
-test("ZEG current PER stays not meaningful when the latest usable EPS is negative", () => {
+test("ZEG current PER stays not meaningful and still labels the LTM end date", () => {
   const fy = { fiscal_label: "2026", kind: "historico", bpa: -0.2505, as_of: "2026-12-26", source: "TIKR", period_end: "2026-03-31", currency: "EUR", note: "BPA convertido de EUR a GBP" };
-  const ltm = { fiscal_label: "LTM", kind: "historico", data_type: "actual", bpa: -0.64, as_of: "2026-12-11", source: "Yahoo", period_end: "2026-09-30", currency: "EUR", note: "Yahoo trailingEps" };
-  const lectura = perActual(21.45, "2026-12-24", [fy, ltm], "2026-12-27", "GBP");
+  const yahoo = { fiscal_label: "LTM", kind: "historico", data_type: "actual", bpa: -0.64, as_of: "2026-12-11", source: "Yahoo", period_end: "2026-09-30", currency: "EUR", note: "Yahoo trailingEps" };
+  const tikr = { fiscal_label: "LTM", kind: "historico", data_type: "actual", bpa: -0.601236, as_of: "2026-12-27", source: "TIKR", period_end: "2026-09-30", currency: "EUR", note: "BPA convertido de EUR a GBP · GAAP diluido" };
+  const lectura = perActual(21.45, "2026-12-24", [fy, yahoo, tikr], "2026-12-27", "GBP");
   assert.equal(lectura.negativeEps, true);
-  assert.equal(lectura.note, "BPA 2026 TIKR");
-  assert.equal(lectura.period, "2026");
+  assert.equal(lectura.period, "LTM");
   assert.equal(lectura.source, "TIKR");
+  assert.equal(lectura.periodEnd, "2026-09-30");
+  assert.equal(etiquetaPerActual(lectura), "LTM 30/09/2026 · TIKR · BPA GAAP");
 });
 
 test("star sort uses the rounded opportunity rating and keeps blanks last", () => {
