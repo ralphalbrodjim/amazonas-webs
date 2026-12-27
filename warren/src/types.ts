@@ -115,6 +115,8 @@ export type YearRow = {
   data_type?: string | null;
   period_end?: string | null;
   form?: string | null;
+  period_label?: string | null;
+  period_type?: string | null;
 };
 
 export type EstimateSource = "warren" | "tikr" | "excel_bajista" | "excel_optimista";

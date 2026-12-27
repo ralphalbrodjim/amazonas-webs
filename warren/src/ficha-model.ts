@@ -212,6 +212,35 @@ function esLtm(label: string): boolean {
   return /^(LTM|TTM)\b/i.test(label.trim());
 }
 
+const TIPO_ANUAL = /^(?:annual|anual|fy|year|yearly|full[-_ ]?year)$/i;
+const TIPO_PARCIAL = /^(?:quarter|trimestre|interim|ytd|9m|6m|3m|h1|h2|q[1-4]|[1-4]t|partial|parcial)$/i;
+const ETIQUETA_PARCIAL = /(?:^|[^A-Z0-9])(?:[1-9]M|H[12]|[12]H|YTD|[1-4]T|T[1-4]|9\s*MESES|6\s*MESES|3\s*MESES)(?:$|[^A-Z0-9])/i;
+const ETIQUETA_PARCIAL_PEGADA = /(?:20\d{2}|FY\d{2,4})(?:[1-9]M|H[12]|[12]H)$/i;
+
+type PeriodoFila = Pick<YearRow, "fiscal_label"> & {
+  period_label?: string | null;
+  period_type?: string | null;
+  form?: string | null;
+};
+
+/** Interim / partial-year rows such as 9M, H1 or Q3. LTM stays out of this bucket. */
+export function esPeriodoParcial(row: PeriodoFila): boolean {
+  const tipo = (row.period_type ?? "").trim();
+  if (tipo && TIPO_ANUAL.test(tipo)) return false;
+  if (tipo && TIPO_PARCIAL.test(tipo)) return true;
+  if (/^10-Q/i.test((row.form ?? "").trim())) return true;
+  for (const label of [row.fiscal_label, row.period_label ?? ""]) {
+    if (!label.trim()) continue;
+    if (esLtm(label)) continue;
+    if (esTrimestre(label) || ETIQUETA_PARCIAL.test(label) || ETIQUETA_PARCIAL_PEGADA.test(label.trim())) return true;
+  }
+  return false;
+}
+
+function esAnualCompleto(row: YearRow): boolean {
+  return !esLtm(row.fiscal_label) && !esPeriodoParcial(row);
+}
+
 function anioDe(label: string, fiscalYear: number | null): number | null {
   if (fiscalYear && Number.isFinite(fiscalYear)) return fiscalYear;
   const match = /(20\d{2})/.exec(label);
@@ -244,8 +273,93 @@ function mejorFila(rows: YearRow[], metric: keyof YearRow): YearRow | null {
   })[0];
 }
 
+const METRICAS_FOTO = ["sales", "ebitda", "fcf", "net_debt"] as const;
+type MetricaFoto = (typeof METRICAS_FOTO)[number];
+
+function monedaDe(row: YearRow): string {
+  const currency = (row.currency ?? "").trim().toUpperCase();
+  return currency === "RMB" ? "CNY" : currency;
+}
+
+function esTikr(row: YearRow): boolean {
+  return row.source.toUpperCase() === "TIKR" || row.source.toUpperCase().includes("TIKR");
+}
+
+function tieneMetrica(row: YearRow, metric: MetricaFoto): boolean {
+  return typeof row[metric] === "number" && Number.isFinite(row[metric] as number);
+}
+
+function cobertura(rows: YearRow[]): number {
+  return METRICAS_FOTO.filter((metric) => rows.some((row) => tieneMetrica(row, metric))).length;
+}
+
+function grupoCompleto(rows: YearRow[]): boolean {
+  return cobertura(rows) === METRICAS_FOTO.length;
+}
+
+function claveGrupo(row: YearRow): string {
+  return `${row.source.toUpperCase()}|${monedaDe(row)}`;
+}
+
+type SnapshotFoto = {
+  etiqueta: string;
+  currency: string | null;
+  ventas: number | null;
+  ebitda: number | null;
+  fcf: number | null;
+  deudaNeta: number | null;
+  usaLtm: boolean;
+};
+
+function snapshotDe(rows: YearRow[], etiqueta: string, usaLtm: boolean): SnapshotFoto | null {
+  if (rows.length === 0) return null;
+  const tikr = rows.filter(esTikr);
+  let elegidas: YearRow[];
+  if (grupoCompleto(tikr)) {
+    elegidas = tikr;
+  } else {
+    const grupos = new Map<string, YearRow[]>();
+    for (const row of rows) {
+      const key = claveGrupo(row);
+      const current = grupos.get(key) ?? [];
+      current.push(row);
+      grupos.set(key, current);
+    }
+    const ranked = [...grupos.values()].sort((a, b) => {
+      const cover = cobertura(b) - cobertura(a);
+      if (cover !== 0) return cover;
+      const gap = rangoFuente(a[0].source, a[0].kind) - rangoFuente(b[0].source, b[0].kind);
+      if (gap !== 0) return gap;
+      return (b[0].as_of ?? "").localeCompare(a[0].as_of ?? "");
+    });
+    elegidas = ranked[0] ?? [];
+  }
+  if (elegidas.length === 0) return null;
+  const currency = monedaDe(elegidas[0]) || null;
+  const mismaMoneda = currency ? rows.filter((row) => monedaDe(row) === currency) : rows;
+  const pick = (metric: MetricaFoto) => mejorFila(elegidas, metric) ?? mejorFila(mismaMoneda, metric);
+  const ventasRow = pick("sales");
+  const ebitdaRow = pick("ebitda");
+  const fcfRow = pick("fcf");
+  const deudaRow = pick("net_debt");
+  if (!ventasRow && !ebitdaRow && !fcfRow && !deudaRow) return null;
+  return {
+    etiqueta: usaLtm ? (ventasRow ?? ebitdaRow ?? fcfRow ?? deudaRow)!.fiscal_label : etiqueta,
+    currency: monedaDe((ventasRow ?? ebitdaRow ?? fcfRow ?? deudaRow)!) || currency,
+    ventas: ventasRow?.sales ?? null,
+    ebitda: ebitdaRow?.ebitda ?? null,
+    fcf: fcfRow?.fcf ?? null,
+    deudaNeta: deudaRow?.net_debt ?? null,
+    usaLtm,
+  };
+}
+
+function snapshotUtil(snapshot: SnapshotFoto | null): snapshot is SnapshotFoto {
+  return Boolean(snapshot && snapshot.ventas !== null && snapshot.ebitda !== null);
+}
+
 export function serieVentas(years: YearRow[]): PuntoVenta[] {
-  const anuales = years.filter((row) => !esTrimestre(row.fiscal_label) && !esLtm(row.fiscal_label));
+  const anuales = years.filter((row) => esAnualCompleto(row));
   const yearsNums = [...new Set(anuales.map((row) => anioDe(row.fiscal_label, row.fiscal_year)).filter((year): year is number => year !== null))].sort((a, b) => a - b);
   const puntos: PuntoVenta[] = yearsNums.map((year) => {
     const rows = anuales.filter((row) => anioDe(row.fiscal_label, row.fiscal_year) === year);
@@ -267,6 +381,7 @@ export function serieVentas(years: YearRow[]): PuntoVenta[] {
 
 export type FotoActual = {
   etiqueta: string;
+  currency: string | null;
   ventas: number | null;
   ventasYoy: number | null;
   ebitda: number | null;
@@ -278,33 +393,34 @@ export type FotoActual = {
 };
 
 export function fotoActual(years: YearRow[]): FotoActual {
-  const ltm = years.filter((row) => esLtm(row.fiscal_label));
-  const anuales = years.filter((row) => !esTrimestre(row.fiscal_label) && !esLtm(row.fiscal_label) && row.kind === "historico");
+  const ltm = years.filter((row) => esLtm(row.fiscal_label) || esLtm(row.period_label ?? ""));
+  const anuales = years.filter((row) => esAnualCompleto(row) && row.kind === "historico");
   const lastYear = [...new Set(anuales.map((row) => anioDe(row.fiscal_label, row.fiscal_year)).filter((year): year is number => year !== null))].sort((a, b) => b - a)[0] ?? null;
   const prevYear = lastYear === null ? null : lastYear - 1;
   const lastRows = lastYear === null ? [] : anuales.filter((row) => anioDe(row.fiscal_label, row.fiscal_year) === lastYear);
   const prevRows = prevYear === null ? [] : anuales.filter((row) => anioDe(row.fiscal_label, row.fiscal_year) === prevYear);
-  const pick = (metric: keyof YearRow) => mejorFila(ltm, metric) ?? mejorFila(lastRows, metric);
-  const ventasRow = pick("sales");
-  const ebitdaRow = pick("ebitda");
-  const fcfRow = pick("fcf");
-  const deudaRow = pick("net_debt");
-  const ventasPrev = mejorFila(prevRows, "sales")?.sales ?? null;
-  const ebitdaPrev = mejorFila(prevRows, "ebitda")?.ebitda ?? null;
-  const ventas = ventasRow?.sales ?? null;
-  const ebitda = ebitdaRow?.ebitda ?? null;
-  const yoy = (now: number | null, prev: number | null) => (now !== null && prev ? (now - prev) / prev : null);
-  const usaLtm = Boolean(ventasRow && esLtm(ventasRow.fiscal_label));
+  const ltmSnap = snapshotDe(ltm, "LTM", true);
+  const anualSnap = lastYear === null ? null : snapshotDe(lastRows, String(lastYear), false);
+  const actual = snapshotUtil(ltmSnap) ? ltmSnap : anualSnap;
+  const prev = prevYear === null ? null : snapshotDe(prevRows, String(prevYear), false);
+  const yoy = (now: number | null, before: number | null, sameCurrency: boolean) => (
+    sameCurrency && now !== null && before ? (now - before) / before : null
+  );
+  const samePrev = Boolean(actual && prev && actual.currency && prev.currency && actual.currency === prev.currency);
+  const ventas = actual?.ventas ?? null;
+  const ebitda = actual?.ebitda ?? null;
+  const deudaNeta = actual?.deudaNeta ?? null;
   return {
-    etiqueta: usaLtm ? ventasRow!.fiscal_label : lastYear === null ? "—" : String(lastYear),
+    etiqueta: actual?.etiqueta ?? "—",
+    currency: actual?.currency ?? null,
     ventas,
-    ventasYoy: usaLtm ? null : yoy(ventas, ventasPrev),
+    ventasYoy: actual?.usaLtm ? null : yoy(ventas, prev?.ventas ?? null, samePrev),
     ebitda,
-    ebitdaYoy: ebitdaRow && esLtm(ebitdaRow.fiscal_label) ? null : yoy(ebitda, ebitdaPrev),
+    ebitdaYoy: actual?.usaLtm ? null : yoy(ebitda, prev?.ebitda ?? null, samePrev),
     margenEbitda: ebitda !== null && ventas ? ebitda / ventas : null,
-    fcf: fcfRow?.fcf ?? null,
-    deudaNeta: deudaRow?.net_debt ?? null,
-    deudaEbitda: deudaRow?.net_debt !== null && deudaRow?.net_debt !== undefined && ebitda ? deudaRow.net_debt / ebitda : null,
+    fcf: actual?.fcf ?? null,
+    deudaNeta,
+    deudaEbitda: deudaNeta !== null && ebitda ? deudaNeta / ebitda : null,
   };
 }
 
@@ -315,7 +431,7 @@ function cierreHasta(quotes: Quote[], day: string): number | null {
 }
 
 export function persUltimos3Anios(years: YearRow[], quotes: Quote[]): { medio: number | null; anos: PerAnual[] } {
-  const anuales = years.filter((row) => row.kind === "historico" && !esTrimestre(row.fiscal_label) && !esLtm(row.fiscal_label) && row.bpa !== null && row.bpa > 0);
+  const anuales = years.filter((row) => row.kind === "historico" && esAnualCompleto(row) && row.bpa !== null && row.bpa > 0);
   const byYear = new Map<number, YearRow>();
   for (const row of anuales) {
     const year = anioDe(row.fiscal_label, row.fiscal_year);

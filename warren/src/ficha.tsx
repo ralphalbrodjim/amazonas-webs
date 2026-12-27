@@ -119,6 +119,7 @@ export function Ficha(props: {
   const pers = persUltimos3Anios(props.view.years, quotes);
   const forecast = bpaForecast(props.view);
   const foto = fotoActual(props.view.years);
+  const fotoMoneda = foto.currency ?? props.currency;
   const ventas = serieVentas(props.view.years);
   const dist = distanciaEntrada(props.view.price, entrada.price);
   const marca = posicionBarra(props.view.price, entrada.price, props.view.target3);
@@ -259,9 +260,9 @@ export function Ficha(props: {
       {props.tab === "evo" ? (
         <div className="ficha-pane" key="evo">
           <h2>Evolución financiera</h2>
-          <Fila label="Ventas" value={foto.ventas === null ? "—" : cifraGrande(foto.ventas) + (foto.ventas >= 1_000_000_000 ? " miles M " : " ") + props.currency} detail={foto.ventasYoy === null ? foto.etiqueta : pct(foto.ventasYoy) + " interanual · " + foto.etiqueta} tono={tonoRentabilidad(foto.ventasYoy)} />
-          <Fila label="EBITDA" value={foto.ebitda === null ? "—" : cifraGrande(foto.ebitda) + (foto.ebitda >= 1_000_000_000 ? " miles M " : " ") + props.currency} detail={[foto.ebitdaYoy === null ? null : pct(foto.ebitdaYoy), foto.margenEbitda === null ? null : "margen " + pct(foto.margenEbitda).replace("+", "")].filter(Boolean).join(" · ") || "—"} />
-          <Fila label="FCF" value={foto.fcf === null ? "—" : cifraGrande(foto.fcf) + (Math.abs(foto.fcf) >= 1_000_000_000 ? " miles M " : " ") + props.currency} tono={tonoRentabilidad(foto.fcf)} />
+          <Fila label="Ventas" value={foto.ventas === null ? "—" : cifraGrande(foto.ventas) + (foto.ventas >= 1_000_000_000 ? " miles M " : " ") + fotoMoneda} detail={foto.ventasYoy === null ? foto.etiqueta : pct(foto.ventasYoy) + " interanual · " + foto.etiqueta} tono={tonoRentabilidad(foto.ventasYoy)} />
+          <Fila label="EBITDA" value={foto.ebitda === null ? "—" : cifraGrande(foto.ebitda) + (foto.ebitda >= 1_000_000_000 ? " miles M " : " ") + fotoMoneda} detail={[foto.ebitdaYoy === null ? null : pct(foto.ebitdaYoy), foto.margenEbitda === null ? null : "margen " + pct(foto.margenEbitda).replace("+", "")].filter(Boolean).join(" · ") || "—"} />
+          <Fila label="FCF" value={foto.fcf === null ? "—" : cifraGrande(foto.fcf) + (Math.abs(foto.fcf) >= 1_000_000_000 ? " miles M " : " ") + fotoMoneda} tono={tonoRentabilidad(foto.fcf)} />
           <Fila label="Deuda neta / EBITDA" value={foto.deudaEbitda === null ? "—" : fmt(foto.deudaEbitda, 1) + "x"} />
           {ventas.length ? (
             <div className="ficha-serie">
