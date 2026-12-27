@@ -21,6 +21,7 @@ import {
   mesCalendario,
   notaSobre100,
   perActualFicha,
+  perForwardFicha,
   persUltimos3Anios,
   posicionBarra,
   serieVentas,
@@ -30,6 +31,7 @@ import {
   urlHttps,
   type TonoDato,
 } from "./ficha-model";
+import { etiquetaBaseBpa } from "./detalle-model";
 import type { Bundle, Company, RadarItem } from "./types";
 import type { CompanyView } from "./view";
 
@@ -115,8 +117,9 @@ export function Ficha(props: {
   const quotes = props.bundle.quotes.filter((row) => row.company_id === props.companyId);
   const estimates = props.bundle.estimates.filter((row) => row.company_id === props.companyId);
   const escenarios = escenariosDeFicha(props.company, props.view, props.radar, estimates);
-  const per = perActualFicha(props.view.price, props.view.priceDate, props.view.years, props.today);
-  const pers = persUltimos3Anios(props.view.years, quotes);
+  const per = perActualFicha(props.view.price, props.view.priceDate, props.view.years, props.today, props.view.priceCurrency);
+  const per1 = perForwardFicha(props.view.price, props.view.priceDate, props.view.years, props.today, props.view.priceCurrency);
+  const pers = persUltimos3Anios(props.view.years, quotes, props.view.priceCurrency);
   const forecast = bpaForecast(props.view);
   const foto = fotoActual(props.view.years);
   const fotoMoneda = foto.currency ?? props.currency;
@@ -264,11 +267,11 @@ export function Ficha(props: {
           <Fila label="EBITDA" value={foto.ebitda === null ? "—" : cifraGrande(foto.ebitda) + (foto.ebitda >= 1_000_000_000 ? " miles M " : " ") + fotoMoneda} detail={[foto.ebitdaYoy === null ? null : pct(foto.ebitdaYoy), foto.margenEbitda === null ? null : "margen " + pct(foto.margenEbitda).replace("+", "")].filter(Boolean).join(" · ") || "—"} />
           <Fila label="FCF" value={foto.fcf === null ? "—" : cifraGrande(foto.fcf) + (Math.abs(foto.fcf) >= 1_000_000_000 ? " miles M " : " ") + fotoMoneda} tono={tonoRentabilidad(foto.fcf)} />
           <Fila label="Deuda neta / EBITDA" value={foto.deudaEbitda === null ? "—" : fmt(foto.deudaEbitda, 1) + "x"} />
-          {ventas.length ? (
+          {ventas.puntos.length ? (
             <div className="ficha-serie">
-              <div className="ficha-serie-k">Ventas (miles M) · % interanual</div>
+              <div className="ficha-serie-k">Ventas (miles M{ventas.currency ? " " + ventas.currency : ""}) · % interanual</div>
               <div className="ficha-serie-row">
-                {ventas.map((punto) => (
+                {ventas.puntos.map((punto) => (
                   <div key={punto.etiqueta} className="ficha-serie-col">
                     <b>{punto.ventas === null ? "—" : cifraGrande(punto.ventas)}</b>
                     <span>{punto.yoy === null ? "—" : pct(punto.yoy)}</span>
@@ -285,9 +288,10 @@ export function Ficha(props: {
         <div className="ficha-pane" key="val">
           <h2>Valoración</h2>
           <div className="ficha-pers">
-            <Cuadro titulo="PER actual" valor={per.negativeEps ? "—" : per.value === null ? "—" : fmt(per.value, 1) + "x"} detalle={props.view.price === null ? "—" : "a " + dinero(props.view.price, props.view.priceCurrency)} />
-            <Cuadro titulo="PER medio últimos 3 años" valor={pers.medio === null ? "—" : fmt(pers.medio, 1) + "x"} detalle={pers.anos.length === 3 ? pers.anos.map((row) => fmt(row.per, 1) + "x").join(" · ") : "—"} />
+            <Cuadro titulo="PER actual" valor={per.negativeEps ? "—" : per.value === null ? "—" : fmt(per.value, 1) + "x"} detalle={[props.view.price === null ? null : "a " + dinero(props.view.price, props.view.priceCurrency), etiquetaBaseBpa(per.base)].filter(Boolean).join(" · ") || "—"} />
+            <Cuadro titulo="PER medio últimos 3 años" valor={pers.medio === null ? "—" : fmt(pers.medio, 1) + "x"} detalle={pers.anos.length === 3 ? [pers.anos.map((row) => fmt(row.per, 1) + "x").join(" · "), etiquetaBaseBpa(pers.base)].filter(Boolean).join(" · ") : "—"} />
           </div>
+          <Fila label="PER 1a" value={per1.negativeEps ? "—" : per1.value === null ? "—" : fmt(per1.value, 1) + "x"} detail={per1.base === "normalizado" ? "BPA normalizado est." : etiquetaBaseBpa(per1.base)} />
           <Fila label="PER objetivo" value={forecast.per === null ? "—" : fmt(forecast.per, 1) + "x"} detail={forecast.year ? "en " + forecast.year : null} tono="warren" />
           <Fila
             label="BPA forecast"

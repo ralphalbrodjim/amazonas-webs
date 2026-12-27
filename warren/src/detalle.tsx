@@ -11,7 +11,7 @@ import { getHighlight } from "../../shared/highlights/api";
 import { MissingDocumentNotice } from "../../shared/Highlightable";
 import { FuenteToggle, Horizonte, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
-import { analysisColor, cagrTone, compareListado, estrellasOrden, fechaAnalisis, mtdReturn, mtdTone, pasaCagr, perActual, perBajo, perForward, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
+import { analysisColor, cagrTone, compareListado, estrellasOrden, etiquetaBaseBpa, fechaAnalisis, mtdReturn, mtdTone, pasaCagr, perActual, perBajo, perForward, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
 import { cifrasDeListado, precioDeListado, radarDeListado, resultadoDeListado } from "./listado-metricas";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { GraficaEmpresa, objetivosDe } from "./grafica";
@@ -55,14 +55,14 @@ const HEADS: { id: ListSortKey; label: string; title: string }[] = [
   { id: "empresa", label: "Empresa", title: "Empresa" },
   { id: "cagr3", label: "CAGR 3a", title: "CAGR 3 años" },
   { id: "cagr1", label: "CAGR 1a", title: "CAGR 1 año" },
-  { id: "per", label: "PER", title: "PER actual, últimos 4 trimestres" },
-  { id: "per1", label: "PER 1a", title: "PER forward a 1 año" },
+  { id: "per", label: "PER", title: "PER actual · BPA GAAP" },
+  { id: "per1", label: "PER 1a", title: "PER forward · BPA normalizado estimado" },
   { id: "mtd", label: "MTD", title: "Rentabilidad MTD" },
   { id: "resultados", label: "Result.", title: "Fecha resultados" },
   { id: "warren", label: "Act. W.", title: "Fecha del análisis de Warren" },
 ];
 
-type ListLine = Listed & { cagr3: number | null; cagr1: number | null; per: PerLectura; per1: PerLectura; mtd: number | null; resultado: Resultado | null; warren: string | null; oro: string | null; oroPct: number | null };
+type ListLine = Listed & { currency: string | null; cagr3: number | null; cagr1: number | null; per: PerLectura; per1: PerLectura; mtd: number | null; resultado: Resultado | null; warren: string | null; oro: string | null; oroPct: number | null };
 
 function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: string, fuente: CarteraFuente): ListLine[] {
   return cifrasDeListado(bundle, radar, today, fuente).map((row) => {
@@ -70,8 +70,8 @@ function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: 
     const quotes = row.company ? bundle.quotes.filter((quote) => quote.company_id === row.company!.id) : [];
     return {
       ...row,
-      per: perActual(row.price, row.priceDate, years, today),
-      per1: perForward(row.price, row.priceDate, years, today),
+      per: perActual(row.price, row.priceDate, years, today, row.currency),
+      per1: perForward(row.price, row.priceDate, years, today, row.currency),
       mtd: mtdReturn(quotes, today),
       resultado: resultadoDeListado(bundle, news, row.company, row.ticker, today),
       warren: fechaAnalisis(row.company),
@@ -206,6 +206,7 @@ function GraficaAbierta(props: { row: ListLine; radar: RadarItem[]; bundle: Bund
     y2warren: pathWarren.y2,
     y2tikr: pathTikr.y2,
     reportJson: props.row.company?.report_json,
+    listingCurrency: props.row.company?.currency ?? props.row.currency,
     warrenEstimates: props.bundle.estimates.filter((row) => row.company_id === companyId && row.source === "warren"),
     tikrYears: props.bundle.years.filter((row) => row.company_id === companyId && row.source.toUpperCase() === "TIKR" && row.bpa !== null),
   });
@@ -231,8 +232,9 @@ function PerCell(props: { lectura: PerLectura }) {
   if (props.lectura.negativeEps) return <span className="per-neg" title="BPA negativo" aria-label="BPA negativo">—</span>;
   if (props.lectura.value === null) return null;
   const when = props.lectura.asOf ? " · " + fecha(props.lectura.asOf) : "";
+  const base = etiquetaBaseBpa(props.lectura.base);
   const low = perBajo(props.lectura.value);
-  return <span className={low ? "per-low" : undefined} title={(props.lectura.note ?? "PER") + when}>{fmt(props.lectura.value, 1)}</span>;
+  return <span className={low ? "per-low" : undefined} title={[props.lectura.note ?? "PER", base, when.replace(/^ · /, "")].filter(Boolean).join(" · ")}>{fmt(props.lectura.value, 1)}</span>;
 }
 
 function MarcaOro(props: { pct: string }) {

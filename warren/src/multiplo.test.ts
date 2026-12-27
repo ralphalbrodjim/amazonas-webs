@@ -47,3 +47,18 @@ test("a valuation block wins over the estimate note, and a missing side stays em
   assert.equal(textoMultiplo(got.warren.y3), "P/(FCF−SBC) 15x");
   assert.equal(got.warren.y2, null);
 });
+
+test("CSU implied PER ignores USD historical EPS when the listing is CAD", () => {
+  const got = multiplosDe({
+    ...adbe,
+    listingCurrency: "CAD",
+    tikr1: 3000,
+    tikrYears: [
+      { fiscal_label: "2025", period_end: "2025-12-31", bpa: 34.65, currency: "USD", note: "TIKR Financials historicals", kind: "historico" },
+      { fiscal_label: "2027", period_end: "2027-12-31", bpa: 196.52, currency: "USD", note: "BPA convertido de USD a CAD", kind: "estimado" },
+    ],
+    base: "2026-12-19",
+    today: "2026-12-27",
+  });
+  assert.equal(got.tikr.y1 && Math.round(got.tikr.y1.valor * 10) / 10, 15.3);
+});

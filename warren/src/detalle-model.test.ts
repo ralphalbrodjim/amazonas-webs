@@ -236,6 +236,34 @@ test("negative EPS is a PER reading and a missing EPS row stays empty", () => {
   assert.equal(onlyYahoo.note, "BPA 2027 Yahoo consenso");
 });
 
+test("current PER is GAAP and forward PER is normalized estimated EPS", () => {
+  const fy = { fiscal_label: "2025", kind: "historico", data_type: "actual", bpa: 1.931, as_of: "2026-12-26", source: "TIKR", period_end: "2025-12-31", currency: "CNY", note: "BPA por ADS convertido de CNY a USD · GAAP diluido" };
+  const forward = { fiscal_label: "2026", kind: "estimado", data_type: "consensus", bpa: 3.0746, as_of: "2026-12-26", source: "TIKR", period_end: "2026-12-31", currency: "CNY", note: "BPA normalizado · convertido de CNY a USD" };
+  const actual = perActual(27.32, "2026-12-24", [fy, forward], "2026-12-27", "USD");
+  const next = perForward(27.32, "2026-12-24", [fy, forward], "2026-12-27", "USD");
+  assert.equal(actual.base, "gaap");
+  assert.equal(next.base, "normalizado");
+  assert.ok(Math.abs((actual.value ?? 0) - 27.32 / 1.931) < 1e-12);
+  assert.ok(Math.abs((next.value ?? 0) - 27.32 / 3.0746) < 1e-12);
+});
+
+test("CSU current PER skips USD historical EPS and uses CAD LTM", () => {
+  const fy = { fiscal_label: "2025", kind: "historico", bpa: 34.649213, as_of: "2026-12-26", source: "TIKR", period_end: "2025-12-31", currency: "USD", note: "TIKR Financials historicals" };
+  const ltm = { fiscal_label: "LTM", kind: "historico", data_type: "actual", bpa: 90.5041, as_of: "2026-12-11", source: "Yahoo", period_end: "2026-09-30", currency: "CAD", note: "convertido de 63.08 USD a CAD" };
+  const lectura = perActual(2818.18, "2026-12-24", [fy, ltm], "2026-12-27", "CAD");
+  assert.ok(Math.abs((lectura.value ?? 0) - 2818.18 / 90.5041) < 1e-9);
+  assert.equal(lectura.note, "BPA LTM Yahoo");
+  assert.equal(lectura.base, "gaap");
+});
+
+test("ZEG current PER does not divide a GBP price by EUR LTM EPS", () => {
+  const fy = { fiscal_label: "2026", kind: "historico", bpa: -0.2505, as_of: "2026-12-26", source: "TIKR", period_end: "2026-03-31", currency: "EUR", note: "BPA convertido de EUR a GBP" };
+  const ltm = { fiscal_label: "LTM", kind: "historico", data_type: "actual", bpa: -0.64, as_of: "2026-12-11", source: "Yahoo", period_end: "2026-09-30", currency: "EUR", note: "Yahoo trailingEps" };
+  const lectura = perActual(21.45, "2026-12-24", [fy, ltm], "2026-12-27", "GBP");
+  assert.equal(lectura.negativeEps, true);
+  assert.equal(lectura.note, "BPA 2026 TIKR");
+});
+
 test("star sort uses the rounded opportunity rating and keeps blanks last", () => {
   assert.equal(estrellasOrden(4.6), 5);
   assert.equal(estrellasOrden(null), null);

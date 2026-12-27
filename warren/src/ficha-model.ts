@@ -1,4 +1,4 @@
-import { fechaAnalisis, perActual, type PerYear } from "./detalle-model.ts";
+import { baseBpaDe, bpaUsableEnPer, exigeBpaPorAds, fechaAnalisis, monedaNormalizada, perActual, perForward, type BaseBpa, type PerYear } from "./detalle-model.ts";
 import { asReport } from "./report.ts";
 import { STAR_LEGEND } from "./pendientes.ts";
 import type { Company, Estimate, Quote, RadarItem, YearRow } from "./types.ts";
@@ -20,6 +20,11 @@ export type PuntoVenta = {
   ventas: number | null;
   yoy: number | null;
   forecast: boolean;
+};
+
+export type SerieVentas = {
+  currency: string | null;
+  puntos: PuntoVenta[];
 };
 
 export type PerAnual = { year: string; per: number };
@@ -249,15 +254,14 @@ function anioDe(label: string, fiscalYear: number | null): number | null {
 
 function rangoFuente(source: string, kind: string): number {
   const text = source.toUpperCase();
+  if (text === "TIKR" || text.includes("TIKR")) return 0;
   if (kind === "historico") {
-    if (text.includes("SEC")) return 0;
-    if (text.includes("WARREN")) return 1;
-    if (text === "TIKR") return 2;
+    if (text.includes("SEC")) return 1;
+    if (text.includes("WARREN")) return 2;
     if (text.includes("EXCEL")) return 3;
     return 4;
   }
-  if (text.includes("WARREN")) return 0;
-  if (text === "TIKR") return 1;
+  if (text.includes("WARREN")) return 1;
   if (text.includes("S&P") || text.includes("CONSENSO") || text.includes("STREET")) return 2;
   if (text.includes("EXCEL")) return 3;
   return 4;
@@ -277,8 +281,7 @@ const METRICAS_FOTO = ["sales", "ebitda", "fcf", "net_debt"] as const;
 type MetricaFoto = (typeof METRICAS_FOTO)[number];
 
 function monedaDe(row: YearRow): string {
-  const currency = (row.currency ?? "").trim().toUpperCase();
-  return currency === "RMB" ? "CNY" : currency;
+  return monedaNormalizada(row.currency);
 }
 
 function esTikr(row: YearRow): boolean {
@@ -358,25 +361,48 @@ function snapshotUtil(snapshot: SnapshotFoto | null): snapshot is SnapshotFoto {
   return Boolean(snapshot && snapshot.ventas !== null && snapshot.ebitda !== null);
 }
 
-export function serieVentas(years: YearRow[]): PuntoVenta[] {
+function monedaSerie(rows: YearRow[]): string | null {
+  const tikr = rows.filter((row) => esTikr(row) && monedaDe(row));
+  if (tikr.length) {
+    const counts = new Map<string, number>();
+    for (const row of tikr) counts.set(monedaDe(row), (counts.get(monedaDe(row)) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
+  }
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const currency = monedaDe(row);
+    if (!currency) continue;
+    counts.set(currency, (counts.get(currency) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
+}
+
+export function serieVentas(years: YearRow[]): SerieVentas {
   const anuales = years.filter((row) => esAnualCompleto(row));
   const yearsNums = [...new Set(anuales.map((row) => anioDe(row.fiscal_label, row.fiscal_year)).filter((year): year is number => year !== null))].sort((a, b) => a - b);
-  const puntos: PuntoVenta[] = yearsNums.map((year) => {
+  const elegidas: { year: number; row: YearRow }[] = [];
+  for (const year of yearsNums) {
     const rows = anuales.filter((row) => anioDe(row.fiscal_label, row.fiscal_year) === year);
     const picked = mejorFila(rows, "sales");
-    const forecast = picked ? picked.kind === "estimado" : rows.every((row) => row.kind === "estimado");
-    return {
-      etiqueta: String(year) + (forecast ? "F" : ""),
-      ventas: picked?.sales ?? null,
+    if (picked?.sales !== null && picked?.sales !== undefined) elegidas.push({ year, row: picked });
+  }
+  const currency = monedaSerie(elegidas.map((item) => item.row));
+  const puntos: PuntoVenta[] = elegidas
+    .filter((item) => !currency || !monedaDe(item.row) || monedaDe(item.row) === currency)
+    .map((item) => ({
+      etiqueta: String(item.year) + (item.row.kind === "estimado" ? "F" : ""),
+      ventas: item.row.sales,
       yoy: null,
-      forecast,
-    };
-  }).filter((punto) => punto.ventas !== null);
-  return puntos.map((punto, index) => {
-    const prev = puntos[index - 1];
-    const yoy = punto.ventas !== null && prev?.ventas ? (punto.ventas - prev.ventas) / prev.ventas : null;
-    return { ...punto, yoy };
-  });
+      forecast: item.row.kind === "estimado",
+    }));
+  return {
+    currency,
+    puntos: puntos.map((punto, index) => {
+      const prev = puntos[index - 1];
+      const yoy = punto.ventas !== null && prev?.ventas ? (punto.ventas - prev.ventas) / prev.ventas : null;
+      return { ...punto, yoy };
+    }),
+  };
 }
 
 export type FotoActual = {
@@ -430,8 +456,16 @@ function cierreHasta(quotes: Quote[], day: string): number | null {
   return rows[0]?.price ?? null;
 }
 
-export function persUltimos3Anios(years: YearRow[], quotes: Quote[]): { medio: number | null; anos: PerAnual[] } {
-  const anuales = years.filter((row) => row.kind === "historico" && esAnualCompleto(row) && row.bpa !== null && row.bpa > 0);
+export function persUltimos3Anios(years: YearRow[], quotes: Quote[], listingCurrency?: string | null): { medio: number | null; anos: PerAnual[]; base: BaseBpa | null } {
+  const listing = listingCurrency ?? quotes.find((row) => row.currency)?.currency ?? null;
+  const adsRequired = exigeBpaPorAds(years);
+  const anuales = years.filter((row) => (
+    row.kind === "historico"
+    && esAnualCompleto(row)
+    && row.bpa !== null
+    && row.bpa > 0
+    && bpaUsableEnPer(row, listing, adsRequired)
+  ));
   const byYear = new Map<number, YearRow>();
   for (const row of anuales) {
     const year = anioDe(row.fiscal_label, row.fiscal_year);
@@ -441,6 +475,7 @@ export function persUltimos3Anios(years: YearRow[], quotes: Quote[]): { medio: n
   }
   const last = [...byYear.keys()].sort((a, b) => b - a).slice(0, 3).reverse();
   const anos: PerAnual[] = [];
+  const bases: BaseBpa[] = [];
   for (const year of last) {
     const row = byYear.get(year);
     if (!row?.bpa) continue;
@@ -448,13 +483,19 @@ export function persUltimos3Anios(years: YearRow[], quotes: Quote[]): { medio: n
     const close = cierreHasta(quotes, day);
     if (close === null) continue;
     anos.push({ year: String(year), per: close / row.bpa });
+    bases.push(baseBpaDe(row));
   }
-  if (anos.length < 3) return { medio: null, anos };
-  return { medio: anos.reduce((sum, row) => sum + row.per, 0) / anos.length, anos };
+  const base = bases.length === 0 ? null : bases.every((item) => item === bases[0]) ? bases[0] : null;
+  if (anos.length < 3) return { medio: null, anos, base };
+  return { medio: anos.reduce((sum, row) => sum + row.per, 0) / anos.length, anos, base };
 }
 
-export function perActualFicha(price: number | null, priceDate: string | null, years: YearRow[], today: string) {
-  return perActual(price, priceDate, years as PerYear[], today);
+export function perActualFicha(price: number | null, priceDate: string | null, years: YearRow[], today: string, listingCurrency?: string | null) {
+  return perActual(price, priceDate, years as PerYear[], today, listingCurrency);
+}
+
+export function perForwardFicha(price: number | null, priceDate: string | null, years: YearRow[], today: string, listingCurrency?: string | null) {
+  return perForward(price, priceDate, years as PerYear[], today, listingCurrency);
 }
 
 export function distanciaEntrada(price: number | null, entrada: number | null): number | null {
