@@ -2383,5 +2383,5 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-patrimonio-liquidez.variacion-linea.neg { border-color:rgba(251,113,133,.45); background:rgba(244,63,94,.12); color:#FECDD3; }
 .home-patrimonio-liquidez.variacion-linea.neg b { color:#FB7185; }
 @media (max-width:640px){
-  .home-patrimonio-liquidez.presupuesto{font-size:min(10px,2.3vw);padding:5px 5px;letter-spacing:-.01em}
+  .home-patrimonio-liquidez.presupuesto{font-size:min(10px,2.75vw);padding:5px 6px}
 }
