@@ -2370,5 +2370,18 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 /* Patrimonio: bolsa y líquido con icono y Total en la línea pequeña (2026-12-27) */
 .home-patrimonio-liquidez b { color:#FDE68A; font-weight:900; }
 @media (max-width:640px){
-  .home-patrimonio-liquidez{font-size:min(10px,2.5vw);padding:5px 6px;letter-spacing:-.01em}
+  .home-patrimonio-liquidez{font-size:min(10px,2.75vw);padding:5px 6px}
+}
+
+/* Patrimonio: sin cuadritos, líneas real/presupuesto/variación (2026-12-27) */
+.home-patrimonio-liquidez.presupuesto { border-color:rgba(125,211,252,.35); background:rgba(56,189,248,.08); color:#BAE6FD; }
+.home-patrimonio-liquidez.presupuesto b { color:#7DD3FC; }
+.home-patrimonio-liquidez.variacion-linea { border-color:rgba(148,163,184,.3); background:rgba(148,163,184,.08); color:#E2E8F0; }
+.home-patrimonio-liquidez.variacion-linea b { color:#E2E8F0; }
+.home-patrimonio-liquidez.variacion-linea.pos { border-color:rgba(74,222,128,.45); background:rgba(34,197,94,.12); color:#BBF7D0; }
+.home-patrimonio-liquidez.variacion-linea.pos b { color:#4ADE80; }
+.home-patrimonio-liquidez.variacion-linea.neg { border-color:rgba(251,113,133,.45); background:rgba(244,63,94,.12); color:#FECDD3; }
+.home-patrimonio-liquidez.variacion-linea.neg b { color:#FB7185; }
+@media (max-width:640px){
+  .home-patrimonio-liquidez.presupuesto{font-size:min(10px,2.3vw);padding:5px 5px;letter-spacing:-.01em}
 }
