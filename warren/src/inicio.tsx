@@ -552,7 +552,6 @@ function PanelPatrimonio(props: {
         <div className="home-patrimonio-card grande">
           <span>Real bolsa · hoy</span>
           <b>{euroSigno(props.actual)}</b>
-          <small>Líquido {euroSigno(LIQUIDO_PATRIMONIO)} · Real {euroSigno(realHoy)} · Capital {euroSigno(props.capital)}</small>
         </div>
         <div className="home-patrimonio-card objetivo">
           <span>Objetivo · prorata</span>
@@ -560,6 +559,7 @@ function PanelPatrimonio(props: {
           <small>{mesActual ? mesPatrimonioLabel(mesActual.iso) + ": " + euroSigno(mesActual.objetivo) : "N/D"}</small>
         </div>
       </div>
+      <small className="home-patrimonio-liquidez">Líquido {euroSigno(LIQUIDO_PATRIMONIO)} · Real {euroSigno(realHoy)} · Capital {euroSigno(props.capital)}</small>
       </div>
       <div className="home-patrimonio-toolbar">
         <button type="button" className="home-patrimonio-toggle" onClick={() => setTeoricoVisible((v) => !v)} aria-expanded={teoricoVisible} aria-controls="patrimonio-tabla" title={teoricoVisible ? "Ocultar Bolsa, líquido y Aport. teórica" : "Mostrar Bolsa, líquido y Aport. teórica"}>
