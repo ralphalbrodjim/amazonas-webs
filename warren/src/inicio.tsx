@@ -523,6 +523,10 @@ function PanelPatrimonio(props: {
   const variacionHoy = faltaHoy === null ? null : -faltaHoy;
   const variacionHoyPct = variacionHoy === null || prorataHoy === null || prorataHoy.objetivo === 0 ? null : (variacionHoy / prorataHoy.objetivo) * 100;
   const variacionClase = variacionHoy === null ? "" : variacionHoy > 0 ? " pos" : variacionHoy < 0 ? " neg" : "";
+  // Variación por concepto: actual menos budget en bolsa y en líquido.
+  const variacionBolsa = props.actual === null || prorataHoy === null ? null : props.actual - (prorataHoy.objetivo - LIQUIDO_TEORICO_PATRIMONIO);
+  const variacionLiquido = LIQUIDO_PATRIMONIO - LIQUIDO_TEORICO_PATRIMONIO;
+  const claseConcepto = (v: number | null) => v === null || v === 0 ? "" : v > 0 ? " concepto-pos" : " concepto-neg";
   const variacionBarra = realHoy === null || prorataHoy === null || prorataHoy.objetivo === 0 ? 0 : Math.max(0, Math.min(100, (realHoy / prorataHoy.objetivo) * 100));
   const antesDe2027 = props.meses.length > 0 && props.today.slice(0, 7) < props.meses[0].iso.slice(0, 7);
   // Diciembre de 2026 metido como fila de partida: bolsa de hoy (congelada en
@@ -535,7 +539,7 @@ function PanelPatrimonio(props: {
   const dic26DifClase = dic26Dif === null ? "" : dic26Dif > 0 ? " pos" : dic26Dif < 0 ? " neg" : "";
   return (
     <section className="home-patrimonio home-patrimonio-pagina" aria-label="Mi patrimonio">
-      <button type="button" className="home-revista-volver" onClick={props.onCerrar}>← Volver</button>
+      <button type="button" className="home-revista-volver patrimonio-volver" onClick={props.onCerrar}>← Volver</button>
       <div className="home-patrimonio-top">
       <header className="home-patrimonio-head">
         <h2 className="home-patrimonio-cerdo"><CerdoHucha /><span className="home-sr-only">Mi patrimonio</span></h2>
@@ -550,7 +554,7 @@ function PanelPatrimonio(props: {
       </div>
       <small className="home-patrimonio-liquidez" aria-label={"Real: bolsa " + euroSigno(props.actual) + " más líquido " + euroSigno(LIQUIDO_PATRIMONIO) + " igual a total " + euroSigno(realHoy)}><span aria-hidden="true"><span className="home-patrimonio-linea-icono actual">📍</span> 📈 Bolsa <b>{euroSigno(props.actual)}</b> + 💧 Líquido <b>{euroSigno(LIQUIDO_PATRIMONIO)}</b> = Total <b>{euroSigno(realHoy)}</b></span></small>
       <small className="home-patrimonio-liquidez presupuesto" aria-label={"Presupuesto de hoy: bolsa " + euroSigno(prorataHoy === null ? null : prorataHoy.objetivo - LIQUIDO_TEORICO_PATRIMONIO) + " más líquido " + euroSigno(LIQUIDO_TEORICO_PATRIMONIO) + " igual a total " + euroSigno(prorataHoy?.objetivo ?? null)}><span aria-hidden="true"><span className="home-patrimonio-linea-icono budget">🎯</span> 📈 Bolsa <b>{euroSigno(prorataHoy === null ? null : prorataHoy.objetivo - LIQUIDO_TEORICO_PATRIMONIO)}</b> + 💧 Líquido <b>{euroSigno(LIQUIDO_TEORICO_PATRIMONIO)}</b> = Total <b>{euroSigno(prorataHoy?.objetivo ?? null)}</b></span></small>
-      <small className={"home-patrimonio-liquidez variacion-linea" + variacionClase} aria-label={"Variación de hoy frente al presupuesto: " + (variacionHoy === null ? "sin datos" : euroSigno(variacionHoy, true) + ", " + (variacionHoyPct === null ? "sin porcentaje" : pctFino(variacionHoyPct / 100)))}><span aria-hidden="true"><span className="home-patrimonio-linea-icono variacion">📊</span> Variación <b>{variacionHoy === null ? "—" : (variacionHoy > 0 ? "▲ " : variacionHoy < 0 ? "▼ " : "") + euroSigno(variacionHoy, true)}</b> · <b>{variacionHoyPct === null ? "—" : pctFino(variacionHoyPct / 100)}</b></span></small>
+      <small className={"home-patrimonio-liquidez variacion-linea" + variacionClase} aria-label={"Variación por concepto frente al presupuesto: bolsa " + (variacionBolsa === null ? "sin datos" : euroSigno(variacionBolsa, true)) + ", líquido " + euroSigno(variacionLiquido, true) + ", total " + (variacionHoy === null ? "sin datos" : euroSigno(variacionHoy, true) + ", " + (variacionHoyPct === null ? "sin porcentaje" : pctFino(variacionHoyPct / 100)))}><span aria-hidden="true"><span className="home-patrimonio-linea-icono variacion">📊</span> 📈 Bolsa <b className={claseConcepto(variacionBolsa).trim()}>{variacionBolsa === null ? "—" : euroSigno(variacionBolsa, true)}</b> + 💧 Líquido <b className={claseConcepto(variacionLiquido).trim()}>{euroSigno(variacionLiquido, true)}</b> = Total <b>{variacionHoy === null ? "—" : (variacionHoy > 0 ? "▲ " : variacionHoy < 0 ? "▼ " : "") + euroSigno(variacionHoy, true)}</b> <span className="home-patrimonio-variacion-pct-dinamico">{variacionHoyPct === null ? "—" : pctFino(variacionHoyPct / 100)}</span></span></small>
       </div>
       <div className="home-patrimonio-toolbar">
         <button type="button" className="home-patrimonio-toggle" onClick={() => setTeoricoVisible((v) => !v)} aria-expanded={teoricoVisible} aria-controls="patrimonio-tabla" title={teoricoVisible ? "Ocultar Bolsa, líquido y Aport. teórica" : "Mostrar Bolsa, líquido y Aport. teórica"}>
@@ -600,7 +604,7 @@ function PanelPatrimonio(props: {
       </div>
       </div>
       <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hasta su objetivo de Año 1. El ahorro previsto se suma tal cual entraría, sin revalorizarlo. El teórico de dic 2026 es bolsa 146.000 € + líquido 6.000 € = 152.000 €, y el teórico de cada mes suma esos 6.000 € líquidos. El real suma la bolsa + 5.000 € líquidos. Arriba, el objetivo de hoy va prorrateado por días entre el hito anterior y el siguiente (día 23 de cada mes), así que sube un poquito cada día. Cuando me digas la realidad de un mes —real de la bolsa, aportación y variación— te la meto en su fila.</p>
-      <button type="button" className="home-revista-volver abajo" onClick={props.onCerrar}>← Volver</button>
+      <button type="button" className="home-revista-volver abajo patrimonio-volver" onClick={props.onCerrar}>← Volver</button>
     </section>
   );
 }
