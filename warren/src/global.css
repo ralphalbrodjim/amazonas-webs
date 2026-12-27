@@ -2358,3 +2358,11 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
   .home-patrimonio-card b{font-size:19px}
   .home-patrimonio-card small{font-size:10px}
 }
+
+/* Patrimonio: importes más pequeños y líquido en una línea horizontal (2026-12-27) */
+.home-patrimonio-card b { font-size:clamp(15px,3.8vw,19px); }
+.home-patrimonio-liquidez { display:block; margin-top:6px; padding:5px 9px; border:1px solid rgba(250,204,21,.28); border-radius:999px; background:rgba(250,204,21,.08); color:#BFDBFE; font-size:10.5px; font-weight:700; line-height:1.2; text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums; }
+@media (max-width:640px){
+  .home-patrimonio-card b{font-size:15px}
+  .home-patrimonio-liquidez{font-size:min(10px,2.75vw);padding:5px 7px}
+}
