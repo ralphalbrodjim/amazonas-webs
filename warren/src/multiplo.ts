@@ -17,8 +17,9 @@ export type MultiploInput = {
   y2warren: number | null;
   y2tikr: number | null;
   reportJson: unknown;
+  listingCurrency?: string | null;
   warrenEstimates: { horizon_years: number; note?: string | null; per?: number | null; ev_fcf?: number | null; ev_ebitda?: number | null; ev_ebit?: number | null; bpa?: number | null }[];
-  tikrYears: { period_end?: string | null; fiscal_label?: string | null; bpa: number | null }[];
+  tikrYears: { period_end?: string | null; fiscal_label?: string | null; bpa: number | null; currency?: string | null; note?: string | null; kind?: string | null }[];
 };
 
 function finite(value: number | null | undefined): number | null {
@@ -126,10 +127,25 @@ function bpaCercano(input: MultiploInput, years: number): number | null {
   const start = (input.base && /^\d{4}-\d{2}-\d{2}/.test(input.base) ? input.base : input.today).slice(0, 10);
   const horizon = plusYears(start, years);
   if (!horizon) return null;
+  const listing = (input.listingCurrency ?? "").trim().toUpperCase();
   let best: { days: number; bpa: number } | null = null;
   for (const row of input.tikrYears) {
     const bpa = finite(row.bpa);
     if (bpa === null || !row.period_end) continue;
+    const label = (row.fiscal_label ?? "").trim();
+    if (/^(LTM|TTM)\b/i.test(label) || /(?:^|[^A-Z0-9])(?:[1-9]M|H[12]|Q[1-4])(?:$|[^A-Z0-9])/i.test(label)) continue;
+    if (listing) {
+      const note = row.note ?? "";
+      const converted = /convertido(?:\s+de\s+(?:[0-9]+(?:[.,][0-9]+)?\s+)?[A-Z]{3})?\s+a\s+([A-Z]{3})/i.exec(note);
+      const rowCcy = (row.currency ?? "").trim().toUpperCase().replace(/^RMB$/, "CNY");
+      if (converted) {
+        if (converted[1].toUpperCase() !== listing) continue;
+      } else if (/\bpor ADS\b/i.test(note) && listing === "USD") {
+        // BPA already stored per ADS in the listing currency.
+      } else if (rowCcy && rowCcy !== listing) {
+        continue;
+      }
+    }
     const days = dayDistance(row.period_end, horizon);
     if (days === null || days > 200) continue;
     if (!best || days < best.days) best = { days, bpa };
