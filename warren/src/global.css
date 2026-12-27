@@ -2239,7 +2239,7 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-patrimonio-fila.grupo .dif { color: #FDA4AF; text-align: center; }
 .home-patrimonio-fila.cab { background: linear-gradient(90deg, #1D4ED8, #0EA5E9); color: #fff; font-weight: 900; font-size: 9.5px; text-transform: uppercase; letter-spacing: .03em; }
 .home-patrimonio-fila.diciembre { background: rgba(250,204,21,.13); font-weight: 800; }
-.home-patrimonio-fila.actual { outline: 2px solid #FACC15; outline-offset: -2px; background: rgba(250,204,21,.2); font-weight: 900; color: #fff; }
+.home-patrimonio-fila.actual { outline: 2px solid #FACC15; outline-offset: -2px; background: linear-gradient(90deg, rgba(250,204,21,.38), rgba(74,222,128,.30)); box-shadow: inset 0 0 18px rgba(250,204,21,.55), 0 0 14px rgba(250,204,21,.45); font-weight: 900; color: #fff; }
 .home-patrimonio-fila b { color: #FDE68A; font-size: 11px; }
 .home-patrimonio-fila b.home-patrimonio-real { color: #6EE7B7; }
 .home-patrimonio-fila span:nth-child(n+2), .home-patrimonio-fila b { text-align: right; }
@@ -2400,16 +2400,9 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
   .home-patrimonio-linea-icono{width:15px;height:15px;font-size:9px}
 }
 
-/* Patrimonio: variación por concepto y % dinámico (2026-12-27) */
+/* Patrimonio: variación por concepto (2026-12-27) */
 .home-patrimonio-liquidez.variacion-linea b.concepto-pos { color:#4ADE80; }
 .home-patrimonio-liquidez.variacion-linea b.concepto-neg { color:#FB7185; }
-.home-patrimonio-variacion-pct-dinamico { display:inline-block; margin-left:2px; padding:1px 7px; border-radius:999px; font-weight:900; line-height:1.25; color:#E2E8F0; background:rgba(148,163,184,.25); border:1px solid rgba(226,232,240,.45); }
-.home-patrimonio-liquidez.variacion-linea.pos .home-patrimonio-variacion-pct-dinamico { color:#14532D; background:linear-gradient(90deg,#4ADE80,#A3E635 55%,#FACC15); border-color:rgba(253,224,71,.85); box-shadow:0 0 10px rgba(74,222,128,.75),0 0 18px rgba(250,204,21,.45),inset 0 1px 0 rgba(255,255,255,.65); animation:patrimonio-pct-latido 1.8s ease-in-out infinite; }
-.home-patrimonio-liquidez.variacion-linea.neg .home-patrimonio-variacion-pct-dinamico { color:#4C0519; background:linear-gradient(90deg,#FB7185,#F43F5E 55%,#FDA4AF); border-color:rgba(254,205,211,.85); box-shadow:0 0 10px rgba(251,113,133,.75),0 0 18px rgba(244,63,94,.45),inset 0 1px 0 rgba(255,255,255,.55); animation:patrimonio-pct-latido 1.8s ease-in-out infinite; }
-@keyframes patrimonio-pct-latido { 0%,100% { transform:scale(1); filter:brightness(1); } 50% { transform:scale(1.09); filter:brightness(1.18); } }
-@media (prefers-reduced-motion: reduce){
-  .home-patrimonio-variacion-pct-dinamico{animation:none !important}
-}
 
 /* Patrimonio: botón volver pequeñito y a un lado (2026-12-27) */
 .home-revista-volver.patrimonio-volver { display:inline-block; width:auto; max-width:none; margin:0; padding:5px 12px; font-size:12px; box-shadow:0 2px 0 #1E3A8A; }
