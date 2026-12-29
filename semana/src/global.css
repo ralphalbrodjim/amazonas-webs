@@ -2310,3 +2310,32 @@ button.plan-pill:focus-visible, .plan-add:focus-visible, .plan-form-acciones but
 /* Ordenador: aprovechar pantalla ancha */
 @media (min-width:1024px){.header-inner,.wrap{max-width:1180px}.wrap{padding:24px 28px 72px}.rev-titulares{grid-template-columns:1fr 1fr}.rev-titular{grid-column:1/-1}.rev-hero{padding:22px 28px 8px}.rev-titulares,.rev-menu{padding-left:28px;padding-right:28px}}
 @media (min-width:1440px){.header-inner,.wrap{max-width:1280px}}
+
+/* Run: 2027 vs 2026 (Adidas) */
+.run-vs-fila{display:flex;justify-content:flex-end;margin:0 0 10px}
+.run-vs-boton{border:0;border-radius:999px;padding:7px 14px;background:linear-gradient(180deg,#7DD3FC,#0284C7);color:#fff;font:inherit;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #075985}
+.run-vs-boton:active{transform:translateY(2px);box-shadow:0 1px 0 #075985}
+.run-vs{background:linear-gradient(160deg,#ECFDF5,#E0F2FE);border:2px solid #7DD3FC;border-radius:16px;padding:12px 14px;margin:0 0 12px;color:#17324D}
+.run-vs-cabecera{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.run-vs-cabecera h3{margin:0;font-size:17px}
+.run-vs-cerrar{border:0;border-radius:999px;padding:5px 12px;background:#fff;color:#075985;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #BAE6FD}
+.run-vs-totales{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.run-vs-totales>div{background:#fff;border-radius:12px;padding:8px 10px;min-width:0}
+.run-vs-totales span{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#5C7290}
+.run-vs-totales b{display:block;font-size:19px;line-height:1.15;white-space:nowrap}
+.run-vs-totales b em{font-size:11px;font-style:normal;color:#5C7290}
+.run-vs-totales small{display:block;font-size:11.5px;font-weight:700;color:#3E5670}
+.run-vs-leyenda{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 4px;font-size:12.5px;font-weight:900}
+.run-vs-punto{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.run-vs-punto.azul{background:#2563EB}.run-vs-punto.verde{background:#16A34A}
+.run-vs-grafica{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end;margin-top:6px}
+.run-vs-mes{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;border-radius:8px;padding:4px 1px 2px}
+.run-vs-mes.actual{background:rgba(125,211,252,.35)}
+.run-vs-valores{display:flex;flex-direction:column;align-items:center;line-height:1.1;font-size:10px;font-weight:900;font-variant-numeric:tabular-nums}
+.run-vs-valores .azul{color:#1D4ED8}.run-vs-valores .verde{color:#15803D}
+.run-vs-barras{display:flex;align-items:flex-end;gap:2px;height:110px;width:100%;justify-content:center;border-bottom:2px solid #BAE6FD}
+.run-vs-barras i{display:block;width:42%;max-width:14px;border-radius:4px 4px 0 0}
+.run-vs-barras i.azul{background:linear-gradient(180deg,#60A5FA,#2563EB)}
+.run-vs-barras i.verde{background:linear-gradient(180deg,#4ADE80,#16A34A)}
+.run-vs-etiqueta{font-size:10.5px;font-weight:900;color:#3E5670}
+@media (max-width:640px){.run-vs-totales{grid-template-columns:1fr 1fr}.run-vs-totales>div:last-child{grid-column:1/-1}.run-vs-barras{height:88px}.run-vs-valores{font-size:9px}}
