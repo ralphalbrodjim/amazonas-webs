@@ -932,7 +932,7 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
   background: #2C446C;
   border: 1px solid rgba(190, 210, 235, 0.4);
   border-radius: 16px;
-  padding: 12px 6px 6px;
+  padding: 8px 6px 2px;
   margin: 0 0 10px;
   overflow: hidden;
 }
