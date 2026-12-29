@@ -394,7 +394,7 @@ export type MesPatrimonio = {
   aportacionReal: number;
   /** Aportaciones reales acumuladas hasta este mes incluido. */
   aportacionRealAcumulada: number;
-  /** Líquido en cuenta que suma al real (5.000 € desde dic 2026). */
+  /** Líquido en cuenta que suma al real (6.000 € al cierre de dic 2026). */
   liquido: number;
   /** Líquido teórico que suma al teórico (6.000 € cada mes). */
   liquidoTeorico: number;
@@ -414,7 +414,7 @@ export type MesPatrimonio = {
  * aportaciones en cero y variaciones en cero.
  */
 /** Líquido que Alberto tiene en cuenta: suma al patrimonio real. */
-export const LIQUIDO_PATRIMONIO = 5000;
+export const LIQUIDO_PATRIMONIO = 6000;
 
 /** Teórico de diciembre de 2026, como lo dictó Alberto: bolsa 146.000 €. */
 export const BOLSA_TEORICA_DIC_2026 = 146000;
