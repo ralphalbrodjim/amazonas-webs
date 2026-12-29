@@ -860,16 +860,17 @@ export type ResumenSortRow = {
   resultados: string | null;
 };
 
-/** Same rule as the listado: a missing figure stays last in both directions. */
+/** Same rule as the listado: a missing figure stays last in both directions.
+ *  Obj 1A/3A sort by their % upside versus today, not by the price amount. */
 export function compareResumen(a: ResumenSortRow, b: ResumenSortRow, key: ResumenSortKey, dir: SortDir): number {
   const cmp = key === "empresa" ? cmpValue(a.ticker.toUpperCase(), b.ticker.toUpperCase(), dir)
     : key === "cart" ? cmpValue(a.cart ? 1 : 0, b.cart ? 1 : 0, dir)
     : key === "medio" ? cmpValue(a.medio, b.medio, dir)
     : key === "precio" ? cmpValue(a.precio, b.precio, dir)
     : key === "rentHoy" ? cmpValue(a.rentHoy, b.rentHoy, dir)
-    : key === "obj1" ? cmpValue(a.obj1, b.obj1, dir)
+    : key === "obj1" ? cmpValue(a.rent1, b.rent1, dir)
     : key === "rent1" ? cmpValue(a.rent1, b.rent1, dir)
-    : key === "obj3" ? cmpValue(a.obj3, b.obj3, dir)
+    : key === "obj3" ? cmpValue(a.rent3, b.rent3, dir)
     : key === "rent3" ? cmpValue(a.rent3, b.rent3, dir)
     : key === "cagr" ? cmpValue(a.cagr, b.cagr, dir)
     : cmpValue(a.resultados, b.resultados, dir);

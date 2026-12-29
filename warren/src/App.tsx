@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, FormEvent, ReactNode } from "react";
 import { loadCapitalAportado, loadIsOwner, loadObjetivoHistory, loadOpsDashboard, loadPhase2, loadSyncRuns, loadWarren, probeSchema, redirectTo, runHealthCheck, saveObjetivoHistory, supabase, watchPhase2, watchWarren } from "./db";
-import { eur, fecha, fechaDiaMes, fmt, madridToday, pct } from "./format";
+import { eur, fecha, fechaDiaMes, fmt, madridToday, pct, pct2 } from "./format";
 import { failureReason, latestPriceUpdate, staleTickerReason } from "./stale";
 import { cagr3, carteraFuenteTargets, portfolioWeightPct, positionReturn, positionValueEur, priceReturn, totalesFuente, weightOverLimit, yearTwoPrice, type CarteraFuente } from "./math";
 import { readChoice, writeChoice } from "./pendientes";
@@ -509,6 +509,7 @@ const RESUMEN_HEADS: { id: ResumenSortKey; label: string; title: string }[] = [
 
 function BloqueResumen(props: {
   titulo: string;
+  cartera?: boolean;
   rent: number | null;
   hint: string;
   sort: ResumenSortKey;
@@ -535,11 +536,12 @@ function BloqueResumen(props: {
   return (
     <div className="bloque">
       <h2 className="bloque-titulo">
+        <span className={props.cartera ? "bloque-marca en-cartera" : "bloque-marca seguimiento"} aria-hidden="true">{props.cartera ? "●" : "○"}</span>
         {props.titulo}
         {props.rent === null ? null : <span className={"bloque-rent " + tone} title={props.hint}>{pct(props.rent)}</span>}
       </h2>
-      <div className="w-scroll">
-        <table className="w-table par-tabla">
+      <div className="w-scroll cartera-scroll">
+        <table className="w-table par-tabla cartera-tabla resumen-tabla">
           <colgroup>{ANCHOS_BLOQUE.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>
           <thead>
             <tr>
@@ -548,8 +550,8 @@ function BloqueResumen(props: {
                 const aria = active ? (props.dir === "desc" ? "descending" : "ascending") : "none";
                 return (
                   <th key={head.id} className={head.id === "empresa" ? "sticky" : ""} scope="col" aria-sort={aria}>
-                    <button type="button" title={head.title} aria-label={head.title} onClick={() => props.onSort(head.id)}>
-                      <span>{head.label}{active ? (props.dir === "desc" ? " ↓" : " ↑") : ""}</span>
+                    <button type="button" className="cartera-sort" title={"Ordenar por " + head.label} aria-label={"Ordenar por " + head.label} onClick={() => props.onSort(head.id)}>
+                      <span>{head.label}{active ? (props.dir === "desc" ? " ▼" : " ▲") : ""}</span>
                       {head.id === "precio" ? <span className="stamp">{updatedLabel(props.runs, props.quotes)}</span> : null}
                     </button>
                   </th>
@@ -563,7 +565,7 @@ function BloqueResumen(props: {
               const { view, picked, ref, rentHoy, cagr, rent1, rent3 } = props.scored(company);
               const medio = company.in_portfolio ? fmt(view.avg) : <PrecioReferencia refPrice={ref} />;
               return (
-                <tr key={company.id} className="hit" onClick={() => props.onOpen(company.ticker)}>
+                <tr key={company.id} className={props.cartera ? "hit fila-cartera" : "hit fila-seguimiento"} onClick={() => props.onOpen(company.ticker)}>
                   <td className="sticky"><TickerName company={company} priceDate={view.priceDate} runs={props.runs} name={company.name} /></td>
                   <td>{company.in_portfolio ? "Sí" : "No"}</td>
                   <td>{medio}</td>
@@ -573,7 +575,7 @@ function BloqueResumen(props: {
                   <td className="chip-cell">{signedChip(rent1)}<Horizonte base={fechaAnalisis(company)} years={1} today={props.today} /></td>
                   <td className="chip-cell">{picked.target3 === null ? <span className="nd">N/D</span> : <ValueChip>{fmt(picked.target3)}</ValueChip>}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
                   <td className="chip-cell">{signedChip(rent3)}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
-                  <td className="chip-cell">{cagr === null ? <span className="nd">N/D</span> : <ValueChip>{pct(cagr)}</ValueChip>}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
+                  <td className="chip-cell">{cagr === null ? <span className="nd">N/D</span> : <ValueChip>{pct2(cagr)}</ValueChip>}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
                   <td><ProximosResultados row={earningsOf(props.earnings, company.id)} /></td>
                 </tr>
               );
@@ -660,7 +662,7 @@ function Resumen(props: {
       <BenchmarkCard bundle={props.bundle} levels={props.phase2.benchmarks} />
       {props.owner ? <SyncLog runs={props.runs} /> : null}
       <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.resumen.fuente", id); }} />
-      <BloqueResumen titulo="En cartera" rent={rentabilidadSobreCoste(held.map((company) => {
+      <BloqueResumen titulo="En cartera" cartera rent={rentabilidadSobreCoste(held.map((company) => {
         const { view } = scored(company);
         const units = view.priceCurrency === "EUR" ? null : view.fx?.units_per_eur ?? null;
         return { pnl: view.pnlNowEur, cost: positionValueEur(view.shares, view.avg, view.priceCurrency, units) };
@@ -843,7 +845,7 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
                 <td className={one.kind === "target" ? tone(one.pnl, "blue") : one.kind === "pending" ? "nd" : undefined}>{one.kind === "pending" ? "Pendiente" : eur(one.pnl)}{oneMark ? <span className="stamp"> {oneMark}</span> : null}<Horizonte base={fechaAnalisis(company)} years={1} today={props.today} /></td>
                 <td className={threeParts ? "col-yellow" : "nd"}>{threeParts ? <span className="precio-pill"><span className="precio-rent">{threeParts.pct}</span><span className="precio-px">{threeParts.price}</span>{threeMark ? <span className="stamp">{threeMark}</span> : null}</span> : "Pendiente"}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
                 <td className={three.kind === "target" ? tone(three.pnl, "plain") : three.kind === "pending" ? "nd" : undefined}>{three.kind === "pending" ? "Pendiente" : eur(three.pnl)}{threeMark ? <span className="stamp"> {threeMark}</span> : null}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
-                <td className="chip-cell">{cagr === null ? <span className="nd">N/D</span> : <ValueChip>{pct(cagr)}</ValueChip>}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
+                <td className="chip-cell">{cagr === null ? <span className="nd">N/D</span> : <ValueChip>{pct2(cagr)}</ValueChip>}<Horizonte base={fechaAnalisis(company)} years={3} today={props.today} /></td>
                 <td className={heavy ? "peso-hot" : undefined}>{weight === null ? "N/D" : heavy ? <span className="peso-pill">{fmt(weight, 2) + " %"}</span> : fmt(weight, 2) + " %"}</td>
                 <td><ProximosResultados row={earningsOf(props.bundle.earnings, company.id)} /></td>
               </tr>
@@ -859,12 +861,12 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
 function signedChip(value: number | null) {
   if (value === null) return <span className="nd">N/D</span>;
   const tone = value > 0 ? "up" : value < 0 ? "down" : "gold";
-  return <ValueChip tone={tone}>{pct(value)}</ValueChip>;
+  return <ValueChip tone={tone}>{pct2(value)}</ValueChip>;
 }
 
 function rentParts(target: number | null, price: number | null): { pct: string; price: string } | null {
   if (target === null || price === null || !(price > 0)) return null;
   const rent = (target - price) / price;
-  const text = (rent * 100).toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const text = (rent * 100).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return { pct: (rent > 0 ? "+" : "") + text + "%", price: fmt(target) };
 }
