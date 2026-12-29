@@ -598,7 +598,7 @@ function PanelPatrimonio(props: {
         })}
       </div>
       </div>
-      <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hasta su objetivo de Año 1. El ahorro previsto se suma tal cual entraría, sin revalorizarlo. El teórico de dic 2026 es bolsa 146.000 € + líquido 6.000 € = 152.000 €, y el teórico de cada mes suma esos 6.000 € líquidos. El real suma la bolsa + el líquido (banco + IBKR, hoy 6.000 € en total). Arriba, el objetivo de hoy va prorrateado por días entre el hito anterior y el siguiente (día 23 de cada mes), así que sube un poquito cada día. Cuando me digas la realidad de un mes —real de la bolsa, aportación y variación— te la meto en su fila.</p>
+      <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hasta su objetivo de Año 1. El ahorro previsto se suma tal cual entraría, sin revalorizarlo. El teórico de dic 2026 es bolsa 146.000 € + líquido 6.000 € = 152.000 €, y el teórico de cada mes suma esos 6.000 € líquidos. El real suma la bolsa + el líquido (banco + IBKR, hoy 6.200 € en total). Arriba, el objetivo de hoy va prorrateado por días entre el hito anterior y el siguiente (día 23 de cada mes), así que sube un poquito cada día. Cuando me digas la realidad de un mes —real de la bolsa, aportación y variación— te la meto en su fila.</p>
       <button type="button" className="home-revista-volver abajo patrimonio-volver" onClick={props.onCerrar}>← Volver</button>
     </section>
   );

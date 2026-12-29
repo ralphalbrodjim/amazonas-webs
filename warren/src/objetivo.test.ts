@@ -200,11 +200,11 @@ test("patrimonio: 700 al mes + 4.000 en marzo + 1.500 en julio y diciembre", () 
   assert.equal(ahorroPatrimonioAcumulado("2029-12-23"), 46200);
 });
 
-test("patrimonio: líquido de 6.000 € en el real, banco + IBKR", () => {
-  assert.equal(LIQUIDO_BANCO, 5800);
+test("patrimonio: líquido de 6.200 € en el real, banco + IBKR", () => {
+  assert.equal(LIQUIDO_BANCO, 6000);
   assert.equal(LIQUIDO_IBKR, 200);
   assert.equal(LIQUIDO_PATRIMONIO, LIQUIDO_BANCO + LIQUIDO_IBKR);
-  assert.equal(LIQUIDO_PATRIMONIO, 6000);
+  assert.equal(LIQUIDO_PATRIMONIO, 6200);
 });
 
 test("patrimonio: teórico de dic 2026 = bolsa 146.000 + líquido 6.000", () => {
@@ -235,8 +235,10 @@ test("patrimonio: solo 2027, objetivo = bolsa mixta + ahorro, realidad en cero",
     assert.equal(mes.realBolsa, null);
     assert.equal(mes.aportacionReal, 0);
     assert.equal(mes.aportacionRealAcumulada, 0);
-    // Sin real dictado tampoco hay patrimonio real; el líquido es 6.000 €.
-    assert.equal(mes.liquido, 6000);
+    // Sin real dictado tampoco hay patrimonio real; el líquido es 6.200 € (banco 6.000 + IBKR 200).
+    assert.equal(mes.liquido, 6200);
+    assert.equal(mes.liquidoBanco, 6000);
+    assert.equal(mes.liquidoIbkr, 200);
     assert.equal(mes.patrimonioReal, null);
     assert.equal(mes.variacion, 0);
     // Sin real dictado no hay diferencia contra el teórico.
@@ -280,11 +282,11 @@ test("patrimonio: objetivo de hoy prorrateado por días entre hitos", () => {
 test("patrimonio: variación de hoy frente a prorata, la del % de la casita", () => {
   const inicio = arranqueObjetivo(95000);
   const meses = objetivoPatrimonioMensual(inicio, { v1: 162290, v2: 183752, v3: 208440 });
-  // Bolsa 146.770 € + líquido real 6.000 € = 152.770 € el 29/12/2026.
+  // Bolsa 146.770 € + líquido real 6.200 € (banco 6.000 + IBKR 200) = 152.970 € el 29/12/2026.
   const hoy = variacionPatrimonioHoy(146770, inicio, meses, "2026-12-29");
-  assert.equal(hoy.realHoy, 152770);
+  assert.equal(hoy.realHoy, 152970);
   assert.equal(hoy.prorataHoy?.objetivo, objetivoPatrimonioProrrateado(inicio, meses, "2026-12-29")?.objetivo);
-  assert.ok(Math.abs((hoy.variacionHoy ?? 0) - (152770 - (hoy.prorataHoy?.objetivo ?? 0))) < 1e-9);
+  assert.ok(Math.abs((hoy.variacionHoy ?? 0) - (152970 - (hoy.prorataHoy?.objetivo ?? 0))) < 1e-9);
   assert.ok(Math.abs((hoy.variacionHoyPct ?? 0) - ((hoy.variacionHoy ?? 0) / (hoy.prorataHoy?.objetivo ?? 1)) * 100) < 1e-9);
   // Sin bolsa no se inventa variación.
   const sin = variacionPatrimonioHoy(null, inicio, meses, "2026-12-29");

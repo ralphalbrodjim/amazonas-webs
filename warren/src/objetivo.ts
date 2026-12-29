@@ -419,10 +419,10 @@ export type MesPatrimonio = {
  */
 /**
  * Líquido real de Alberto, separado en banco e IBKR: arriba suma como un
- * solo líquido. Reparto dictado por Alberto el 2026-12-29: banco 5.800 €
- * e IBKR 200 €, total 6.000 €.
+ * solo líquido. Reparto dictado por Alberto el 2026-12-29: banco 6.000 €
+ * e IBKR 200 €, total 6.200 €.
  */
-export const LIQUIDO_BANCO = 5800;
+export const LIQUIDO_BANCO = 6000;
 export const LIQUIDO_IBKR = 200;
 export const LIQUIDO_PATRIMONIO = LIQUIDO_BANCO + LIQUIDO_IBKR;
 
