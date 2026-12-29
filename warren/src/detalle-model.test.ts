@@ -358,3 +358,21 @@ test("cartera header sort goes high to low, toggles and keeps blanks last", () =
   assert.deepEqual(order("peso", "desc"), ["AAA", "MMM", "ZZZ"]);
   assert.deepEqual(rows.slice().sort((a, b) => compareCartera(a, b, "empresa", "asc")).map((item) => item.ticker), ["AAA", "MMM", "ZZZ"]);
 });
+
+test("cartera Precio 1A/3A sort by % upside, not by price amount", () => {
+  const row = (ticker: string, precio: number | null, precio1: number | null, precio3: number | null): CarteraSortRow => ({
+    ticker, precio, plusvHoy: null, precio1, plusv1: null, precio3, plusv3: null, cagr: null, peso: null, resultados: null,
+  });
+  // CSU has the biggest price but GOOGL/MSFT beat META on %; blanks stay last.
+  const rows = [
+    row("CSU", 2818, 4201.55, 4658),
+    row("META", 729, 850.10, 1033),
+    row("MSFT", 463.6, 636.12, 886),
+    row("GOOGL", 290, 400.2, 490),
+    row("AAA", null, 9999, 9999),
+  ];
+  const order = (key: "precio1" | "precio3", dir: "asc" | "desc") => rows.slice().sort((a, b) => compareCartera(a, b, key, dir)).map((item) => item.ticker);
+  assert.deepEqual(order("precio1", "desc"), ["CSU", "GOOGL", "MSFT", "META", "AAA"]);
+  assert.deepEqual(order("precio1", "asc"), ["META", "MSFT", "GOOGL", "CSU", "AAA"]);
+  assert.deepEqual(order("precio3", "desc"), ["MSFT", "GOOGL", "CSU", "META", "AAA"]);
+});
