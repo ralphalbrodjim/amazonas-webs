@@ -739,7 +739,7 @@ export function Inicio(props: {
           <div className="home-card-inner">
             <div className="home-b1">
               <div className="home-ring-col">
-                <button type="button" className="home-patrimonio-btn" onClick={() => setPatrimonioAbierto(true)} aria-label="Ver mi patrimonio">
+                <button type="button" className="home-patrimonio-btn" onClick={() => setPatrimonioAbierto(true)} aria-label={"Ver mi patrimonio, variación " + pctFino(mostrado(variacion.desvio))}>
                   <svg className="home-patrimonio-casa" viewBox="0 0 64 56" aria-hidden="true" focusable="false">
                     <defs>
                       <linearGradient id="casa-tejado" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FDE68A" /><stop offset=".55" stopColor="#F59E0B" /><stop offset="1" stopColor="#B45309" /></linearGradient>
@@ -762,6 +762,7 @@ export function Inicio(props: {
                     <path d="M8 50h48" stroke="#22C55E" strokeWidth="3" strokeLinecap="round" opacity=".85" />
                     <path d="M11 47.5c1.6-2.4 3.4-2.4 5 0M48 47.5c1.6-2.4 3.4-2.4 5 0" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" />
                   </svg>
+                  <span className={"home-patrimonio-pct " + tono(variacion.desvio)} aria-hidden="true">{pctFino(mostrado(variacion.desvio))}</span>
                 </button>
                 <Ring value={variacion.desvio} />
               </div>
