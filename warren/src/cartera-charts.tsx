@@ -54,9 +54,9 @@ export function gananciaLinea(euros: number | null, ratio: number | null): strin
 
 function Groups(props: { model: CarteraChartModel; t: number; today: string }) {
   const width = 360;
-  const height = 248;
-  const plotTop = 40;
-  const plotBottom = 156;
+  const height = 150;
+  const plotTop = 34;
+  const plotBottom = 88;
   const amounts = props.model.bars.flatMap((bar, index) => [bar.euros, props.model.pnl[index]?.euros ?? null]);
   const known = amounts.filter((value): value is number => value !== null);
   const min = Math.min(0, ...known, 0);
@@ -110,9 +110,9 @@ function Groups(props: { model: CarteraChartModel; t: number; today: string }) {
               const y = up ? zero - h : zero;
               return <path key={side} d={roundedBar(x, y, barW, Math.max(h, 2), 5, up)} fill={item.fill} />;
             })}
-            <text x={center} y="174" textAnchor="middle" fill="#C9D6F0" fontSize="11" fontWeight="700">{bar.label}</text>
-            {index > 0 ? <text x={center} y="186" textAnchor="middle" fill="#8FA6CF" fontSize="8" fontWeight="600">{fechaHorizonte(null, index, props.today)}</text> : null}
-            <text className="cartera-valor" x={center} y="208" textAnchor="middle" fill="#FFE14A" fontSize="15" fontWeight="700" fontFamily="Iowan Old Style, Palatino, Georgia, serif">{euroSigno(value?.euros ?? null)}</text>
+            <text x={center} y="104" textAnchor="middle" fill="#C9D6F0" fontSize="11" fontWeight="700">{bar.label}</text>
+            {index > 0 ? <text x={center} y="115" textAnchor="middle" fill="#8FA6CF" fontSize="8" fontWeight="600">{fechaHorizonte(null, index, props.today)}</text> : null}
+            <text className="cartera-valor" x={center} y="136" textAnchor="middle" fill="#FFE14A" fontSize="15" fontWeight="700" fontFamily="Iowan Old Style, Palatino, Georgia, serif">{euroSigno(value?.euros ?? null)}</text>
           </g>
         );
       })}
