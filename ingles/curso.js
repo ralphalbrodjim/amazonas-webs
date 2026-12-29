@@ -93,7 +93,7 @@ function pintarCuenta() {
 }
 
 function cabecera() {
-  return '<header class="camino-top"><div class="emblema" aria-hidden="true"><div>CH<small>HOUSE</small></div></div><div class="marca"><b>The Cambridge House</b><span>Tu camino de B2 a C1 · Aprende. Practica. Avanza.</span></div><div class="top-derecha"><nav class="top-acciones" aria-label="Anexos y Biblia"><button type="button" class="anexos-btn top-btn" id="curso-anexos-btn"><span aria-hidden="true">📎</span> Anexos <b id="curso-anexos-n" hidden></b></button><button type="button" class="anexos-btn top-btn" id="curso-biblia-btn"><span aria-hidden="true">📖</span> Biblia</button></nav><div class="objetivo"><b>Objetivo</b><span>C1 en 12 meses</span><span>45 min al día</span><button type="button" class="salir" id="curso-salir">Salir</button></div></div><svg class="skyline" viewBox="0 0 280 78" aria-hidden="true"><path fill="#16386a" d="M0 78V48h18v-16h10v16h14V30h22v48h16V22h8v-14h6v14h8v56h20V36h28v42h12V18h10V6h8v12h10v60h16V40h24v38h18V28h20v50z"/><circle cx="214" cy="28" r="5" fill="#9fd0ff"/></svg></header>';
+  return '<header class="camino-top"><div class="emblema" aria-hidden="true"><div>CH<small>HOUSE</small></div></div><div class="marca"><b>The Cambridge House</b><span>Tu camino de B2 a C1 · Aprende. Practica. Avanza.</span></div><div class="top-derecha"><nav class="top-acciones" aria-label="Anexos, Biblia y Juego"><button type="button" class="anexos-btn top-btn" id="curso-anexos-btn"><span aria-hidden="true">📎</span> Anexos <b id="curso-anexos-n" hidden></b></button><button type="button" class="anexos-btn top-btn" id="curso-biblia-btn"><span aria-hidden="true">📖</span> Biblia</button><button type="button" class="anexos-btn top-btn" id="curso-juego-btn"><span aria-hidden="true">🎮</span> Juego</button></nav><div class="objetivo"><b>Objetivo</b><span>C1 en 12 meses</span><span>45 min al día</span><button type="button" class="salir" id="curso-salir">Salir</button></div></div><svg class="skyline" viewBox="0 0 280 78" aria-hidden="true"><path fill="#16386a" d="M0 78V48h18v-16h10v16h14V30h22v48h16V22h8v-14h6v14h8v56h20V36h28v42h12V18h10V6h8v12h10v60h16V40h24v38h18V28h20v50z"/><circle cx="214" cy="28" r="5" fill="#9fd0ff"/></svg></header>';
 }
 
 function engancharTop() {
@@ -101,6 +101,8 @@ function engancharTop() {
   if (anexos) anexos.onclick = () => { location.hash = "#/anexos"; };
   const biblia = document.getElementById("curso-biblia-btn");
   if (biblia) biblia.onclick = () => { location.hash = "#/biblia"; };
+  const juego = document.getElementById("curso-juego-btn");
+  if (juego) juego.onclick = () => { location.hash = "#/juego"; };
   engancharSalir();
   void marcarCuentaAnexos();
 }
@@ -211,6 +213,12 @@ function pintarBibliaPagina() {
   window.addEventListener("message", alMensaje);
 }
 
+function pintarJuegoPagina() {
+  root.innerHTML = '<div class="camino biblia-pagina"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><h1>Juego</h1><iframe class="biblia-marco" src="juego.html?v=20261229juego" title="Juego de inglés y cultura"></iframe></div></div>';
+  document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
+  engancharTop();
+}
+
 function pintarCamino() {
   const datos = progreso();
   const vista = resumen(datos);
@@ -317,7 +325,7 @@ function pintarEntrada() {
 }
 
 function esRutaCurso(hash) {
-  return !hash || hash === "#/camino" || hash === "#camino" || hash === "#/anexos" || hash === "#/biblia" || hash.startsWith("#/actividad/");
+  return !hash || hash === "#/camino" || hash === "#camino" || hash === "#/anexos" || hash === "#/biblia" || hash === "#/juego" || hash.startsWith("#/actividad/");
 }
 
 function render() {
@@ -330,6 +338,7 @@ function render() {
   if (!conSesion()) { pintarEntrada(); return; }
   if (hash === "#/anexos") { pintarAnexosPagina(); window.scrollTo(0, 0); return; }
   if (hash === "#/biblia") { pintarBibliaPagina(); window.scrollTo(0, 0); return; }
+  if (hash === "#/juego") { pintarJuegoPagina(); window.scrollTo(0, 0); return; }
   if (hash.startsWith("#/actividad/")) {
     pintarActividad(decodeURIComponent(hash.slice("#/actividad/".length)));
     window.scrollTo(0, 0);
