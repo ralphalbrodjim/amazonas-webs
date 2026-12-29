@@ -347,6 +347,16 @@ test("resumen header sort toggles and keeps blanks last", () => {
   assert.deepEqual(rows.slice().sort((a, b) => compareResumen(a, b, "empresa", "asc")).map((item) => item.ticker), ["AAA", "MMM", "ZZZ"]);
 });
 
+test("resumen Obj 1A/3A sort by % upside, not by price amount", () => {
+  const row = (ticker: string, obj1: number, rent1: number, obj3: number, rent3: number): ResumenSortRow => ({
+    ticker, cart: true, medio: null, precio: 100, rentHoy: null, obj1, rent1, obj3, rent3, cagr: null, resultados: null,
+  });
+  const rows = [row("CARO", 900, 0.1, 2000, 0.2), row("BARATO", 150, 0.5, 300, 0.9), row("MEDIO", 400, 0.3, 800, 0.4)];
+  assert.deepEqual(rows.slice().sort((a, b) => compareResumen(a, b, "obj1", "desc")).map((item) => item.ticker), ["BARATO", "MEDIO", "CARO"]);
+  assert.deepEqual(rows.slice().sort((a, b) => compareResumen(a, b, "obj3", "desc")).map((item) => item.ticker), ["BARATO", "MEDIO", "CARO"]);
+  assert.deepEqual(rows.slice().sort((a, b) => compareResumen(a, b, "obj1", "asc")).map((item) => item.ticker), ["CARO", "MEDIO", "BARATO"]);
+});
+
 test("cartera header sort goes high to low, toggles and keeps blanks last", () => {
   const row = (ticker: string, plusv3: number | null, peso: number | null): CarteraSortRow => ({
     ticker, precio: null, plusvHoy: null, precio1: null, plusv1: null, precio3: null, plusv3, cagr: null, peso, resultados: null,

@@ -538,8 +538,8 @@ function BloqueResumen(props: {
         {props.titulo}
         {props.rent === null ? null : <span className={"bloque-rent " + tone} title={props.hint}>{pct(props.rent)}</span>}
       </h2>
-      <div className="w-scroll">
-        <table className="w-table par-tabla">
+      <div className="w-scroll cartera-scroll">
+        <table className="w-table par-tabla cartera-tabla resumen-tabla">
           <colgroup>{ANCHOS_BLOQUE.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>
           <thead>
             <tr>
@@ -548,8 +548,8 @@ function BloqueResumen(props: {
                 const aria = active ? (props.dir === "desc" ? "descending" : "ascending") : "none";
                 return (
                   <th key={head.id} className={head.id === "empresa" ? "sticky" : ""} scope="col" aria-sort={aria}>
-                    <button type="button" title={head.title} aria-label={head.title} onClick={() => props.onSort(head.id)}>
-                      <span>{head.label}{active ? (props.dir === "desc" ? " ↓" : " ↑") : ""}</span>
+                    <button type="button" className="cartera-sort" title={"Ordenar por " + head.label} aria-label={"Ordenar por " + head.label} onClick={() => props.onSort(head.id)}>
+                      <span>{head.label}{active ? (props.dir === "desc" ? " ▼" : " ▲") : ""}</span>
                       {head.id === "precio" ? <span className="stamp">{updatedLabel(props.runs, props.quotes)}</span> : null}
                     </button>
                   </th>
