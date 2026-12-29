@@ -536,3 +536,35 @@ export function objetivoPatrimonioProrrateado(
   }
   return null;
 }
+
+export type VariacionPatrimonioHoy = {
+  /** Patrimonio real de hoy: bolsa actual + líquido real. */
+  realHoy: number | null;
+  /** Objetivo teórico de hoy, prorrateado por días. */
+  prorataHoy: ObjetivoPatrimonioHoy | null;
+  /** Real menos prorata, en euros; positivo = por delante. */
+  variacionHoy: number | null;
+  /** Esa variación en % sobre la prorata (puntos porcentuales). */
+  variacionHoyPct: number | null;
+};
+
+/**
+ * Variación del patrimonio de hoy frente al objetivo prorrateado: la misma
+ * cifra que muestra la banda «Variación hoy» de Patrimonio y el % pequeñito
+ * junto a la casita en la tarjeta principal. Una sola fórmula para que
+ * ambas superficies digan siempre lo mismo.
+ */
+export function variacionPatrimonioHoy(
+  actual: number | null,
+  inicio: { fecha: string; valor: number },
+  meses: MesPatrimonio[],
+  today: string,
+): VariacionPatrimonioHoy {
+  const realHoy = actual === null ? null : actual + LIQUIDO_PATRIMONIO;
+  const prorataHoy = objetivoPatrimonioProrrateado(inicio, meses, today);
+  const variacionHoy = realHoy === null || prorataHoy === null ? null : realHoy - prorataHoy.objetivo;
+  const variacionHoyPct = variacionHoy === null || prorataHoy === null || prorataHoy.objetivo === 0
+    ? null
+    : (variacionHoy / prorataHoy.objetivo) * 100;
+  return { realHoy, prorataHoy, variacionHoy, variacionHoyPct };
+}

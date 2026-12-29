@@ -5,7 +5,7 @@ import { bottomCagrInicio, cagrTone, earningsOf, isInformeSemanal, rankingOroIni
 import { fechaActualizado, fechaResultadoCorta, pct, precioObjetivo } from "./format";
 import { cifrasDeListado, resultadoDeListado, ultimoResultadoDeListado } from "./listado-metricas";
 import { priceReturn, totalesFuente, type CarteraFuente } from "./math";
-import { arranqueObjetivo, BOLSA_TEORICA_DIC_2026, LIQUIDO_PATRIMONIO, LIQUIDO_TEORICO_PATRIMONIO, TEORICO_DIC_2026, objetivoPatrimonioMensual, objetivoPatrimonioProrrateado, rentabilidadSobreCapital, variacionRespectoObjetivo, type FotoObjetivo, type MesPatrimonio } from "./objetivo";
+import { arranqueObjetivo, BOLSA_TEORICA_DIC_2026, LIQUIDO_PATRIMONIO, LIQUIDO_TEORICO_PATRIMONIO, TEORICO_DIC_2026, objetivoPatrimonioMensual, rentabilidadSobreCapital, variacionPatrimonioHoy, variacionRespectoObjetivo, type FotoObjetivo, type MesPatrimonio } from "./objetivo";
 import { filasCartera, valorActual } from "./objetivo-ui";
 import { latestPriceUpdate } from "./stale";
 import { isEconomyNews, newsDay, newsOriginLabel, revistaNews } from "./news";
@@ -517,11 +517,7 @@ function PanelPatrimonio(props: {
   const [realVisible, setRealVisible] = useState(false);
   if (!props.abierto) return null;
   const mesActual = props.meses.find((row) => row.iso.slice(0, 7) >= props.today.slice(0, 7)) ?? props.meses[props.meses.length - 1];
-  const realHoy = props.actual === null ? null : props.actual + LIQUIDO_PATRIMONIO;
-  const prorataHoy = objetivoPatrimonioProrrateado(props.inicio, props.meses, props.today);
-  const faltaHoy = realHoy !== null && prorataHoy !== null ? prorataHoy.objetivo - realHoy : null;
-  const variacionHoy = faltaHoy === null ? null : -faltaHoy;
-  const variacionHoyPct = variacionHoy === null || prorataHoy === null || prorataHoy.objetivo === 0 ? null : (variacionHoy / prorataHoy.objetivo) * 100;
+  const { realHoy, prorataHoy, variacionHoy, variacionHoyPct } = variacionPatrimonioHoy(props.actual, props.inicio, props.meses, props.today);
   const variacionClase = variacionHoy === null ? "" : variacionHoy > 0 ? " pos" : variacionHoy < 0 ? " neg" : "";
   // Variación por concepto: actual menos budget en bolsa y en líquido.
   const variacionBolsa = props.actual === null || prorataHoy === null ? null : props.actual - (prorataHoy.objetivo - LIQUIDO_TEORICO_PATRIMONIO);
@@ -654,6 +650,10 @@ export function Inicio(props: {
   const ancla = arranqueObjetivo(props.capital);
   const variacion = variacionRespectoObjetivo(actual, ancla, props.today, totales);
   const mesesPatrimonio = useMemo(() => objetivoPatrimonioMensual(ancla, totalesFuente(filas, "mixto")), [ancla.fecha, ancla.valor, filas]);
+  // % junto a la casita: el del patrimonio (real frente a prorata de hoy),
+  // la misma cifra que la banda «Variación hoy» dentro de Patrimonio.
+  const patrimonioPct = variacionPatrimonioHoy(actual, ancla, mesesPatrimonio, props.today).variacionHoyPct;
+  const patrimonioPctFrac = patrimonioPct === null ? null : patrimonioPct / 100;
   const upside = priceReturn(totales.v3, actual);
   const brecha = actual !== null && totales.v3 !== null ? totales.v3 - actual : null;
   const beneficio = actual === null ? null : actual - props.capital;
@@ -739,7 +739,7 @@ export function Inicio(props: {
           <div className="home-card-inner">
             <div className="home-b1">
               <div className="home-ring-col">
-                <button type="button" className="home-patrimonio-btn" onClick={() => setPatrimonioAbierto(true)} aria-label={"Ver mi patrimonio, variación " + pctFino(mostrado(variacion.desvio))}>
+                <button type="button" className="home-patrimonio-btn" onClick={() => setPatrimonioAbierto(true)} aria-label={"Ver mi patrimonio, variación " + pctFino(mostrado(patrimonioPctFrac))}>
                   <svg className="home-patrimonio-casa" viewBox="0 0 64 56" aria-hidden="true" focusable="false">
                     <defs>
                       <linearGradient id="casa-tejado" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FDE68A" /><stop offset=".55" stopColor="#F59E0B" /><stop offset="1" stopColor="#B45309" /></linearGradient>
@@ -762,7 +762,7 @@ export function Inicio(props: {
                     <path d="M8 50h48" stroke="#22C55E" strokeWidth="3" strokeLinecap="round" opacity=".85" />
                     <path d="M11 47.5c1.6-2.4 3.4-2.4 5 0M48 47.5c1.6-2.4 3.4-2.4 5 0" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" />
                   </svg>
-                  <span className={"home-patrimonio-pct " + tono(variacion.desvio)} aria-hidden="true">{pctFino(mostrado(variacion.desvio))}</span>
+                  <span className={"home-patrimonio-pct " + tono(patrimonioPctFrac)} aria-hidden="true">{pctFino(mostrado(patrimonioPctFrac))}</span>
                 </button>
                 <Ring value={variacion.desvio} />
               </div>

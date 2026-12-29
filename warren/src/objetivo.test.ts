@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { totalesFuente } from "./math.ts";
-import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, aportacionPatrimonioMes, ahorroPatrimonioAcumulado, LIQUIDO_TEORICO_PATRIMONIO, LIQUIDO_PATRIMONIO, BOLSA_TEORICA_DIC_2026, TEORICO_DIC_2026, objetivoPatrimonioMensual, objetivoPatrimonioProrrateado, rentabilidadSobreCapital, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
+import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, aportacionPatrimonioMes, ahorroPatrimonioAcumulado, LIQUIDO_TEORICO_PATRIMONIO, LIQUIDO_PATRIMONIO, BOLSA_TEORICA_DIC_2026, TEORICO_DIC_2026, objetivoPatrimonioMensual, objetivoPatrimonioProrrateado, rentabilidadSobreCapital, variacionPatrimonioHoy, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
 
 test("targets match the cartera euro sums and capital falls back to 95.000", () => {
   assert.equal(capitalRegistrado([]), 95000);
@@ -272,4 +272,20 @@ test("patrimonio: objetivo de hoy prorrateado por días entre hitos", () => {
   // Sin objetivo de bolsa no se inventa prorata.
   const sinBolsa = objetivoPatrimonioMensual(inicio, { v1: null, v2: null, v3: null });
   assert.equal(objetivoPatrimonioProrrateado(inicio, sinBolsa, "2027-06-01"), null);
+});
+
+test("patrimonio: variación de hoy frente a prorata, la del % de la casita", () => {
+  const inicio = arranqueObjetivo(95000);
+  const meses = objetivoPatrimonioMensual(inicio, { v1: 162290, v2: 183752, v3: 208440 });
+  // Bolsa 146.770 € + líquido real 6.000 € = 152.770 € el 29/12/2026.
+  const hoy = variacionPatrimonioHoy(146770, inicio, meses, "2026-12-29");
+  assert.equal(hoy.realHoy, 152770);
+  assert.equal(hoy.prorataHoy?.objetivo, objetivoPatrimonioProrrateado(inicio, meses, "2026-12-29")?.objetivo);
+  assert.ok(Math.abs((hoy.variacionHoy ?? 0) - (152770 - (hoy.prorataHoy?.objetivo ?? 0))) < 1e-9);
+  assert.ok(Math.abs((hoy.variacionHoyPct ?? 0) - ((hoy.variacionHoy ?? 0) / (hoy.prorataHoy?.objetivo ?? 1)) * 100) < 1e-9);
+  // Sin bolsa no se inventa variación.
+  const sin = variacionPatrimonioHoy(null, inicio, meses, "2026-12-29");
+  assert.equal(sin.realHoy, null);
+  assert.equal(sin.variacionHoy, null);
+  assert.equal(sin.variacionHoyPct, null);
 });
