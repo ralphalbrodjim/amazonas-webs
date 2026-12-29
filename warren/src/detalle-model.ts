@@ -892,14 +892,21 @@ export type CarteraSortRow = {
   resultados: string | null;
 };
 
-/** Mi cartera table: same rule, a missing figure stays last in both directions. */
+/** Upside of a target price versus today's price. Missing figures stay null. */
+function rentPrecio(target: number | null, precio: number | null): number | null {
+  if (target === null || precio === null || !(precio > 0)) return null;
+  return target / precio - 1;
+}
+
+/** Mi cartera table: same rule, a missing figure stays last in both directions.
+ *  Precio 1A/3A sort by their % upside versus today, not by the price amount. */
 export function compareCartera(a: CarteraSortRow, b: CarteraSortRow, key: CarteraSortKey, dir: SortDir): number {
   const cmp = key === "empresa" ? cmpValue(a.ticker.toUpperCase(), b.ticker.toUpperCase(), dir)
     : key === "precio" ? cmpValue(a.precio, b.precio, dir)
     : key === "plusvHoy" ? cmpValue(a.plusvHoy, b.plusvHoy, dir)
-    : key === "precio1" ? cmpValue(a.precio1, b.precio1, dir)
+    : key === "precio1" ? cmpValue(rentPrecio(a.precio1, a.precio), rentPrecio(b.precio1, b.precio), dir)
     : key === "plusv1" ? cmpValue(a.plusv1, b.plusv1, dir)
-    : key === "precio3" ? cmpValue(a.precio3, b.precio3, dir)
+    : key === "precio3" ? cmpValue(rentPrecio(a.precio3, a.precio), rentPrecio(b.precio3, b.precio), dir)
     : key === "plusv3" ? cmpValue(a.plusv3, b.plusv3, dir)
     : key === "cagr" ? cmpValue(a.cagr, b.cagr, dir)
     : key === "peso" ? cmpValue(a.peso, b.peso, dir)
