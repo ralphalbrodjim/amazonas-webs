@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabase.config";
-import { chooseIncoming } from "./syncChoice";
+import { chooseIncoming, clavesAFlushear } from "./syncChoice";
 export type SyncStatus = "synced" | "saving" | "offline";
 export type SyncSite = "chef" | "semana";
 
@@ -78,6 +78,8 @@ export function createSync(site: SyncSite, keys: SyncKey[]): SiteSync {
   const applied = new Map<string, string>();
   const latest = new Map<string, unknown>();
   const dirty = new Set<string>();
+  /** Keys changed on this device whose upload is not confirmed yet. Only these may be flushed on hide. */
+  const pendientes = new Set<string>();
   const timers = new Map<string, number>();
   const remoteHad = new Set<string>();
   let status: SyncStatus = "saving";
@@ -89,7 +91,7 @@ export function createSync(site: SyncSite, keys: SyncKey[]): SiteSync {
   function flush() {
     for (const timer of timers.values()) window.clearTimeout(timer);
     timers.clear();
-    for (const [key, value] of latest) void upsert(key, value);
+    for (const key of clavesAFlushear(pendientes, latest)) void upsert(key, latest.get(key));
   }
 
   function onHide() {
@@ -115,8 +117,10 @@ export function createSync(site: SyncSite, keys: SyncKey[]): SiteSync {
   async function upsert(key: string, value: unknown) {
     inflight += 1;
     setStatus("saving");
+    const sig = stable(value);
     const { error } = await client.from("app_state").upsert({ site, key, value }, { onConflict: "site,key" });
     inflight -= 1;
+    if (!error && applied.get(key) === sig) pendientes.delete(key);
     if (stopped) return;
     if (error) setStatus("offline");
     else if (inflight === 0) setStatus("synced");
@@ -139,6 +143,7 @@ export function createSync(site: SyncSite, keys: SyncKey[]): SiteSync {
     latest.set(key, value);
     if (applied.get(key) === sig) return;
     applied.set(key, sig);
+    pendientes.add(key);
     if (!ready) { dirty.add(key); return; }
     schedule(key);
   }

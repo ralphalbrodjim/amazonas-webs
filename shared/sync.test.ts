@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chooseIncoming } from "./syncChoice.ts";
+import { chooseIncoming, clavesAFlushear } from "./syncChoice.ts";
 
 test("an empty cloud note wins over an old copy left on a phone", () => {
   const choice = chooseIncoming({
@@ -38,4 +38,14 @@ test("with no cloud row, leftover phone text is not uploaded again", () => {
     localEmpty: false,
   });
   assert.equal(choice.use, "none");
+});
+
+test("hiding the page only uploads keys changed on this device, never stale memory", () => {
+  const latest = new Map<string, unknown>([
+    ["semana-peso", { entradas: [{ fecha: "2026-12-21", kg: 87.5 }] }],
+    ["semana-rocky", { texto: "nota" }],
+  ]);
+  assert.deepEqual(clavesAFlushear(new Set<string>(), latest), []);
+  assert.deepEqual(clavesAFlushear(new Set(["semana-rocky"]), latest), ["semana-rocky"]);
+  assert.deepEqual(clavesAFlushear(new Set(["otra-clave"]), latest), []);
 });
