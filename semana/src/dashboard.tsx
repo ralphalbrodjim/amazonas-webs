@@ -158,7 +158,7 @@ export function Dashboard(props: { hoy?: string }) {
             </div>
             <div className="dash-obj"><span>Objetivo</span><b>{formatoCantidad(actividad, objetivo)} {spec.unidad}</b></div>
           </div>
-          {actividad === "run" ? <RunVs2026 weeks={cargadas} hoy={hoy} /> : null}
+          {actividad === "run" && vista === "ano" ? <RunVs2026 weeks={cargadas} hoy={hoy} /> : null}
           <div className="dash-scroll">
             <table className="dash-table">
               <thead>

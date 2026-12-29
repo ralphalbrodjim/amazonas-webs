@@ -2312,9 +2312,9 @@ button.plan-pill:focus-visible, .plan-add:focus-visible, .plan-form-acciones but
 @media (min-width:1440px){.header-inner,.wrap{max-width:1280px}}
 
 /* Run: 2027 vs 2026 (Adidas) */
-.run-vs-fila{display:flex;justify-content:flex-end;margin:0 0 10px}
-.run-vs-boton{border:0;border-radius:999px;padding:7px 14px;background:linear-gradient(180deg,#7DD3FC,#0284C7);color:#fff;font:inherit;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #075985}
-.run-vs-boton:active{transform:translateY(2px);box-shadow:0 1px 0 #075985}
+.run-vs-fila{display:flex;justify-content:flex-end;margin:0 0 6px}
+.run-vs-boton{border:0;border-radius:999px;padding:2px 8px;background:linear-gradient(180deg,#7DD3FC,#0284C7);color:#fff;font:inherit;font-size:10px;line-height:1.4;font-weight:900;cursor:pointer;box-shadow:0 2px 0 #075985}
+.run-vs-boton:active{transform:translateY(1px);box-shadow:0 1px 0 #075985}
 .run-vs{background:linear-gradient(160deg,#ECFDF5,#E0F2FE);border:2px solid #7DD3FC;border-radius:16px;padding:12px 14px;margin:0 0 12px;color:#17324D}
 .run-vs-cabecera{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .run-vs-cabecera h3{margin:0;font-size:17px}

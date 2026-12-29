@@ -23,7 +23,7 @@ export function RunVs2026(props: { weeks: { monday: string; value: unknown }[]; 
   if (!abierto) {
     return (
       <div className="run-vs-fila">
-        <button type="button" className="run-vs-boton" onClick={() => setAbierto(true)}>👟 Vs año pasado · 2026</button>
+        <button type="button" className="run-vs-boton" onClick={() => setAbierto(true)}>vs LY</button>
       </div>
     );
   }
