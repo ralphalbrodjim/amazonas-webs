@@ -47,6 +47,18 @@ export function puntosPorMes(weeks: SemanaCargada[], hoy: string): ColumnaMes[] 
   });
 }
 
+export type FilaPeso = { fecha: string; kg: number; varPct: number | null };
+
+export function filasPeso(entradas: { fecha: string; kg: number }[]): FilaPeso[] {
+  return entradas
+    .map((item, index) => ({
+      fecha: item.fecha,
+      kg: item.kg,
+      varPct: index === 0 || entradas[index - 1].kg === 0 ? null : ((item.kg - entradas[index - 1].kg) / entradas[index - 1].kg) * 100,
+    }))
+    .reverse();
+}
+
 export function variacionPeso(entradas: { kg: number }[]): number {
   if (entradas.length < 2) return 0;
   return entradas[entradas.length - 1].kg - entradas[0].kg;
