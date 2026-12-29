@@ -1,0 +1,312 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><meta name="robots" content="noindex"><title>The Traveller · Juego</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{font-family:Inter,'Segoe UI',Arial,sans-serif;margin:0;background:#eef5ff;color:#163155;overscroll-behavior:none}
+.wrap{max-width:760px;margin:0 auto;padding:12px 12px 84px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:26px;margin:4px 0}.sub{color:#5d7595;font-size:15px;line-height:1.45}
+.pill{background:#fff;border:1px solid #d5e5f8;border-radius:999px;padding:7px 12px;font-weight:800;font-size:15px}
+.pill.hot{background:#fff0f3;border-color:#ffc2d1;color:#c2255c}
+button.pill{cursor:pointer}
+.bar{height:11px;background:#dcebfb;border-radius:999px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#1767e5,#58b7ff);transition:width .4s}
+.map{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.map span{background:#fff;border:1px solid #d5e5f8;border-radius:999px;padding:6px 11px;font-size:14px;font-weight:700;color:#6d82a2}
+.map span.on{background:#1667e5;color:#fff}.map span.done{background:#e4f8f2;color:#087c65}
+.stage{position:relative;border-radius:20px;overflow:hidden;border:2px solid #c9def8;box-shadow:0 14px 34px #1c64cb22;background:#bfe3c8}
+canvas{display:block;width:100%;height:min(62vh,520px);touch-action:none}
+.hud{position:absolute;left:10px;top:10px;background:#fffffff0;border-radius:14px;padding:8px 12px;font-weight:800;font-size:16px;max-width:78%}
+.hint{position:absolute;right:10px;top:10px;background:#163155d9;color:#fff;border-radius:12px;padding:7px 10px;font-size:13px;font-weight:700}
+.talkbtn{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);border:0;border-radius:999px;padding:15px 24px;background:#c2255c;color:#fff;font-size:19px;font-weight:900;box-shadow:0 10px 24px #0004;cursor:pointer;display:none;white-space:nowrap}
+.joy{position:absolute;left:16px;bottom:16px;width:118px;height:118px;border-radius:50%;background:#ffffff55;border:2px solid #ffffffaa;touch-action:none}
+.joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:#ffffffe8;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:24px;box-shadow:0 4px 14px #0003}
+.mission{margin-top:10px;background:#fff;border:1px solid #d5e5f8;border-radius:16px;padding:12px 15px;font-size:17px;line-height:1.45}
+.card{background:#fff;border:1px solid #d5e5f8;border-radius:20px;padding:20px;box-shadow:0 12px 30px #1c64cb14;margin-top:12px}
+.city{font-size:14px;font-weight:900;letter-spacing:2px;color:#4586d5;text-transform:uppercase}
+.who{display:flex;gap:13px;align-items:center;margin:10px 0}.face{font-size:48px;background:#edf5ff;border-radius:16px;width:78px;height:78px;display:grid;place-items:center;flex:none}
+.who b{font-size:21px}.who span{display:block;color:#6d82a2;font-size:14px}
+.say{background:#edf5ff;border-radius:15px;padding:15px 17px;font-size:20px;line-height:1.55;margin:12px 0}
+.say.flirt{background:#fff0f3;border:1px solid #ffc2d1}
+.q{font-size:18px;font-weight:800;margin:16px 0 9px}
+.opt{display:block;width:100%;text-align:left;border:2px solid #d5e5f8;background:#fff;border-radius:14px;padding:14px 15px;font-size:18px;margin:8px 0;cursor:pointer;line-height:1.4}
+.opt.ok{border-color:#09846e;background:#e4f8f2}.opt.bad{border-color:#c6445a;background:#fdeef1}.opt:disabled{opacity:.92}
+.feed{font-size:17px;line-height:1.55;margin:12px 0;min-height:24px}
+.btn{border:0;border-radius:14px;padding:14px 20px;background:#1667e5;color:#fff;font-size:18px;font-weight:850;cursor:pointer}
+.btn.ghost{background:#fff;color:#1a59a9;border:1px solid #d8e6f8}
+.btn.voice{background:#fff0f3;color:#c2255c;border:1px solid #ffc2d1}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.hearts{font-size:22px;letter-spacing:3px}
+a.home{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#1F3B34;color:#fff;font-size:22px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35);border:2px solid #ffffffd9}
+</style></head><body><div class="wrap" id="app"></div>
+<a class="home" href="../" aria-label="Índice de Amazonas" title="Amazonas">🏠</a>
+<script>
+const CITIES=[
+{city:"Londres",flag:"🇬🇧",place:"a cosy pub in Soho",name:"Emma",age:29,role:"Bartender · Londoner",face:"🍸",
+ intro:"Well, hello, handsome stranger. First time in London, or are you just pretending to be lost so I'll talk to you?",
+ flirt:["Careful… keep answering like that and I might have to keep you here after closing time. 😉",
+        "Mmm, clever AND charming? You're trouble, aren't you? I like trouble.",
+        "Okay, that's it. When you finish this round, you're taking me dancing. No arguments. 💃"],
+ qs:[
+  {q:"Emma asks: “So, what brings you to London?” Best reply?",
+   opts:["I am here for improve my English and meet interesting people.","I'm here to improve my English — and it seems I've already met someone interesting.","I came here yesterday night for to see the Big Ben."],
+   ok:1,why:"«I'm here to improve…» — infinitive of purpose. Y el piropo suave suma. 😉"},
+  {q:"Culture: In a London pub, how do you usually get your drink?",
+   opts:["You wait at your table and a waiter brings it.","You order and pay at the bar, then carry it yourself.","You shout your order from the door."],
+   ok:1,why:"En los pubs se pide y se paga en la barra. Nada de camarero a la mesa."},
+  {q:"Emma says: “Mind the gap!” Where would you hear that?",
+   opts:["On the Tube, when the train doors open.","In a restaurant, about the bill.","At the airport, about your luggage."],
+   ok:0,why:"«Mind the gap» es el aviso del metro de Londres al abrir las puertas."}]},
+{city:"Edimburgo",flag:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",place:"the Royal Mile, old town",name:"Isla",age:27,role:"Tour guide · Edinburgh",face:"🏰",
+ intro:"Ooh, a Spanish accent! Are you here for the castle, the whisky… or have you come all this way just for me?",
+ flirt:["A man who knows his history? Now that's attractive. Walk with me a little longer…",
+        "You're making it very hard to concentrate on my tour, you know that?",
+        "Forget the tour. Sunset at Arthur's Seat, you and me. Deal? 🌅"],
+ qs:[
+  {q:"Isla asks: “Have you ever tried haggis?” Best reply?",
+   opts:["No, I never try it, but I am brave.","Not yet — but I'm brave enough if you dare me.","Yes, yesterday I have eaten it twice."],
+   ok:1,why:"«Not yet» con present perfect implícito, y «if you dare me» = si me retas."},
+  {q:"Culture: Edinburgh Castle sits on top of what?",
+   opts:["An extinct volcano.","A Roman temple.","A giant whisky barrel."],
+   ok:0,why:"El castillo está sobre Castle Rock, un volcán extinto."},
+  {q:"Which word means «a small Scottish lake»?",
+   opts:["A glen.","A loch.","A tartan."],
+   ok:1,why:"Loch = lago (Loch Ness). Glen = valle, tartan = tela de cuadros."}]},
+{city:"Dublín",flag:"🇮🇪",place:"Temple Bar, live music",name:"Aoife",age:28,role:"Singer · Dublin",face:"🎻",
+ intro:"You look like a man who can dance. Careful — in Dublin, if you can keep up with the music, we might just keep you.",
+ flirt:["Ha! Quick answers and quicker feet. You're dangerous, señor.",
+        "Keep smiling at me like that and I'll write a song about you. A naughty one. 🎶",
+        "Last song, then you owe me a slow dance. And maybe breakfast. 😏"],
+ qs:[
+  {q:"Aoife says: “What's the craic?” She means…",
+   opts:["“What's broken?”","“What's the fun / what's happening?”","“Where is the crack in the wall?”"],
+   ok:1,why:"«Craic» en Irlanda es la diversión, el ambiente. «What's the craic?» = ¿qué se cuece?"},
+  {q:"Culture: The River Liffey flows through Dublin into…",
+   opts:["The Irish Sea.","The Atlantic Ocean directly.","Loch Ness."],
+   ok:0,why:"El Liffey desemboca en el mar de Irlanda, en la bahía de Dublín."},
+  {q:"Best reply to: “You dance surprisingly well for a tourist.”",
+   opts:["Thank you, I practise in the shower every mornings.","Wait until you see me after two songs — I only get better.","I am dancing good because Spanish people is happy."],
+   ok:1,why:"«I only get better» — confianza con gracia. Las otras tienen errores de gramática."}]},
+{city:"Nueva York",flag:"🇺🇸",place:"a rooftop in Brooklyn",name:"Maya",age:30,role:"Photographer · New York",face:"📸",
+ intro:"Hold still — the light on you right now is perfect. Are you a model, or is this just my lucky night?",
+ flirt:["Smart answers look good on you. Almost as good as that smile.",
+        "Careful, traveller. Keep this up and I won't let you leave New York.",
+        "That's it. You're mine for the rest of the night — city lights, no phones, just us. 🌃"],
+ qs:[
+  {q:"Maya asks: “So, how long are you in town for?” Best reply?",
+   opts:["I stay here since three days.","Just a few days — unless someone gives me a reason to stay longer.","I am in town for visit my cousin who lives in Queens yesterday."],
+   ok:1,why:"«Unless someone gives me a reason…» — unless + present simple. Y muy bien jugado."},
+  {q:"Culture: The Statue of Liberty was a gift from which country?",
+   opts:["England.","France.","Italy."],
+   ok:1,why:"Francia la regaló a EE. UU. en 1886."},
+  {q:"In New York, “the subway” is…",
+   opts:["A sandwich shop only.","The underground train system.","A tunnel for cars under the river."],
+   ok:1,why:"En Nueva York, subway = metro. El bocadillo también, pero aquí manda el tren."}]}
+];
+const LANGS=["en-GB","en-GB","en-IE","en-US"];
+const LANDMARKS=[["🍺 Soho pub","🎡 London Eye","🚇 Tube","🌉 Thames"],["🏰 Castle","🥃 Whisky shop","🌋 Arthur's Seat","🎻 Royal Mile"],["🍀 Temple Bar","🌉 River Liffey","🎶 Live music","📚 Trinity"],["🌉 Brooklyn Bridge","🗽 Liberty","☕ Coffee","🌃 Rooftop"]];
+const PEEPS=[
+[{n:"Tom",f:"🧢",line:"Mind the gap, mate! The Tube is just round the corner."},{n:"Priya",f:"👩🏽",line:"Lovely day, isn't it? Rare sunshine in London!"},{n:"George",f:"🎩",line:"Excuse me, is this the queue for the pub?"}],
+[{n:"Hamish",f:"🧔",line:"Aye, the castle's up the hill. Worth every step!"},{n:"Fiona",f:"👩🏻‍🦰",line:"Try the whisky shop, but pace yourself, traveller."},{n:"Callum",f:"🎒",line:"Arthur's Seat at sunset? Pure magic, pal."}],
+[{n:"Sean",f:"🍀",line:"What's the craic? The music starts in five minutes!"},{n:"Niamh",f:"👩🏻",line:"Mind the cobblestones, they've ended many a dance."},{n:"Patrick",f:"🎸",line:"One more tune and then I'll go home. Probably."}],
+[{n:"Alex",f:"🛹",line:"Yo, Brooklyn Bridge is that way. Best view in the city."},{n:"Sofia",f:"👩🏽‍🎨",line:"Golden hour here is unreal. Stay for the skyline."},{n:"Jay",f:"🧢",line:"Coffee first, then we conquer New York."}]];
+const MAX=CITIES.reduce((n,c)=>n+c.qs.length,0)*10;
+let city=0,qi=0,points=0,answered=false,started=false,talking=false,cityDone=false,voiceOn=true,lastSay="";
+let px=140,py=430,tx=null,ty=null,joy={x:0,y:0},keys={},near=null,peeps=[];
+const app=document.getElementById("app");
+function spicyLevel(){return points>=90?3:points>=55?2:points>=25?1:0}
+function peppers(){const l=spicyLevel();return "🌶️".repeat(l)+"·".repeat(3-l)}
+function speak(text){
+ lastSay=text;
+ if(!voiceOn||!("speechSynthesis" in window)||!text)return;
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""));
+ u.lang=LANGS[city]||"en-GB";u.rate=.95;u.pitch=1.12;
+ const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.lang===u.lang)||vs.find(v=>v.lang&&v.lang.startsWith("en"));
+ if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}
+}
+function stopVoice(){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
+function toggleVoice(){voiceOn=!voiceOn;if(!voiceOn)stopVoice();else if(lastSay)speak(lastSay);render(false)}
+function header(){
+ return '<div class="top"><div><h1>🎮 The Traveller</h1><div class="sub">Pasea por la calle, acércate a la gente y habla en inglés. Cuantos más puntos, más picante… 🌶️</div></div>'
+ +'<div><span class="pill">⭐ '+points+' pts</span> <span class="pill hot">'+peppers()+'</span> '
+ +'<button class="pill" onclick="toggleVoice()" title="Voz de los personajes">'+(voiceOn?"🔊 Voz":"🔇 Silencio")+'</button></div></div>'
+ +'<div class="bar"><i style="width:'+Math.round(points/MAX*100)+'%"></i></div>'
+ +'<div class="map">'+CITIES.map((c,i)=>'<span class="'+(i<city?"done":i===city?"on":"")+'">'+c.flag+" "+c.city+"</span>").join("")+"</div>";
+}
+function setupPeeps(){
+ const spots=[[620,150],[300,210],[760,430]];
+ peeps=PEEPS[city].map((p,i)=>({name:p.n,face:p.f,line:p.line,x:spots[i][0],y:spots[i][1],a:Math.random()*6.28,main:false}));
+ const c=CITIES[city];
+ peeps.push({name:c.name,face:c.face,x:520,y:330,a:0,main:true});
+ px=130;py=450;tx=ty=null;near=null;
+}
+function render(scroll=true){
+ if(!started){
+  app.innerHTML=header()+'<div class="card"><div class="city">Tu viaje</div><div class="who"><div class="face">🕺</div><div><b>Eres el viajero</b><span>Madrid → Londres → Edimburgo → Dublín → Nueva York</span></div></div>'
+  +'<p class="sub" style="font-size:17px">Pasea por las calles de cada ciudad: <b>toca donde quieres ir</b> o usa el joystick. Acércate a la gente y pulsa <b>Hablar</b>. Los personajes te hablan <b>con voz</b> en inglés 🔊. Acierta y suma <b>10 puntos</b>; al ganar puntos, la conversación se calienta. 🌶️</p>'
+  +'<div class="row"><button class="btn" onclick="start()">▶ Salir a la calle</button></div></div>';
+  return;
+ }
+ if(city>=CITIES.length)return final();
+ const c=CITIES[city];
+ app.innerHTML=header()
+ +'<div class="stage"><canvas id="cv" width="900" height="560"></canvas>'
+ +'<div class="hud">'+c.flag+" "+c.city+" · "+c.place+'</div><div class="hint">👆 Toca para pasear</div>'
+ +'<button class="talkbtn" id="talkbtn" onclick="talk()"></button>'
+ +'<div class="joy" id="joy"><i>🕹️</i></div></div>'
+ +'<div class="mission" id="mission">'+missionText()+'</div><div id="panel"></div>';
+ bindStage();draw();
+ if(talking)renderPanel();
+ if(scroll)window.scrollTo(0,0);
+}
+function missionText(){
+ const c=CITIES[city];
+ if(cityDone)return city===CITIES.length-1?"🏁 <b>¡Última ciudad hecha!</b> Camina hasta el ✈️ para terminar el viaje.":"✈️ <b>Ciudad hecha.</b> Camina hasta el avión para volar a "+CITIES[city+1].city+".";
+ return "🎯 Busca a <b>"+c.face+" "+c.name+"</b> en la calle y habla con ella. También puedes charlar con los vecinos.";
+}
+function start(){started=true;setupPeeps();render();speak("Welcome to London! Walk around and talk to people.")}
+function bindStage(){
+ const cv=document.getElementById("cv"),joy=document.getElementById("joy");
+ cv.addEventListener("pointerdown",e=>{
+  const r=cv.getBoundingClientRect(),cam=camera();
+  tx=cam.x+(e.clientX-r.left)/r.width*cam.w;ty=cam.y+(e.clientY-r.top)/r.height*cam.h;
+ });
+ const move=e=>{
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
+  const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+  joy.x=dx;joy.y=dy;tx=ty=null;
+  joy.querySelector("i").style.transform="translate(calc(-50% + "+dx*32+"px),calc(-50% + "+dy*32+"px))";
+ };
+ joy.addEventListener("pointerdown",e=>{joy.setPointerCapture(e.pointerId);move(e)});
+ joy.addEventListener("pointermove",e=>{if(e.buttons)move(e)});
+ const end=()=>{joy.x=joy.y=0;joy.querySelector("i").style.transform="translate(-50%,-50%)"};
+ joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);
+}
+document.addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
+document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+function camera(){
+ const cv=document.getElementById("cv");if(!cv)return{x:0,y:0,w:900,h:560};
+ const ar=cv.clientWidth/Math.max(cv.clientHeight,1);
+ let w=ar<1?520:900,h=w/ar;if(h>560){h=560;w=h*ar}
+ return{x:Math.max(0,Math.min(900-w,px-w/2)),y:Math.max(0,Math.min(560-h,py-h/2)),w,h};
+}
+let lastT=0;
+function loop(t){
+ requestAnimationFrame(loop);
+ if(!started||talking||city>=CITIES.length)return;
+ const cv=document.getElementById("cv");if(!cv)return;
+ const dt=Math.min(.05,(t-lastT)/1000||.016);lastT=t;
+ let dx=joy.x,dy=joy.y;
+ if(keys["arrowleft"]||keys["a"])dx-=1;if(keys["arrowright"]||keys["d"])dx+=1;
+ if(keys["arrowup"]||keys["w"])dy-=1;if(keys["arrowdown"]||keys["s"])dy+=1;
+ if(!dx&&!dy&&tx!==null){const ddx=tx-px,ddy=ty-py,d=Math.hypot(ddx,ddy);if(d<8){tx=ty=null}else{dx=ddx/d;dy=ddy/d}}
+ const m=Math.hypot(dx,dy);
+ if(m>0){px+=dx/m*230*dt*Math.min(1,m+.2);py+=dy/m*230*dt*Math.min(1,m+.2)}
+ px=Math.max(30,Math.min(870,px));py=Math.max(40,Math.min(530,py));
+ peeps.forEach(p=>{if(!p.main){p.a+=dt*.35;p.x+=Math.cos(p.a)*14*dt;p.y+=Math.sin(p.a*1.3)*10*dt}});
+ near=null;let best=86;
+ peeps.forEach(p=>{const d=Math.hypot(p.x-px,p.y-py);if(d<best){best=d;near=p}});
+ const btn=document.getElementById("talkbtn");
+ if(cityDone&&Math.hypot(830-px,90-py)<70){nextCity();return}
+ if(btn){
+  if(near&&!(near.main&&cityDone)){btn.style.display="block";btn.textContent="💬 Hablar con "+near.name}
+  else btn.style.display="none";
+ }
+ draw();
+}
+requestAnimationFrame(loop);
+function draw(){
+ const cv=document.getElementById("cv");if(!cv)return;
+ const g=cv.getContext("2d"),cam=camera(),c=CITIES[city];
+ g.setTransform(cv.width/cam.w,0,0,cv.height/cam.h,-cam.x*cv.width/cam.w,-cam.y*cv.height/cam.h);
+ g.fillStyle="#bfe3c8";g.fillRect(cam.x,cam.y,cam.w,cam.h);
+ g.fillStyle="#8d99ae";g.fillRect(0,250,900,110);g.fillRect(400,0,110,560);
+ g.strokeStyle="#fff";g.lineWidth=5;g.setLineDash([26,22]);
+ g.beginPath();g.moveTo(0,305);g.lineTo(900,305);g.moveTo(455,0);g.lineTo(455,560);g.stroke();g.setLineDash([]);
+ const blocks=[[30,30,330,190,"#f6d8a8"],[545,30,325,190,"#f9c6c6"],[30,395,330,140,"#c6dcf9"],[545,395,325,140,"#e4d7f9"]];
+ blocks.forEach((b,i)=>{
+  g.fillStyle=b[4];g.beginPath();g.roundRect(b[0],b[1],b[2],b[3],18);g.fill();
+  g.strokeStyle="#ffffff";g.lineWidth=4;g.stroke();
+  g.fillStyle="#ffffff88";
+  for(let x=b[0]+24;x<b[0]+b[2]-30;x+=52)for(let y=b[1]+24;y<b[1]+b[3]-34;y+=48)g.fillRect(x,y,30,24);
+  g.fillStyle="#163155";g.font="bold 25px Arial";g.textAlign="center";
+  g.fillText(LANDMARKS[city][i],b[0]+b[2]/2,b[1]+b[3]/2+8);
+ });
+ g.font="30px Arial";["🌳","🌳","🌳","🚕","🚌","🌳"].forEach((e,i)=>g.fillText(e,[70,840,250,650,180,790][i],[235,235,380,282,330,380][i]));
+ if(cityDone){
+  g.font="58px Arial";g.textAlign="center";g.fillText("✈️",830,105);
+  g.fillStyle="#c2255c";g.font="bold 22px Arial";g.fillText(city===CITIES.length-1?"FIN":"Volar →",830,140);
+ }
+ peeps.forEach(p=>{
+  if(p.main&&!cityDone){g.strokeStyle="#c2255c";g.lineWidth=4;g.beginPath();g.arc(p.x,p.y-14,42+Math.sin(Date.now()/280)*5,0,6.29);g.stroke()}
+  g.font="46px Arial";g.textAlign="center";g.fillText(p.face,p.x,p.y);
+  g.fillStyle="#163155";g.font="bold 19px Arial";g.fillText(p.name,p.x,p.y+28);
+ });
+ g.font="54px Arial";g.textAlign="center";g.fillText("🕺",px,py);
+ g.fillStyle="#1667e5";g.font="bold 19px Arial";g.fillText("TÚ",px,py+32);
+}
+function talk(){
+ if(!near)return;
+ if(!near.main){
+  talking=true;render(false);
+  document.getElementById("panel").innerHTML='<div class="card"><div class="who"><div class="face">'+near.face+'</div><div><b>'+near.name+'</b><span>Vecino de '+CITIES[city].city+'</span></div></div>'
+  +'<div class="say">“'+near.line+'”</div><div class="row"><button class="btn voice" onclick="speak(lastSay)">🔊 Escuchar otra vez</button>'
+  +'<button class="btn" onclick="closeTalk()">Seguir paseando 🚶</button></div></div>';
+  speak(near.line);document.getElementById("panel").scrollIntoView({behavior:"smooth"});
+  return;
+ }
+ talking=true;answered=false;render(false);renderPanel(true);
+}
+function renderPanel(sayIt=false){
+ const c=CITIES[city],q=c.qs[qi],lvl=spicyLevel();
+ const say=(qi===0)?c.intro:(lvl>0?c.flirt[lvl-1]:"Keep going, traveller. I'm listening…");
+ document.getElementById("panel").innerHTML='<div class="card"><div class="city">'+c.flag+" "+c.city+" · "+c.place+'</div>'
+ +'<div class="who"><div class="face">'+c.face+'</div><div><b>'+c.name+", "+c.age+'</b><span>'+c.role+'</span></div></div>'
+ +'<div class="say'+(qi>0&&lvl>0?" flirt":"")+'">“'+say+'”</div>'
+ +'<div class="row" style="margin:0"><button class="btn voice" onclick="speak(lastSay)">🔊 Escuchar otra vez</button></div>'
+ +'<div class="q">Pregunta '+(qi+1)+" de "+c.qs.length+" · "+q.q+"</div>"
+ +q.opts.map((o,i)=>'<button class="opt" id="opt'+i+'" onclick="answer('+i+')">'+String.fromCharCode(65+i)+". "+o+"</button>").join("")
+ +'<div class="feed" id="feed"></div><div class="row" id="nextrow"></div></div>';
+ lastSay=say;
+ if(sayIt)speak(say);
+ document.getElementById("panel").scrollIntoView({behavior:"smooth"});
+}
+function answer(i){
+ if(answered)return;answered=true;
+ const c=CITIES[city],q=c.qs[qi],good=i===q.ok,before=spicyLevel();
+ if(good)points+=10;
+ q.opts.forEach((_,j)=>{const b=document.getElementById("opt"+j);b.disabled=true;if(j===q.ok)b.classList.add("ok");else if(j===i)b.classList.add("bad")});
+ const lvl=spicyLevel();
+ let msg=(good?"✅ <b>+10 puntos.</b> ":"❌ <b>Sin puntos.</b> ")+q.why;
+ if(good&&lvl>before){msg+='<br>🌶️ <b>¡Sube el picante!</b> '+c.name+' te mira de otra manera…';speak(c.flirt[lvl-1])}
+ document.getElementById("feed").innerHTML=msg;
+ const last=qi===c.qs.length-1;
+ document.getElementById("nextrow").innerHTML='<button class="btn" onclick="nextQ()">'+(last?"Despedirse y seguir 🚶":"Seguir hablando →")+"</button>";
+ document.querySelector(".top").outerHTML=header().split('<div class="bar">')[0];
+ document.querySelector(".bar i").style.width=Math.round(points/MAX*100)+"%";
+}
+function nextQ(){
+ stopVoice();
+ const c=CITIES[city];
+ if(qi<c.qs.length-1){qi++;answered=false;renderPanel(true);return}
+ cityDone=true;talking=false;render();
+ speak(city===CITIES.length-1?"What a trip! Walk to the plane to finish.":"See you soon! Walk to the plane.");
+}
+function closeTalk(){stopVoice();talking=false;render(false)}
+function nextCity(){
+ stopVoice();city++;qi=0;cityDone=false;talking=false;
+ if(city>=CITIES.length){render();return}
+ setupPeeps();render();speak("Welcome to "+CITIES[city].city+"!");
+}
+function final(){
+ const lvl=spicyLevel();
+ const verdict=points>=100?"🏆 <b>Viaje legendario.</b> Inglés fino, cultura y ligoteo nivel experto. Maya ya te ha guardado en favoritos… y no solo en el móvil. 😏"
+  :points>=70?"🔥 <b>Muy buen viaje.</b> Te defiendes en inglés y has dejado más de un corazón tocado por el camino."
+  :points>=40?"😊 <b>Buen viaje.</b> Se te entiende y caes bien; con un poco más de práctica, el picante sube solo."
+  :"🧳 <b>Primer viaje hecho.</b> Repite ruta: cada acierto calienta la conversación. 🌶️";
+ app.innerHTML=header()+'<div class="card"><div class="city">Fin del viaje</div><h1>'+points+" / "+MAX+' puntos</h1>'
+ +'<div class="hearts">'+"❤️".repeat(lvl)+"🤍".repeat(3-lvl)+'</div><p class="sub" style="font-size:18px">'+verdict+"</p>"
+ +'<div class="row"><button class="btn" onclick="restart()">↻ Jugar otra vez</button><a class="btn ghost" style="text-decoration:none" href="../">← Amazonas</a></div></div>';
+ speak("Congratulations, traveller! What a journey!");
+}
+function restart(){stopVoice();city=0;qi=0;points=0;answered=false;started=false;talking=false;cityDone=false;render()}
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+render();
+</script></body></html>
