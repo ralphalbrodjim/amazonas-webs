@@ -530,7 +530,7 @@ function PanelPatrimonio(props: {
   const variacionBarra = realHoy === null || prorataHoy === null || prorataHoy.objetivo === 0 ? 0 : Math.max(0, Math.min(100, (realHoy / prorataHoy.objetivo) * 100));
   const antesDe2027 = props.meses.length > 0 && props.today.slice(0, 7) < props.meses[0].iso.slice(0, 7);
   // Diciembre de 2026 metido como fila de partida: bolsa de hoy (congelada en
-  // 146.770 € al pasar a 2027) + 5.000 € líquidos en el real.
+  // 146.770 € al pasar a 2027) + 6.000 € líquidos en el real.
   const dic26Bolsa = antesDe2027 ? props.actual : 146770;
   const dic26Real = dic26Bolsa === null ? null : dic26Bolsa + LIQUIDO_PATRIMONIO;
   // Teórico de dic 2026 dictado por Alberto: bolsa 146.000 € + líquido 6.000 €.
@@ -602,7 +602,7 @@ function PanelPatrimonio(props: {
         })}
       </div>
       </div>
-      <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hasta su objetivo de Año 1. El ahorro previsto se suma tal cual entraría, sin revalorizarlo. El teórico de dic 2026 es bolsa 146.000 € + líquido 6.000 € = 152.000 €, y el teórico de cada mes suma esos 6.000 € líquidos. El real suma la bolsa + 5.000 € líquidos. Arriba, el objetivo de hoy va prorrateado por días entre el hito anterior y el siguiente (día 23 de cada mes), así que sube un poquito cada día. Cuando me digas la realidad de un mes —real de la bolsa, aportación y variación— te la meto en su fila.</p>
+      <p className="home-patrimonio-nota">La bolsa mixta sigue el plan desde el punto cero (23/12/2026 · 144.641 €) hasta su objetivo de Año 1. El ahorro previsto se suma tal cual entraría, sin revalorizarlo. El teórico de dic 2026 es bolsa 146.000 € + líquido 6.000 € = 152.000 €, y el teórico de cada mes suma esos 6.000 € líquidos. El real suma la bolsa + 6.000 € líquidos. Arriba, el objetivo de hoy va prorrateado por días entre el hito anterior y el siguiente (día 23 de cada mes), así que sube un poquito cada día. Cuando me digas la realidad de un mes —real de la bolsa, aportación y variación— te la meto en su fila.</p>
       <button type="button" className="home-revista-volver abajo patrimonio-volver" onClick={props.onCerrar}>← Volver</button>
     </section>
   );

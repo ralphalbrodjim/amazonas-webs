@@ -200,8 +200,8 @@ test("patrimonio: 700 al mes + 4.000 en marzo + 1.500 en julio y diciembre", () 
   assert.equal(ahorroPatrimonioAcumulado("2029-12-23"), 46200);
 });
 
-test("patrimonio: líquido de 5.000 € en el real", () => {
-  assert.equal(LIQUIDO_PATRIMONIO, 5000);
+test("patrimonio: líquido de 6.000 € en el real", () => {
+  assert.equal(LIQUIDO_PATRIMONIO, 6000);
 });
 
 test("patrimonio: teórico de dic 2026 = bolsa 146.000 + líquido 6.000", () => {
@@ -232,8 +232,8 @@ test("patrimonio: solo 2027, objetivo = bolsa mixta + ahorro, realidad en cero",
     assert.equal(mes.realBolsa, null);
     assert.equal(mes.aportacionReal, 0);
     assert.equal(mes.aportacionRealAcumulada, 0);
-    // Sin real dictado tampoco hay patrimonio real; el líquido es 5.000 €.
-    assert.equal(mes.liquido, 5000);
+    // Sin real dictado tampoco hay patrimonio real; el líquido es 6.000 €.
+    assert.equal(mes.liquido, 6000);
     assert.equal(mes.patrimonioReal, null);
     assert.equal(mes.variacion, 0);
     // Sin real dictado no hay diferencia contra el teórico.
