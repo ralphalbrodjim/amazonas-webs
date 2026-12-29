@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { totalesFuente } from "./math.ts";
-import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, aportacionPatrimonioMes, ahorroPatrimonioAcumulado, LIQUIDO_TEORICO_PATRIMONIO, LIQUIDO_PATRIMONIO, BOLSA_TEORICA_DIC_2026, TEORICO_DIC_2026, objetivoPatrimonioMensual, objetivoPatrimonioProrrateado, rentabilidadSobreCapital, variacionPatrimonioHoy, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
+import { arranqueObjetivo, capitalConfigurado, capitalRegistrado, construirFoto, desvioDeFila, desvioObjetivo, filasParaHistorico, gananciaObjetivo, objetivoEnFecha, objetivosIguales, pctTotalObjetivo, aportacionPatrimonioMes, ahorroPatrimonioAcumulado, LIQUIDO_TEORICO_PATRIMONIO, LIQUIDO_PATRIMONIO, LIQUIDO_BANCO, LIQUIDO_IBKR, BOLSA_TEORICA_DIC_2026, TEORICO_DIC_2026, objetivoPatrimonioMensual, objetivoPatrimonioProrrateado, rentabilidadSobreCapital, variacionPatrimonioHoy, tramosObjetivo, variacionRespectoObjetivo } from "./objetivo.ts";
 
 test("targets match the cartera euro sums and capital falls back to 95.000", () => {
   assert.equal(capitalRegistrado([]), 95000);
@@ -200,7 +200,10 @@ test("patrimonio: 700 al mes + 4.000 en marzo + 1.500 en julio y diciembre", () 
   assert.equal(ahorroPatrimonioAcumulado("2029-12-23"), 46200);
 });
 
-test("patrimonio: líquido de 6.000 € en el real", () => {
+test("patrimonio: líquido de 6.000 € en el real, banco + IBKR", () => {
+  assert.equal(LIQUIDO_BANCO, 5800);
+  assert.equal(LIQUIDO_IBKR, 200);
+  assert.equal(LIQUIDO_PATRIMONIO, LIQUIDO_BANCO + LIQUIDO_IBKR);
   assert.equal(LIQUIDO_PATRIMONIO, 6000);
 });
 

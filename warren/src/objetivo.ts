@@ -394,8 +394,12 @@ export type MesPatrimonio = {
   aportacionReal: number;
   /** Aportaciones reales acumuladas hasta este mes incluido. */
   aportacionRealAcumulada: number;
-  /** Líquido en cuenta que suma al real (6.000 € al cierre de dic 2026). */
+  /** Líquido total que suma al real: banco + IBKR (6.000 € al cierre de dic 2026). */
   liquido: number;
+  /** Líquido en el banco que suma al real. */
+  liquidoBanco: number;
+  /** Efectivo en IBKR que suma al real. */
+  liquidoIbkr: number;
   /** Líquido teórico que suma al teórico (6.000 € cada mes). */
   liquidoTeorico: number;
   /** Patrimonio real = real bolsa + líquido + aportaciones reales acumuladas; null sin real. */
@@ -413,8 +417,14 @@ export type MesPatrimonio = {
  * diciendo y se mete aquí; los meses que no estén van con real sin poner,
  * aportaciones en cero y variaciones en cero.
  */
-/** Líquido que Alberto tiene en cuenta: suma al patrimonio real. */
-export const LIQUIDO_PATRIMONIO = 6000;
+/**
+ * Líquido real de Alberto, separado en banco e IBKR: arriba suma como un
+ * solo líquido. Reparto dictado por Alberto el 2026-12-29: banco 5.800 €
+ * e IBKR 200 €, total 6.000 €.
+ */
+export const LIQUIDO_BANCO = 5800;
+export const LIQUIDO_IBKR = 200;
+export const LIQUIDO_PATRIMONIO = LIQUIDO_BANCO + LIQUIDO_IBKR;
 
 /** Teórico de diciembre de 2026, como lo dictó Alberto: bolsa 146.000 €. */
 export const BOLSA_TEORICA_DIC_2026 = 146000;
@@ -470,6 +480,8 @@ export function objetivoPatrimonioMensual(
       aportacionReal: realidad?.aportacionReal ?? 0,
       aportacionRealAcumulada,
       liquido: LIQUIDO_PATRIMONIO,
+      liquidoBanco: LIQUIDO_BANCO,
+      liquidoIbkr: LIQUIDO_IBKR,
       liquidoTeorico,
       patrimonioReal,
       variacion: realidad?.variacion ?? 0,
