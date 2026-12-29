@@ -556,8 +556,8 @@ function PanelPatrimonio(props: {
         <button type="button" className="home-patrimonio-toggle" onClick={() => setTeoricoVisible((v) => !v)} aria-expanded={teoricoVisible} aria-controls="patrimonio-tabla" title={teoricoVisible ? "Ocultar Bolsa, líquido y Aport. teórica" : "Mostrar Bolsa, líquido y Aport. teórica"}>
           <span aria-hidden="true">{teoricoVisible ? "−" : "+"}</span> Bolsa / Líq. / Aport. teórica
         </button>
-        <button type="button" className="home-patrimonio-toggle real" onClick={() => setRealVisible((v) => !v)} aria-expanded={realVisible} aria-controls="patrimonio-tabla" title={realVisible ? "Ocultar Bolsa, líquido y Aport. real" : "Mostrar Bolsa, líquido y Aport. real"}>
-          <span aria-hidden="true">{realVisible ? "−" : "+"}</span> Bolsa / Líq. / Aport. real
+        <button type="button" className="home-patrimonio-toggle real" onClick={() => setRealVisible((v) => !v)} aria-expanded={realVisible} aria-controls="patrimonio-tabla" title={realVisible ? "Ocultar Bolsa, efectivo IBKR y Aport. real" : "Mostrar Bolsa, efectivo IBKR y Aport. real"}>
+          <span aria-hidden="true">{realVisible ? "−" : "+"}</span> Bolsa / 💵 IBKR / Aport. real
         </button>
       </div>
       <div className="home-patrimonio-scroll">
@@ -566,7 +566,7 @@ function PanelPatrimonio(props: {
           <span></span><span className="teorico">Teórico</span><span className="real">Real</span><span className="dif">Diferencia</span>
         </div>
         <div className="home-patrimonio-fila cab" role="row">
-          <span>Mes</span>{teoricoVisible ? <><span>Bolsa</span><span>Líq.</span><span>Aport.</span></> : null}<span>Teórico</span>{realVisible ? <><span>Bolsa</span><span>Líq.</span><span>Aport.</span></> : null}<span>Real</span><span>Dif.</span><span>Dif. %</span>
+          <span>Mes</span>{teoricoVisible ? <><span>Bolsa</span><span>Líq.</span><span>Aport.</span></> : null}<span>Teórico</span>{realVisible ? <><span>Bolsa</span><span>💵 IBKR</span><span>Aport.</span></> : null}<span>Real</span><span>Dif.</span><span>Dif. %</span>
         </div>
         <div role="row" className={"home-patrimonio-fila diciembre" + (antesDe2027 ? " actual" : "")}>
           <span>dic 2026</span>
