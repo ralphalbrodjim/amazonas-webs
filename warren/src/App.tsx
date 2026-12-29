@@ -13,7 +13,7 @@ import { earningsOf, ProximosResultados } from "./earnings";
 import { clearRememberedOpportunity, opportunityHash, opportunityTickerFromHash, rememberedOpportunity, rememberOpportunityFromLocation } from "./opportunity";
 import { companyView, type CompanyView } from "./view";
 import { carteraChart, euroSigno } from "./cartera-chart";
-import { compareResumen, fechaAnalisis, isInformeSemanal, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type ResumenSortKey, type SortDir } from "./detalle-model";
+import { compareCartera, compareResumen, fechaAnalisis, isInformeSemanal, mediaEquiponderada, referenciaSeguimiento, rentabilidadSobreCoste, type CarteraSortKey, type ResumenSortKey, type SortDir } from "./detalle-model";
 import { CarteraCharts, CarteraKpi } from "./cartera-charts";
 import { Inicio, InicioHeader } from "./inicio";
 import { destinoDeInicio } from "./inicio-nav";
@@ -696,8 +696,27 @@ function horizonOf(view: CompanyView, target: number | null): Horizon {
   return { pnl: 0, value: view.valueEur, kind: "hoy" };
 }
 
+const CARTERA_HEADS: { id: CarteraSortKey; label: string }[] = [
+  { id: "empresa", label: "Empresa" },
+  { id: "precio", label: "P. hoy" },
+  { id: "plusvHoy", label: "Plusv. hoy" },
+  { id: "precio1", label: "Precio 1A" },
+  { id: "plusv1", label: "Plusv. 1A EUR" },
+  { id: "precio3", label: "Precio 3A" },
+  { id: "plusv3", label: "Plusv. 3A EUR" },
+  { id: "cagr", label: "CAGR 3A" },
+  { id: "peso", label: "Peso" },
+  { id: "resultados", label: "Próx. resultados" },
+];
+
 function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; missing: boolean; runs: SyncRun[]; capital: number; onOpen: (ticker: string) => void; onSaved: () => void }) {
   const [fuente, setFuente] = useState<CarteraFuente>(() => readChoice("warren.cartera.fuente", ["tikr", "warren", "mixto"] as const, "warren"));
+  const [sort, setSort] = useState<CarteraSortKey | null>(null);
+  const [dir, setDir] = useState<SortDir>("desc");
+  function tap(key: CarteraSortKey) {
+    if (sort === key) setDir(dir === "desc" ? "asc" : "desc");
+    else { setSort(key); setDir("desc"); }
+  }
   const [objetivo, setObjetivo] = useState(false);
   const [realizados, setRealizados] = useState(false);
   const rows = props.bundle.companies.filter((company) => company.in_portfolio && !isInformeSemanal(company));
@@ -745,6 +764,30 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
   const portfolioEur = views.reduce((sum, row) => row.view.valueEur === null ? sum : sum + row.view.valueEur, 0);
   const portfolioBase = views.some((row) => row.view.valueEur !== null) && portfolioEur > 0 ? portfolioEur : null;
   const chart = yearly ? carteraChart(yearly) : null;
+  const entradas = views.map((row, index) => ({ ...row, one: oneYear[index], three: threeYear[index] }));
+  const ordenadas = sort === null ? entradas : entradas.slice().sort((a, b) => compareCartera({
+    ticker: a.company.ticker,
+    precio: a.view.price,
+    plusvHoy: a.view.pnlNowEur,
+    precio1: a.one.kind === "pending" ? null : a.one.kind === "hoy" ? a.view.price : a.picked.target1,
+    plusv1: a.one.kind === "pending" ? null : a.one.pnl,
+    precio3: a.three.kind === "pending" ? null : a.three.kind === "hoy" ? a.view.price : a.picked.target3,
+    plusv3: a.three.kind === "pending" ? null : a.three.pnl,
+    cagr: cagr3(a.three.kind === "target" ? a.picked.target3 : null, a.view.price),
+    peso: portfolioWeightPct(a.view.valueEur, portfolioBase),
+    resultados: earningsOf(props.bundle.earnings, a.company.id)?.next_date ?? null,
+  }, {
+    ticker: b.company.ticker,
+    precio: b.view.price,
+    plusvHoy: b.view.pnlNowEur,
+    precio1: b.one.kind === "pending" ? null : b.one.kind === "hoy" ? b.view.price : b.picked.target1,
+    plusv1: b.one.kind === "pending" ? null : b.one.pnl,
+    precio3: b.three.kind === "pending" ? null : b.three.kind === "hoy" ? b.view.price : b.picked.target3,
+    plusv3: b.three.kind === "pending" ? null : b.three.pnl,
+    cagr: cagr3(b.three.kind === "target" ? b.picked.target3 : null, b.view.price),
+    peso: portfolioWeightPct(b.view.valueEur, portfolioBase),
+    resultados: earningsOf(props.bundle.earnings, b.company.id)?.next_date ?? null,
+  }, sort, dir));
   return (
     <section>
       <div className="cartera-primero">
@@ -768,18 +811,22 @@ function Cartera(props: { bundle: Bundle; radar: RadarItem[]; today: string; mis
       <div className="w-scroll cartera-scroll">
         <table className="w-table cartera-tabla">
           <thead>
-            <tr>{["Empresa", "P. hoy", "Plusv. hoy", "Precio 1A", "Plusv. 1A EUR", "Precio 3A", "Plusv. 3A EUR", "CAGR 3A", "Peso", "Próx. resultados"].map((label, index) => (
-              <th key={label} className={index === 0 ? "sticky" : ""}>
-                {label}
-                {label === "P. hoy" ? <span className="stamp">{updatedLabel(props.runs, props.bundle.quotes)}</span> : null}
-              </th>
-            ))}</tr>
+            <tr>{CARTERA_HEADS.map((head, index) => {
+              const active = sort === head.id;
+              const aria = active ? (dir === "desc" ? "descending" : "ascending") : "none";
+              return (
+                <th key={head.id} className={index === 0 ? "sticky" : ""} scope="col" aria-sort={aria}>
+                  <button type="button" className="cartera-sort" title={"Ordenar por " + head.label} aria-label={"Ordenar por " + head.label} onClick={() => tap(head.id)}>
+                    <span>{head.label}{active ? (dir === "desc" ? " ▼" : " ▲") : ""}</span>
+                    {head.id === "precio" ? <span className="stamp">{updatedLabel(props.runs, props.bundle.quotes)}</span> : null}
+                  </button>
+                </th>
+              );
+            })}</tr>
           </thead>
           <tbody>
             {views.length === 0 ? <tr><td className="sticky">Sin posiciones</td><td colSpan={9} className="nd">N/D</td></tr> : null}
-            {views.map(({ company, view, picked }, index) => {
-              const one = oneYear[index];
-              const three = threeYear[index];
+            {ordenadas.map(({ company, view, picked, one, three }) => {
               const oneMark = one.kind === "hoy" ? "sin objetivo" : null;
               const threeMark = three.kind === "hoy" ? "sin objetivo" : null;
               const cagr = cagr3(three.kind === "target" ? picked.target3 : null, view.price);
