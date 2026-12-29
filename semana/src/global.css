@@ -1845,6 +1845,28 @@ button.mono-editar {
   cursor: pointer;
 }
 .peso-alta-msg { margin: 8px 0 0; color: #17324D; font-size: 13px; font-weight: 700; }
+.peso-tabla-btn {
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid #B9D2F2;
+  border-radius: 999px;
+  background: #E7F1FF;
+  color: #0057D6;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.peso-tabla { width: 100%; margin-top: 8px; border-collapse: collapse; color: #17324D; font-size: 14px; }
+.peso-tabla th, .peso-tabla td { padding: 7px 8px; text-align: right; white-space: nowrap; }
+.peso-tabla th:first-child, .peso-tabla td:first-child { text-align: left; }
+.peso-tabla thead th { color: #5C7290; font-size: 12px; font-weight: 800; border-bottom: 1px solid #D5E2F2; }
+.peso-tabla tbody tr + tr td { border-top: 1px solid #E6EEF8; }
+.peso-tabla td:nth-child(2) { font-weight: 800; }
+.peso-tabla-baja { color: #047857; font-weight: 800; }
+.peso-tabla-sube { color: #B91C1C; font-weight: 800; }
+.peso-tabla-igual { color: #5C7290; }
+.peso-tabla-vacia { margin: 8px 0 0; color: #5C7290; font-size: 13px; font-weight: 700; }
 @media (min-width: 521px) {
   .peso-alta { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
   .peso-alta button { grid-column: auto; width: auto; }
@@ -1867,7 +1889,7 @@ button.mono-editar {
   color: #fff;
   box-shadow: 0 10px 24px rgba(7, 53, 115, .28);
 }
-.rocky-ava { width: 72px; height: 72px; display: block; }
+.rocky-ava { width: 72px; height: 72px; display: block; border-radius: 50%; object-fit: cover; }
 .rocky-sep { width: 1px; height: 78%; min-height: 64px; justify-self: center; background: rgba(255, 255, 255, .9); }
 .rocky h3 { margin: 0 0 4px; color: #fff; font-size: 15px; font-weight: 800; }
 .rocky p { margin: 0; color: #fff; font-size: 13px; font-weight: 650; line-height: 1.4; }

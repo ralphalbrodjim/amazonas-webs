@@ -1,5 +1,18 @@
+import { useState } from "react";
 import { kg, signedKg } from "./dates";
-import { etiquetaMes, progresoPeso, sentidoPeso, variacionPeso } from "./resumenModelo";
+import { etiquetaMes, filasPeso, progresoPeso, sentidoPeso, variacionPeso } from "./resumenModelo";
+
+function fechaCorta(iso: string): string {
+  const fecha = new Date(iso + "T00:00:00Z");
+  if (Number.isNaN(fecha.getTime())) return iso;
+  return fecha.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace(/\./g, "");
+}
+
+function varPctTexto(varPct: number | null): string {
+  if (varPct === null) return "—";
+  const signo = varPct > 0 ? "+" : varPct < 0 ? "−" : "";
+  return signo + Math.abs(varPct).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " %";
+}
 
 function ticksKg(min: number, max: number): number[] {
   const span = max - min;
@@ -10,6 +23,7 @@ function ticksKg(min: number, max: number): number[] {
 }
 
 export function PesoEvolucion(props: { objetivo: number; entradas: { fecha: string; kg: number }[] }) {
+  const [tablaAbierta, setTablaAbierta] = useState(false);
   const entradas = props.entradas;
   const inicio = entradas[0]?.kg ?? props.objetivo;
   const actual = entradas[entradas.length - 1]?.kg ?? props.objetivo;
@@ -51,6 +65,7 @@ export function PesoEvolucion(props: { objetivo: number; entradas: { fecha: stri
     return { key: item.fecha + index, x: px, text };
   }).filter((item): item is { key: string; x: number; text: string } => item !== null);
   return (
+    <div className="peso-evo-wrap">
     <div className="peso-evo">
       <div className="peso-lado">
         <div>
@@ -110,6 +125,28 @@ export function PesoEvolucion(props: { objetivo: number; entradas: { fecha: stri
           {labels.map((item) => <text key={item.key} x={item.x} y={height - 6} textAnchor="middle" fontSize="8" fontWeight="700" fill="#16356B">{item.text}</text>)}
         </svg>
       </div>
+    </div>
+    <button type="button" className="peso-tabla-btn" aria-expanded={tablaAbierta} onClick={() => setTablaAbierta((abierta) => !abierta)}>
+      {tablaAbierta ? "Ocultar tabla" : "Ver tabla"}
+    </button>
+    {tablaAbierta ? (
+      entradas.length ? (
+        <table className="peso-tabla">
+          <thead>
+            <tr><th>Fecha</th><th>Peso</th><th>Var %</th></tr>
+          </thead>
+          <tbody>
+            {filasPeso(entradas).map((fila, index) => (
+              <tr key={fila.fecha + index}>
+                <td>{fechaCorta(fila.fecha)}</td>
+                <td>{kg(fila.kg)} kg</td>
+                <td className={fila.varPct === null || fila.varPct === 0 ? "peso-tabla-igual" : fila.varPct < 0 ? "peso-tabla-baja" : "peso-tabla-sube"}>{varPctTexto(fila.varPct)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : <p className="peso-tabla-vacia">Aún no hay registros de peso.</p>
+    ) : null}
     </div>
   );
 }
