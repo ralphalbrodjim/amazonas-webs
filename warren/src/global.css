@@ -2253,8 +2253,8 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-patrimonio-card b { color: #F5F8FF; font-size: clamp(19px, 4.6vw, 30px); font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .home-patrimonio-card small { color: #BFDBFE; font-size: 12px; line-height: 1.35; font-variant-numeric: tabular-nums; }
 .home-patrimonio-scroll { margin-top: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid rgba(147,197,253,.25); border-radius: 16px; }
-.home-patrimonio-tabla { min-width: 622px; width: 100%; }
-.home-patrimonio-fila { display: grid; grid-template-columns: 56px 60px 42px 46px 62px 60px 42px 46px 62px 52px 38px; gap: 4px; align-items: center; padding: 6px 6px; color: #DBEAFE; font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.home-patrimonio-tabla { min-width: 634px; width: 100%; }
+.home-patrimonio-fila { display: grid; grid-template-columns: 56px 60px 42px 46px 62px 60px 54px 46px 62px 52px 38px; gap: 4px; align-items: center; padding: 6px 6px; color: #DBEAFE; font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .home-patrimonio-fila:nth-child(even) { background: rgba(255,255,255,.04); }
 .home-patrimonio-fila.grupo { grid-template-columns: 56px 222px 222px 94px; padding: 6px 6px 4px; background: #0B2447; font-weight: 900; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
 .home-patrimonio-fila.grupo .teorico { color: #FDE68A; text-align: center; }
@@ -2295,8 +2295,8 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-patrimonio-toggle.real span { background: linear-gradient(180deg, #34D399, #059669); color: #04150D; }
 .home-patrimonio-toggle.real:hover { background: rgba(52,211,153,.22); }
 .home-patrimonio-toggle.real:focus-visible { outline-color: #34D399; }
-.home-patrimonio-tabla.teorico-oculto { min-width: 462px; }
-.home-patrimonio-tabla.teorico-oculto .home-patrimonio-fila { grid-template-columns: 56px 62px 60px 42px 46px 62px 52px 38px; }
+.home-patrimonio-tabla.teorico-oculto { min-width: 474px; }
+.home-patrimonio-tabla.teorico-oculto .home-patrimonio-fila { grid-template-columns: 56px 62px 60px 54px 46px 62px 52px 38px; }
 .home-patrimonio-tabla.teorico-oculto .home-patrimonio-fila.grupo { grid-template-columns: 56px 62px 222px 94px; }
 .home-patrimonio-tabla.real-oculto { min-width: 458px; }
 .home-patrimonio-tabla.real-oculto .home-patrimonio-fila { grid-template-columns: 56px 60px 42px 46px 62px 62px 52px 38px; }
