@@ -2205,8 +2205,11 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
    (bolsa mixta + 700 €/mes, +4.000 marzo, +1.500 julio y diciembre) */
 .home-card-inner { position: relative; }
 .home-ring-col { display: flex; flex-direction: column; align-items: center; }
-.home-patrimonio-btn { position:absolute; top:8px; left:8px; z-index:3; display:grid; place-items:center; width:38px; height:34px; border:0; border-radius:12px; padding:0; background:radial-gradient(ellipse at 50% 78%, rgba(250,204,21,.34), rgba(56,189,248,.10) 58%, transparent 74%); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .18s ease; } .home-patrimonio-btn:hover { transform:translateY(-2px) scale(1.04); }
-.home-patrimonio-casa { width:36px; height:32px; display:block; filter:drop-shadow(0 5px 7px rgba(0,0,0,.5)) drop-shadow(0 0 9px rgba(245,158,11,.35)); }
+.home-patrimonio-btn { position:absolute; top:8px; left:8px; z-index:3; display:flex; align-items:center; gap:3px; width:auto; height:34px; border:0; border-radius:12px; padding:0 6px 0 2px; background:radial-gradient(ellipse at 50% 78%, rgba(250,204,21,.34), rgba(56,189,248,.10) 58%, transparent 74%); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .18s ease; } .home-patrimonio-btn:hover { transform:translateY(-2px) scale(1.04); }
+.home-patrimonio-casa { width:36px; height:32px; display:block; flex:0 0 auto; filter:drop-shadow(0 5px 7px rgba(0,0,0,.5)) drop-shadow(0 0 9px rgba(245,158,11,.35)); }
+.home-patrimonio-pct { font-size:11px; font-weight:800; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; white-space:nowrap; color:#BFDBFE; }
+.home-patrimonio-pct.up { color:#4ADE80; }
+.home-patrimonio-pct.down { color:#FB7185; }
 .home-patrimonio-btn:active { transform: translateY(2px) scale(.98); }
 .home-patrimonio-btn:focus-visible { outline: 2px solid #FACC15; outline-offset: 2px; }
 .home-patrimonio-pagina { position: fixed; inset: 0; z-index: 91; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); background: radial-gradient(90% 50% at 0% 0%, rgba(250,204,21,.14), transparent 55%), #081A33; text-align: left; }
@@ -2259,7 +2262,7 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
   .home-patrimonio-pagina { padding-left: 8px; padding-right: 8px; }
   .home-patrimonio-fila { padding: 6px 6px; font-size: 10.5px; }
   .home-patrimonio-fila b { font-size: 11px; }
-  .home-patrimonio-btn { top:6px; left:6px; width:34px; height:30px; } .home-patrimonio-casa { width:32px; height:28px; }
+  .home-patrimonio-btn { top:6px; left:6px; height:30px; padding-right:5px; } .home-patrimonio-casa { width:32px; height:28px; } .home-patrimonio-pct { font-size:10.5px; }
 }
 
 /* Patrimonio: Bolsa teórica y Aport. teórica ocultas tipo Excel, con botoncito +/− */
