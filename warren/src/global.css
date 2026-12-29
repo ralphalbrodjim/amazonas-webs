@@ -115,6 +115,25 @@ button:disabled {
   border-bottom: 1px solid rgba(147, 197, 253, 0.55);
 }
 .w-table.cartera-tabla th .stamp { color: #FBBF24; }
+.w-table.cartera-tabla th button.cartera-sort {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: right;
+  white-space: nowrap;
+}
+.w-table.cartera-tabla th.sticky button.cartera-sort { align-items: flex-start; text-align: left; }
+.w-table.cartera-tabla th[aria-sort="ascending"] button.cartera-sort,
+.w-table.cartera-tabla th[aria-sort="descending"] button.cartera-sort { color: #FFFFFF; }
 .w-table.cartera-tabla td {
   color: #E2EDFF;
   border-bottom: 1px solid rgba(147, 197, 253, 0.22);

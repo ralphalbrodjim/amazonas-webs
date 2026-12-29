@@ -877,6 +877,37 @@ export function compareResumen(a: ResumenSortRow, b: ResumenSortRow, key: Resume
   return a.ticker.localeCompare(b.ticker);
 }
 
+export type CarteraSortKey = "empresa" | "precio" | "plusvHoy" | "precio1" | "plusv1" | "precio3" | "plusv3" | "cagr" | "peso" | "resultados";
+
+export type CarteraSortRow = {
+  ticker: string;
+  precio: number | null;
+  plusvHoy: number | null;
+  precio1: number | null;
+  plusv1: number | null;
+  precio3: number | null;
+  plusv3: number | null;
+  cagr: number | null;
+  peso: number | null;
+  resultados: string | null;
+};
+
+/** Mi cartera table: same rule, a missing figure stays last in both directions. */
+export function compareCartera(a: CarteraSortRow, b: CarteraSortRow, key: CarteraSortKey, dir: SortDir): number {
+  const cmp = key === "empresa" ? cmpValue(a.ticker.toUpperCase(), b.ticker.toUpperCase(), dir)
+    : key === "precio" ? cmpValue(a.precio, b.precio, dir)
+    : key === "plusvHoy" ? cmpValue(a.plusvHoy, b.plusvHoy, dir)
+    : key === "precio1" ? cmpValue(a.precio1, b.precio1, dir)
+    : key === "plusv1" ? cmpValue(a.plusv1, b.plusv1, dir)
+    : key === "precio3" ? cmpValue(a.precio3, b.precio3, dir)
+    : key === "plusv3" ? cmpValue(a.plusv3, b.plusv3, dir)
+    : key === "cagr" ? cmpValue(a.cagr, b.cagr, dir)
+    : key === "peso" ? cmpValue(a.peso, b.peso, dir)
+    : cmpValue(a.resultados, b.resultados, dir);
+  if (cmp !== 0) return cmp;
+  return a.ticker.localeCompare(b.ticker);
+}
+
 export function storedReports(companies: Company[]): Company[] {
   return companies
     .filter(hasStoredReport)

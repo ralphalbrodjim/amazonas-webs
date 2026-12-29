@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { addDays, analysisAge, analysisColor, cagrTone, cierreHasta, compareListado, compareResumen, estrellasOrden, etiquetaOroMixto1a, etiquetaPerActual, fechaAnalisis, fechaHorizonte, fechaInformeResultados, fechasResultado, isInformeSemanal, marcaMixto30, mediaEquiponderada, mtdReturn, mtdTone, oroOrden, pasaCagr, pctEnteroCompacto, perActual, perBajo, perForward, potencialMixto1a, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
+import { addDays, analysisAge, analysisColor, cagrTone, cierreHasta, compareCartera, compareListado, compareResumen, estrellasOrden, etiquetaOroMixto1a, etiquetaPerActual, fechaAnalisis, fechaHorizonte, fechaInformeResultados, fechasResultado, isInformeSemanal, marcaMixto30, mediaEquiponderada, mtdReturn, mtdTone, oroOrden, pasaCagr, pctEnteroCompacto, perActual, perBajo, perForward, potencialMixto1a, previousMonthEnd, referenciaSeguimiento, rentabilidadSobreCoste, resultadoDe, storedReports, trackedCompanies, type CarteraSortRow, type ResumenSortRow, type SortableListRow } from "./detalle-model.ts";
 import type { Company, RadarItem } from "./types.ts";
 
 function company(ticker: string, extra: Partial<Company> = {}): Company {
@@ -345,4 +345,16 @@ test("resumen header sort toggles and keeps blanks last", () => {
   assert.deepEqual(order("desc"), ["MMM", "ZZZ", "AAA"]);
   assert.deepEqual(order("asc"), ["ZZZ", "MMM", "AAA"]);
   assert.deepEqual(rows.slice().sort((a, b) => compareResumen(a, b, "empresa", "asc")).map((item) => item.ticker), ["AAA", "MMM", "ZZZ"]);
+});
+
+test("cartera header sort goes high to low, toggles and keeps blanks last", () => {
+  const row = (ticker: string, plusv3: number | null, peso: number | null): CarteraSortRow => ({
+    ticker, precio: null, plusvHoy: null, precio1: null, plusv1: null, precio3: null, plusv3, cagr: null, peso, resultados: null,
+  });
+  const rows = [row("ZZZ", 100, 5), row("AAA", null, 30), row("MMM", 400, 20)];
+  const order = (key: "plusv3" | "peso", dir: "asc" | "desc") => rows.slice().sort((a, b) => compareCartera(a, b, key, dir)).map((item) => item.ticker);
+  assert.deepEqual(order("plusv3", "desc"), ["MMM", "ZZZ", "AAA"]);
+  assert.deepEqual(order("plusv3", "asc"), ["ZZZ", "MMM", "AAA"]);
+  assert.deepEqual(order("peso", "desc"), ["AAA", "MMM", "ZZZ"]);
+  assert.deepEqual(rows.slice().sort((a, b) => compareCartera(a, b, "empresa", "asc")).map((item) => item.ticker), ["AAA", "MMM", "ZZZ"]);
 });
