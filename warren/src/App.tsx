@@ -6,6 +6,7 @@ import { failureReason, latestPriceUpdate, staleTickerReason } from "./stale";
 import { cagr3, carteraFuenteTargets, portfolioWeightPct, positionReturn, positionValueEur, priceReturn, totalesFuente, weightOverLimit, yearTwoPrice, type CarteraFuente } from "./math";
 import { readChoice, writeChoice } from "./pendientes";
 import { Detalle } from "./detalle";
+import { Clasificacion } from "./clasificacion";
 import { BenchmarkCard, Intelligence } from "./phase2";
 import { FuenteToggle, Horizonte, ValueChip } from "./panels";
 import { EMPTY, EMPTY_PHASE2, type Bundle, type Company, type OpsDashboard, type Phase2, type RadarItem, type SyncRun } from "./types";
@@ -50,7 +51,7 @@ const card: CSSProperties = { background: PANEL, border: "1px solid rgba(190, 21
 const inputS: CSSProperties = { background: NAVY, color: INK, border: "1px solid " + LINE, borderRadius: 10, padding: "10px 12px", width: "100%", boxSizing: "border-box" };
 const btn = (on: boolean): CSSProperties => ({ cursor: "pointer", minHeight: 44, padding: "8px 14px", borderRadius: 999, border: "1px solid " + (on ? BLUE : LINE), background: on ? BLUE : "transparent", color: on ? NAVY : INK, fontWeight: 700 });
 
-type Screen = "inicio" | "resumen" | "cartera" | "ficha" | "intelligence" | "virtual" | "radar" | "calendario" | "detalle" | "objetivo" | "realizados";
+type Screen = "inicio" | "clasificacion" | "resumen" | "cartera" | "ficha" | "intelligence" | "virtual" | "radar" | "calendario" | "detalle" | "objetivo" | "realizados";
 type DetallePane = "listado" | "informes";
 function BootSkeleton() {
   return (
@@ -102,6 +103,7 @@ function NavIcon(props: { id: Screen }) {
   if (props.id === "resumen") return <svg {...pen}><rect x="3" y="3" width="7.5" height="7.5" rx="1.6" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6" /></svg>;
   if (props.id === "cartera") return <svg {...pen}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7" /><path d="M3 12h18" /></svg>;
   if (props.id === "detalle") return <svg {...pen}><rect x="4" y="3.5" width="16" height="17" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>;
+  if (props.id === "clasificacion") return <svg {...pen}><path d="M7 4h10v4a5 5 0 0 1-10 0Z" /><path d="M7 5H4.5a2.5 2.5 0 0 0 2.6 4.4M17 5h2.5a2.5 2.5 0 0 1-2.6 4.4M12 13v3M8.5 20h7" /></svg>;
   return null;
 }
 
@@ -317,6 +319,7 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
     { id: "detalle", label: "Detalle" },
     { id: "resumen", label: "Resumen" },
     { id: "cartera", label: "Mi cartera" },
+    { id: "clasificacion", label: "Clasificación" },
   ];
 
   const enInicio = screen === "inicio";
@@ -345,9 +348,10 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
       }} onOpenEmpresa={(ticker) => open(ticker, "inicio")} /> : null}
       {!booting && screen === "resumen" ? <Resumen bundle={bundle} phase2={phase2} today={today} onOpen={open} owner={owner} runs={runs} /> : null}
       {!booting && screen === "cartera" ? <Cartera bundle={bundle} radar={phase2.radar} today={today} missing={missing || phase2.missing} runs={runs} capital={capitalAportado} onOpen={open} onSaved={() => void reload()} /> : null}
-      {screen === "ficha" && company && view ? <Ficha company={company} companyName={company.name} ticker={company.ticker} currency={company.currency} view={view} bundle={bundle} companyId={company.id} radar={phase2.radar.find((row) => row.company_id === company.id) ?? phase2.radar.find((row) => row.ticker.toUpperCase() === company.ticker.toUpperCase()) ?? null} tab={tab} setTab={setTab} today={today} missing={missing} owner={owner} sesion backLabel={sheetFrom === "radar" ? "← Radar" : sheetFrom === "calendario" ? "← Calendario" : sheetFrom === "virtual" ? "← Cartera virtual" : sheetFrom === "detalle" ? "← Detalle" : sheetFrom === "inicio" ? "← Inicio" : "← Resumen"} onBack={() => setScreen(sheetFrom)} onSaved={() => void reload()} /> : null}
+      {screen === "ficha" && company && view ? <Ficha company={company} companyName={company.name} ticker={company.ticker} currency={company.currency} view={view} bundle={bundle} companyId={company.id} radar={phase2.radar.find((row) => row.company_id === company.id) ?? phase2.radar.find((row) => row.ticker.toUpperCase() === company.ticker.toUpperCase()) ?? null} tab={tab} setTab={setTab} today={today} missing={missing} owner={owner} sesion backLabel={sheetFrom === "radar" ? "← Radar" : sheetFrom === "calendario" ? "← Calendario" : sheetFrom === "virtual" ? "← Cartera virtual" : sheetFrom === "clasificacion" ? "← Clasificación" : sheetFrom === "detalle" ? "← Detalle" : sheetFrom === "inicio" ? "← Inicio" : "← Resumen"} onBack={() => setScreen(sheetFrom)} onSaved={() => void reload()} /> : null}
       {screen === "ficha" && !company ? <p style={{ color: INK3 }}>Elige una empresa en Detalle.</p> : null}
       {screen === "intelligence" ? <Intelligence phase2={phase2} owner={owner} onSaved={() => void reload()} /> : null}
+      {!booting && screen === "clasificacion" ? <Clasificacion bundle={bundle} radar={phase2.radar} today={today} onOpen={(ticker) => open(ticker, "clasificacion")} /> : null}
       {!booting && screen === "detalle" ? <Detalle key={detallePane} initialPane={detallePane} bundle={bundle} radar={phase2.radar} news={phase2.news} today={today} onOpen={(ticker) => open(ticker, "detalle")} /> : null}
       {!booting && screen === "objetivo" ? <ObjetivoPantalla bundle={bundle} radar={phase2.radar} today={today} actualizado={precioMasReciente(bundle, today)} capital={capitalAportado} onClose={() => go("inicio")} /> : null}
       {!booting && screen === "realizados" ? <RealizadosPantalla capital={capitalAportado} onClose={() => go("inicio")} /> : null}
