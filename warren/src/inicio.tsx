@@ -48,6 +48,10 @@ function IconInformes() {
   return <Glyph><rect x="3.2" y="12" width="3.5" height="7.6" rx="0.8" fill="currentColor" /><rect x="8.6" y="7.2" width="3.5" height="12.4" rx="0.8" fill="currentColor" /><rect x="14" y="9.4" width="3.5" height="10.2" rx="0.8" fill="currentColor" /><rect x="19.2" y="4.4" width="1.6" height="15.2" rx="0.6" fill="currentColor" /></Glyph>;
 }
 
+function IconClasificacion() {
+  return <Glyph><path {...stroke} d="M7 4h10v4a5 5 0 0 1-10 0Z" /><path {...stroke} d="M7 5H4.5a2.5 2.5 0 0 0 2.6 4.4M17 5h2.5a2.5 2.5 0 0 1-2.6 4.4M12 13v3M8.5 20h7M10 16h4l.7 4H9.3Z" /></Glyph>;
+}
+
 function IconCapas() {
   return <Glyph><path {...stroke} d="M12 4.2 L20 8.2 L12 12.2 L4 8.2 Z" /><path {...stroke} d="M4 12 L12 16 L20 12" /><path {...stroke} d="M4 15.4 L12 19.4 L20 15.4" /></Glyph>;
 }
@@ -623,6 +627,7 @@ const MENU: { id: string; label: string; icon: () => ReactNode }[] = [
   { id: "objetivo", label: "Objetivo", icon: IconObjetivo },
   { id: "realizadas", label: "Realizadas", icon: IconRealizadas },
   { id: "informes", label: "Informes", icon: IconInformes },
+  { id: "clasificacion", label: "Clasificación", icon: IconClasificacion },
 ];
 
 export function Inicio(props: {
@@ -704,7 +709,7 @@ export function Inicio(props: {
 
   function grupo(items: typeof MENU) {
     return (
-      <div className="home-group">
+      <div className={"home-group" + (items.length > 3 ? " cuatro" : "")}>
         {items.map((item) => {
           const Icon = item.icon;
           return (
