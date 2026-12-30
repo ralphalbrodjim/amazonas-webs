@@ -528,6 +528,13 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
+.muse-nota { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px; padding: 8px 10px; border: 1px solid rgba(130,170,230,0.35); border-radius: 12px; background: rgba(71,154,255,0.10); color: #C9D6F0; font-size: 12.5px; line-height: 1.35; }
+.muse-nota img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+.muse-meta { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: baseline; color: #8FA6CF; font-size: 11px; line-height: 1.15; }
+.muse-estrellas { color: #FFE14A; }
+.muse-veredicto { color: #C9D6F0; font-weight: 650; }
+.muse-sin { color: #8FA6CF; font-size: 11px; font-style: italic; }
+.muse-leyenda { color: #8FA6CF; font-size: 11px; }
 .detalle-leyenda { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 .detalle-leyenda .chip { font-size: 11px; font-weight: 650; white-space: nowrap; }
 .detalle-list .chip .stamp { font-size: 9px; }

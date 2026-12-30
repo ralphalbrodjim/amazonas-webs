@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { moverCola } from "./cola";
 import { addAnalysisQueue, loadAnalysisQueue, removeAnalysisQueue, saveAnalysisOrder, type AnalysisQueueRow } from "./db";
 import { fecha, fmt, pct } from "./format";
-import { trayectoria, type CarteraFuente } from "./math";
+import { trayectoria } from "./math";
 import { multiplosDe } from "./multiplo";
 import { AnalysisReader } from "./markdown";
 import { readHighlightLink } from "../../shared/highlights/deeplink";
@@ -12,7 +12,9 @@ import { MissingDocumentNotice } from "../../shared/Highlightable";
 import { FuenteToggle, Horizonte, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
 import { analysisColor, cagrTone, compareListado, estrellasOrden, etiquetaBaseBpa, etiquetaPerActual, fechaAnalisis, mtdReturn, mtdTone, pasaCagr, perActual, perBajo, perForward, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
-import { cifrasDeListado, precioDeListado, radarDeListado, resultadoDeListado } from "./listado-metricas";
+import { cifrasDeListado, precioDeListado, radarDeListado, resultadoDeListado, type ListadoFuente } from "./listado-metricas";
+import { polvoronAvatar } from "./polvoronAvatar";
+import type { MuseDato } from "./muse-datos";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { GraficaEmpresa, objetivosDe } from "./grafica";
 
@@ -28,7 +30,7 @@ type Pane = "listado" | "notas" | "informes";
 
 export function Detalle(props: { bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; today: string; onOpen: (ticker: string) => void; initialPane?: Pane }) {
   const [pane, setPane] = useState<Pane>(props.initialPane ?? "listado");
-  const [fuente, setFuente] = useState<CarteraFuente>(() => readChoice("warren.detalle.fuente", ["tikr", "warren", "mixto"] as const, "warren"));
+  const [fuente, setFuente] = useState<ListadoFuente>(() => readChoice("warren.detalle.fuente", ["tikr", "warren", "mixto", "muse"] as const, "warren"));
   const rows = useMemo(() => trackedCompanies(props.bundle.companies, props.radar), [props.bundle.companies, props.radar]);
   const reports = useMemo(() => storedReports(props.bundle.companies), [props.bundle.companies]);
   const panes: { id: Pane; label: string }[] = [
@@ -43,7 +45,7 @@ export function Detalle(props: { bundle: Bundle; radar: RadarItem[]; news: NewsI
           <button key={item.id} type="button" role="tab" aria-selected={pane === item.id} style={btn(pane === item.id)} onClick={() => setPane(item.id)}>{item.label}</button>
         ))}
       </div>
-      {pane === "listado" ? <FuenteToggle value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.detalle.fuente", id); }} /> : null}
+      {pane === "listado" ? <FuenteToggle conMuse value={fuente} onChange={(id) => { setFuente(id); writeChoice("warren.detalle.fuente", id); }} /> : null}
       {pane === "listado" ? <Listado fuente={fuente} bundle={props.bundle} radar={props.radar} news={props.news} today={props.today} onOpen={props.onOpen} /> : null}
       {pane === "notas" ? <Notas rows={rows} /> : null}
       {pane === "informes" ? <Informes reports={reports} /> : null}
@@ -62,9 +64,9 @@ const HEADS: { id: ListSortKey; label: string; title: string }[] = [
   { id: "warren", label: "Act. W.", title: "Fecha del análisis de Warren" },
 ];
 
-type ListLine = Listed & { currency: string | null; cagr3: number | null; cagr1: number | null; per: PerLectura; per1: PerLectura; mtd: number | null; resultado: Resultado | null; warren: string | null; oro: string | null; oroPct: number | null };
+type ListLine = Listed & { currency: string | null; cagr3: number | null; cagr1: number | null; per: PerLectura; per1: PerLectura; mtd: number | null; resultado: Resultado | null; warren: string | null; oro: string | null; oroPct: number | null; muse: MuseDato | null; musePotencial: number | null };
 
-function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: string, fuente: CarteraFuente): ListLine[] {
+function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: string, fuente: ListadoFuente): ListLine[] {
   return cifrasDeListado(bundle, radar, today, fuente).map((row) => {
     const years = row.company ? bundle.years.filter((year) => year.company_id === row.company!.id) : [];
     const quotes = row.company ? bundle.quotes.filter((quote) => quote.company_id === row.company!.id) : [];
@@ -79,17 +81,32 @@ function listLines(bundle: Bundle, radar: RadarItem[], news: NewsItem[], today: 
   });
 }
 
-function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; today: string; onOpen: (ticker: string) => void }) {
+const MUSE_HEADS: { id: ListSortKey; label: string; title: string }[] = [
+  { id: "cagr3", label: "CAGR 3a", title: "CAGR 3 años hasta mi objetivo base dic-2029" },
+  { id: "cagr1", label: "CAGR 1a", title: "Ritmo anual implícito hasta mi objetivo base dic-2029" },
+  { id: "per", label: "Entrada", title: "Mi precio de entrada al 15 % anual" },
+  { id: "per1", label: "Conserv.", title: "Mi escenario conservador dic-2029" },
+  { id: "mtd", label: "Base", title: "Mi objetivo base dic-2029" },
+  { id: "resultados", label: "Optimista", title: "Mi escenario optimista dic-2029" },
+  { id: "warren", label: "Informe", title: "Fecha de mi informe" },
+];
+
+function precioMuse(value: number, moneda: string): string {
+  return fmt(value, value < 10 ? 2 : value < 100 ? 1 : 0) + " " + moneda;
+}
+
+function Listado(props: { fuente: ListadoFuente; bundle: Bundle; radar: RadarItem[]; news: NewsItem[]; today: string; onOpen: (ticker: string) => void }) {
   const [sort, setSort] = useState<ListSortKey>("empresa");
   const [dir, setDir] = useState<SortDir>("asc");
   const [filtro3, setFiltro3] = useState(false);
   const [filtro1, setFiltro1] = useState(false);
   const [grafica, setGrafica] = useState<ListLine | null>(null);
+  const esMuse = props.fuente === "muse";
   const lines = useMemo(() => {
     const rows = listLines(props.bundle, props.radar, props.news, props.today, props.fuente).filter((row) => pasaCagr(row, { cagr3: filtro3, cagr1: filtro1 }));
     return rows.slice().sort((a, b) => compareListado(
-      { ticker: a.ticker, cartera: enCartera(a.company), estrellas: estrellasOrden(a.company?.opportunity_stars), oro: a.oroPct, cagr3: a.cagr3, cagr1: a.cagr1, mtd: a.mtd, per: a.per.value, per1: a.per1.value, resultados: a.resultado?.iso ?? null, warren: a.warren },
-      { ticker: b.ticker, cartera: enCartera(b.company), estrellas: estrellasOrden(b.company?.opportunity_stars), oro: b.oroPct, cagr3: b.cagr3, cagr1: b.cagr1, mtd: b.mtd, per: b.per.value, per1: b.per1.value, resultados: b.resultado?.iso ?? null, warren: b.warren },
+      { ticker: a.ticker, cartera: enCartera(a.company), estrellas: esMuse ? a.muse?.estrellas ?? null : estrellasOrden(a.company?.opportunity_stars), oro: esMuse ? a.musePotencial : a.oroPct, cagr3: a.cagr3, cagr1: a.cagr1, mtd: a.mtd, per: a.per.value, per1: a.per1.value, resultados: a.resultado?.iso ?? null, warren: a.warren },
+      { ticker: b.ticker, cartera: enCartera(b.company), estrellas: esMuse ? b.muse?.estrellas ?? null : estrellasOrden(b.company?.opportunity_stars), oro: esMuse ? b.musePotencial : b.oroPct, cagr3: b.cagr3, cagr1: b.cagr1, mtd: b.mtd, per: b.per.value, per1: b.per1.value, resultados: b.resultado?.iso ?? null, warren: b.warren },
       sort,
       dir,
     ));
@@ -102,6 +119,7 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
   }
   return (
     <>
+    {esMuse ? <p className="muse-nota"><img src={polvoronAvatar} alt="" aria-hidden="true" /> <span><b>Muse · mi versión:</b> estrellas, veredicto, entrada y escenarios salen de mis informes; CAGR 1a/3a, del ritmo hasta mi objetivo base dic-2029. Sin Warren ni TIKR, y el Mixto no cambia. Empresa sin informe mío, sin dato.</span></p> : null}
     <div className="cagr-filtros" role="group" aria-label="Filtro de CAGR">
       <button type="button" className={filtro3 ? "cagr-chip on" : "cagr-chip"} aria-pressed={filtro3} onClick={() => setFiltro3((value) => !value)}>CAGR 3a ≥ 15 %</button>
       <button type="button" className={filtro1 ? "cagr-chip on" : "cagr-chip"} aria-pressed={filtro1} onClick={() => setFiltro1((value) => !value)}>CAGR 1a ≥ 15 %</button>
@@ -129,11 +147,11 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
             </div>
           </th>
           <th className="col-oro" scope="col" aria-sort={sort === "oro" ? (dir === "desc" ? "descending" : "ascending") : "none"}>
-            <button type="button" className={sort === "oro" ? "col-oro-sort on" : "col-oro-sort"} title="Mixto 1 año ≥ 30 %" aria-label="Ordenar por porcentaje dorado" aria-pressed={sort === "oro"} onClick={() => tap("oro")}>
+            <button type="button" className={sort === "oro" ? "col-oro-sort on" : "col-oro-sort"} title={esMuse ? "Potencial hasta mi objetivo base" : "Mixto 1 año ≥ 30 %"} aria-label={esMuse ? "Ordenar por potencial hasta mi objetivo base" : "Ordenar por porcentaje dorado"} aria-pressed={sort === "oro"} onClick={() => tap("oro")}>
               %{sort === "oro" ? <span className="col-cartera-dir" aria-hidden="true">{dir === "desc" ? "↓" : "↑"}</span> : null}
             </button>
           </th>
-          {HEADS.filter((head) => head.id !== "empresa").map((head) => {
+          {(esMuse ? MUSE_HEADS : HEADS.filter((head) => head.id !== "empresa")).map((head) => {
             const active = sort === head.id;
             const aria = active ? (dir === "desc" ? "descending" : "ascending") : "none";
             return (
@@ -161,28 +179,42 @@ function Listado(props: { fuente: CarteraFuente; bundle: Bundle; radar: RadarIte
                   </button>
                 </span>
                 <span className="emp-meta">
-                  <Stars compact stars={row.company?.opportunity_stars} note={row.company?.opportunity_stars_note} at={row.company?.opportunity_stars_at} />
+                  {esMuse
+                    ? row.muse
+                      ? <span className="muse-meta">{row.muse.estrellas === null ? "" : <b className="muse-estrellas">{fmt(row.muse.estrellas, row.muse.estrellas % 1 ? 1 : 0)}★</b>}{row.muse.nota === null ? "" : <span> {row.muse.nota}/100</span>}<span className="muse-veredicto">{row.muse.veredicto}</span></span>
+                      : <span className="muse-sin">sin informe mío</span>
+                    : <Stars compact stars={row.company?.opportunity_stars} note={row.company?.opportunity_stars_note} at={row.company?.opportunity_stars_at} />}
                 </span>
               </span>
             </td>
-            <td className="col-oro">{row.oro ? <MarcaOro pct={row.oro} /> : null}</td>
-            <td className="cagr-cell" style={{ textAlign: "right" }}>{row.cagr3 === null ? "—" : <ValueChip tone={cagrTone(row.cagr3)}>{pct(row.cagr3)}</ValueChip>}<Horizonte base={row.warren} years={3} today={props.today} /></td>
-            <td className="cagr-cell" style={{ textAlign: "right" }}>{row.cagr1 === null ? "—" : <ValueChip tone={cagrTone(row.cagr1)}>{pct(row.cagr1)}</ValueChip>}<Horizonte base={row.warren} years={1} today={props.today} /></td>
-            <td style={{ textAlign: "right" }}><PerCell lectura={row.per} actual /></td>
-            <td style={{ textAlign: "right" }}><PerCell lectura={row.per1} /></td>
-            <td style={{ textAlign: "right" }}>{row.mtd === null ? "—" : <ValueChip tone={mtdTone(row.mtd)}>{pct(row.mtd)}</ValueChip>}</td>
-            <td style={{ textAlign: "right" }}><ResultadoCell value={row.resultado} /></td>
-            <td style={{ textAlign: "right" }}><AnalisisChip iso={row.warren} dates={analisis} /></td>
+            <td className="col-oro">{esMuse ? (row.musePotencial === null ? null : <span className="marca-oro" title="Potencial hasta mi objetivo base">{pct(row.musePotencial)}</span>) : row.oro ? <MarcaOro pct={row.oro} /> : null}</td>
+            <td className="cagr-cell" style={{ textAlign: "right" }}>{row.cagr3 === null ? "—" : <ValueChip tone={cagrTone(row.cagr3)}>{pct(row.cagr3)}</ValueChip>}<Horizonte base={esMuse ? row.muse?.fecha ?? null : row.warren} years={3} today={props.today} /></td>
+            <td className="cagr-cell" style={{ textAlign: "right" }}>{row.cagr1 === null ? "—" : <ValueChip tone={cagrTone(row.cagr1)}>{pct(row.cagr1)}</ValueChip>}<Horizonte base={esMuse ? row.muse?.fecha ?? null : row.warren} years={1} today={props.today} /></td>
+            {esMuse ? <>
+              <td style={{ textAlign: "right" }}>{row.muse?.entrada == null ? "—" : <span title="Mi precio de entrada al 15 % anual">{precioMuse(row.muse.entrada, row.muse.moneda)}</span>}</td>
+              <td style={{ textAlign: "right" }}>{row.muse ? precioMuse(row.muse.conservador, row.muse.moneda) : "—"}</td>
+              <td style={{ textAlign: "right" }}>{row.muse ? <b title="Mi objetivo base dic-2029">{precioMuse(row.muse.base, row.muse.moneda)}</b> : "—"}</td>
+              <td style={{ textAlign: "right" }}>{row.muse ? precioMuse(row.muse.optimista, row.muse.moneda) : "—"}</td>
+              <td style={{ textAlign: "right" }}>{row.muse ? <span className="chip chip-analisis" title={"Mi informe del " + fecha(row.muse.fecha)}>{fechaLista(row.muse.fecha)}</span> : "—"}</td>
+            </> : <>
+              <td style={{ textAlign: "right" }}><PerCell lectura={row.per} actual /></td>
+              <td style={{ textAlign: "right" }}><PerCell lectura={row.per1} /></td>
+              <td style={{ textAlign: "right" }}>{row.mtd === null ? "—" : <ValueChip tone={mtdTone(row.mtd)}>{pct(row.mtd)}</ValueChip>}</td>
+              <td style={{ textAlign: "right" }}><ResultadoCell value={row.resultado} /></td>
+              <td style={{ textAlign: "right" }}><AnalisisChip iso={row.warren} dates={analisis} /></td>
+            </>}
           </tr>
           );
         })}
       </tbody>
     </table>
     </div>
-    <p className="detalle-leyenda">
-      <span className="chip chip-fecha-ok">confirmada</span>
-      <span className="chip chip-fecha-est">estimada +90 días</span>
-    </p>
+    {esMuse
+      ? <p className="detalle-leyenda"><span className="muse-leyenda">Entrada al 15 % anual y escenarios dic-2029 de mis informes · % = potencial hasta mi base</span></p>
+      : <p className="detalle-leyenda">
+          <span className="chip chip-fecha-ok">confirmada</span>
+          <span className="chip chip-fecha-est">estimada +90 días</span>
+        </p>}
     </>}
     {grafica ? <GraficaAbierta row={grafica} radar={props.radar} bundle={props.bundle} today={props.today} onClose={() => setGrafica(null)} /> : null}
     </>

@@ -6,6 +6,8 @@ import { safeHttpUrl } from "./markdown-parse";
 import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./math";
 import { calendarModel, calendarRows, certaintyLabel, entrada15, entradaHit, isSoon, sessionLabel, STAR_LEGEND, weekday, type CalendarRow } from "./pendientes";
 import type { Company, EarningsRow, RadarItem } from "./types";
+import { polvoronAvatar } from "./polvoronAvatar";
+import type { ListadoFuente } from "./listado-metricas";
 
 const NAVY = "#0D1933";
 const PANEL = "#2C446C";
@@ -15,11 +17,20 @@ const YELLOW = "#FFE14A";
 const GREEN = "#3DDC97";
 const LINE = "rgba(130,170,230,0.18)";
 
-export function FuenteToggle(props: { value: CarteraFuente; onChange: (value: CarteraFuente) => void }) {
+export function FuenteToggle<T extends ListadoFuente>(props: { value: T; onChange: (value: T) => void; conMuse?: boolean }) {
+  const opciones: { id: ListadoFuente; label: string; title: string }[] = [
+    { id: "warren", label: "Warren", title: "Warren" },
+    { id: "tikr", label: "TIKR", title: "TIKR (analistas)" },
+    { id: "mixto", label: "Mixto", title: "Media de Warren y TIKR" },
+    ...(props.conMuse ? [{ id: "muse" as const, label: "Muse", title: "Muse · informes de Polvorón, sin afectar al Mixto" }] : []),
+  ];
   return (
-    <div role="group" aria-label="Fuente del objetivo" style={{ display: "flex", width: "100%", maxWidth: 360, margin: "0 0 10px", padding: 3, borderRadius: 12, background: PANEL, border: "1px solid " + LINE }}>
-      {([["warren", "Warren"], ["tikr", "TIKR"], ["mixto", "Mixto"]] as const).map(([id, label]) => (
-        <button key={id} type="button" aria-pressed={props.value === id} title={id === "tikr" ? "TIKR (analistas)" : id === "warren" ? "Warren" : "Media de Warren y TIKR"} style={{ flex: 1, minHeight: 40, border: 0, borderRadius: 9, cursor: "pointer", fontWeight: 800, fontSize: 14, background: props.value === id ? BLUE : "transparent", color: props.value === id ? NAVY : INK3 }} onClick={() => props.onChange(id)}>{id === "tikr" ? "TIKR" : label}</button>
+    <div role="group" aria-label="Fuente del objetivo" style={{ display: "flex", width: "100%", maxWidth: props.conMuse ? 460 : 360, margin: "0 0 10px", padding: 3, borderRadius: 12, background: PANEL, border: "1px solid " + LINE }}>
+      {opciones.map(({ id, label, title }) => (
+        <button key={id} type="button" aria-pressed={props.value === id} title={title} style={{ flex: 1, minWidth: 0, minHeight: 40, border: 0, borderRadius: 9, cursor: "pointer", fontWeight: 800, fontSize: props.conMuse ? 13 : 14, padding: "0 4px", display: "flex", alignItems: "center", justifyContent: "center", gap: 5, background: props.value === id ? BLUE : "transparent", color: props.value === id ? NAVY : INK3 }} onClick={() => props.onChange(id as T)}>
+          {id === "muse" ? <img src={polvoronAvatar} alt="" aria-hidden="true" style={{ width: 22, height: 22, borderRadius: "50%", objectFit: "cover", flex: "0 0 auto" }} /> : null}
+          <span>{label}</span>
+        </button>
       ))}
     </div>
   );
