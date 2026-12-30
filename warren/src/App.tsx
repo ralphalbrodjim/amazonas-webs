@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, FormEvent, ReactNode } from "react";
 import { loadCapitalAportado, loadIsOwner, loadObjetivoHistory, loadOpsDashboard, loadPhase2, loadSyncRuns, loadWarren, probeSchema, redirectTo, runHealthCheck, saveObjetivoHistory, supabase, watchPhase2, watchWarren } from "./db";
 import { eur, fecha, fechaDiaMes, fmt, madridToday, pct, pct2 } from "./format";
@@ -535,6 +535,8 @@ function BloqueResumen(props: {
   onOpen: (ticker: string) => void;
   vacio: string;
   today: string;
+  scrollRef: (node: HTMLDivElement | null) => void;
+  onScrollSync: (node: HTMLDivElement) => void;
 }) {
   const tone = props.rent === null || props.rent === 0 ? "flat" : props.rent > 0 ? "up" : "down";
   return (
@@ -544,7 +546,7 @@ function BloqueResumen(props: {
         {props.titulo}
         {props.rent === null ? null : <span className={"bloque-rent " + tone} title={props.hint}>{pct(props.rent)}</span>}
       </h2>
-      <div className="w-scroll cartera-scroll">
+      <div className="w-scroll cartera-scroll" ref={props.scrollRef} onScroll={(event) => props.onScrollSync(event.currentTarget)}>
         <table className="w-table par-tabla cartera-tabla resumen-tabla">
           <colgroup>{ANCHOS_BLOQUE.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>
           <thead>
@@ -661,6 +663,17 @@ function Resumen(props: {
   }, [props.bundle, props.phase2.radar, props.today, fuente, sort, dir]);
   const held = rows.filter((company) => company.in_portfolio);
   const watch = rows.filter((company) => !company.in_portfolio);
+  // Desplazamiento horizontal sincronizado entre En cartera y Seguimiento:
+  // al mover una tabla, la otra va al mismo punto para ver siempre las
+  // mismas columnas. La guarda de diferencia evita bucles entre ambas.
+  const scrollNodes = useRef<(HTMLDivElement | null)[]>([null, null]);
+  const syncScroll = (from: HTMLDivElement) => {
+    for (const node of scrollNodes.current) {
+      if (node && node !== from && Math.abs(node.scrollLeft - from.scrollLeft) > 1) {
+        node.scrollLeft = from.scrollLeft;
+      }
+    }
+  };
   return (
     <section>
       <BenchmarkCard bundle={props.bundle} levels={props.phase2.benchmarks} />
@@ -670,8 +683,8 @@ function Resumen(props: {
         const { view } = scored(company);
         const units = view.priceCurrency === "EUR" ? null : view.fx?.units_per_eur ?? null;
         return { pnl: view.pnlNowEur, cost: positionValueEur(view.shares, view.avg, view.priceCurrency, units) };
-      }))} hint="Plusvalía total entre el coste total" sort={sort} dir={dir} onSort={tap} empresas={held} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin empresas" today={props.today} />
-      <BloqueResumen titulo="Seguimiento" rent={mediaEquiponderada(watch.map((company) => scored(company).rentHoy))} hint="Media equiponderada de la rentabilidad contra el precio de referencia" sort={sort} dir={dir} onSort={tap} empresas={watch} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin seguimiento" today={props.today} />
+      }))} hint="Plusvalía total entre el coste total" sort={sort} dir={dir} onSort={tap} empresas={held} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin empresas" today={props.today} scrollRef={(node) => { scrollNodes.current[0] = node; }} onScrollSync={syncScroll} />
+      <BloqueResumen titulo="Seguimiento" rent={mediaEquiponderada(watch.map((company) => scored(company).rentHoy))} hint="Media equiponderada de la rentabilidad contra el precio de referencia" sort={sort} dir={dir} onSort={tap} empresas={watch} scored={scored} runs={props.runs} quotes={props.bundle.quotes} earnings={props.bundle.earnings} onOpen={props.onOpen} vacio="Sin seguimiento" today={props.today} scrollRef={(node) => { scrollNodes.current[1] = node; }} onScrollSync={syncScroll} />
     </section>
   );
 }
