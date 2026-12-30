@@ -1,5 +1,9 @@
 import { earningsOf, etiquetaOroMixto1a, fechaInformeResultados, fechasResultado, oroOrden, resultadoDe, trackedCompanies, ultimoResultadoDe, type Listed, type Resultado } from "./detalle-model";
 import { cagr3, carteraFuenteTargets, priceReturn, type CarteraFuente } from "./math";
+import { museCifras, museDato, type MuseDato } from "./muse-datos";
+
+/** Fuentes del Listado: las tres de siempre más Muse, que no entra en el Mixto. */
+export type ListadoFuente = CarteraFuente | "muse";
 import type { Bundle, NewsItem, RadarItem } from "./types";
 import { companyView } from "./view";
 
@@ -67,15 +71,37 @@ export type CifrasListado = Listed & {
   mixto1: number | null;
   oro: string | null;
   oroPct: number | null;
+  muse: MuseDato | null;
+  musePotencial: number | null;
 };
 
 /** CAGR, Mixto 1A and gold mark with the same targets and price as the Listado. */
-export function cifrasDeListado(bundle: Bundle, radar: RadarItem[], today: string, fuente: CarteraFuente): CifrasListado[] {
+export function cifrasDeListado(bundle: Bundle, radar: RadarItem[], today: string, fuente: ListadoFuente): CifrasListado[] {
   return trackedCompanies(bundle.companies, radar).map((row) => {
     const item = radarDeListado(radar, row.company?.id ?? null, row.ticker);
-    const picked = carteraFuenteTargets(fuente, item?.target_1a ?? null, item?.target_1a_tikr ?? null, item?.target_3a ?? null, item?.target_3a_tikr ?? null);
     const mixto = carteraFuenteTargets("mixto", item?.target_1a ?? null, item?.target_1a_tikr ?? null, item?.target_3a ?? null, item?.target_3a_tikr ?? null);
     const { price, priceDate, currency } = precioDeListado(bundle, row.company, item, today);
+    const muse = museDato(row.ticker);
+    if (fuente === "muse") {
+      // Vista Muse: todo desde los informes de Polvorón, sin Warren ni TIKR.
+      const cifras = muse ? museCifras(muse, price) : null;
+      return {
+        ...row,
+        price,
+        priceDate,
+        currency,
+        target1: cifras?.target1 ?? null,
+        target3: cifras?.target3 ?? null,
+        cagr3: cifras?.cagr3 ?? null,
+        cagr1: cifras?.cagr1 ?? null,
+        mixto1: mixto.target1,
+        oro: etiquetaOroMixto1a(mixto.target1, price),
+        oroPct: oroOrden(mixto.target1, price),
+        muse,
+        musePotencial: cifras?.potencial ?? null,
+      };
+    }
+    const picked = carteraFuenteTargets(fuente, item?.target_1a ?? null, item?.target_1a_tikr ?? null, item?.target_3a ?? null, item?.target_3a_tikr ?? null);
     return {
       ...row,
       price,
@@ -88,6 +114,8 @@ export function cifrasDeListado(bundle: Bundle, radar: RadarItem[], today: strin
       mixto1: mixto.target1,
       oro: etiquetaOroMixto1a(mixto.target1, price),
       oroPct: oroOrden(mixto.target1, price),
+      muse,
+      musePotencial: muse ? museCifras(muse, price).potencial : null,
     };
   });
 }
