@@ -166,7 +166,7 @@ function cifraSerie(v: number | null, esFcf: boolean): ReactNode {
 
 const ESTILOS = `
 .c2 { padding: 2px 0 14px; }
-.c2-top { display: flex; gap: 6px; align-items: stretch; }
+.c2-top { display: flex; gap: 6px; align-items: stretch; position: sticky; top: 0; z-index: 30; padding: 4px 0; background: rgba(13,25,51,0.92); backdrop-filter: blur(6px); }
 .c2-top .c2-selector { flex: 1 1 auto; min-width: 0; }
 .c2-reset { flex: 0 0 auto; padding: 0 10px; border-radius: 13px; border: 1px solid rgba(255,225,74,0.55); background: linear-gradient(180deg,rgba(255,225,74,0.18),rgba(255,225,74,0.08)); color: #FFE14A; font-size: 12.5px; white-space: nowrap; font-weight: 850; cursor: pointer; }
 .c2-reset:active { transform: scale(0.97); }
@@ -198,6 +198,8 @@ const ESTILOS = `
 .c2-logo { width: 30px; height: 30px; border-radius: 8px; object-fit: contain; background: #fff; flex: 0 0 auto; }
 .c2-logo-inicial { display: grid; place-items: center; background: #479AFF; color: #0D1933; font-weight: 900; font-size: 14px; }
 .c2-vacio { margin: 12px 2px; color: #B9CBEA; font-size: 14px; }
+.c2-leyenda { display: flex; gap: 10px; align-items: center; margin: 2px 2px 0; color: #8FA6CF; font-size: 10px; font-weight: 700; }
+.c2-leyenda .c2-perbajo, .c2-leyenda .c2-alto { font-size: 10px; padding: 0 5px; }
 .c2-card { margin-top: 10px; border: 1px solid rgba(130,170,230,0.32); border-radius: 16px; background: linear-gradient(180deg,#2E4A78,#283F68); overflow: hidden; box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
 .c2-card-cab { width: 100%; display: flex; align-items: center; gap: 9px; padding: 9px 12px 8px; border: 0; background: transparent; color: #fff; cursor: pointer; text-align: left; }
 .c2-card-cab .c2-logo { width: 34px; height: 34px; border-radius: 9px; }
@@ -209,7 +211,7 @@ const ESTILOS = `
 .c2-card-precio small { display: block; color: #A9BFE3; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; }
 .c2-tabla { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .c2-tabla th, .c2-tabla td { padding: 6px 0; text-align: center; white-space: nowrap; }
-.c2-tabla thead th { padding: 6px 1px 7px; font-size: 11.5px; font-weight: 800; color: #D7E4F8; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); background: rgba(10,24,48,0.28); }
+.c2-tabla thead th { position: sticky; top: 58px; z-index: 20; padding: 6px 1px 7px; font-size: 11.5px; font-weight: 800; color: #D7E4F8; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); background: rgba(10,24,48,0.28); }
 .c2-tabla thead th:first-child { width: 15%; text-align: left; padding-left: 10px; color: #8FA6CF; font-size: 10px; letter-spacing: 0.05em; }
 .c2-tabla tbody th { width: 15%; text-align: left; padding-left: 9px; color: #A9BFE3; font-size: 10.5px; font-weight: 750; white-space: normal; line-height: 1.2; }
 .c2-tabla tbody td { width: 21.25%; font-size: 12px; overflow: visible; letter-spacing: -0.02em; font-weight: 800; color: #fff; }
@@ -217,8 +219,8 @@ const ESTILOS = `
 .c2-tabla tbody tr.c2-cagr th, .c2-tabla tbody tr.c2-cagr td { border-top: 2px solid rgba(154,209,255,0.65); border-bottom: 2px solid rgba(154,209,255,0.65); }
 .c2-tabla tbody tr.c2-cagr th { border-right: 2px solid rgba(154,209,255,0.65); color: #D7E4F8; }
 .c2-tabla tbody tr.c2-cagr td + td { border-left: 2px solid rgba(154,209,255,0.45); }
-.c2-col-mixto { background: rgba(255,225,74,0.09); }
-.c2-tabla thead th.c2-col-mixto { color: #FFE14A; }
+.c2-col-mixto { background: rgba(56,189,248,0.10); }
+.c2-tabla thead th.c2-col-mixto { color: #7DD3FC; }
 .c2-col-muse { background: linear-gradient(180deg,rgba(71,154,255,0.22),rgba(71,154,255,0.12)); box-shadow: inset 1px 0 0 rgba(154,209,255,0.45), inset -1px 0 0 rgba(154,209,255,0.45); }
 .c2-tabla thead th.c2-col-muse { color: #9AD1FF; }
 .c2-cara { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 2px; border: 2px solid #9AD1FF; background: #fff; }
@@ -227,8 +229,8 @@ const ESTILOS = `
 .c2-estrellas { display: block; font-size: 12px; color: #FFE14A; font-weight: 800; margin-top: 1px; }
 .c2-pos { color: #5FE3A1 !important; }
 .c2-neg { color: #FF8A8A !important; }
-.c2-alto { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#FFE14A,#F5C518); color: #231A00 !important; font-weight: 900; }
-.c2-perbajo { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#2FBF71,#1E9E57); color: #fff !important; font-weight: 900; }
+.c2-alto { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#38BDF8,#0284C7); color: #fff !important; font-weight: 900; }
+.c2-perbajo { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#2563EB,#1D4ED8); color: #fff !important; font-weight: 900; }
 .c2-guion { color: #7188AC !important; font-weight: 650 !important; }
 @media (max-width: 380px) {
   .c2-tabla tbody td { font-size: 11px; }
@@ -420,6 +422,10 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
       {abierto ? <button type="button" className="c2-ok" onClick={() => setAbierto(false)} title="Confirmar la selección" aria-label="Confirmar la selección">✓</button> : null}
       <button type="button" className={mostrarFcfBpa ? "c2-fcfbpa" : "c2-fcfbpa off"} onClick={alternarFcfBpa} aria-pressed={mostrarFcfBpa} title={mostrarFcfBpa ? "Ocultar FCF y BPA" : "Mostrar FCF y BPA"}>{mostrarFcfBpa ? "👁 FCF·BPA" : "🙈 FCF·BPA"}</button>
       <button type="button" className="c2-reset" onClick={resetear} title="Resetear las empresas elegidas">↺ Reset</button>
+      </div>
+      <div className="c2-leyenda" aria-label="Qué se ilumina">
+        <span><span className="c2-perbajo">PER</span> ilumina si &lt;15x</span>
+        <span><span className="c2-alto">CAGR</span> ilumina si &gt;30 %</span>
       </div>
       {abierto ? (
         <div className="c2-lista" role="listbox" aria-label="Empresas" aria-multiselectable="true">
