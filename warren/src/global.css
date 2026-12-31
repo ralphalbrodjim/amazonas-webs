@@ -532,7 +532,6 @@ p .hzn { display: inline; margin-top: 0; margin-left: 4px; }
 .muse-nota img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
 .muse-meta { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: baseline; color: #8FA6CF; font-size: 11px; line-height: 1.15; }
 .muse-estrellas { color: #FFE14A; }
-.muse-veredicto { color: #C9D6F0; font-weight: 650; }
 .muse-sin { color: #8FA6CF; font-size: 11px; font-style: italic; }
 .muse-leyenda { color: #8FA6CF; font-size: 11px; }
 .detalle-leyenda { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
@@ -2455,3 +2454,4 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .clasif-col-muse { color: #9AD1FF; }
 .clasif-cara { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; vertical-align: -5px; margin-right: 4px; }
 .clasif-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
