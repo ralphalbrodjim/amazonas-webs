@@ -13,7 +13,8 @@ import type { Bundle, RadarItem } from "./types";
  * las 4 versiones (Warren, TIKR, Mixto y Muse) en columnas. Mixto sigue
  * siendo media de Warren y TIKR; Muse sale solo de los informes de Polvorón.
  * Dato que una versión no tiene (puntos/estrellas de TIKR y Mixto, PER
- * forward en Muse) sale con —, no se inventa.
+ * forward en Muse) sale con —, no se inventa. Afinado 2026-12-31:
+ * nombre y cabecera más pequeños, todo más fino y ningún número cortado.
  *
  * Rediseño 2026-12-31 (Alberto: «es horrible» por dentro): la pantalla se
  * había quedado sin estilos al subirse los botones de arriba. Ahora lleva
@@ -64,67 +65,69 @@ function multiploCompacto(texto: string): string {
 }
 
 const ESTILOS = `
-.c2 { padding: 2px 0 18px; }
-.c2-top { display: flex; gap: 8px; align-items: stretch; }
+.c2 { padding: 2px 0 14px; }
+.c2-top { display: flex; gap: 6px; align-items: stretch; }
 .c2-top .c2-selector { flex: 1 1 auto; min-width: 0; }
-.c2-reset { flex: 0 0 auto; padding: 0 14px; border-radius: 16px; border: 1px solid rgba(255,225,74,0.55); background: linear-gradient(180deg,rgba(255,225,74,0.18),rgba(255,225,74,0.08)); color: #FFE14A; font-size: 14px; font-weight: 850; cursor: pointer; }
+.c2-reset { flex: 0 0 auto; padding: 0 10px; border-radius: 13px; border: 1px solid rgba(255,225,74,0.55); background: linear-gradient(180deg,rgba(255,225,74,0.18),rgba(255,225,74,0.08)); color: #FFE14A; font-size: 12.5px; white-space: nowrap; font-weight: 850; cursor: pointer; }
 .c2-reset:active { transform: scale(0.97); }
-.c2-ok { flex: 0 0 auto; padding: 0 16px; border-radius: 16px; border: 1px solid rgba(95,227,161,0.7); background: linear-gradient(180deg,#2FBF71,#1E9E57); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 18px rgba(30,158,87,0.35); }
+.c2-ok { flex: 0 0 auto; padding: 0 13px; border-radius: 13px; border: 1px solid rgba(95,227,161,0.7); background: linear-gradient(180deg,#2FBF71,#1E9E57); color: #fff; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 18px rgba(30,158,87,0.35); }
 .c2-ok:active { transform: scale(0.97); }
-.c2-lista-ok { position: sticky; bottom: 0; width: 100%; margin-top: 6px; padding: 13px; border: 0; border-radius: 12px; background: linear-gradient(180deg,#2FBF71,#1E9E57); color: #fff; font-size: 17px; font-weight: 900; cursor: pointer; }
+.c2-lista-ok { position: sticky; bottom: 0; width: 100%; margin-top: 6px; padding: 10px; border: 0; border-radius: 11px; background: linear-gradient(180deg,#2FBF71,#1E9E57); color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; }
 .c2-lista-ok:active { transform: scale(0.98); }
-.c2-selector { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 10px 14px; border-radius: 16px; border: 1px solid rgba(130,170,230,0.45); background: linear-gradient(180deg,#33507E,#2A4470); color: #fff; cursor: pointer; text-align: left; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+.c2-todo { position: sticky; top: 0; width: 100%; margin-bottom: 6px; padding: 10px; border: 1px solid rgba(130,170,230,0.55); border-radius: 11px; background: linear-gradient(180deg,#33507E,#2A4470); color: #fff; font-size: 14.5px; font-weight: 850; cursor: pointer; }
+.c2-todo:active { transform: scale(0.98); }
+.c2-selector { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 7px 10px; border-radius: 13px; border: 1px solid rgba(130,170,230,0.45); background: linear-gradient(180deg,#33507E,#2A4470); color: #fff; cursor: pointer; text-align: left; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
 .c2-selector-logos { display: flex; align-items: center; }
-.c2-selector-logos .c2-logo { margin-left: -8px; border: 2px solid #2A4470; }
+.c2-selector-logos .c2-logo { width: 24px; height: 24px; border-radius: 8px; margin-left: -7px; border: 2px solid #2A4470; }
 .c2-selector-logos .c2-logo:first-child { margin-left: 0; }
 .c2-selector-texto { flex: 1 1 auto; min-width: 0; }
-.c2-selector-texto b { display: block; font-size: 16.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.c2-selector-texto small { display: block; color: #B9CBEA; font-size: 12.5px; font-weight: 650; margin-top: 1px; }
-.c2-selector-flecha { flex: 0 0 auto; font-size: 15px; color: #CFE0F7; font-weight: 800; }
-.c2-lista { margin-top: 8px; max-height: 54vh; overflow: auto; border-radius: 16px; border: 1px solid rgba(130,170,230,0.4); background: #16263F; padding: 6px; box-shadow: 0 14px 34px rgba(0,0,0,0.4); }
-.c2-opcion { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 10px; border: 0; border-radius: 12px; background: transparent; color: #fff; cursor: pointer; text-align: left; }
+.c2-selector-texto b { display: block; font-size: 13.5px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.c2-selector-texto small { display: block; color: #B9CBEA; font-size: 11px; font-weight: 650; margin-top: 1px; }
+.c2-selector-flecha { flex: 0 0 auto; font-size: 12.5px; white-space: nowrap; color: #CFE0F7; font-weight: 800; }
+.c2-lista { margin-top: 8px; max-height: 54vh; overflow: auto; border-radius: 13px; border: 1px solid rgba(130,170,230,0.4); background: #16263F; padding: 5px; box-shadow: 0 14px 34px rgba(0,0,0,0.4); }
+.c2-opcion { width: 100%; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 12px; background: transparent; color: #fff; cursor: pointer; text-align: left; }
 .c2-opcion.on { background: rgba(71,154,255,0.24); }
 .c2-opcion-nombre { flex: 1 1 auto; min-width: 0; }
-.c2-opcion-nombre b { display: block; font-size: 16.5px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.c2-opcion-nombre small { display: block; color: #8FA6CF; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+.c2-opcion-nombre b { display: block; font-size: 14.5px; font-weight: 750; line-height: 1.2; }
+.c2-opcion-nombre small { display: block; color: #8FA6CF; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
 .c2-check { flex: 0 0 auto; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid rgba(160,190,235,0.55); color: transparent; font-size: 15px; font-weight: 900; }
 .c2-opcion.on .c2-check { background: #479AFF; border-color: #479AFF; color: #081426; }
-.c2-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: contain; background: #fff; flex: 0 0 auto; }
-.c2-logo-inicial { display: grid; place-items: center; background: #479AFF; color: #0D1933; font-weight: 900; font-size: 17px; }
-.c2-vacio { margin: 16px 2px; color: #B9CBEA; font-size: 16px; }
-.c2-card { margin-top: 16px; border: 1px solid rgba(130,170,230,0.32); border-radius: 20px; background: linear-gradient(180deg,#2E4A78,#283F68); overflow: hidden; box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
-.c2-card-cab { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px 12px; border: 0; background: transparent; color: #fff; cursor: pointer; text-align: left; }
-.c2-card-cab .c2-logo { width: 46px; height: 46px; border-radius: 12px; }
+.c2-logo { width: 30px; height: 30px; border-radius: 8px; object-fit: contain; background: #fff; flex: 0 0 auto; }
+.c2-logo-inicial { display: grid; place-items: center; background: #479AFF; color: #0D1933; font-weight: 900; font-size: 14px; }
+.c2-vacio { margin: 12px 2px; color: #B9CBEA; font-size: 14px; }
+.c2-card { margin-top: 10px; border: 1px solid rgba(130,170,230,0.32); border-radius: 16px; background: linear-gradient(180deg,#2E4A78,#283F68); overflow: hidden; box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
+.c2-card-cab { width: 100%; display: flex; align-items: center; gap: 9px; padding: 9px 12px 8px; border: 0; background: transparent; color: #fff; cursor: pointer; text-align: left; }
+.c2-card-cab .c2-logo { width: 34px; height: 34px; border-radius: 9px; }
 .c2-card-nombre { flex: 1 1 auto; min-width: 0; }
-.c2-card-nombre b { display: block; font-size: 20px; font-weight: 850; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.c2-card-nombre small { display: block; color: #A9BFE3; font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em; margin-top: 2px; }
+.c2-card-nombre b { display: block; font-size: 15.5px; font-weight: 800; line-height: 1.15; }
+.c2-card-nombre small { display: block; color: #A9BFE3; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; margin-top: 2px; }
 .c2-card-precio { flex: 0 0 auto; text-align: right; }
-.c2-card-precio b { display: block; font-size: 20px; font-weight: 850; font-variant-numeric: tabular-nums; }
-.c2-card-precio small { display: block; color: #A9BFE3; font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; }
+.c2-card-precio b { display: block; font-size: 15.5px; font-weight: 850; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.c2-card-precio small { display: block; color: #A9BFE3; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; }
 .c2-tabla { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.c2-tabla th, .c2-tabla td { padding: 9px 1px; text-align: center; white-space: nowrap; }
-.c2-tabla thead th { padding: 8px 2px 9px; font-size: 12.5px; font-weight: 800; color: #D7E4F8; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); background: rgba(10,24,48,0.28); }
-.c2-tabla thead th:first-child { width: 17%; text-align: left; padding-left: 12px; color: #8FA6CF; font-size: 10.5px; letter-spacing: 0.05em; }
-.c2-tabla tbody th { width: 17%; text-align: left; padding-left: 10px; color: #A9BFE3; font-size: 11.5px; font-weight: 750; white-space: normal; line-height: 1.2; }
-.c2-tabla tbody td { width: 20.75%; font-size: 12.5px; letter-spacing: -0.02em; font-weight: 800; color: #fff; }
+.c2-tabla th, .c2-tabla td { padding: 6px 0; text-align: center; white-space: nowrap; }
+.c2-tabla thead th { padding: 6px 1px 7px; font-size: 11.5px; font-weight: 800; color: #D7E4F8; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); background: rgba(10,24,48,0.28); }
+.c2-tabla thead th:first-child { width: 15%; text-align: left; padding-left: 10px; color: #8FA6CF; font-size: 10px; letter-spacing: 0.05em; }
+.c2-tabla tbody th { width: 15%; text-align: left; padding-left: 9px; color: #A9BFE3; font-size: 10.5px; font-weight: 750; white-space: normal; line-height: 1.2; }
+.c2-tabla tbody td { width: 21.25%; font-size: 12px; overflow: visible; letter-spacing: -0.02em; font-weight: 800; color: #fff; }
 .c2-tabla tbody tr + tr th, .c2-tabla tbody tr + tr td { border-top: 1px solid rgba(160,190,235,0.13); }
 .c2-col-mixto { background: rgba(255,225,74,0.09); }
 .c2-tabla thead th.c2-col-mixto { color: #FFE14A; }
 .c2-col-muse { background: linear-gradient(180deg,rgba(71,154,255,0.22),rgba(71,154,255,0.12)); box-shadow: inset 1px 0 0 rgba(154,209,255,0.45), inset -1px 0 0 rgba(154,209,255,0.45); }
 .c2-tabla thead th.c2-col-muse { color: #9AD1FF; }
-.c2-cara { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 2px; border: 2px solid #9AD1FF; background: #fff; }
-.c2-mult { font-size: 12.5px; line-height: 1.25; white-space: nowrap; display: block; }
-.c2-pts { display: block; font-size: 13.5px; }
-.c2-estrellas { display: block; font-size: 13px; color: #FFE14A; font-weight: 800; margin-top: 1px; }
+.c2-cara { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 2px; border: 2px solid #9AD1FF; background: #fff; }
+.c2-mult { font-size: 12px; line-height: 1.25; white-space: nowrap; display: block; }
+.c2-pts { display: block; font-size: 12.5px; }
+.c2-estrellas { display: block; font-size: 12px; color: #FFE14A; font-weight: 800; margin-top: 1px; }
 .c2-pos { color: #5FE3A1 !important; }
 .c2-neg { color: #FF8A8A !important; }
 .c2-guion { color: #7188AC !important; font-weight: 650 !important; }
 @media (max-width: 380px) {
-  .c2-tabla tbody td { font-size: 11.5px; }
-  .c2-tabla tbody th { font-size: 11.5px; padding-left: 10px; }
-  .c2-tabla thead th { font-size: 11.5px; }
-  .c2-tabla thead th:first-child { padding-left: 10px; }
-  .c2-card-nombre b, .c2-card-precio b { font-size: 18px; }
+  .c2-tabla tbody td { font-size: 11px; }
+  .c2-tabla tbody th { font-size: 10px; padding-left: 8px; }
+  .c2-tabla thead th { font-size: 11px; }
+  .c2-tabla thead th:first-child { padding-left: 8px; }
+  .c2-card-nombre b, .c2-card-precio b { font-size: 14.5px; }
 }
 `;
 
@@ -204,6 +207,12 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
     return lectura.value === null ? <span className="c2-guion">—</span> : fmt(lectura.value, 1) + "x";
   }
 
+  function seleccionarTodo() {
+    const todas = empresas.map((row) => row.ticker);
+    setElegidas(todas);
+    try { window.localStorage.setItem(CLAVE, JSON.stringify(todas)); } catch { /* sin guardar */ }
+  }
+
   function resetear() {
     setElegidas([]);
     try { window.localStorage.setItem(CLAVE, JSON.stringify([])); } catch { /* sin guardar */ }
@@ -253,7 +262,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
           </span>
         ) : null}
         <span className="c2-selector-texto">
-          <b>{visibles.length ? visibles.map((row) => row.ticker).join(" · ") : "Elegir empresas"}</b>
+          <b>{visibles.length === 0 ? "Elegir empresas" : visibles.length === empresas.length ? "Todas · " + visibles.length : visibles.map((row) => row.ticker).join(" · ")}</b>
           <small>{abierto ? "Toca para marcar o quitar" : "Toca para cambiar las empresas"}</small>
         </span>
         <span className="c2-selector-flecha" aria-hidden="true">{abierto ? "Cerrar ▴" : "Cambiar ▾"}</span>
@@ -263,6 +272,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
       </div>
       {abierto ? (
         <div className="c2-lista" role="listbox" aria-label="Empresas" aria-multiselectable="true">
+          <button type="button" className="c2-todo" onClick={seleccionarTodo}>Seleccionar todo</button>
           {empresas.map((row) => {
             const marcada = elegidas.includes(row.ticker);
             return (
