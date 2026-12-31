@@ -213,13 +213,16 @@ const ESTILOS = `
    sticky dentro de la tabla no se quedaba fijo (2026-12-31, «Ni fijada»).
    Etiquetas fijas a la izquierda y datos deslizando al lado, con la misma
    altura de fila en ambos lados para que queden alineados. */
-.c2-tabla-wrap { display: flex; align-items: stretch; }
-.c2-etiquetas { flex: 0 0 82px; position: relative; z-index: 2; background: #2B456E; box-shadow: 8px 0 10px -8px rgba(0,0,0,0.65), inset -1px 0 0 rgba(160,190,235,0.28); font-variant-numeric: tabular-nums; }
-.c2-datos { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; overscroll-behavior-x: contain; }
-.c2-datos-in { min-width: 368px; font-variant-numeric: tabular-nums; }
+.c2-tabla-wrap { display: flex; align-items: stretch; width: 100%; }
+.c2-etiquetas { flex: 0 0 72px; position: relative; z-index: 2; background: #2B456E; box-shadow: 8px 0 10px -8px rgba(0,0,0,0.65), inset -1px 0 0 rgba(160,190,235,0.28); font-variant-numeric: tabular-nums; }
+/* Sin scroll horizontal: las 4 versiones caben en el ancho del móvil junto a
+   la columna de nombres, así la primera columna no se mueve nunca
+   (2026-12-31, «Sigue» tras el diseño con scroll). */
+.c2-datos { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.c2-datos-in { width: 100%; min-width: 0; font-variant-numeric: tabular-nums; }
 .c2-fila { display: grid; grid-template-columns: repeat(4, 1fr); }
-.c2-celda { height: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; white-space: nowrap; font-size: 12px; letter-spacing: -0.02em; font-weight: 800; color: #fff; }
-.c2-etiqueta { height: 32px; display: flex; align-items: center; text-align: left; padding-left: 9px; padding-right: 4px; color: #A9BFE3; font-size: 10.5px; font-weight: 750; line-height: 1.2; }
+.c2-celda { height: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; white-space: nowrap; font-size: 11.5px; letter-spacing: -0.03em; font-weight: 800; color: #fff; min-width: 0; overflow: hidden; }
+.c2-etiqueta { height: 32px; display: flex; align-items: center; text-align: left; padding-left: 8px; padding-right: 3px; color: #A9BFE3; font-size: 10px; font-weight: 750; line-height: 1.2; }
 .c2-fila-cab .c2-celda, .c2-etiqueta-cab { height: 50px; }
 .c2-etiqueta-cab { color: #8FA6CF; font-size: 10px; letter-spacing: 0.05em; background: #243C63; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); }
 .c2-fila-cab .c2-celda { font-size: 11.5px; font-weight: 800; color: #D7E4F8; background: #243C63; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); }
@@ -242,9 +245,10 @@ const ESTILOS = `
 .c2-perbajo { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#2563EB,#1D4ED8); color: #fff !important; font-weight: 900; }
 .c2-guion { color: #7188AC !important; font-weight: 650 !important; }
 @media (max-width: 380px) {
-  .c2-celda { font-size: 11.5px; }
-  .c2-etiqueta { font-size: 10px; padding-left: 8px; }
-  .c2-etiquetas { flex-basis: 78px; }
+  .c2-celda { font-size: 10.5px; }
+  .c2-etiqueta { font-size: 9.5px; padding-left: 7px; }
+  .c2-etiquetas { flex-basis: 66px; }
+  .c2-mult, .c2-pts, .c2-estrellas { font-size: 10.5px; }
   .c2-card-nombre b, .c2-card-precio b { font-size: 14.5px; }
 }
 `;
