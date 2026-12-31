@@ -35,6 +35,7 @@ const VERSIONES: { id: ListadoFuente; label: string }[] = [
 ];
 
 const CLAVE = "warren.clasificacion.empresas";
+const CLAVE_FCF_BPA = "warren.clasificacion.fcfBpa";
 
 /**
  * PER de Polvorón por empresa: el usado en el escenario base de su informe
@@ -165,6 +166,9 @@ const ESTILOS = `
 .c2-top .c2-selector { flex: 1 1 auto; min-width: 0; }
 .c2-reset { flex: 0 0 auto; padding: 0 10px; border-radius: 13px; border: 1px solid rgba(255,225,74,0.55); background: linear-gradient(180deg,rgba(255,225,74,0.18),rgba(255,225,74,0.08)); color: #FFE14A; font-size: 12.5px; white-space: nowrap; font-weight: 850; cursor: pointer; }
 .c2-reset:active { transform: scale(0.97); }
+.c2-fcfbpa { flex: 0 0 auto; padding: 0 7px; border-radius: 13px; border: 1px solid rgba(154,209,255,0.55); background: linear-gradient(180deg,rgba(71,154,255,0.28),rgba(71,154,255,0.14)); color: #CFE7FF; font-size: 11.5px; white-space: nowrap; font-weight: 850; cursor: pointer; }
+.c2-fcfbpa.off { border-color: rgba(160,190,235,0.3); background: rgba(22,38,63,0.55); color: #8FA6CF; }
+.c2-fcfbpa:active { transform: scale(0.97); }
 .c2-ok { flex: 0 0 auto; padding: 0 13px; border-radius: 13px; border: 1px solid rgba(95,227,161,0.7); background: linear-gradient(180deg,#2FBF71,#1E9E57); color: #fff; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 18px rgba(30,158,87,0.35); }
 .c2-ok:active { transform: scale(0.97); }
 .c2-lista-ok { position: sticky; bottom: 0; width: 100%; margin-top: 6px; padding: 10px; border: 0; border-radius: 11px; background: linear-gradient(180deg,#2FBF71,#1E9E57); color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; }
@@ -297,6 +301,17 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
     return preferidas.length ? preferidas : empresas.slice(0, 2).map((row) => row.ticker);
   });
   const [abierto, setAbierto] = useState(false);
+  const [mostrarFcfBpa, setMostrarFcfBpa] = useState<boolean>(() => {
+    try { return window.localStorage.getItem(CLAVE_FCF_BPA) !== "0"; } catch { return true; }
+  });
+
+  function alternarFcfBpa() {
+    setMostrarFcfBpa((antes) => {
+      const despues = !antes;
+      try { window.localStorage.setItem(CLAVE_FCF_BPA, despues ? "1" : "0"); } catch { /* sin guardar */ }
+      return despues;
+    });
+  }
   const visibles = elegidas.map((ticker) => empresas.find((row) => row.ticker === ticker)).filter((row): row is CifrasListado => Boolean(row));
 
   function alternar(ticker: string) {
@@ -409,6 +424,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
         <span className="c2-selector-flecha" aria-hidden="true">{abierto ? "Cerrar ▴" : "Cambiar ▾"}</span>
       </button>
       {abierto ? <button type="button" className="c2-ok" onClick={() => setAbierto(false)} title="Confirmar la selección" aria-label="Confirmar la selección">✓</button> : null}
+      <button type="button" className={mostrarFcfBpa ? "c2-fcfbpa" : "c2-fcfbpa off"} onClick={alternarFcfBpa} aria-pressed={mostrarFcfBpa} title={mostrarFcfBpa ? "Ocultar FCF y BPA" : "Mostrar FCF y BPA"}>{mostrarFcfBpa ? "👁 FCF·BPA" : "🙈 FCF·BPA"}</button>
       <button type="button" className="c2-reset" onClick={resetear} title="Resetear las empresas elegidas">↺ Reset</button>
       </div>
       {abierto ? (
@@ -438,8 +454,8 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
           { label: "PER actual", valor: (version, row) => (version === "muse" ? perActualMuse(row) : perAct(row)) },
           { label: "PER fwd", valor: (version, row) => (version === "muse" ? perFwdMuse(row) : perFwd(row)) },
           { label: "Múltiplo usado", valor: multiploUsado },
-          ...[0, 1, 2].map((i) => ({ label: "FCF año " + (i + 1), valor: (version: ListadoFuente, row: CifrasListado) => cifraSerie(serieDe(version, row, cacheSerie).fcf[i], true) })),
-          ...[0, 1, 2].map((i) => ({ label: "BPA año " + (i + 1), valor: (version: ListadoFuente, row: CifrasListado) => cifraSerie(serieDe(version, row, cacheSerie).bpa[i], false) })),
+          ...(mostrarFcfBpa ? [0, 1, 2].map((i) => ({ label: "FCF año " + (i + 1), valor: (version: ListadoFuente, row: CifrasListado) => cifraSerie(serieDe(version, row, cacheSerie).fcf[i], true) })) : []),
+          ...(mostrarFcfBpa ? [0, 1, 2].map((i) => ({ label: "BPA año " + (i + 1), valor: (version: ListadoFuente, row: CifrasListado) => cifraSerie(serieDe(version, row, cacheSerie).bpa[i], false) })) : []),
           { label: "CAGR 1a", valor: (_version, row) => cagr(row.cagr1) },
           { label: "CAGR 3a", valor: (_version, row) => cagr(row.cagr3) },
           { label: "Objetivo 1a", valor: (_version, row) => precioObjetivo(row.target1, row.currency) },
