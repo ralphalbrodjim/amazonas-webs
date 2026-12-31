@@ -63,6 +63,7 @@
     "semana/src/pesoEvolucion.test.ts",
     "semana/src/planTareasModel.test.ts",
     "semana/src/runVs2026.test.ts",
-    "warren/src/muse-datos.test.ts"
+    "warren/src/muse-datos.test.ts",
+    "warren/src/clasificacion.test.ts"
   ]
 }
