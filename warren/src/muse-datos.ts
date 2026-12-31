@@ -97,12 +97,17 @@ export function museCifras(dato: MuseDato, price: number | null): MuseCifras {
   if (price === null || !(price > 0) || !(dato.base > 0)) {
     return { target3: dato.base, target1: null, cagr3: null, cagr1: null, potencial: null };
   }
-  const cagr = (dato.base / price) ** (1 / 3) - 1;
+  // Sin objetivo 1a propio en el informe: el 1a se interpola
+  // geométricamente desde el base dic-2029, así que CAGR 1a
+  // (objetivo 1a / precio - 1) y CAGR 3a ((base / precio)^(1/3) - 1)
+  // salen iguales por construcción, como Alphabet +19,64 % / +19,64 %.
+  const cagr3 = (dato.base / price) ** (1 / 3) - 1;
+  const target1 = price * (1 + cagr3);
   return {
     target3: dato.base,
-    target1: price * (1 + cagr),
-    cagr3: cagr,
-    cagr1: cagr,
+    target1,
+    cagr3,
+    cagr1: target1 / price - 1,
     potencial: dato.base / price - 1,
   };
 }

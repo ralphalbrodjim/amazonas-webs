@@ -120,7 +120,14 @@ export function resumenEstructurado(reportJson: unknown): ResumenEstructurado | 
     fcf_normalizado_m: numero(found.fcf_normalizado_m),
     fcf_accion: numero(found.fcf_accion),
     crecimiento_fcf_pct: numero(found.crecimiento_fcf_pct),
-    proyeccion: filas(found.proyeccion, (row) => ({ anio: texto(row.anio), fcf_m: numero(row.fcf_m), fcf_accion: numero(row.fcf_accion) })).filter((row) => row.anio),
+    proyeccion: filas(found.proyeccion, (row) => {
+      const fcfCrudo = numero(row.fcf_m ?? row.fcf_mm ?? row.fcf);
+      return {
+        anio: texto(row.anio ?? row["año"] ?? row.year ?? row.ejercicio ?? row.periodo),
+        fcf_m: fcfCrudo === null ? null : Math.abs(fcfCrudo) >= 1_000_000 ? fcfCrudo / 1_000_000 : fcfCrudo,
+        fcf_accion: numero(row.fcf_accion ?? row.fcf_por_accion ?? row.fcf_share),
+      };
+    }).filter((row) => row.anio),
     escenarios: porEscenario(filas(found.escenarios, (row) => ({
       nombre: texto(row.nombre).toLowerCase(),
       multiplo: numero(row.multiplo),
