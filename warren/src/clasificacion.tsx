@@ -14,7 +14,7 @@ import type { Bundle, RadarItem } from "./types";
  * Dato que una versión no tiene (puntos/estrellas de TIKR y Mixto) sale
  * con —, no se inventa. PER actual Muse = precio hoy / BPA actual de su
  * plantilla. Objetivo 1a en las 4 versiones (Muse interpolado a 1 año
- * desde su base dic-2029). Porcentajes >30 % dorados y <15 % rojizos.
+ * desde su base dic-2029). CAGR >30 % dorado y PER <15x verde.
  * Afinado 2026-12-31:
  * nombre y cabecera más pequeños, todo más fino y ningún número cortado.
  *
@@ -83,16 +83,24 @@ function perActualMuse(row: CifrasListado): ReactNode {
   if (row.price === null || !(row.price > 0)) return <span className="c2-guion">—</span>;
   if (key === "CRWD") {
     // BPA GAAP negativo: P/FCF reportado FY26 (1.235 M$ / 1.005 M acciones).
-    return <span className="c2-mult">{"P/FCF " + fmt(row.price / 1.229, 0) + "x"}</span>;
+    return perCelda(row.price / 1.229, "P/FCF " + fmt(row.price / 1.229, 0) + "x");
   }
   if (key === "ZEG") {
     // BPA trailing negativo: EV/EBITDAaL FY26 de su plantilla (EV en M€).
     const ev = row.price * 1.1955 * 223.1 + 3169;
-    return <span className="c2-mult">{"EV/EB. " + fmt(ev / 1679, 1) + "x"}</span>;
+    return perCelda(ev / 1679, "EV/EB. " + fmt(ev / 1679, 1) + "x");
   }
   const bpa = BPA_ACTUAL_MUSE[key];
   if (!bpa || !(bpa > 0)) return <span className="c2-guion">—</span>;
-  return fmt(row.price / bpa, 1) + "x";
+  return perCelda(row.price / bpa);
+}
+
+/** PER forward Muse con sombreado si queda por debajo de 15x. */
+function perFwdMuse(row: CifrasListado): ReactNode {
+  const texto = perMuse(row.ticker);
+  if (!texto) return <span className="c2-guion">—</span>;
+  const numero = Number(texto.replace(/[^0-9,]/g, "").replace(",", "."));
+  return perCelda(Number.isFinite(numero) && numero > 0 ? numero : null, multiploCompacto(texto));
 }
 
 /** Múltiplo compacto para que quepa en su columna: «PER implícito 8x» → «8x». */
@@ -163,7 +171,7 @@ const ESTILOS = `
 .c2-pos { color: #5FE3A1 !important; }
 .c2-neg { color: #FF8A8A !important; }
 .c2-alto { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#FFE14A,#F5C518); color: #231A00 !important; font-weight: 900; }
-.c2-bajo { display: inline-block; padding: 1px 5px; border-radius: 7px; background: rgba(255,110,110,0.22); color: #FFB3B3 !important; }
+.c2-perbajo { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#2FBF71,#1E9E57); color: #fff !important; font-weight: 900; }
 .c2-guion { color: #7188AC !important; font-weight: 650 !important; }
 @media (max-width: 380px) {
   .c2-tabla tbody td { font-size: 11px; }
@@ -213,11 +221,18 @@ function puntosEstrellas(version: ListadoFuente, row: CifrasListado): ReactNode 
   );
 }
 
-/** Porcentaje con sombreado: >30 % dorado, <15 % rojizo, resto normal. */
+/** CAGR con sombreado solo si supera el 30 %: dorado. Resto normal. */
 function cagr(valor: number | null): ReactNode {
   if (valor === null) return <span className="c2-guion">—</span>;
-  const clase = valor > 0.3 ? "c2-alto" : valor < 0.15 ? "c2-bajo" : valor < 0 ? "c2-neg" : "c2-pos";
+  const clase = valor > 0.3 ? "c2-alto" : valor < 0 ? "c2-neg" : "c2-pos";
   return <span className={clase}>{pct2(valor)}</span>;
+}
+
+/** PER con sombreado solo si queda por debajo de 15x: verde. */
+function perCelda(valor: number | null, texto?: string): ReactNode {
+  if (valor === null) return <span className="c2-guion">—</span>;
+  const contenido = texto ?? fmt(valor, 1) + "x";
+  return valor < 15 ? <span className="c2-perbajo">{contenido}</span> : contenido;
 }
 
 export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today: string; onOpen: (ticker: string) => void }) {
@@ -249,7 +264,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
   function perFwd(row: CifrasListado): ReactNode {
     const years = row.company ? props.bundle.years.filter((year) => year.company_id === row.company!.id) : [];
     const lectura = perForward(row.price, row.priceDate, years, props.today, row.currency);
-    return lectura.value === null ? <span className="c2-guion">—</span> : fmt(lectura.value, 1) + "x";
+    return perCelda(lectura.value);
   }
 
   function seleccionarTodo() {
@@ -266,7 +281,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
   function perAct(row: CifrasListado): ReactNode {
     const years = row.company ? props.bundle.years.filter((year) => year.company_id === row.company!.id) : [];
     const lectura = perActual(row.price, row.priceDate, years, props.today, row.currency);
-    return lectura.value === null ? <span className="c2-guion">—</span> : fmt(lectura.value, 1) + "x";
+    return perCelda(lectura.value);
   }
 
 
@@ -312,7 +327,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
         const filas: { label: string; valor: (version: ListadoFuente, row: CifrasListado) => ReactNode }[] = [
           { label: "★", valor: puntosEstrellas },
           { label: "PER actual", valor: (version, row) => (version === "muse" ? perActualMuse(row) : perAct(row)) },
-          { label: "PER fwd", valor: (version, row) => (version === "muse" ? (perMuse(row.ticker) ? <span className="c2-mult">{multiploCompacto(perMuse(row.ticker)!)}</span> : <span className="c2-guion">—</span>) : perFwd(row)) },
+          { label: "PER fwd", valor: (version, row) => (version === "muse" ? perFwdMuse(row) : perFwd(row)) },
           { label: "CAGR 1a", valor: (_version, row) => cagr(row.cagr1) },
           { label: "CAGR 3a", valor: (_version, row) => cagr(row.cagr3) },
           { label: "Objetivo 1a", valor: (_version, row) => precioObjetivo(row.target1, row.currency) },
