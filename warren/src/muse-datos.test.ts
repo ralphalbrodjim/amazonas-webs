@@ -3,8 +3,8 @@ import test from "node:test";
 import { MUSE_DATOS, museCifras, museDato } from "./muse-datos.ts";
 import { carteraFuenteTargets } from "./math.ts";
 
-test("muse data covers the 30 reported companies with ordered scenarios", () => {
-  assert.equal(MUSE_DATOS.length, 30);
+test("muse data covers the 31 reported companies with ordered scenarios", () => {
+  assert.equal(MUSE_DATOS.length, 31);
   for (const row of MUSE_DATOS) {
     assert.ok(row.conservador <= row.base && row.base <= row.optimista, row.ticker);
     assert.ok(row.veredicto.length > 0, row.ticker);
@@ -15,12 +15,14 @@ test("muse data covers the 30 reported companies with ordered scenarios", () => 
   assert.equal(museDato("XXXX"), null);
 });
 
-test("muse CAGR comes only from the base target and today's price", () => {
+test("muse CAGR 1a comes from its real 1a target, 3a from base", () => {
   const google = museDato("GOOGL")!;
   const cifras = museCifras(google, 282.49);
   assert.equal(cifras.target3, 483);
   assert.ok(Math.abs(cifras.cagr3! - ((483 / 282.49) ** (1 / 3) - 1)) < 1e-12);
-  assert.equal(cifras.cagr1, cifras.cagr3);
+  assert.equal(cifras.target1, 344.7);
+  assert.ok(Math.abs(cifras.cagr1! - (344.7 / 282.49 - 1)) < 1e-12);
+  assert.notEqual(cifras.cagr1, cifras.cagr3);
   assert.ok(Math.abs(cifras.potencial! - (483 / 282.49 - 1)) < 1e-12);
   assert.equal(museCifras(google, null).cagr3, null);
 });
