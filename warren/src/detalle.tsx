@@ -179,7 +179,7 @@ function Listado(props: { fuente: ListadoFuente; bundle: Bundle; radar: RadarIte
                 <span className="emp-meta">
                   {esMuse
                     ? row.muse
-                      ? <span className="muse-meta">{row.muse.estrellas === null ? "" : <b className="muse-estrellas">{fmt(row.muse.estrellas, row.muse.estrellas % 1 ? 1 : 0)}★</b>}{row.muse.nota === null ? "" : <span> {row.muse.nota}/100</span>}<span className="muse-veredicto">{row.muse.veredicto}</span></span>
+                      ? <span className="muse-meta">{row.muse.estrellas === null ? "" : <b className="muse-estrellas">{fmt(row.muse.estrellas, row.muse.estrellas % 1 ? 1 : 0)}★</b>}{row.muse.nota === null ? "" : <span> {row.muse.nota}/100</span>}</span>
                       : <span className="muse-sin">sin informe mío</span>
                     : <Stars compact stars={row.company?.opportunity_stars} note={row.company?.opportunity_stars_note} at={row.company?.opportunity_stars_at} />}
                 </span>
@@ -442,3 +442,4 @@ function Informes(props: { reports: Company[] }) {
     </>
   );
 }
+
