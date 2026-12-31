@@ -2,8 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { perActual, perForward } from "./detalle-model";
 import { notaSobre100 } from "./ficha-model";
 import { fmt, pct2, precioObjetivo } from "./format";
-import { cifrasDeListado, radarDeListado, type CifrasListado, type ListadoFuente } from "./listado-metricas";
-import { multiplosDe, textoMultiplo } from "./multiplo";
+import { cifrasDeListado, type CifrasListado, type ListadoFuente } from "./listado-metricas";
 import { polvoronAvatar } from "./polvoronAvatar";
 import { logoEmpresa, PUNTOS_POLVORON } from "./podium";
 import type { Bundle, RadarItem } from "./types";
@@ -224,32 +223,6 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
     return lectura.value === null ? <span className="c2-guion">—</span> : fmt(lectura.value, 1) + "x";
   }
 
-  function multiploUsado(version: ListadoFuente, empresa: CifrasListado): ReactNode {
-    if (version === "muse") {
-      const texto = perMuse(empresa.ticker);
-      return texto ? <span className="c2-mult">{multiploCompacto(texto)}</span> : <span className="c2-guion">—</span>;
-    }
-    const item = radarDeListado(props.radar, empresa.company?.id ?? null, empresa.ticker);
-    const w = porVersion.get("warren")?.get(empresa.ticker);
-    const t = porVersion.get("tikr")?.get(empresa.ticker);
-    const multiples = multiplosDe({
-      base: props.today,
-      today: props.today,
-      warren1: w?.target1 ?? item?.target_1a_warren ?? item?.target_1a ?? null,
-      tikr1: t?.target1 ?? item?.target_1a_tikr ?? null,
-      warren3: w?.target3 ?? item?.target_3a_warren ?? item?.target_3a ?? null,
-      tikr3: t?.target3 ?? item?.target_3a_tikr ?? null,
-      y2warren: null,
-      y2tikr: null,
-      reportJson: empresa.company?.report_json,
-      listingCurrency: empresa.company?.currency ?? empresa.currency,
-      warrenEstimates: props.bundle.estimates.filter((row) => row.company_id === empresa.company?.id && row.source === "warren"),
-      tikrYears: props.bundle.years.filter((row) => row.company_id === empresa.company?.id && row.source.toUpperCase() === "TIKR" && row.bpa !== null),
-    });
-    const elegido = version === "warren" ? multiples.warren : version === "tikr" ? multiples.tikr : multiples.mixto;
-    const texto = textoMultiplo(elegido.y3 ?? elegido.y1);
-    return texto ? <span className="c2-mult">{multiploCompacto(texto)}</span> : <span className="c2-guion">—</span>;
-  }
 
   return (
     <section className="c2" aria-label="Clasificación">
@@ -263,7 +236,6 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
         ) : null}
         <span className="c2-selector-texto">
           <b>{visibles.length === 0 ? "Elegir empresas" : visibles.length === empresas.length ? "Todas · " + visibles.length : visibles.map((row) => row.ticker).join(" · ")}</b>
-          <small>{abierto ? "Toca para marcar o quitar" : "Toca para cambiar las empresas"}</small>
         </span>
         <span className="c2-selector-flecha" aria-hidden="true">{abierto ? "Cerrar ▴" : "Cambiar ▾"}</span>
       </button>
@@ -292,10 +264,9 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
       {visibles.length === 0 ? <p className="c2-vacio">Elige al menos una empresa arriba.</p> : null}
       {visibles.map((empresa) => {
         const filas: { label: string; valor: (version: ListadoFuente, row: CifrasListado) => ReactNode }[] = [
-          { label: "Puntos / ★", valor: puntosEstrellas },
+          { label: "★", valor: puntosEstrellas },
           { label: "PER actual", valor: (version, row) => (version === "muse" ? <span className="c2-guion">—</span> : perAct(row)) },
           { label: "PER fwd", valor: (version, row) => (version === "muse" ? (perMuse(row.ticker) ? <span className="c2-mult">{multiploCompacto(perMuse(row.ticker)!)}</span> : <span className="c2-guion">—</span>) : perFwd(row)) },
-          { label: "Múltiplo usado", valor: (version) => multiploUsado(version, empresa) },
           { label: "CAGR 1a", valor: (_version, row) => cagr(row.cagr1) },
           { label: "CAGR 3a", valor: (_version, row) => cagr(row.cagr3) },
           { label: "Objetivo 3a", valor: (_version, row) => precioObjetivo(row.target3, row.currency) },
@@ -307,11 +278,10 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
               <Logo ticker={empresa.ticker} name={empresa.name} />
               <span className="c2-card-nombre">
                 <b>{empresa.name}</b>
-                <small>{empresa.ticker} · TOCA PARA SU FICHA</small>
+                <small>{empresa.ticker}</small>
               </span>
               <span className="c2-card-precio">
                 <b>{precioObjetivo(empresa.price, empresa.currency)}</b>
-                <small>PRECIO HOY</small>
               </span>
             </button>
             <table className="c2-tabla">
