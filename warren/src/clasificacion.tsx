@@ -1,8 +1,9 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { perForward } from "./detalle-model";
+import { perActual, perForward } from "./detalle-model";
 import { notaSobre100 } from "./ficha-model";
 import { fmt, pct2, precioObjetivo } from "./format";
-import { cifrasDeListado, type CifrasListado, type ListadoFuente } from "./listado-metricas";
+import { cifrasDeListado, radarDeListado, type CifrasListado, type ListadoFuente } from "./listado-metricas";
+import { multiplosDe, textoMultiplo } from "./multiplo";
 import { polvoronAvatar } from "./polvoronAvatar";
 import { logoEmpresa, PUNTOS_POLVORON } from "./podium";
 import type { Bundle, RadarItem } from "./types";
@@ -30,10 +31,34 @@ const VERSIONES: { id: ListadoFuente; label: string }[] = [
 
 const CLAVE = "warren.clasificacion.empresas";
 
+/**
+ * PER de Polvorón por empresa: el usado en el escenario base de su informe
+ * (tabla final «precio según el PER usado», dic-2026; CSU: su PER forward
+ * ajustado, porque su informe no publica PER de salida base; Zegona va por
+ * EV/EBITDAaL). Sin dato en el informe, no se inventa.
+ */
+const PER_MUSE: Record<string, string> = {
+  META: "PER 20,0x", JD: "PER 7,5x", CSU: "PER 16,5x", GOOGL: "PER 24,7x",
+  MSFT: "PER 26,0x", NVDA: "PER 14,6x", ORCL: "PER 14,5x", BKNG: "PER 20,0x",
+  ZEG: "EV/EBITDAaL 6,4x", AMZN: "PER 29,3x", INTU: "PER 22,0x", AVGO: "PER 19,6x",
+  ASML: "PER 29,2x", UBER: "PER 19,2x", NKE: "PER 21,6x", ACN: "PER 20,1x",
+  UNH: "PER 17,5x", CRM: "PER 22,9x", ADBE: "PER 13,4x", WKL: "PER 21,5x",
+  LULU: "PER 16,3x", MC: "PER 20,8x", CMG: "PER 26,9x", "NOVO.B": "PER 20,3x",
+  DUOL: "PER 36,1x", SPGI: "PER 28,6x", RACE: "PER 35,8x", IDR: "PER 21,3x",
+  CPRT: "PER 23,8x", MAP: "PER 11,6x",
+};
+
+function perMuse(ticker: string): string | null {
+  const key = ticker.trim().toUpperCase();
+  return PER_MUSE[key] ?? PER_MUSE[key === "GOOG" ? "GOOGL" : key === "MAPFRE" ? "MAP" : key] ?? null;
+}
+
 const ESTILOS = `
 .c2 { padding: 2px 0 18px; }
-.c2-titulo { margin: 0; font-size: 24px; font-weight: 850; letter-spacing: -0.01em; }
-.c2-sub { margin: 4px 0 14px; color: #9DB4DA; font-size: 14.5px; line-height: 1.45; }
+.c2-top { display: flex; gap: 8px; align-items: stretch; }
+.c2-top .c2-selector { flex: 1 1 auto; min-width: 0; }
+.c2-reset { flex: 0 0 auto; padding: 0 14px; border-radius: 16px; border: 1px solid rgba(255,225,74,0.55); background: linear-gradient(180deg,rgba(255,225,74,0.18),rgba(255,225,74,0.08)); color: #FFE14A; font-size: 14px; font-weight: 850; cursor: pointer; }
+.c2-reset:active { transform: scale(0.97); }
 .c2-selector { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 10px 14px; border-radius: 16px; border: 1px solid rgba(130,170,230,0.45); background: linear-gradient(180deg,#33507E,#2A4470); color: #fff; cursor: pointer; text-align: left; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
 .c2-selector-logos { display: flex; align-items: center; }
 .c2-selector-logos .c2-logo { margin-left: -8px; border: 2px solid #2A4470; }
@@ -62,28 +87,30 @@ const ESTILOS = `
 .c2-card-precio { flex: 0 0 auto; text-align: right; }
 .c2-card-precio b { display: block; font-size: 20px; font-weight: 850; font-variant-numeric: tabular-nums; }
 .c2-card-precio small { display: block; color: #A9BFE3; font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; }
-.c2-tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.c2-tabla th, .c2-tabla td { padding: 10px 4px; text-align: center; white-space: nowrap; }
-.c2-tabla thead th { padding: 8px 4px 9px; font-size: 13.5px; font-weight: 800; color: #D7E4F8; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); background: rgba(10,24,48,0.28); }
-.c2-tabla thead th:first-child { text-align: left; padding-left: 16px; color: #8FA6CF; font-size: 11.5px; letter-spacing: 0.06em; }
-.c2-tabla tbody th { text-align: left; padding-left: 16px; color: #A9BFE3; font-size: 13px; font-weight: 750; white-space: normal; }
-.c2-tabla tbody td { font-size: 16.5px; font-weight: 800; color: #fff; }
+.c2-tabla { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.c2-tabla th, .c2-tabla td { padding: 9px 2px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c2-tabla thead th { padding: 8px 2px 9px; font-size: 12.5px; font-weight: 800; color: #D7E4F8; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); background: rgba(10,24,48,0.28); }
+.c2-tabla thead th:first-child { width: 21%; text-align: left; padding-left: 12px; color: #8FA6CF; font-size: 10.5px; letter-spacing: 0.05em; }
+.c2-tabla tbody th { width: 21%; text-align: left; padding-left: 12px; color: #A9BFE3; font-size: 12px; font-weight: 750; white-space: normal; line-height: 1.2; }
+.c2-tabla tbody td { width: 19.75%; font-size: 14.5px; font-weight: 800; color: #fff; }
 .c2-tabla tbody tr + tr th, .c2-tabla tbody tr + tr td { border-top: 1px solid rgba(160,190,235,0.13); }
 .c2-col-mixto { background: rgba(255,225,74,0.09); }
 .c2-tabla thead th.c2-col-mixto { color: #FFE14A; }
-.c2-col-muse { background: rgba(71,154,255,0.13); }
+.c2-col-muse { background: linear-gradient(180deg,rgba(71,154,255,0.22),rgba(71,154,255,0.12)); box-shadow: inset 1px 0 0 rgba(154,209,255,0.45), inset -1px 0 0 rgba(154,209,255,0.45); }
 .c2-tabla thead th.c2-col-muse { color: #9AD1FF; }
-.c2-cara { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; vertical-align: -6px; margin-right: 5px; }
-.c2-pts { display: block; font-size: 17px; }
+.c2-cara { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 2px; border: 2px solid #9AD1FF; background: #fff; }
+.c2-mult { font-size: 12.5px; line-height: 1.25; white-space: normal; display: block; }
+.c2-pts { display: block; font-size: 15px; }
 .c2-estrellas { display: block; font-size: 13px; color: #FFE14A; font-weight: 800; margin-top: 1px; }
 .c2-pos { color: #5FE3A1 !important; }
 .c2-neg { color: #FF8A8A !important; }
 .c2-guion { color: #7188AC !important; font-weight: 650 !important; }
 .c2-nota { margin: 14px 2px 0; color: #8FA6CF; font-size: 13px; line-height: 1.5; }
 @media (max-width: 380px) {
-  .c2-tabla tbody td { font-size: 15px; }
-  .c2-tabla tbody th { font-size: 12px; padding-left: 12px; }
-  .c2-tabla thead th:first-child { padding-left: 12px; }
+  .c2-tabla tbody td { font-size: 13.5px; }
+  .c2-tabla tbody th { font-size: 11.5px; padding-left: 10px; }
+  .c2-tabla thead th { font-size: 11.5px; }
+  .c2-tabla thead th:first-child { padding-left: 10px; }
   .c2-card-nombre b, .c2-card-precio b { font-size: 18px; }
 }
 `;
@@ -164,11 +191,48 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
     return lectura.value === null ? <span className="c2-guion">—</span> : fmt(lectura.value, 1) + "x";
   }
 
+  function resetear() {
+    setElegidas([]);
+    try { window.localStorage.setItem(CLAVE, JSON.stringify([])); } catch { /* sin guardar */ }
+  }
+
+  function perAct(row: CifrasListado): ReactNode {
+    const years = row.company ? props.bundle.years.filter((year) => year.company_id === row.company!.id) : [];
+    const lectura = perActual(row.price, row.priceDate, years, props.today, row.currency);
+    return lectura.value === null ? <span className="c2-guion">—</span> : fmt(lectura.value, 1) + "x";
+  }
+
+  function multiploUsado(version: ListadoFuente, empresa: CifrasListado): ReactNode {
+    if (version === "muse") {
+      const texto = perMuse(empresa.ticker);
+      return texto ? <span className="c2-mult">{texto}</span> : <span className="c2-guion">—</span>;
+    }
+    const item = radarDeListado(props.radar, empresa.company?.id ?? null, empresa.ticker);
+    const w = porVersion.get("warren")?.get(empresa.ticker);
+    const t = porVersion.get("tikr")?.get(empresa.ticker);
+    const multiples = multiplosDe({
+      base: props.today,
+      today: props.today,
+      warren1: w?.target1 ?? item?.target_1a_warren ?? item?.target_1a ?? null,
+      tikr1: t?.target1 ?? item?.target_1a_tikr ?? null,
+      warren3: w?.target3 ?? item?.target_3a_warren ?? item?.target_3a ?? null,
+      tikr3: t?.target3 ?? item?.target_3a_tikr ?? null,
+      y2warren: null,
+      y2tikr: null,
+      reportJson: empresa.company?.report_json,
+      listingCurrency: empresa.company?.currency ?? empresa.currency,
+      warrenEstimates: props.bundle.estimates.filter((row) => row.company_id === empresa.company?.id && row.source === "warren"),
+      tikrYears: props.bundle.years.filter((row) => row.company_id === empresa.company?.id && row.source.toUpperCase() === "TIKR" && row.bpa !== null),
+    });
+    const elegido = version === "warren" ? multiples.warren : version === "tikr" ? multiples.tikr : multiples.mixto;
+    const texto = textoMultiplo(elegido.y3 ?? elegido.y1);
+    return texto ? <span className="c2-mult">{texto}</span> : <span className="c2-guion">—</span>;
+  }
+
   return (
     <section className="c2" aria-label="Clasificación">
       <style>{ESTILOS}</style>
-      <h2 className="c2-titulo">🏆 Clasificación</h2>
-      <p className="c2-sub">Elige un par y compáralo de un vistazo en las 4 versiones.</p>
+      <div className="c2-top">
       <button type="button" className="c2-selector" aria-expanded={abierto} onClick={() => setAbierto((value) => !value)}>
         {visibles.length ? (
           <span className="c2-selector-logos" aria-hidden="true">
@@ -181,6 +245,8 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
         </span>
         <span className="c2-selector-flecha" aria-hidden="true">{abierto ? "Cerrar ▴" : "Cambiar ▾"}</span>
       </button>
+      <button type="button" className="c2-reset" onClick={resetear} title="Resetear las empresas elegidas">↺ Reset</button>
+      </div>
       {abierto ? (
         <div className="c2-lista" role="listbox" aria-label="Empresas" aria-multiselectable="true">
           {empresas.map((row) => {
@@ -202,7 +268,9 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
       {visibles.map((empresa) => {
         const filas: { label: string; valor: (version: ListadoFuente, row: CifrasListado) => ReactNode }[] = [
           { label: "Puntos / ★", valor: puntosEstrellas },
-          { label: "PER fwd", valor: (version, row) => (version === "muse" ? <span className="c2-guion">—</span> : perFwd(row)) },
+          { label: "PER actual", valor: (version, row) => (version === "muse" ? <span className="c2-guion">—</span> : perAct(row)) },
+          { label: "PER fwd", valor: (version, row) => (version === "muse" ? (perMuse(row.ticker) ? <span className="c2-mult">{perMuse(row.ticker)}</span> : <span className="c2-guion">—</span>) : perFwd(row)) },
+          { label: "Múltiplo usado", valor: (version) => multiploUsado(version, empresa) },
           { label: "CAGR 1a", valor: (_version, row) => cagr(row.cagr1) },
           { label: "CAGR 3a", valor: (_version, row) => cagr(row.cagr3) },
           { label: "Objetivo 3a", valor: (_version, row) => precioObjetivo(row.target3, row.currency) },
