@@ -209,21 +209,29 @@ const ESTILOS = `
 .c2-card-precio { flex: 0 0 auto; text-align: right; }
 .c2-card-precio b { display: block; font-size: 15.5px; font-weight: 850; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .c2-card-precio small { display: block; color: #A9BFE3; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; }
-.c2-tabla-wrap { overflow: auto; max-height: calc(100dvh - 128px); -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
-.c2-tabla { width: 100%; min-width: 520px; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
-.c2-tabla th, .c2-tabla td { padding: 6px 0; text-align: center; white-space: nowrap; }
-.c2-tabla thead th { position: sticky; top: 0; z-index: 20; padding: 6px 1px 7px; font-size: 11.5px; font-weight: 800; color: #D7E4F8; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); background: #243C63; }
-.c2-tabla thead th:first-child { left: 0; z-index: 26; width: 15%; text-align: left; padding-left: 10px; color: #8FA6CF; font-size: 10px; letter-spacing: 0.05em; background: #243C63; box-shadow: 8px 0 10px -8px rgba(0,0,0,0.65), inset -1px 0 0 rgba(160,190,235,0.28); }
-.c2-tabla tbody th { position: sticky; left: 0; z-index: 15; width: 15%; text-align: left; padding-left: 9px; padding-right: 4px; color: #A9BFE3; font-size: 10.5px; font-weight: 750; white-space: normal; line-height: 1.2; background: #2B456E; box-shadow: 8px 0 10px -8px rgba(0,0,0,0.65), inset -1px 0 0 rgba(160,190,235,0.28); }
-.c2-tabla tbody td { width: 21.25%; font-size: 12px; overflow: visible; letter-spacing: -0.02em; font-weight: 800; color: #fff; }
-.c2-tabla tbody tr + tr th, .c2-tabla tbody tr + tr td { border-top: 1px solid rgba(160,190,235,0.13); }
-.c2-tabla tbody tr.c2-cagr th, .c2-tabla tbody tr.c2-cagr td { border-top: 2px solid rgba(154,209,255,0.65); border-bottom: 2px solid rgba(154,209,255,0.65); }
-.c2-tabla tbody tr.c2-cagr th { border-right: 2px solid rgba(154,209,255,0.65); color: #D7E4F8; }
-.c2-tabla tbody tr.c2-cagr td + td { border-left: 2px solid rgba(154,209,255,0.45); }
+/* Columna de nombres FUERA del scroll horizontal: en el móvil de Alberto el
+   sticky dentro de la tabla no se quedaba fijo (2026-12-31, «Ni fijada»).
+   Etiquetas fijas a la izquierda y datos deslizando al lado, con la misma
+   altura de fila en ambos lados para que queden alineados. */
+.c2-tabla-wrap { display: flex; align-items: stretch; }
+.c2-etiquetas { flex: 0 0 82px; position: relative; z-index: 2; background: #2B456E; box-shadow: 8px 0 10px -8px rgba(0,0,0,0.65), inset -1px 0 0 rgba(160,190,235,0.28); font-variant-numeric: tabular-nums; }
+.c2-datos { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; overscroll-behavior-x: contain; }
+.c2-datos-in { min-width: 368px; font-variant-numeric: tabular-nums; }
+.c2-fila { display: grid; grid-template-columns: repeat(4, 1fr); }
+.c2-celda { height: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; white-space: nowrap; font-size: 12px; letter-spacing: -0.02em; font-weight: 800; color: #fff; }
+.c2-etiqueta { height: 32px; display: flex; align-items: center; text-align: left; padding-left: 9px; padding-right: 4px; color: #A9BFE3; font-size: 10.5px; font-weight: 750; line-height: 1.2; }
+.c2-fila-cab .c2-celda, .c2-etiqueta-cab { height: 50px; }
+.c2-etiqueta-cab { color: #8FA6CF; font-size: 10px; letter-spacing: 0.05em; background: #243C63; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); }
+.c2-fila-cab .c2-celda { font-size: 11.5px; font-weight: 800; color: #D7E4F8; background: #243C63; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); }
+.c2-fila-estrellas .c2-celda, .c2-etiqueta-estrellas { height: 42px; }
+.c2-fila + .c2-fila .c2-celda, .c2-etiqueta + .c2-etiqueta { border-top: 1px solid rgba(160,190,235,0.13); }
+.c2-fila.c2-cagr .c2-celda { border-top: 2px solid rgba(154,209,255,0.65); border-bottom: 2px solid rgba(154,209,255,0.65); }
+.c2-fila.c2-cagr .c2-celda + .c2-celda { border-left: 2px solid rgba(154,209,255,0.45); }
+.c2-etiqueta.c2-cagr { border-top: 2px solid rgba(154,209,255,0.65); border-bottom: 2px solid rgba(154,209,255,0.65); border-right: 2px solid rgba(154,209,255,0.65); color: #D7E4F8; }
 .c2-col-mixto { background: rgba(56,189,248,0.10); }
-.c2-tabla thead th.c2-col-mixto { color: #7DD3FC; }
+.c2-fila-cab .c2-col-mixto { color: #7DD3FC; }
 .c2-col-muse { background: linear-gradient(180deg,rgba(71,154,255,0.22),rgba(71,154,255,0.12)); box-shadow: inset 1px 0 0 rgba(154,209,255,0.45), inset -1px 0 0 rgba(154,209,255,0.45); }
-.c2-tabla thead th.c2-col-muse { color: #9AD1FF; }
+.c2-fila-cab .c2-col-muse { color: #9AD1FF; }
 .c2-cara { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 2px; border: 2px solid #9AD1FF; background: #fff; }
 .c2-mult { font-size: 12px; line-height: 1.25; white-space: nowrap; display: block; }
 .c2-pts { display: block; font-size: 12.5px; }
@@ -234,10 +242,9 @@ const ESTILOS = `
 .c2-perbajo { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#2563EB,#1D4ED8); color: #fff !important; font-weight: 900; }
 .c2-guion { color: #7188AC !important; font-weight: 650 !important; }
 @media (max-width: 380px) {
-  .c2-tabla tbody td { font-size: 11px; }
-  .c2-tabla tbody th { font-size: 10px; padding-left: 8px; }
-  .c2-tabla thead th { font-size: 11px; }
-  .c2-tabla thead th:first-child { padding-left: 8px; }
+  .c2-celda { font-size: 11.5px; }
+  .c2-etiqueta { font-size: 10px; padding-left: 8px; }
+  .c2-etiquetas { flex-basis: 78px; }
   .c2-card-nombre b, .c2-card-precio b { font-size: 14.5px; }
 }
 `;
@@ -479,30 +486,32 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
               </span>
             </button>
             <div className="c2-tabla-wrap">
-            <table className="c2-tabla">
-              <thead>
-                <tr>
-                  <th scope="col">DATO</th>
-                  {VERSIONES.map((version) => (
-                    <th key={version.id} scope="col" className={"c2-col-" + version.id}>
-                      {version.id === "muse" ? <img className="c2-cara" src={polvoronAvatar} alt="" aria-hidden="true" /> : null}
-                      {version.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
+              <div className="c2-etiquetas" aria-hidden="true">
+                <div className="c2-etiqueta c2-etiqueta-cab">DATO</div>
                 {filas.map((fila) => (
-                  <tr key={fila.label} className={fila.clase}>
-                    <th scope="row">{fila.label}</th>
-                    {VERSIONES.map((version) => {
-                      const row = porVersion.get(version.id)?.get(empresa.ticker) ?? empresa;
-                      return <td key={version.id} className={"c2-col-" + version.id}>{fila.valor(version.id, row)}</td>;
-                    })}
-                  </tr>
+                  <div key={fila.label} className={"c2-etiqueta" + (fila.label === "★" ? " c2-etiqueta-estrellas" : "") + (fila.clase ? " " + fila.clase : "")}>{fila.label}</div>
                 ))}
-              </tbody>
-            </table>
+              </div>
+              <div className="c2-datos">
+                <div className="c2-datos-in">
+                  <div className="c2-fila c2-fila-cab">
+                    {VERSIONES.map((version) => (
+                      <div key={version.id} className={"c2-celda c2-col-" + version.id}>
+                        {version.id === "muse" ? <img className="c2-cara" src={polvoronAvatar} alt="" aria-hidden="true" /> : null}
+                        {version.label}
+                      </div>
+                    ))}
+                  </div>
+                  {filas.map((fila) => (
+                    <div key={fila.label} className={"c2-fila" + (fila.label === "★" ? " c2-fila-estrellas" : "") + (fila.clase ? " " + fila.clase : "")}>
+                      {VERSIONES.map((version) => {
+                        const row = porVersion.get(version.id)?.get(empresa.ticker) ?? empresa;
+                        return <div key={version.id} className={"c2-celda c2-col-" + version.id}>{fila.valor(version.id, row)}</div>;
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         );
