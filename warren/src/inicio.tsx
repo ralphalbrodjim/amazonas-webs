@@ -713,9 +713,9 @@ export function Inicio(props: {
         {items.map((item) => {
           const Icon = item.icon;
           return (
-            <button key={item.id} type="button" className={"home-btn " + item.id} onClick={() => props.onOpen(item.id)}>
+            <button key={item.id} type="button" className={"home-btn " + item.id} aria-label={item.label} title={item.label} onClick={() => props.onOpen(item.id)}>
               <Icon />
-              <span>{item.label}</span>
+              <span>{item.id === "clasificacion" ? "Clasif." : item.label}</span>
             </button>
           );
         })}

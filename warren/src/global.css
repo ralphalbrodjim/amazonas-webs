@@ -1019,15 +1019,21 @@ html:has(body.home-body) { background: #0B1428; }
   flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 5px;
+  max-width: 560px;
+  margin: 0 auto;
 }
 .home-group {
-  flex: 1 1 0;
+  flex: 3 1 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
-  max-width: 246px;
+}
+/* Los 7 botones en una sola línea: el grupo de 4 lleva Clasificación súper pequeña */
+.home-group.cuatro {
+  flex: 3.62 1 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.62fr);
 }
 .home-sep {
   flex: 0 0 auto;
@@ -1046,9 +1052,9 @@ html:has(body.home-body) { background: #0B1428; }
   width: 100%;
   aspect-ratio: 1.12;
   box-sizing: border-box;
-  padding: 5px 2px 4px;
+  padding: 4px 1px 3px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1076,17 +1082,17 @@ html:has(body.home-body) { background: #0B1428; }
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
   pointer-events: none;
 }
-.home-btn svg { position: relative; z-index: 1; width: 18px; height: 18px; }
+.home-btn svg { position: relative; z-index: 1; width: 16px; height: 16px; }
 .home-btn span {
   position: relative;
   z-index: 1;
   max-width: 100%;
   padding: 0 1px;
   color: #fff;
-  font-size: 11px;
+  font-size: 9.5px;
   font-weight: 800;
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   text-align: center;
   white-space: nowrap;
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
@@ -1097,6 +1103,9 @@ html:has(body.home-body) { background: #0B1428; }
 .home-btn.objetivo { --top: #B2E9FF; --bottom: #008BFF; --glow: rgba(0, 139, 255, 0.5); --shade: #0456a8; }
 .home-btn.realizadas { --top: #A4D9FF; --bottom: #0048F5; --glow: rgba(0, 72, 245, 0.48); --shade: #062a8a; }
 .home-btn.informes { --top: #B1FAFF; --bottom: #00A7CE; --glow: rgba(0, 167, 206, 0.5); --shade: #056a82; }
+.home-btn.clasificacion { --top: #FFE9A8; --bottom: #F5B301; --glow: rgba(245, 179, 1, 0.5); --shade: #9a6b00; border-radius: 10px; }
+.home-btn.clasificacion svg { width: 13px; height: 13px; }
+.home-btn.clasificacion span { font-size: 7.5px; letter-spacing: -0.02em; }
 @media (hover: hover) and (pointer: fine) {
   .home-btn:hover {
     transform: translateY(-3px) scale(1.03);
@@ -2416,3 +2425,29 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .home-revista-volver.patrimonio-volver { display:inline-block; width:auto; max-width:none; margin:0; padding:5px 12px; font-size:12px; box-shadow:0 2px 0 #1E3A8A; }
 .home-revista-volver.patrimonio-volver.abajo { margin-top:14px; }
 .home-revista-volver.patrimonio-volver:active { transform:translateY(2px); box-shadow:0 0 0 #1E3A8A; }
+
+/* Clasificación: comparativa 4 versiones (restaurado, se perdió al subir botones-arriba) */
+.clasif-titulo { margin: 2px 0 6px; font-size: 22px; }
+.clasif-nota { margin: 0 0 10px; color: #8FA6CF; font-size: 13px; line-height: 1.4; }
+.clasif-desplegable { position: relative; margin-bottom: 14px; }
+.clasif-boton { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(130,170,230,0.4); background: #2C446C; color: #fff; font-size: 16px; font-weight: 750; cursor: pointer; text-align: left; }
+.clasif-lista { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); max-height: 56vh; overflow: auto; border-radius: 14px; border: 1px solid rgba(130,170,230,0.4); background: #16263F; box-shadow: 0 14px 34px rgba(0,0,0,0.45); padding: 6px; }
+.clasif-opcion { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 7px 10px; border: 0; border-radius: 10px; background: transparent; color: #fff; font-size: 15px; cursor: pointer; text-align: left; }
+.clasif-opcion.on { background: rgba(71,154,255,0.22); }
+.clasif-opcion-nombre { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+.clasif-opcion-ticker { color: #8FA6CF; font-size: 12px; font-weight: 700; }
+.clasif-check { width: 20px; text-align: center; color: #FFE14A; font-weight: 900; }
+.clasif-logo { width: 30px; height: 30px; border-radius: 8px; object-fit: contain; background: #fff; flex: 0 0 auto; }
+.clasif-logo-inicial { display: grid; place-items: center; background: #479AFF; color: #0D1933; font-weight: 900; font-size: 15px; }
+.clasif-tabla-wrap { margin: 0 0 16px; border: 1px solid rgba(130,170,230,0.3); border-radius: 16px; background: #2C446C; overflow: hidden; }
+.clasif-empresa { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; background: #3A5788; color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; text-align: left; }
+.clasif-empresa small { margin-left: auto; color: #C9D6F0; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.clasif-tabla { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.clasif-tabla th, .clasif-tabla td { padding: 8px 6px; text-align: right; white-space: nowrap; border-top: 1px solid rgba(130,170,230,0.16); }
+.clasif-tabla thead th { border-top: 0; font-size: 13px; color: #C9D6F0; }
+.clasif-tabla tbody th { text-align: left; color: #8FA6CF; font-size: 12.5px; font-weight: 700; white-space: normal; }
+.clasif-tabla td { font-weight: 750; }
+.clasif-col-mixto { color: #FFE14A; }
+.clasif-col-muse { color: #9AD1FF; }
+.clasif-cara { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; vertical-align: -5px; margin-right: 4px; }
+.clasif-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
