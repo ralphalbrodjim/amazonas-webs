@@ -241,8 +241,8 @@ const ESTILOS = `
 .c2-estrellas { display: block; font-size: 12px; color: #FFE14A; font-weight: 800; margin-top: 1px; }
 .c2-pos { color: #5FE3A1 !important; }
 .c2-neg { color: #FF8A8A !important; }
-.c2-alto { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#0B4F7C,#062F52); box-shadow: inset 0 0 0 1px rgba(125,211,252,0.75); color: #fff !important; font-weight: 900; }
-.c2-perbajo { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#1E3A8A,#111C4E); box-shadow: inset 0 0 0 1px rgba(147,197,253,0.8); color: #fff !important; font-weight: 900; }
+.c2-alto { display: inline-block; padding: 2px 6px; border-radius: 8px; background: linear-gradient(180deg,#38BDF8 0%,#0284C7 38%,#075985 72%,#082F49 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -3px 5px rgba(2,20,40,0.75), inset 0 0 0 1px rgba(186,230,253,0.95), 0 3px 0 #041E33, 0 5px 9px rgba(0,0,0,0.55), 0 0 10px rgba(56,189,248,0.45); color: #fff !important; font-weight: 900; text-shadow: 0 1px 2px rgba(0,0,0,0.8); transform: translateY(-1px); }
+.c2-perbajo { display: inline-block; padding: 2px 6px; border-radius: 8px; background: linear-gradient(180deg,#60A5FA 0%,#2563EB 38%,#1E3A8A 72%,#0B123B 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -3px 5px rgba(5,10,45,0.8), inset 0 0 0 1px rgba(191,219,254,0.95), 0 3px 0 #060B2E, 0 5px 9px rgba(0,0,0,0.55), 0 0 10px rgba(59,130,246,0.5); color: #fff !important; font-weight: 900; text-shadow: 0 1px 2px rgba(0,0,0,0.8); transform: translateY(-1px); }
 .c2-guion { color: #7188AC !important; font-weight: 650 !important; }
 @media (max-width: 380px) {
   .c2-celda { font-size: 10.5px; }
