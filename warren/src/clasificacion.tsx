@@ -11,8 +11,11 @@ import type { Bundle, RadarItem } from "./types";
  * Clasificación: elige empresas en el desplegable y compara de un vistazo
  * las 4 versiones (Warren, TIKR, Mixto y Muse) en columnas. Mixto sigue
  * siendo media de Warren y TIKR; Muse sale solo de los informes de Polvorón.
- * Dato que una versión no tiene (puntos/estrellas de TIKR y Mixto, PER
- * forward en Muse) sale con —, no se inventa. Afinado 2026-12-31:
+ * Dato que una versión no tiene (puntos/estrellas de TIKR y Mixto) sale
+ * con —, no se inventa. PER actual Muse = precio hoy / BPA actual de su
+ * plantilla. Objetivo 1a en las 4 versiones (Muse interpolado a 1 año
+ * desde su base dic-2029). Porcentajes >30 % dorados y <15 % rojizos.
+ * Afinado 2026-12-31:
  * nombre y cabecera más pequeños, todo más fino y ningún número cortado.
  *
  * Rediseño 2026-12-31 (Alberto: «es horrible» por dentro): la pantalla se
@@ -51,6 +54,45 @@ const PER_MUSE: Record<string, string> = {
 function perMuse(ticker: string): string | null {
   const key = ticker.trim().toUpperCase();
   return PER_MUSE[key] ?? PER_MUSE[key === "GOOG" ? "GOOGL" : key === "MAPFRE" ? "MAP" : key] ?? null;
+}
+
+/**
+ * BPA actual de Polvorón por empresa: columna K (LTM/último año) de su
+ * plantilla de valoración, en la divisa del precio. JD va convertido de
+ * RMB/ADS a USD/ADS al cambio de su plantilla (6,7038). PER actual Muse =
+ * precio hoy / este BPA. Sin BPA con sentido: CRWD (BPA GAAP negativo, va
+ * por P/FCF reportado) y ZEG (BPA trailing negativo, va por EV/EBITDAaL).
+ */
+const BPA_ACTUAL_MUSE: Record<string, number> = {
+  META: 29.79, JD: 0.4132, CSU: 59.56, GOOGL: 8.97, MSFT: 16.54,
+  NVDA: 9.33, ORCL: 6.71, BKNG: 8.77, AMZN: 8.22, INTU: 15.08,
+  AVGO: 9.31, ASML: 41.04, UBER: 2.65, NKE: 2.1, ACN: 13.54,
+  UNH: 19.39, CRM: 6.16, ADBE: 18.28, WKL: 5.66, LULU: 11.86,
+  MC: 21.37, CMG: 1.07, "NOVO.B": 23.39, DUOL: 2.9, SPGI: 15.24,
+  RACE: 9.56, IDR: 2.84, CPRT: 1.49, MAP: 0.3815,
+};
+
+function claveMuse(ticker: string): string {
+  const key = ticker.trim().toUpperCase();
+  return key === "GOOG" ? "GOOGL" : key === "MAPFRE" ? "MAP" : key;
+}
+
+/** PER actual Muse: precio hoy / BPA actual de su plantilla. */
+function perActualMuse(row: CifrasListado): ReactNode {
+  const key = claveMuse(row.ticker);
+  if (row.price === null || !(row.price > 0)) return <span className="c2-guion">—</span>;
+  if (key === "CRWD") {
+    // BPA GAAP negativo: P/FCF reportado FY26 (1.235 M$ / 1.005 M acciones).
+    return <span className="c2-mult">{"P/FCF " + fmt(row.price / 1.229, 0) + "x"}</span>;
+  }
+  if (key === "ZEG") {
+    // BPA trailing negativo: EV/EBITDAaL FY26 de su plantilla (EV en M€).
+    const ev = row.price * 1.1955 * 223.1 + 3169;
+    return <span className="c2-mult">{"EV/EB. " + fmt(ev / 1679, 1) + "x"}</span>;
+  }
+  const bpa = BPA_ACTUAL_MUSE[key];
+  if (!bpa || !(bpa > 0)) return <span className="c2-guion">—</span>;
+  return fmt(row.price / bpa, 1) + "x";
 }
 
 /** Múltiplo compacto para que quepa en su columna: «PER implícito 8x» → «8x». */
@@ -120,6 +162,8 @@ const ESTILOS = `
 .c2-estrellas { display: block; font-size: 12px; color: #FFE14A; font-weight: 800; margin-top: 1px; }
 .c2-pos { color: #5FE3A1 !important; }
 .c2-neg { color: #FF8A8A !important; }
+.c2-alto { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#FFE14A,#F5C518); color: #231A00 !important; font-weight: 900; }
+.c2-bajo { display: inline-block; padding: 1px 5px; border-radius: 7px; background: rgba(255,110,110,0.22); color: #FFB3B3 !important; }
 .c2-guion { color: #7188AC !important; font-weight: 650 !important; }
 @media (max-width: 380px) {
   .c2-tabla tbody td { font-size: 11px; }
@@ -169,9 +213,11 @@ function puntosEstrellas(version: ListadoFuente, row: CifrasListado): ReactNode 
   );
 }
 
+/** Porcentaje con sombreado: >30 % dorado, <15 % rojizo, resto normal. */
 function cagr(valor: number | null): ReactNode {
   if (valor === null) return <span className="c2-guion">—</span>;
-  return <span className={valor < 0 ? "c2-neg" : "c2-pos"}>{pct2(valor)}</span>;
+  const clase = valor > 0.3 ? "c2-alto" : valor < 0.15 ? "c2-bajo" : valor < 0 ? "c2-neg" : "c2-pos";
+  return <span className={clase}>{pct2(valor)}</span>;
 }
 
 export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today: string; onOpen: (ticker: string) => void }) {
@@ -265,10 +311,11 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
       {visibles.map((empresa) => {
         const filas: { label: string; valor: (version: ListadoFuente, row: CifrasListado) => ReactNode }[] = [
           { label: "★", valor: puntosEstrellas },
-          { label: "PER actual", valor: (version, row) => (version === "muse" ? <span className="c2-guion">—</span> : perAct(row)) },
+          { label: "PER actual", valor: (version, row) => (version === "muse" ? perActualMuse(row) : perAct(row)) },
           { label: "PER fwd", valor: (version, row) => (version === "muse" ? (perMuse(row.ticker) ? <span className="c2-mult">{multiploCompacto(perMuse(row.ticker)!)}</span> : <span className="c2-guion">—</span>) : perFwd(row)) },
           { label: "CAGR 1a", valor: (_version, row) => cagr(row.cagr1) },
           { label: "CAGR 3a", valor: (_version, row) => cagr(row.cagr3) },
+          { label: "Objetivo 1a", valor: (_version, row) => precioObjetivo(row.target1, row.currency) },
           { label: "Objetivo 3a", valor: (_version, row) => precioObjetivo(row.target3, row.currency) },
           { label: "Precio hoy", valor: (_version, row) => precioObjetivo(row.price, row.currency) },
         ];
