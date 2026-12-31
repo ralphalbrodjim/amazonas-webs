@@ -53,12 +53,26 @@ function perMuse(ticker: string): string | null {
   return PER_MUSE[key] ?? PER_MUSE[key === "GOOG" ? "GOOGL" : key === "MAPFRE" ? "MAP" : key] ?? null;
 }
 
+/** Múltiplo compacto para que quepa en su columna: «PER implícito 8x» → «8x». */
+function multiploCompacto(texto: string): string {
+  return texto
+    .replace(/^PER implícito /, "")
+    .replace(/^PER /, "")
+    .replace(" implícito", "")
+    .replace(" interp.", "")
+    .replace(/^EV\/EBITDAaL /, "EV/EB. ");
+}
+
 const ESTILOS = `
 .c2 { padding: 2px 0 18px; }
 .c2-top { display: flex; gap: 8px; align-items: stretch; }
 .c2-top .c2-selector { flex: 1 1 auto; min-width: 0; }
 .c2-reset { flex: 0 0 auto; padding: 0 14px; border-radius: 16px; border: 1px solid rgba(255,225,74,0.55); background: linear-gradient(180deg,rgba(255,225,74,0.18),rgba(255,225,74,0.08)); color: #FFE14A; font-size: 14px; font-weight: 850; cursor: pointer; }
 .c2-reset:active { transform: scale(0.97); }
+.c2-ok { flex: 0 0 auto; padding: 0 16px; border-radius: 16px; border: 1px solid rgba(95,227,161,0.7); background: linear-gradient(180deg,#2FBF71,#1E9E57); color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 18px rgba(30,158,87,0.35); }
+.c2-ok:active { transform: scale(0.97); }
+.c2-lista-ok { position: sticky; bottom: 0; width: 100%; margin-top: 6px; padding: 13px; border: 0; border-radius: 12px; background: linear-gradient(180deg,#2FBF71,#1E9E57); color: #fff; font-size: 17px; font-weight: 900; cursor: pointer; }
+.c2-lista-ok:active { transform: scale(0.98); }
 .c2-selector { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 10px 14px; border-radius: 16px; border: 1px solid rgba(130,170,230,0.45); background: linear-gradient(180deg,#33507E,#2A4470); color: #fff; cursor: pointer; text-align: left; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
 .c2-selector-logos { display: flex; align-items: center; }
 .c2-selector-logos .c2-logo { margin-left: -8px; border: 2px solid #2A4470; }
@@ -88,26 +102,25 @@ const ESTILOS = `
 .c2-card-precio b { display: block; font-size: 20px; font-weight: 850; font-variant-numeric: tabular-nums; }
 .c2-card-precio small { display: block; color: #A9BFE3; font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; }
 .c2-tabla { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.c2-tabla th, .c2-tabla td { padding: 9px 2px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c2-tabla th, .c2-tabla td { padding: 9px 1px; text-align: center; white-space: nowrap; }
 .c2-tabla thead th { padding: 8px 2px 9px; font-size: 12.5px; font-weight: 800; color: #D7E4F8; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); background: rgba(10,24,48,0.28); }
-.c2-tabla thead th:first-child { width: 21%; text-align: left; padding-left: 12px; color: #8FA6CF; font-size: 10.5px; letter-spacing: 0.05em; }
-.c2-tabla tbody th { width: 21%; text-align: left; padding-left: 12px; color: #A9BFE3; font-size: 12px; font-weight: 750; white-space: normal; line-height: 1.2; }
-.c2-tabla tbody td { width: 19.75%; font-size: 14.5px; font-weight: 800; color: #fff; }
+.c2-tabla thead th:first-child { width: 17%; text-align: left; padding-left: 12px; color: #8FA6CF; font-size: 10.5px; letter-spacing: 0.05em; }
+.c2-tabla tbody th { width: 17%; text-align: left; padding-left: 10px; color: #A9BFE3; font-size: 11.5px; font-weight: 750; white-space: normal; line-height: 1.2; }
+.c2-tabla tbody td { width: 20.75%; font-size: 12.5px; letter-spacing: -0.02em; font-weight: 800; color: #fff; }
 .c2-tabla tbody tr + tr th, .c2-tabla tbody tr + tr td { border-top: 1px solid rgba(160,190,235,0.13); }
 .c2-col-mixto { background: rgba(255,225,74,0.09); }
 .c2-tabla thead th.c2-col-mixto { color: #FFE14A; }
 .c2-col-muse { background: linear-gradient(180deg,rgba(71,154,255,0.22),rgba(71,154,255,0.12)); box-shadow: inset 1px 0 0 rgba(154,209,255,0.45), inset -1px 0 0 rgba(154,209,255,0.45); }
 .c2-tabla thead th.c2-col-muse { color: #9AD1FF; }
 .c2-cara { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 2px; border: 2px solid #9AD1FF; background: #fff; }
-.c2-mult { font-size: 12.5px; line-height: 1.25; white-space: normal; display: block; }
-.c2-pts { display: block; font-size: 15px; }
+.c2-mult { font-size: 12.5px; line-height: 1.25; white-space: nowrap; display: block; }
+.c2-pts { display: block; font-size: 13.5px; }
 .c2-estrellas { display: block; font-size: 13px; color: #FFE14A; font-weight: 800; margin-top: 1px; }
 .c2-pos { color: #5FE3A1 !important; }
 .c2-neg { color: #FF8A8A !important; }
 .c2-guion { color: #7188AC !important; font-weight: 650 !important; }
-.c2-nota { margin: 14px 2px 0; color: #8FA6CF; font-size: 13px; line-height: 1.5; }
 @media (max-width: 380px) {
-  .c2-tabla tbody td { font-size: 13.5px; }
+  .c2-tabla tbody td { font-size: 11.5px; }
   .c2-tabla tbody th { font-size: 11.5px; padding-left: 10px; }
   .c2-tabla thead th { font-size: 11.5px; }
   .c2-tabla thead th:first-child { padding-left: 10px; }
@@ -205,7 +218,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
   function multiploUsado(version: ListadoFuente, empresa: CifrasListado): ReactNode {
     if (version === "muse") {
       const texto = perMuse(empresa.ticker);
-      return texto ? <span className="c2-mult">{texto}</span> : <span className="c2-guion">—</span>;
+      return texto ? <span className="c2-mult">{multiploCompacto(texto)}</span> : <span className="c2-guion">—</span>;
     }
     const item = radarDeListado(props.radar, empresa.company?.id ?? null, empresa.ticker);
     const w = porVersion.get("warren")?.get(empresa.ticker);
@@ -226,7 +239,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
     });
     const elegido = version === "warren" ? multiples.warren : version === "tikr" ? multiples.tikr : multiples.mixto;
     const texto = textoMultiplo(elegido.y3 ?? elegido.y1);
-    return texto ? <span className="c2-mult">{texto}</span> : <span className="c2-guion">—</span>;
+    return texto ? <span className="c2-mult">{multiploCompacto(texto)}</span> : <span className="c2-guion">—</span>;
   }
 
   return (
@@ -245,6 +258,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
         </span>
         <span className="c2-selector-flecha" aria-hidden="true">{abierto ? "Cerrar ▴" : "Cambiar ▾"}</span>
       </button>
+      {abierto ? <button type="button" className="c2-ok" onClick={() => setAbierto(false)} title="Confirmar la selección" aria-label="Confirmar la selección">✓</button> : null}
       <button type="button" className="c2-reset" onClick={resetear} title="Resetear las empresas elegidas">↺ Reset</button>
       </div>
       {abierto ? (
@@ -262,6 +276,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
               </button>
             );
           })}
+          <button type="button" className="c2-lista-ok" onClick={() => setAbierto(false)}>✓ Listo</button>
         </div>
       ) : null}
       {visibles.length === 0 ? <p className="c2-vacio">Elige al menos una empresa arriba.</p> : null}
@@ -269,7 +284,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
         const filas: { label: string; valor: (version: ListadoFuente, row: CifrasListado) => ReactNode }[] = [
           { label: "Puntos / ★", valor: puntosEstrellas },
           { label: "PER actual", valor: (version, row) => (version === "muse" ? <span className="c2-guion">—</span> : perAct(row)) },
-          { label: "PER fwd", valor: (version, row) => (version === "muse" ? (perMuse(row.ticker) ? <span className="c2-mult">{perMuse(row.ticker)}</span> : <span className="c2-guion">—</span>) : perFwd(row)) },
+          { label: "PER fwd", valor: (version, row) => (version === "muse" ? (perMuse(row.ticker) ? <span className="c2-mult">{multiploCompacto(perMuse(row.ticker)!)}</span> : <span className="c2-guion">—</span>) : perFwd(row)) },
           { label: "Múltiplo usado", valor: (version) => multiploUsado(version, empresa) },
           { label: "CAGR 1a", valor: (_version, row) => cagr(row.cagr1) },
           { label: "CAGR 3a", valor: (_version, row) => cagr(row.cagr3) },
@@ -316,9 +331,6 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
           </div>
         );
       })}
-      {visibles.length ? (
-        <p className="c2-nota">Mixto es la media de Warren y TIKR, como siempre. Muse sale solo de mis informes. Lo que una versión no tiene va con —.</p>
-      ) : null}
     </section>
   );
 }
