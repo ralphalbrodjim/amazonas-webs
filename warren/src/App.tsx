@@ -331,7 +331,7 @@ function Desk(props: { email: string; schemaMissing: boolean }) {
         <nav className="w-nav" aria-label="Secciones">
           {nav.map((item) => (
             <button key={item.id} type="button" data-tab={item.id} className={screen === item.id ? "on" : undefined} aria-label={item.label} title={item.label} onClick={() => go(item.id)}>
-              <NavIcon id={item.id} />
+              <NavIcon id={item.id} /><span>{item.label}</span>
             </button>
           ))}
         </nav>
