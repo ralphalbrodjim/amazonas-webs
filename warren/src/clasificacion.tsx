@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { perForward } from "./detalle-model";
 import { notaSobre100 } from "./ficha-model";
 import { fmt, pct2, precioObjetivo } from "./format";
@@ -13,6 +13,12 @@ import type { Bundle, RadarItem } from "./types";
  * siendo media de Warren y TIKR; Muse sale solo de los informes de Polvorón.
  * Dato que una versión no tiene (puntos/estrellas de TIKR y Mixto, PER
  * forward en Muse) sale con —, no se inventa.
+ *
+ * Rediseño 2026-12-31 (Alberto: «es horrible» por dentro): la pantalla se
+ * había quedado sin estilos al subirse los botones de arriba. Ahora lleva
+ * sus estilos dentro de este archivo, con clases propias, para que ningún
+ * otro cambio de la hoja común la deje otra vez sin vestir. Solo lo pedido:
+ * puntos/estrellas, PER forward, CAGR 1a, CAGR 3a, objetivo 3a y precio.
  */
 
 const VERSIONES: { id: ListadoFuente; label: string }[] = [
@@ -23,6 +29,64 @@ const VERSIONES: { id: ListadoFuente; label: string }[] = [
 ];
 
 const CLAVE = "warren.clasificacion.empresas";
+
+const ESTILOS = `
+.c2 { padding: 2px 0 18px; }
+.c2-titulo { margin: 0; font-size: 24px; font-weight: 850; letter-spacing: -0.01em; }
+.c2-sub { margin: 4px 0 14px; color: #9DB4DA; font-size: 14.5px; line-height: 1.45; }
+.c2-selector { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 10px 14px; border-radius: 16px; border: 1px solid rgba(130,170,230,0.45); background: linear-gradient(180deg,#33507E,#2A4470); color: #fff; cursor: pointer; text-align: left; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+.c2-selector-logos { display: flex; align-items: center; }
+.c2-selector-logos .c2-logo { margin-left: -8px; border: 2px solid #2A4470; }
+.c2-selector-logos .c2-logo:first-child { margin-left: 0; }
+.c2-selector-texto { flex: 1 1 auto; min-width: 0; }
+.c2-selector-texto b { display: block; font-size: 16.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c2-selector-texto small { display: block; color: #B9CBEA; font-size: 12.5px; font-weight: 650; margin-top: 1px; }
+.c2-selector-flecha { flex: 0 0 auto; font-size: 15px; color: #CFE0F7; font-weight: 800; }
+.c2-lista { margin-top: 8px; max-height: 54vh; overflow: auto; border-radius: 16px; border: 1px solid rgba(130,170,230,0.4); background: #16263F; padding: 6px; box-shadow: 0 14px 34px rgba(0,0,0,0.4); }
+.c2-opcion { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 10px; border: 0; border-radius: 12px; background: transparent; color: #fff; cursor: pointer; text-align: left; }
+.c2-opcion.on { background: rgba(71,154,255,0.24); }
+.c2-opcion-nombre { flex: 1 1 auto; min-width: 0; }
+.c2-opcion-nombre b { display: block; font-size: 16.5px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c2-opcion-nombre small { display: block; color: #8FA6CF; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+.c2-check { flex: 0 0 auto; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid rgba(160,190,235,0.55); color: transparent; font-size: 15px; font-weight: 900; }
+.c2-opcion.on .c2-check { background: #479AFF; border-color: #479AFF; color: #081426; }
+.c2-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: contain; background: #fff; flex: 0 0 auto; }
+.c2-logo-inicial { display: grid; place-items: center; background: #479AFF; color: #0D1933; font-weight: 900; font-size: 17px; }
+.c2-vacio { margin: 16px 2px; color: #B9CBEA; font-size: 16px; }
+.c2-card { margin-top: 16px; border: 1px solid rgba(130,170,230,0.32); border-radius: 20px; background: linear-gradient(180deg,#2E4A78,#283F68); overflow: hidden; box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
+.c2-card-cab { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px 12px; border: 0; background: transparent; color: #fff; cursor: pointer; text-align: left; }
+.c2-card-cab .c2-logo { width: 46px; height: 46px; border-radius: 12px; }
+.c2-card-nombre { flex: 1 1 auto; min-width: 0; }
+.c2-card-nombre b { display: block; font-size: 20px; font-weight: 850; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c2-card-nombre small { display: block; color: #A9BFE3; font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em; margin-top: 2px; }
+.c2-card-precio { flex: 0 0 auto; text-align: right; }
+.c2-card-precio b { display: block; font-size: 20px; font-weight: 850; font-variant-numeric: tabular-nums; }
+.c2-card-precio small { display: block; color: #A9BFE3; font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; }
+.c2-tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.c2-tabla th, .c2-tabla td { padding: 10px 4px; text-align: center; white-space: nowrap; }
+.c2-tabla thead th { padding: 8px 4px 9px; font-size: 13.5px; font-weight: 800; color: #D7E4F8; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); background: rgba(10,24,48,0.28); }
+.c2-tabla thead th:first-child { text-align: left; padding-left: 16px; color: #8FA6CF; font-size: 11.5px; letter-spacing: 0.06em; }
+.c2-tabla tbody th { text-align: left; padding-left: 16px; color: #A9BFE3; font-size: 13px; font-weight: 750; white-space: normal; }
+.c2-tabla tbody td { font-size: 16.5px; font-weight: 800; color: #fff; }
+.c2-tabla tbody tr + tr th, .c2-tabla tbody tr + tr td { border-top: 1px solid rgba(160,190,235,0.13); }
+.c2-col-mixto { background: rgba(255,225,74,0.09); }
+.c2-tabla thead th.c2-col-mixto { color: #FFE14A; }
+.c2-col-muse { background: rgba(71,154,255,0.13); }
+.c2-tabla thead th.c2-col-muse { color: #9AD1FF; }
+.c2-cara { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; vertical-align: -6px; margin-right: 5px; }
+.c2-pts { display: block; font-size: 17px; }
+.c2-estrellas { display: block; font-size: 13px; color: #FFE14A; font-weight: 800; margin-top: 1px; }
+.c2-pos { color: #5FE3A1 !important; }
+.c2-neg { color: #FF8A8A !important; }
+.c2-guion { color: #7188AC !important; font-weight: 650 !important; }
+.c2-nota { margin: 14px 2px 0; color: #8FA6CF; font-size: 13px; line-height: 1.5; }
+@media (max-width: 380px) {
+  .c2-tabla tbody td { font-size: 15px; }
+  .c2-tabla tbody th { font-size: 12px; padding-left: 12px; }
+  .c2-tabla thead th:first-child { padding-left: 12px; }
+  .c2-card-nombre b, .c2-card-precio b { font-size: 18px; }
+}
+`;
 
 function leerElegidas(): string[] | null {
   try {
@@ -39,25 +103,33 @@ function Logo(props: { ticker: string; name: string }) {
   const [fallo, setFallo] = useState(false);
   const logo = logoEmpresa(props.ticker);
   if (!logo || fallo) {
-    return <span className="clasif-logo clasif-logo-inicial" aria-hidden="true">{props.name.trim().charAt(0).toUpperCase() || props.ticker.charAt(0)}</span>;
+    return <span className="c2-logo c2-logo-inicial" aria-hidden="true">{props.name.trim().charAt(0).toUpperCase() || props.ticker.charAt(0)}</span>;
   }
-  return <img className="clasif-logo" src={logo} alt="" aria-hidden="true" loading="lazy" onError={() => setFallo(true)} />;
+  return <img className="c2-logo" src={logo} alt="" aria-hidden="true" loading="lazy" onError={() => setFallo(true)} />;
 }
 
-function puntosEstrellas(version: ListadoFuente, row: CifrasListado): string {
+function puntosEstrellas(version: ListadoFuente, row: CifrasListado): ReactNode {
+  let puntos: number | null = null;
+  let estrellas: number | null = null;
   if (version === "warren") {
-    const puntos = notaSobre100(row.company?.opportunity_stars_note, row.company?.report_json);
-    const estrellas = row.company?.opportunity_stars;
-    const partes = [puntos === null ? null : puntos + " pts", typeof estrellas === "number" ? fmt(estrellas, estrellas % 1 ? 1 : 0) + "★" : null].filter(Boolean);
-    return partes.length ? partes.join(" · ") : "—";
+    puntos = notaSobre100(row.company?.opportunity_stars_note, row.company?.report_json);
+    estrellas = typeof row.company?.opportunity_stars === "number" ? row.company.opportunity_stars : null;
+  } else if (version === "muse" && row.muse) {
+    puntos = row.muse.nota ?? PUNTOS_POLVORON[row.ticker.toUpperCase()] ?? null;
+    estrellas = row.muse.estrellas;
   }
-  if (version === "muse") {
-    if (!row.muse) return "—";
-    const puntos = row.muse.nota ?? PUNTOS_POLVORON[row.ticker.toUpperCase()] ?? null;
-    const partes = [puntos === null ? null : puntos + " pts", row.muse.estrellas === null ? null : fmt(row.muse.estrellas, row.muse.estrellas % 1 ? 1 : 0) + "★"].filter(Boolean);
-    return partes.length ? partes.join(" · ") : "—";
-  }
-  return "—";
+  if (puntos === null && estrellas === null) return <span className="c2-guion">—</span>;
+  return (
+    <>
+      {puntos !== null ? <span className="c2-pts">{puntos} pts</span> : null}
+      {estrellas !== null ? <span className="c2-estrellas">{fmt(estrellas, estrellas % 1 ? 1 : 0)} ★</span> : null}
+    </>
+  );
+}
+
+function cagr(valor: number | null): ReactNode {
+  if (valor === null) return <span className="c2-guion">—</span>;
+  return <span className={valor < 0 ? "c2-neg" : "c2-pos"}>{pct2(valor)}</span>;
 }
 
 export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today: string; onOpen: (ticker: string) => void }) {
@@ -86,62 +158,76 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
     });
   }
 
-  function perFwd(row: CifrasListado): string {
+  function perFwd(row: CifrasListado): ReactNode {
     const years = row.company ? props.bundle.years.filter((year) => year.company_id === row.company!.id) : [];
     const lectura = perForward(row.price, row.priceDate, years, props.today, row.currency);
-    return lectura.value === null ? "—" : fmt(lectura.value, 1) + "x";
+    return lectura.value === null ? <span className="c2-guion">—</span> : fmt(lectura.value, 1) + "x";
   }
 
   return (
-    <section className="clasif" aria-label="Clasificación">
-      <h2 className="clasif-titulo">🏆 Clasificación</h2>
-      <p className="clasif-nota">Elige un par de empresas y compáralas de un vistazo: Warren, TIKR, Mixto y Muse en columnas. El Mixto no cambia; Muse sale de mis informes. Lo que una versión no tiene va con —.</p>
-      <div className="clasif-desplegable">
-        <button type="button" className="clasif-boton" aria-expanded={abierto} onClick={() => setAbierto((value) => !value)}>
-          <span>{visibles.length ? visibles.map((row) => row.ticker).join(" · ") : "Elegir empresas"}</span>
-          <span aria-hidden="true">{abierto ? "▴" : "▾"}</span>
-        </button>
-        {abierto ? (
-          <div className="clasif-lista" role="listbox" aria-label="Empresas" aria-multiselectable="true">
-            {empresas.map((row) => {
-              const marcada = elegidas.includes(row.ticker);
-              return (
-                <button key={row.ticker} type="button" role="option" aria-selected={marcada} className={marcada ? "clasif-opcion on" : "clasif-opcion"} onClick={() => alternar(row.ticker)}>
-                  <Logo ticker={row.ticker} name={row.name} />
-                  <span className="clasif-opcion-nombre">{row.name}</span>
-                  <span className="clasif-opcion-ticker">{row.ticker}</span>
-                  <span className="clasif-check" aria-hidden="true">{marcada ? "✓" : ""}</span>
-                </button>
-              );
-            })}
-          </div>
+    <section className="c2" aria-label="Clasificación">
+      <style>{ESTILOS}</style>
+      <h2 className="c2-titulo">🏆 Clasificación</h2>
+      <p className="c2-sub">Elige un par y compáralo de un vistazo en las 4 versiones.</p>
+      <button type="button" className="c2-selector" aria-expanded={abierto} onClick={() => setAbierto((value) => !value)}>
+        {visibles.length ? (
+          <span className="c2-selector-logos" aria-hidden="true">
+            {visibles.slice(0, 4).map((row) => <Logo key={row.ticker} ticker={row.ticker} name={row.name} />)}
+          </span>
         ) : null}
-      </div>
-      {visibles.length === 0 ? <p className="clasif-nota">Elige al menos una empresa en el desplegable.</p> : null}
+        <span className="c2-selector-texto">
+          <b>{visibles.length ? visibles.map((row) => row.ticker).join(" · ") : "Elegir empresas"}</b>
+          <small>{abierto ? "Toca para marcar o quitar" : "Toca para cambiar las empresas"}</small>
+        </span>
+        <span className="c2-selector-flecha" aria-hidden="true">{abierto ? "Cerrar ▴" : "Cambiar ▾"}</span>
+      </button>
+      {abierto ? (
+        <div className="c2-lista" role="listbox" aria-label="Empresas" aria-multiselectable="true">
+          {empresas.map((row) => {
+            const marcada = elegidas.includes(row.ticker);
+            return (
+              <button key={row.ticker} type="button" role="option" aria-selected={marcada} className={marcada ? "c2-opcion on" : "c2-opcion"} onClick={() => alternar(row.ticker)}>
+                <Logo ticker={row.ticker} name={row.name} />
+                <span className="c2-opcion-nombre">
+                  <b>{row.name}</b>
+                  <small>{row.ticker}</small>
+                </span>
+                <span className="c2-check" aria-hidden="true">✓</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+      {visibles.length === 0 ? <p className="c2-vacio">Elige al menos una empresa arriba.</p> : null}
       {visibles.map((empresa) => {
-        const filas: { label: string; valor: (version: ListadoFuente, row: CifrasListado) => string }[] = [
-          { label: "Puntos / estrellas", valor: puntosEstrellas },
-          { label: "PER forward", valor: (version, row) => (version === "muse" ? "—" : perFwd(row)) },
-          { label: "CAGR 1a", valor: (_version, row) => (row.cagr1 === null ? "—" : pct2(row.cagr1)) },
-          { label: "CAGR 3a", valor: (_version, row) => (row.cagr3 === null ? "—" : pct2(row.cagr3)) },
-          { label: "Objetivo 1a", valor: (_version, row) => precioObjetivo(row.target1, row.currency) },
+        const filas: { label: string; valor: (version: ListadoFuente, row: CifrasListado) => ReactNode }[] = [
+          { label: "Puntos / ★", valor: puntosEstrellas },
+          { label: "PER fwd", valor: (version, row) => (version === "muse" ? <span className="c2-guion">—</span> : perFwd(row)) },
+          { label: "CAGR 1a", valor: (_version, row) => cagr(row.cagr1) },
+          { label: "CAGR 3a", valor: (_version, row) => cagr(row.cagr3) },
           { label: "Objetivo 3a", valor: (_version, row) => precioObjetivo(row.target3, row.currency) },
           { label: "Precio hoy", valor: (_version, row) => precioObjetivo(row.price, row.currency) },
         ];
         return (
-          <div key={empresa.ticker} className="clasif-tabla-wrap">
-            <button type="button" className="clasif-empresa" onClick={() => props.onOpen(empresa.ticker)} title={"Abrir ficha de " + empresa.name}>
+          <div key={empresa.ticker} className="c2-card">
+            <button type="button" className="c2-card-cab" onClick={() => props.onOpen(empresa.ticker)} title={"Abrir ficha de " + empresa.name}>
               <Logo ticker={empresa.ticker} name={empresa.name} />
-              <span>{empresa.name}</span>
-              <small>{empresa.ticker} · {precioObjetivo(empresa.price, empresa.currency)}</small>
+              <span className="c2-card-nombre">
+                <b>{empresa.name}</b>
+                <small>{empresa.ticker} · TOCA PARA SU FICHA</small>
+              </span>
+              <span className="c2-card-precio">
+                <b>{precioObjetivo(empresa.price, empresa.currency)}</b>
+                <small>PRECIO HOY</small>
+              </span>
             </button>
-            <table className="clasif-tabla">
+            <table className="c2-tabla">
               <thead>
                 <tr>
-                  <th scope="col"><span className="clasif-sr">Dato</span></th>
+                  <th scope="col">DATO</th>
                   {VERSIONES.map((version) => (
-                    <th key={version.id} scope="col" className={"clasif-col-" + version.id}>
-                      {version.id === "muse" ? <img className="clasif-cara" src={polvoronAvatar} alt="" aria-hidden="true" /> : null}
+                    <th key={version.id} scope="col" className={"c2-col-" + version.id}>
+                      {version.id === "muse" ? <img className="c2-cara" src={polvoronAvatar} alt="" aria-hidden="true" /> : null}
                       {version.label}
                     </th>
                   ))}
@@ -153,7 +239,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
                     <th scope="row">{fila.label}</th>
                     {VERSIONES.map((version) => {
                       const row = porVersion.get(version.id)?.get(empresa.ticker) ?? empresa;
-                      return <td key={version.id} className={"clasif-col-" + version.id}>{fila.valor(version.id, row)}</td>;
+                      return <td key={version.id} className={"c2-col-" + version.id}>{fila.valor(version.id, row)}</td>;
                     })}
                   </tr>
                 ))}
@@ -162,6 +248,9 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
           </div>
         );
       })}
+      {visibles.length ? (
+        <p className="c2-nota">Mixto es la media de Warren y TIKR, como siempre. Muse sale solo de mis informes. Lo que una versión no tiene va con —.</p>
+      ) : null}
     </section>
   );
 }
