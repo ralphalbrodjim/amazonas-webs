@@ -209,11 +209,12 @@ const ESTILOS = `
 .c2-card-precio { flex: 0 0 auto; text-align: right; }
 .c2-card-precio b { display: block; font-size: 15.5px; font-weight: 850; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .c2-card-precio small { display: block; color: #A9BFE3; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; }
-.c2-tabla { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.c2-tabla-wrap { overflow: auto; max-height: calc(100dvh - 128px); -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.c2-tabla { width: 100%; min-width: 520px; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
 .c2-tabla th, .c2-tabla td { padding: 6px 0; text-align: center; white-space: nowrap; }
-.c2-tabla thead th { position: sticky; top: 58px; z-index: 20; padding: 6px 1px 7px; font-size: 11.5px; font-weight: 800; color: #D7E4F8; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); background: rgba(10,24,48,0.28); }
-.c2-tabla thead th:first-child { width: 15%; text-align: left; padding-left: 10px; color: #8FA6CF; font-size: 10px; letter-spacing: 0.05em; }
-.c2-tabla tbody th { width: 15%; text-align: left; padding-left: 9px; color: #A9BFE3; font-size: 10.5px; font-weight: 750; white-space: normal; line-height: 1.2; }
+.c2-tabla thead th { position: sticky; top: 0; z-index: 20; padding: 6px 1px 7px; font-size: 11.5px; font-weight: 800; color: #D7E4F8; border-top: 1px solid rgba(160,190,235,0.22); border-bottom: 1px solid rgba(160,190,235,0.22); background: #243C63; }
+.c2-tabla thead th:first-child { left: 0; z-index: 26; width: 15%; text-align: left; padding-left: 10px; color: #8FA6CF; font-size: 10px; letter-spacing: 0.05em; background: #243C63; box-shadow: 8px 0 10px -8px rgba(0,0,0,0.65), inset -1px 0 0 rgba(160,190,235,0.28); }
+.c2-tabla tbody th { position: sticky; left: 0; z-index: 15; width: 15%; text-align: left; padding-left: 9px; padding-right: 4px; color: #A9BFE3; font-size: 10.5px; font-weight: 750; white-space: normal; line-height: 1.2; background: #2B456E; box-shadow: 8px 0 10px -8px rgba(0,0,0,0.65), inset -1px 0 0 rgba(160,190,235,0.28); }
 .c2-tabla tbody td { width: 21.25%; font-size: 12px; overflow: visible; letter-spacing: -0.02em; font-weight: 800; color: #fff; }
 .c2-tabla tbody tr + tr th, .c2-tabla tbody tr + tr td { border-top: 1px solid rgba(160,190,235,0.13); }
 .c2-tabla tbody tr.c2-cagr th, .c2-tabla tbody tr.c2-cagr td { border-top: 2px solid rgba(154,209,255,0.65); border-bottom: 2px solid rgba(154,209,255,0.65); }
@@ -477,6 +478,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
                 <b>{precioObjetivo(empresa.price, empresa.currency)}</b>
               </span>
             </button>
+            <div className="c2-tabla-wrap">
             <table className="c2-tabla">
               <thead>
                 <tr>
@@ -501,6 +503,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         );
       })}
