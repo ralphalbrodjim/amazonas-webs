@@ -184,7 +184,7 @@ const ESTILOS = `
 .c2-selector-logos .c2-logo { width: 24px; height: 24px; border-radius: 8px; margin-left: -7px; border: 2px solid #2A4470; }
 .c2-selector-logos .c2-logo:first-child { margin-left: 0; }
 .c2-selector-texto { flex: 1 1 auto; min-width: 0; }
-.c2-selector-texto b { display: block; font-size: 13.5px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.c2-selector-texto b { display: block; font-size: 13.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
 .c2-selector-texto small { display: block; color: #B9CBEA; font-size: 11px; font-weight: 650; margin-top: 1px; }
 .c2-selector-flecha { flex: 0 0 auto; font-size: 12.5px; white-space: nowrap; color: #CFE0F7; font-weight: 800; }
 .c2-lista { margin-top: 8px; max-height: 54vh; overflow: auto; border-radius: 13px; border: 1px solid rgba(130,170,230,0.4); background: #16263F; padding: 5px; box-shadow: 0 14px 34px rgba(0,0,0,0.4); }
@@ -403,7 +403,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
       <style>{ESTILOS}</style>
       <div className="c2-top">
       <button type="button" className="c2-selector" aria-expanded={abierto} onClick={() => setAbierto((value) => !value)}>
-        {visibles.length ? (
+        {visibles.length && visibles.length < empresas.length ? (
           <span className="c2-selector-logos" aria-hidden="true">
             {visibles.slice(0, 4).map((row) => <Logo key={row.ticker} ticker={row.ticker} name={row.name} />)}
           </span>
