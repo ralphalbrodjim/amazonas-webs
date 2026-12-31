@@ -166,7 +166,7 @@ function cifraSerie(v: number | null, esFcf: boolean): ReactNode {
 
 const ESTILOS = `
 .c2 { padding: 2px 0 14px; }
-.c2-top { display: flex; gap: 6px; align-items: stretch; position: sticky; top: 0; z-index: 30; padding: 4px 0; background: rgba(13,25,51,0.92); backdrop-filter: blur(6px); }
+.c2-top { display: flex; gap: 6px; align-items: stretch; position: -webkit-sticky; position: sticky; top: 0; z-index: 30; padding: 6px 0; background: #0D1933; box-shadow: 0 10px 18px -10px rgba(0,0,0,0.85); }
 .c2-top .c2-selector { flex: 1 1 auto; min-width: 0; }
 .c2-reset { flex: 0 0 auto; padding: 0 10px; border-radius: 13px; border: 1px solid rgba(255,225,74,0.55); background: linear-gradient(180deg,rgba(255,225,74,0.18),rgba(255,225,74,0.08)); color: #FFE14A; font-size: 12.5px; white-space: nowrap; font-weight: 850; cursor: pointer; }
 .c2-reset:active { transform: scale(0.97); }
@@ -241,8 +241,8 @@ const ESTILOS = `
 .c2-estrellas { display: block; font-size: 12px; color: #FFE14A; font-weight: 800; margin-top: 1px; }
 .c2-pos { color: #5FE3A1 !important; }
 .c2-neg { color: #FF8A8A !important; }
-.c2-alto { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#38BDF8,#0284C7); color: #fff !important; font-weight: 900; }
-.c2-perbajo { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#2563EB,#1D4ED8); color: #fff !important; font-weight: 900; }
+.c2-alto { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#0B4F7C,#062F52); box-shadow: inset 0 0 0 1px rgba(125,211,252,0.75); color: #fff !important; font-weight: 900; }
+.c2-perbajo { display: inline-block; padding: 1px 5px; border-radius: 7px; background: linear-gradient(180deg,#1E3A8A,#111C4E); box-shadow: inset 0 0 0 1px rgba(147,197,253,0.8); color: #fff !important; font-weight: 900; }
 .c2-guion { color: #7188AC !important; font-weight: 650 !important; }
 @media (max-width: 380px) {
   .c2-celda { font-size: 10.5px; }
