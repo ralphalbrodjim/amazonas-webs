@@ -16,8 +16,8 @@ import { serieTikrDe, serieVacia, serieWarrenDe, type Serie } from "./clasificac
  * siendo media de Warren y TIKR; Muse sale solo de los informes de Polvorón.
  * Dato que una versión no tiene (puntos/estrellas de TIKR y Mixto) sale
  * con —, no se inventa. PER actual Muse = precio hoy / BPA actual de su
- * plantilla. Objetivo 1a en las 4 versiones (Muse interpolado a 1 año
- * desde su base dic-2029). CAGR >30 % dorado y PER <15x verde.
+ * plantilla. Objetivo 1a en las 4 versiones (Muse: el de su plantilla/informe).
+ * CAGR >30 % y PER <15x iluminados en azules, con leyenda pequeñita.
  * Afinado 2026-12-31:
  * nombre y cabecera más pequeños, todo más fino y ningún número cortado.
  *
@@ -457,8 +457,8 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
           ...(mostrarFcfBpa ? [0, 1, 2].map((i) => ({ label: "FCF año " + (i + 1), valor: (version: ListadoFuente, row: CifrasListado) => cifraSerie(serieDe(version, row, cacheSerie).fcf[i], true) })) : []),
           ...(mostrarFcfBpa ? [0, 1, 2].map((i) => ({ label: "BPA año " + (i + 1), valor: (version: ListadoFuente, row: CifrasListado) => cifraSerie(serieDe(version, row, cacheSerie).bpa[i], false) })) : []),
           // CAGR desde los objetivos mostrados: 1a = objetivo 1a / precio - 1;
-          // 3a = (objetivo 3a / precio)^(1/3) - 1. En Muse el objetivo 1a se
-          // interpola desde el base dic-2029, así que ambos salen iguales.
+          // 3a = (objetivo 3a / precio)^(1/3) - 1. En Muse el objetivo 1a es
+          // el real de su plantilla/informe, no interpolado.
           { label: "CAGR 1a", clase: "c2-cagr", valor: (_version, row) => cagr(row.target1 !== null && row.price !== null && row.price > 0 ? row.target1 / row.price - 1 : null) },
           { label: "CAGR 3a", clase: "c2-cagr", valor: (_version, row) => cagr(row.target3 !== null && row.price !== null && row.price > 0 && row.target3 > 0 ? (row.target3 / row.price) ** (1 / 3) - 1 : null) },
           { label: "Objetivo 1a", valor: (_version, row) => precioObjetivo(row.target1, row.currency) },
