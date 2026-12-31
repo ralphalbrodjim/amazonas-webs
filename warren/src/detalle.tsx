@@ -13,7 +13,6 @@ import { FuenteToggle, Horizonte, Stars, ValueChip } from "./panels";
 import { enCartera, readChoice, writeChoice } from "./pendientes";
 import { analysisColor, cagrTone, compareListado, estrellasOrden, etiquetaBaseBpa, etiquetaPerActual, fechaAnalisis, mtdReturn, mtdTone, pasaCagr, perActual, perBajo, perForward, storedReports, trackedCompanies, type ListSortKey, type Listed, type PerLectura, type Resultado, type SortDir } from "./detalle-model";
 import { cifrasDeListado, precioDeListado, radarDeListado, resultadoDeListado, type ListadoFuente } from "./listado-metricas";
-import { polvoronAvatar } from "./polvoronAvatar";
 import type { MuseDato } from "./muse-datos";
 import type { Bundle, Company, NewsItem, RadarItem } from "./types";
 import { GraficaEmpresa, objetivosDe } from "./grafica";
@@ -119,7 +118,6 @@ function Listado(props: { fuente: ListadoFuente; bundle: Bundle; radar: RadarIte
   }
   return (
     <>
-    {esMuse ? <p className="muse-nota"><img src={polvoronAvatar} alt="" aria-hidden="true" /> <span><b>Muse · mi versión:</b> estrellas, veredicto, entrada y escenarios salen de mis informes; CAGR 1a/3a, del ritmo hasta mi objetivo base dic-2029. Sin Warren ni TIKR, y el Mixto no cambia. Empresa sin informe mío, sin dato.</span></p> : null}
     <div className="cagr-filtros" role="group" aria-label="Filtro de CAGR">
       <button type="button" className={filtro3 ? "cagr-chip on" : "cagr-chip"} aria-pressed={filtro3} onClick={() => setFiltro3((value) => !value)}>CAGR 3a ≥ 15 %</button>
       <button type="button" className={filtro1 ? "cagr-chip on" : "cagr-chip"} aria-pressed={filtro1} onClick={() => setFiltro1((value) => !value)}>CAGR 1a ≥ 15 %</button>
@@ -209,9 +207,7 @@ function Listado(props: { fuente: ListadoFuente; bundle: Bundle; radar: RadarIte
       </tbody>
     </table>
     </div>
-    {esMuse
-      ? <p className="detalle-leyenda"><span className="muse-leyenda">Entrada al 15 % anual y escenarios dic-2029 de mis informes · % = potencial hasta mi base</span></p>
-      : <p className="detalle-leyenda">
+    {esMuse ? null : <p className="detalle-leyenda">
           <span className="chip chip-fecha-ok">confirmada</span>
           <span className="chip chip-fecha-est">estimada +90 días</span>
         </p>}
