@@ -214,6 +214,9 @@ const ESTILOS = `
 .c2-tabla tbody th { width: 15%; text-align: left; padding-left: 9px; color: #A9BFE3; font-size: 10.5px; font-weight: 750; white-space: normal; line-height: 1.2; }
 .c2-tabla tbody td { width: 21.25%; font-size: 12px; overflow: visible; letter-spacing: -0.02em; font-weight: 800; color: #fff; }
 .c2-tabla tbody tr + tr th, .c2-tabla tbody tr + tr td { border-top: 1px solid rgba(160,190,235,0.13); }
+.c2-tabla tbody tr.c2-cagr th, .c2-tabla tbody tr.c2-cagr td { border-top: 2px solid rgba(154,209,255,0.65); border-bottom: 2px solid rgba(154,209,255,0.65); }
+.c2-tabla tbody tr.c2-cagr th { border-right: 2px solid rgba(154,209,255,0.65); color: #D7E4F8; }
+.c2-tabla tbody tr.c2-cagr td + td { border-left: 2px solid rgba(154,209,255,0.45); }
 .c2-col-mixto { background: rgba(255,225,74,0.09); }
 .c2-tabla thead th.c2-col-mixto { color: #FFE14A; }
 .c2-col-muse { background: linear-gradient(180deg,rgba(71,154,255,0.22),rgba(71,154,255,0.12)); box-shadow: inset 1px 0 0 rgba(154,209,255,0.45), inset -1px 0 0 rgba(154,209,255,0.45); }
@@ -356,6 +359,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
       props.bundle.estimates.filter((e) => e.company_id === row.company!.id),
       row.company.report_json,
       props.today,
+      props.bundle.years.filter((y) => y.company_id === row.company!.id),
     );
   }
   function serieTikr(row: CifrasListado): Serie {
@@ -439,15 +443,18 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
       {visibles.length === 0 ? <p className="c2-vacio">Elige al menos una empresa arriba.</p> : null}
       {visibles.map((empresa) => {
         const cacheSerie = new Map<string, Serie>();
-        const filas: { label: string; valor: (version: ListadoFuente, row: CifrasListado) => ReactNode }[] = [
+        const filas: { label: string; clase?: string; valor: (version: ListadoFuente, row: CifrasListado) => ReactNode }[] = [
           { label: "★", valor: puntosEstrellas },
           { label: "PER actual", valor: (version, row) => (version === "muse" ? perActualMuse(row) : perAct(row)) },
           { label: "PER fwd", valor: (version, row) => (version === "muse" ? perFwdMuse(row) : perFwd(row)) },
           { label: "Múltiplo usado", valor: multiploUsado },
           ...(mostrarFcfBpa ? [0, 1, 2].map((i) => ({ label: "FCF año " + (i + 1), valor: (version: ListadoFuente, row: CifrasListado) => cifraSerie(serieDe(version, row, cacheSerie).fcf[i], true) })) : []),
           ...(mostrarFcfBpa ? [0, 1, 2].map((i) => ({ label: "BPA año " + (i + 1), valor: (version: ListadoFuente, row: CifrasListado) => cifraSerie(serieDe(version, row, cacheSerie).bpa[i], false) })) : []),
-          { label: "CAGR 1a", valor: (_version, row) => cagr(row.cagr1) },
-          { label: "CAGR 3a", valor: (_version, row) => cagr(row.cagr3) },
+          // CAGR desde los objetivos mostrados: 1a = objetivo 1a / precio - 1;
+          // 3a = (objetivo 3a / precio)^(1/3) - 1. En Muse el objetivo 1a se
+          // interpola desde el base dic-2029, así que ambos salen iguales.
+          { label: "CAGR 1a", clase: "c2-cagr", valor: (_version, row) => cagr(row.target1 !== null && row.price !== null && row.price > 0 ? row.target1 / row.price - 1 : null) },
+          { label: "CAGR 3a", clase: "c2-cagr", valor: (_version, row) => cagr(row.target3 !== null && row.price !== null && row.price > 0 && row.target3 > 0 ? (row.target3 / row.price) ** (1 / 3) - 1 : null) },
           { label: "Objetivo 1a", valor: (_version, row) => precioObjetivo(row.target1, row.currency) },
           { label: "Objetivo 3a", valor: (_version, row) => precioObjetivo(row.target3, row.currency) },
           { label: "Precio hoy", valor: (_version, row) => precioObjetivo(row.price, row.currency) },
@@ -478,7 +485,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
               </thead>
               <tbody>
                 {filas.map((fila) => (
-                  <tr key={fila.label}>
+                  <tr key={fila.label} className={fila.clase}>
                     <th scope="row">{fila.label}</th>
                     {VERSIONES.map((version) => {
                       const row = porVersion.get(version.id)?.get(empresa.ticker) ?? empresa;

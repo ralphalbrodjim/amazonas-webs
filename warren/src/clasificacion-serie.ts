@@ -43,41 +43,144 @@ function fcfAbsoluto(v: number | null): number | null {
   return Math.abs(v) < 1_000_000 ? v * 1_000_000 : v;
 }
 
-/**
- * Serie Warren años 1-3: primero sus estimaciones por horizonte y, si
- * el FCF no consta ahí, la proyección de su informe (resumen_final
- * proyeccion fcf_m por año, o caja fcf_reportado con unidad clara).
- * Sin dato en ninguna, —; no se inventa. Mixto es la media de Warren
- * y TIKR solo cuando están los dos.
- */
-export function serieWarrenDe(estimates: Estimate[], reportJson: unknown, today: string): Serie {
-  const out = serieVacia();
-  for (const h of [1, 2, 3]) {
-    const est = estimates
-      .filter((e) => e.source === "warren" && e.horizon_years === h)
-      .sort((a, b) => (a.as_of ?? "").localeCompare(b.as_of ?? ""))
-      .at(-1);
-    if (est) { out.fcf[h - 1] = fcfAbsoluto(est.fcf); out.bpa[h - 1] = est.bpa; }
+/** Año de una etiqueta: 2027, 2027E, FY2027, FY27 o 27E. */
+function anioDeEtiqueta(etiqueta: unknown): number | null {
+  const texto = String(etiqueta ?? "").trim();
+  const largo = texto.match(/(?:19|20)\d{2}/);
+  if (largo) return Number(largo[0]);
+  const corto = texto.match(/(?:FY|fy)?\s*'?(\d{2})\s*[EeFf]?$/);
+  return corto ? 2000 + Number(corto[1]) : null;
+}
+
+/** Factor a absoluto según la unidad escrita en el informe de Warren. */
+function factorUnidad(unidad: unknown): number | null {
+  const u = String(unidad ?? "").toLowerCase();
+  if (/miles de millones|billion|\bbn\b|\bb\b|m\.?m\.?m/.test(u)) return 1_000_000_000;
+  if (/millon|millón|\bmm\b|\bm\b|m\$|\$m|€m|m€/.test(u)) return 1_000_000;
+  if (/miles|\bk\b/.test(u)) return 1_000;
+  return null;
+}
+
+/** Número de una celda de tabla del informe, en formato es o en. */
+function numeroCelda(valor: unknown): number | null {
+  if (typeof valor === "number") return Number.isFinite(valor) ? valor : null;
+  if (typeof valor !== "string") return null;
+  const texto = valor.trim().replace(/\s/g, "").replace(/[€$£]$/g, "").replace(/^[€$£]/g, "");
+  if (!texto || texto === "—" || texto === "-") return null;
+  const europeo = /^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(texto) || /^-?\d+,\d+$/.test(texto);
+  const n = europeo ? Number(texto.replace(/\./g, "").replace(",", ".")) : Number(texto.replace(/,/g, ""));
+  return Number.isFinite(n) ? n : null;
+}
+
+function objeto(valor: unknown): Record<string, unknown> | null {
+  let parsed = valor;
+  if (typeof parsed === "string") {
+    try { parsed = JSON.parse(parsed) as unknown; } catch { return null; }
   }
+  return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+    ? parsed as Record<string, unknown> : null;
+}
+
+/** El informe puede venir envuelto en data/payload, como el resumen_final. */
+function informeDesenvuelto(reportJson: unknown): Record<string, unknown> | null {
+  const raiz = objeto(reportJson);
+  if (!raiz) return null;
+  if (raiz.caja || raiz.valoracion) return raiz;
+  for (const clave of ["data", "payload"]) {
+    const dentro = informeDesenvuelto(raiz[clave]);
+    if (dentro) return dentro;
+  }
+  return raiz;
+}
+
+/**
+ * FCF que Warren usó en su valoración EV/FCF, despejado de su propio
+ * objetivo: objetivo = (FCF x múltiplo - deuda neta + ajustes) / acciones
+ * (la misma fórmula de methodPrices en math.ts). FCF y deuda en millones,
+ * acciones en millones.
+ */
+function fcfDeEstimacion(est: Estimate): number | null {
+  const directo = fcfAbsoluto(est.fcf);
+  if (directo !== null) return directo;
+  if (est.ev_fcf === null || !(est.ev_fcf > 0) || est.target_price === null
+    || est.diluted_shares === null || !(est.diluted_shares > 0) || est.net_debt === null) return null;
+  const fcfM = (est.target_price * est.diluted_shares + est.net_debt - (est.equity_adjustments ?? 0)) / est.ev_fcf;
+  return Number.isFinite(fcfM) ? fcfM * 1_000_000 : null;
+}
+
+/**
+ * Serie Warren años 1-3 completa desde todo lo que Warren guarda:
+ * 1) sus estimaciones (por horizonte o por año fiscal, FCF directo o
+ *    despejado de su EV/FCF), 2) años estimados propios no TIKR,
+ * 3) la proyección de su informe (resumen_final proyeccion, fcf_m o
+ *    fcf_accion x acciones), 4) la caja de su informe (fcf_reportado y
+ *    sus tablas con fila FCF y columnas de años). Sin dato en ninguna
+ *    fuente, —; no se inventa. Mixto es la media de Warren y TIKR solo
+ *    cuando están los dos.
+ */
+export function serieWarrenDe(estimates: Estimate[], reportJson: unknown, today: string, years: YearRow[] = []): Serie {
+  const out = serieVacia();
   const anioActual = Number(today.slice(0, 4));
-  const indice = (anio: number) => anio - anioActual - 1;
+  const indice = (anio: number | null) => (anio === null ? -1 : anio - anioActual - 1);
+  const poner = (i: number, fcf: number | null, bpa?: number | null) => {
+    if (i < 0 || i > 2) return;
+    if (out.fcf[i] === null && fcf !== null) out.fcf[i] = fcf;
+    if (out.bpa[i] === null && bpa !== undefined && bpa !== null) out.bpa[i] = bpa;
+  };
+  const warren = estimates.filter((e) => e.source === "warren")
+    .sort((a, b) => (a.as_of ?? "").localeCompare(b.as_of ?? ""));
+  for (const est of warren) {
+    const porHorizonte = est.horizon_years >= 1 && est.horizon_years <= 3 ? est.horizon_years - 1 : -1;
+    const porAnio = indice(anioDeEtiqueta(est.fiscal_label));
+    // La estimación más reciente manda: se pisa lo anterior del mismo hueco.
+    const i = porHorizonte >= 0 ? porHorizonte : porAnio;
+    if (i >= 0 && i <= 2) {
+      const fcf = fcfDeEstimacion(est);
+      if (fcf !== null) out.fcf[i] = fcf;
+      if (est.bpa !== null) out.bpa[i] = est.bpa;
+    }
+  }
+  for (const y of years) {
+    if (y.kind !== "estimado" || y.source.toUpperCase() === "TIKR") continue;
+    poner(indice(y.fiscal_year ?? anioDeEtiqueta(y.fiscal_label)), y.fcf, y.bpa);
+  }
+  const acciones = [...warren].reverse().find((e) => e.diluted_shares !== null && e.diluted_shares > 0)?.diluted_shares ?? null;
   const resumen = resumenEstructurado(reportJson);
   for (const fila of resumen?.proyeccion ?? []) {
-    const anio = Number(String(fila.anio).match(/\d{4}/)?.[0]);
-    const i = indice(anio);
-    if (i >= 0 && i < 3 && out.fcf[i] === null && fila.fcf_m !== null) out.fcf[i] = fila.fcf_m * 1_000_000;
+    const i = indice(anioDeEtiqueta(fila.anio));
+    const fcf = fila.fcf_m !== null ? fila.fcf_m * 1_000_000
+      : fila.fcf_accion !== null && acciones !== null ? fila.fcf_accion * acciones * 1_000_000 : null;
+    poner(i, fcf);
   }
-  const caja = asReport(reportJson)?.caja;
-  const unidad = (caja?.unidad ?? "").toLowerCase();
-  const factor = /miles de millones|bn|\bb\b/.test(unidad) ? 1_000_000_000
-    : /millon|millón|\bm\b|mm/.test(unidad) ? 1_000_000 : null;
-  if (caja && factor !== null) {
+  const informe = informeDesenvuelto(reportJson);
+  const caja = asReport(informe)?.caja;
+  const factorCaja = factorUnidad(caja?.unidad);
+  if (caja && factorCaja !== null) {
     (caja.anios ?? []).forEach((etiqueta, pos) => {
-      const anio = Number(String(etiqueta ?? "").match(/\d{4}/)?.[0]);
-      const i = indice(anio);
       const valor = caja.fcf_reportado?.[pos] ?? null;
-      if (i >= 0 && i < 3 && out.fcf[i] === null && typeof valor === "number") out.fcf[i] = valor * factor;
+      poner(indice(anioDeEtiqueta(etiqueta)), typeof valor === "number" ? valor * factorCaja : null);
     });
+  }
+  // Tablas del informe (caja y crecimiento): fila FCF, columnas de años.
+  const tablas = [
+    ...(caja?.tablas ?? []),
+    ...(asReport(informe)?.valoracion?.crecimiento ? [asReport(informe)!.valoracion!.crecimiento!] : []),
+  ];
+  for (const tabla of tablas) {
+    const columnas = tabla.columnas ?? [];
+    const indices = columnas.map((c) => indice(anioDeEtiqueta(c)));
+    if (!indices.some((i) => i >= 0 && i <= 2)) continue;
+    const factor = factorUnidad(tabla.titulo) ?? factorCaja ?? 1_000_000;
+    for (const fila of tabla.filas ?? []) {
+      if (!Array.isArray(fila)) continue;
+      const etiqueta = String(fila[0] ?? "").toLowerCase();
+      if (!/\bfcf\b|flujo de caja libre/.test(etiqueta)) continue;
+      if (/acci|margen|%|sbc|por acci/.test(etiqueta)) continue;
+      fila.forEach((celda, pos) => {
+        const valor = numeroCelda(celda);
+        poner(indices[pos] ?? -1, valor === null ? null : valor * factor);
+      });
+    }
   }
   return out;
 }
