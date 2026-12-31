@@ -8,6 +8,7 @@ import { cifrasDeListado, type CifrasListado, type ListadoFuente } from "./lista
 import { polvoronAvatar } from "./polvoronAvatar";
 import { logoEmpresa, PUNTOS_POLVORON } from "./podium";
 import type { Bundle, RadarItem } from "./types";
+import { serieTikrDe, serieVacia, serieWarrenDe, type Serie } from "./clasificacion-serie";
 
 /**
  * Clasificación: elige empresas en el desplegable y compara de un vistazo
@@ -75,39 +76,45 @@ const BPA_ACTUAL_MUSE: Record<string, number> = {
   RACE: 9.56, IDR: 2.84, CPRT: 1.49, MAP: 0.3815,
 };
 
-/** FCF (M divisa) y BPA años 1-3 de la plantilla de Polvorón. */
+/**
+ * FCF (M divisa) y BPA años 1-3 de Polvorón. FCF de verdad, comparable
+ * con TIKR: FCF de plantilla (tras capex de mantenimiento) menos capex
+ * de expansión de la propia plantilla. Sin restar expansión, Alphabet
+ * salía 159/205/238 B y olía mal: con todo el capex sale
+ * -112,5/-94,3/-6,4 B, en línea con el negativo de TIKR.
+ */
 const FCF_BPA_MUSE: Record<string, { fcf: (number|null)[]; bpa: (number|null)[] }> = {
-  "ACN": { fcf: [9041, 9402, 9918], bpa: [14.44, 15.49, 16.73] },
-  "ADBE": { fcf: [8539, 9579, 10456], bpa: [21.62, 24.84, 29.08] },
-  "AMZN": { fcf: [130329, 162777, 185818], bpa: [10.17, 12.37, 14.39] },
-  "ASML": { fcf: [17146, 19799, 21857], bpa: [48.20, 54.46, 61.03] },
-  "AVGO": { fcf: [77747, 126677, 159748], bpa: [16.70, 25.49, 31.45] },
-  "BKNG": { fcf: [8489, 9317, 10366], bpa: [10.22, 11.99, 14.07] },
-  "CMG": { fcf: [1708, 1924, 2158], bpa: [1.34, 1.57, 1.82] },
-  "CPRT": { fcf: [1390, 1548, 1702], bpa: [1.57, 1.79, 2.02] },
-  "CRM": { fcf: [11049, 12811, 14086], bpa: [9.11, 11.04, 13.28] },
-  "CRWD": { fcf: [794, 1194, 1472], bpa: [0.15, 0.32, 0.49] },
+  "ACN": { fcf: [8986, 9339, 9854], bpa: [14.44, 15.49, 16.73] },
+  "ADBE": { fcf: [8491, 9546, 10442], bpa: [21.62, 24.84, 29.08] },
+  "AMZN": { fcf: [-43273, -12345, 30567], bpa: [10.17, 12.37, 14.39] },
+  "ASML": { fcf: [16937, 19569, 21605], bpa: [48.20, 54.46, 61.03] },
+  "AVGO": { fcf: [76195, 126215, 159594], bpa: [16.70, 25.49, 31.45] },
+  "BKNG": { fcf: [8507, 9366, 10447], bpa: [10.22, 11.99, 14.07] },
+  "CMG": { fcf: [1229, 1438, 1666], bpa: [1.34, 1.57, 1.82] },
+  "CPRT": { fcf: [1212, 1359, 1503], bpa: [1.57, 1.79, 2.02] },
+  "CRM": { fcf: [11053, 12878, 14219], bpa: [9.11, 11.04, 13.28] },
+  "CRWD": { fcf: [499, 881, 1128], bpa: [0.15, 0.32, 0.49] },
   "CSU": { fcf: [3636, 4033, 4373], bpa: [76.38, 87.06, 97.88] },
-  "DUOL": { fcf: [219, 261, 313], bpa: [3.46, 4.37, 5.45] },
-  "GOOGL": { fcf: [159128, 205148, 238211], bpa: [13.84, 17.27, 19.54] },
-  "IDR": { fcf: [910, 717, 793], bpa: [3.43, 4.06, 4.78] },
-  "INTU": { fcf: [6029, 6676, 7517], bpa: [20.39, 23.42, 27.05] },
-  "JD": { fcf: [14930, 17970, 21376], bpa: [8.48, 12.21, 15.43] },
-  "LULU": { fcf: [1125, 1212, 1221], bpa: [9.33, 10.30, 11.78] },
+  "DUOL": { fcf: [214, 256, 308], bpa: [3.46, 4.37, 5.45] },
+  "GOOGL": { fcf: [-112549, -94272, -6350], bpa: [13.84, 17.27, 19.54] },
+  "IDR": { fcf: [751, 548, 614], bpa: [3.43, 4.06, 4.78] },
+  "INTU": { fcf: [6012, 6668, 7531], bpa: [20.39, 23.42, 27.05] },
+  "JD": { fcf: [8323, 11358, 14715], bpa: [8.48, 12.21, 15.43] },
+  "LULU": { fcf: [945, 1032, 1009], bpa: [9.33, 10.30, 11.78] },
   "MAP": { fcf: [1363, 1189, 1265], bpa: [0.363, 0.401, 0.429] },
-  "MC": { fcf: [14464, 15812, 17073], bpa: [23.35, 26.30, 29.66] },
-  "META": { fcf: [88569, 112022, 133678], bpa: [35.51, 42.91, 50.48] },
-  "MSFT": { fcf: [150103, 174237, 199051], bpa: [19.77, 22.94, 26.53] },
-  "NKE": { fcf: [2740, 2189, 2450], bpa: [1.19, 1.10, 1.67] },
-  "NOVO.B": { fcf: [103854, 104247, 111225], bpa: [21.18, 23.48, 26.29] },
-  "NVDA": { fcf: [260924, 373139, 446099], bpa: [13.76, 17.21, 19.92] },
-  "ORCL": { fcf: [41584, 51172, 62486], bpa: [9.38, 12.46, 16.89] },
-  "RACE": { fcf: [1607, 1763, 1851], bpa: [10.34, 11.07, 11.82] },
-  "SPGI": { fcf: [5786, 6209, 6632], bpa: [17.31, 19.22, 21.26] },
-  "UBER": { fcf: [6425, 7658, 10224], bpa: [3.16, 3.98, 5.04] },
-  "UNH": { fcf: [18641, 23652, 26021], bpa: [22.39, 24.90, 27.69] },
-  "WKL": { fcf: [1383, 1485, 1570], bpa: [6.17, 6.75, 7.35] },
-  "ZEG": { fcf: [648, 855, 977], bpa: [0.537, 1.030, 1.432] },
+  "MC": { fcf: [13841, 15418, 16943], bpa: [23.35, 26.30, 29.66] },
+  "META": { fcf: [-34213, -17475, 2797], bpa: [35.51, 42.91, 50.48] },
+  "MSFT": { fcf: [21438, 29473, 47427], bpa: [19.77, 22.94, 26.53] },
+  "NKE": { fcf: [2719, 2148, 2382], bpa: [1.19, 1.10, 1.67] },
+  "NOVO.B": { fcf: [77083, 81960, 90616], bpa: [21.18, 23.48, 26.29] },
+  "NVDA": { fcf: [262342, 373661, 444699], bpa: [13.76, 17.21, 19.92] },
+  "ORCL": { fcf: [-38291, -17363, 11843], bpa: [9.38, 12.46, 16.89] },
+  "RACE": { fcf: [1444, 1601, 1694], bpa: [10.34, 11.07, 11.82] },
+  "SPGI": { fcf: [5788, 6223, 6658], bpa: [17.31, 19.22, 21.26] },
+  "UBER": { fcf: [6292, 7518, 10057], bpa: [3.16, 3.98, 5.04] },
+  "UNH": { fcf: [18609, 23567, 25926], bpa: [22.39, 24.90, 27.69] },
+  "WKL": { fcf: [1379, 1481, 1566], bpa: [6.17, 6.75, 7.35] },
+  "ZEG": { fcf: [664, 884, 1015], bpa: [0.537, 1.030, 1.432] },
 };
 
 function claveMuse(ticker: string): string {
@@ -152,9 +159,6 @@ function multiploCompacto(texto: string): string {
 }
 
 
-type Serie = { fcf: (number | null)[]; bpa: (number | null)[] };
-const serieVacia = (): Serie => ({ fcf: [null, null, null], bpa: [null, null, null] });
-
 function cifraSerie(v: number | null, esFcf: boolean): ReactNode {
   if (v === null || !Number.isFinite(v)) return <span className="c2-guion">—</span>;
   return esFcf ? fmtCompact(v) : fmt(v, Math.abs(v) < 10 ? 2 : 1);
@@ -180,7 +184,7 @@ const ESTILOS = `
 .c2-selector-logos .c2-logo { width: 24px; height: 24px; border-radius: 8px; margin-left: -7px; border: 2px solid #2A4470; }
 .c2-selector-logos .c2-logo:first-child { margin-left: 0; }
 .c2-selector-texto { flex: 1 1 auto; min-width: 0; }
-.c2-selector-texto b { display: block; font-size: 13.5px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.c2-selector-texto b { display: block; font-size: 13.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
 .c2-selector-texto small { display: block; color: #B9CBEA; font-size: 11px; font-weight: 650; margin-top: 1px; }
 .c2-selector-flecha { flex: 0 0 auto; font-size: 12.5px; white-space: nowrap; color: #CFE0F7; font-weight: 800; }
 .c2-lista { margin-top: 8px; max-height: 54vh; overflow: auto; border-radius: 13px; border: 1px solid rgba(130,170,230,0.4); background: #16263F; padding: 5px; box-shadow: 0 14px 34px rgba(0,0,0,0.4); }
@@ -347,30 +351,16 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
 
 
   function serieWarren(row: CifrasListado): Serie {
-    const out = serieVacia();
-    if (!row.company) return out;
-    for (const h of [1, 2, 3]) {
-      const est = props.bundle.estimates.filter((e) => e.company_id === row.company!.id && e.source === "warren" && e.horizon_years === h).sort((a, b) => (a.as_of ?? "").localeCompare(b.as_of ?? "")).at(-1);
-      if (est) { out.fcf[h - 1] = est.fcf; out.bpa[h - 1] = est.bpa; }
-    }
-    return out;
+    if (!row.company) return serieVacia();
+    return serieWarrenDe(
+      props.bundle.estimates.filter((e) => e.company_id === row.company!.id),
+      row.company.report_json,
+      props.today,
+    );
   }
   function serieTikr(row: CifrasListado): Serie {
-    const out = serieVacia();
-    if (!row.company) return out;
-    const day = props.today.slice(0, 10);
-    const years = props.bundle.years
-      .filter((y) => y.company_id === row.company!.id && y.source.toUpperCase() === "TIKR" && y.kind === "estimado" && y.period_end && y.period_end.slice(0, 10) >= day && !/^(LTM|TTM)\b/i.test(y.fiscal_label ?? "") && !/(?:^|[^A-Z0-9])(?:[1-9]M|H[12]|Q[1-4])(?:$|[^A-Z0-9])/i.test(y.fiscal_label ?? ""))
-      .sort((a, b) => (a.period_end! < b.period_end! ? -1 : 1));
-    const vistos = new Set<string>();
-    let i = 0;
-    for (const y of years) {
-      const key = y.period_end!.slice(0, 10);
-      if (vistos.has(key) || i > 2) continue;
-      vistos.add(key);
-      out.fcf[i] = y.fcf; out.bpa[i] = y.bpa; i++;
-    }
-    return out;
+    if (!row.company) return serieVacia();
+    return serieTikrDe(props.bundle.years.filter((y) => y.company_id === row.company!.id), props.today);
   }
   function serieDe(version: ListadoFuente, row: CifrasListado, cache: Map<string, Serie>): Serie {
     const key = version + row.ticker;
@@ -413,7 +403,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
       <style>{ESTILOS}</style>
       <div className="c2-top">
       <button type="button" className="c2-selector" aria-expanded={abierto} onClick={() => setAbierto((value) => !value)}>
-        {visibles.length ? (
+        {visibles.length && visibles.length < empresas.length ? (
           <span className="c2-selector-logos" aria-hidden="true">
             {visibles.slice(0, 4).map((row) => <Logo key={row.ticker} ticker={row.ticker} name={row.name} />)}
           </span>
