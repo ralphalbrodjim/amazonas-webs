@@ -851,6 +851,7 @@ export default function App() {
       )}
 
       {vista === "cal" && (
+        <div className="chef-calendario">
         <Section heading="Calendario">
           <div style={{ ...muted, marginBottom: 12 }}>Mes en hora de Madrid. Cada día tiene Comida y Cena: una receta del recetario o un texto libre.</div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -960,6 +961,7 @@ export default function App() {
             );
           })() : null}
         </Section>
+        </div>
       )}
 
       {vista === "compra" && (
