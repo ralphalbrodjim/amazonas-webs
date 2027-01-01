@@ -1378,6 +1378,35 @@ button.ws-cell-btn.on { outline: 2px solid var(--green); }
 .dash-obj b { display: block; color: #17324D; font-size: 14px; line-height: 1.15; }
 .dash-table { table-layout: auto; }
 .dash-table th, .dash-table td { padding: 6px 4px; vertical-align: middle; }
+.dash-table tr.dash-fila-actual td {
+  background: linear-gradient(180deg, #E3F2E6, #CDEBD4);
+  border-top: 2px solid #22C55E;
+  border-bottom: 2px solid #22C55E;
+  font-weight: 800;
+  color: #14532D;
+}
+.dash-table tr.dash-fila-actual td:first-child {
+  border-left: 2px solid #22C55E;
+  border-radius: 12px 0 0 12px;
+}
+.dash-table tr.dash-fila-actual td:last-child {
+  border-right: 2px solid #22C55E;
+  border-radius: 0 12px 12px 0;
+}
+.dash-historico-btn {
+  display: block;
+  margin: 10px auto 2px;
+  padding: 8px 18px;
+  border: 1px solid #B9D2EC;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFFFFF, #EAF2FC);
+  color: #1D4ED8;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 rgba(23,61,105,.12);
+  cursor: pointer;
+}
+.dash-historico-btn:active { transform: translateY(1px); box-shadow: 0 2px 0 rgba(23,61,105,.12); }
 .dash-ring {
   display: inline-grid;
   place-items: center;

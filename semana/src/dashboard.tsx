@@ -69,6 +69,7 @@ export function Dashboard(props: { hoy?: string }) {
   const [peso, setPeso] = useState<unknown>(null);
   const [pesoListo, setPesoListo] = useState(false);
   const [vista, setVista] = useState<Vista>("semana");
+  const [historicoAbierto, setHistoricoAbierto] = useState(false);
   const [actividad, setActividad] = useState<ActividadId>("run");
   const [pesoKg, setPesoKg] = useState("");
   const [pesoFecha, setPesoFecha] = useState(hoy);
@@ -99,6 +100,11 @@ export function Dashboard(props: { hoy?: string }) {
   }
 
   const filas = filasDe(vista, hoy, actividad, cargadas);
+  const lunesActual = lunesDe(hoy);
+  const filasVisibles = vista === "semana"
+    ? filas.filter((fila, indice) => fila.id === lunesActual || (historicoAbierto && indice >= 1 && indice <= 3))
+    : filas;
+  const hayHistorico = vista === "semana" && filas.length > 1;
 
   function marcar(fecha: string, id: ActividadId) {
     const monday = lunesDe(fecha);
@@ -146,7 +152,7 @@ export function Dashboard(props: { hoy?: string }) {
       <div className="dash-body">
         <div className="dash-switch" role="tablist">
           {([["semana", "Semana"], ["mes", "Mes"], ["ano", "Año"]] as const).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={vista === id} className={vista === id ? "on" : ""} onClick={() => setVista(id)}>{label}</button>
+            <button key={id} type="button" role="tab" aria-selected={vista === id} className={vista === id ? "on" : ""} onClick={() => { setVista(id); setHistoricoAbierto(false); }}>{label}</button>
           ))}
         </div>
         <div className="dash-main">
@@ -165,8 +171,8 @@ export function Dashboard(props: { hoy?: string }) {
                 <tr><th>{vista === "mes" ? "Mes" : vista === "ano" ? "Año" : "Semana"}</th><th>Real</th><th>Objetivo</th><th>%</th><th>Acumulado</th></tr>
               </thead>
               <tbody>
-                {filas.map((fila) => (
-                  <tr key={fila.id}>
+                {filasVisibles.map((fila) => (
+                  <tr key={fila.id} className={vista === "semana" && fila.id === lunesActual ? "dash-fila-actual" : undefined}>
                     <td>{fila.label}</td>
                     <td>{formatoCantidad(actividad, fila.real)}</td>
                     <td>{formatoCantidad(actividad, fila.objetivo)}</td>
@@ -177,6 +183,11 @@ export function Dashboard(props: { hoy?: string }) {
               </tbody>
             </table>
           </div>
+          {hayHistorico ? (
+            <button type="button" className="dash-historico-btn" aria-expanded={historicoAbierto} onClick={() => setHistoricoAbierto((abierto) => !abierto)}>
+              {historicoAbierto ? "Ocultar histórico" : "Ver histórico"}
+            </button>
+          ) : null}
         </div>
       </div>
       <div className="dash-low">
