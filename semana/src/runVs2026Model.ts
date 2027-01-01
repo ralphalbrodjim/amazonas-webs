@@ -1,8 +1,8 @@
 import { INICIO, fechasDelMes, sumaHecha } from "./planSemana.ts";
 
-/** Km de 2026 según la app Adidas de Alberto (captura 29 dic 2026): 221,0 km (meses redondeados en la gráfica), 65 actividades, 39 h 01 min. */
-export const KM_2026 = [6, 23, 12, 15, 17, 15, 8, 14, 30, 36, 17, 29];
-export const TOTAL_2026 = 221;
+/** Km de 2026: meses redondeados según Adidas (captura 29 dic 2026), con diciembre cerrado en 45 km (29 + 6,5 el 29 + 3 el 30 + 10 San Silvestre el 31). Total 2026: 240,5 km. */
+export const KM_2026 = [6, 23, 12, 15, 17, 15, 8, 14, 30, 36, 17, 45];
+export const TOTAL_2026 = 240.5;
 
 /** Año que se compara contra 2026: 2027 mientras 2026 no ha terminado. */
 export function anioComparado(hoy: string): number {
