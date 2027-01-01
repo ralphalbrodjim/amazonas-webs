@@ -45,13 +45,13 @@ function Steps(p: { steps: { title: ReactNode; detail?: ReactNode }[] }) {
 }
 function BulletList(p: { items: string[] }) { return <ul style={{ color: C.text, fontSize: 15, lineHeight: 1.6, paddingLeft: 20 }}>{p.items.map((i: string) => <li key={i}>{i}</li>)}</ul>; }
 function Segmented(p: { value: string; onChange: (v: string) => void; options: { value: string; label: string; count?: number }[] }) {
-  return <div style={{ display: "flex", flexWrap: "nowrap", gap: 4, background: "rgba(255,255,255,0.85)", border: `1px solid ${C.line}`, borderRadius: 18, padding: 4 }}>{p.options.map((o: { value: string; label: string }) => { const on = o.value === p.value; const sp = o.label.indexOf(" "); const ico = sp > 0 ? o.label.slice(0, sp) : ""; const txt = sp > 0 ? o.label.slice(sp + 1) : o.label; return <button key={o.value} onClick={() => p.onChange(o.value)} style={{ flex: "1 1 0", minWidth: 0, border: "none", borderRadius: 14, padding: "7px 2px 6px", fontWeight: on ? 800 : 600, fontSize: 11, lineHeight: 1.15, cursor: "pointer", background: on ? "linear-gradient(180deg,#38BDF8,#0B7FE0)" : "transparent", color: on ? "#fff" : C.muted, fontFamily: SANS, boxShadow: on ? "0 4px 14px rgba(11,127,224,0.35)" : "none", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}><span style={{ fontSize: 17, lineHeight: 1 }}>{ico}</span><span>{txt}</span></button>; })}</div>;
+  return <div style={{ display: "flex", flexWrap: "nowrap", gap: 4, background: "#16213A", border: "1px solid #26365A", borderRadius: 18, padding: 4 }}>{p.options.map((o: { value: string; label: string }) => { const on = o.value === p.value; const sp = o.label.indexOf(" "); const ico = sp > 0 ? o.label.slice(0, sp) : ""; const txt = sp > 0 ? o.label.slice(sp + 1) : o.label; return <button key={o.value} onClick={() => p.onChange(o.value)} style={{ flex: "1 1 0", minWidth: 0, border: "none", borderRadius: 14, padding: "7px 2px 6px", fontWeight: on ? 800 : 600, fontSize: 11, lineHeight: 1.15, cursor: "pointer", background: on ? "linear-gradient(180deg,#38BDF8,#1B8CFF)" : "transparent", color: on ? "#fff" : "#A9BCD6", fontFamily: SANS, boxShadow: on ? "0 4px 14px rgba(27,140,255,0.45)" : "none", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}><span style={{ fontSize: 17, lineHeight: 1 }}>{ico}</span><span>{txt}</span></button>; })}</div>;
 }
 function Page(p: { title: string; summary?: string; width?: string; palette?: string[]; children?: ReactNode }) {
-  return <div style={{ background: C.cream, color: C.text, fontFamily: SANS, minHeight: "100vh" }}>
-    <header style={{ background: "linear-gradient(180deg,#EAF4FF,#CFE7FF)", color: "#12365E", borderBottom: "1px solid #A9CFF5" }}><div style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 20px", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center" }}>
-      <div><div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 27, letterSpacing: 0.5, color: "#0B6FD6", textTransform: "uppercase" }}>El Chef de Antracita</div><div style={{ fontSize: 11, letterSpacing: 3, color: "#4A6B8F", marginTop: 4 }}>TU COCINA, BIEN ORGANIZADA</div></div>
-      <div style={{ background: "rgba(255,255,255,0.8)", borderRadius: 999, padding: "8px 14px", fontSize: 12, fontWeight: 700 }}>Recetario personal · {R.length} recetas</div>
+  return <div className="chef-pagina" style={{ background: "#0B1322", color: "#FFFFFF", fontFamily: SANS, minHeight: "100vh" }}>
+    <header style={{ background: "#0B1322", color: "#FFFFFF" }}><div style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 20px", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center" }}>
+      <div><div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 27, letterSpacing: 0.5, color: "#1B8CFF", textTransform: "uppercase" }}>El Chef de Antracita</div><div style={{ fontSize: 11, letterSpacing: 3, color: "#A9BCD6", marginTop: 4 }}>TU COCINA, BIEN ORGANIZADA</div></div>
+      <div style={{ background: "#1C2A47", color: "#FFFFFF", border: "1px solid #26365A", borderRadius: 999, padding: "8px 14px", fontSize: 12, fontWeight: 700 }}>Recetario personal · {R.length} recetas</div>
     </div></header>
     <main style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 20px 48px" }}>{p.children}</main>
   </div>;
@@ -500,6 +500,14 @@ export default function App() {
   if (fIng) filtros.push({ k: "ing", label: fIng, clear: () => setFIng("") });
   if (fTipo) filtros.push({ k: "tipo", label: fTipo, clear: () => setFTipo("") });
   const limpiar = () => { setFCC("todas"); setFSana("todas"); setFDif("todas"); setFT("todas"); setFTM("todas"); setFCong("todas"); setFFav(false); setFTop(false); setFIng(""); setFTipo(""); };
+  const fRapido = fFav ? "fav" : fTop ? "top" : fT === "30" ? "30" : fSana === "Sí" ? "sana" : fTM === "Sí" ? "tm" : fCC === "Comida" ? "comida" : fCC === "Cena" ? "cena" : "";
+  const setFRapido = (v: string) => {
+    setFFav(v === "fav"); setFTop(v === "top");
+    setFT(v === "30" ? "30" : "todas");
+    setFSana(v === "sana" ? "Sí" : "todas");
+    setFTM(v === "tm" ? "Sí" : "todas");
+    setFCC(v === "comida" ? "Comida" : v === "cena" ? "Cena" : "todas");
+  };
 
   const lista = useMemo(() => R.filter((r: Rec) => {
     if (fIng && !r.ing.some((i: string[]) => canon(i[1]) === fIng)) return false;
@@ -775,16 +783,21 @@ export default function App() {
         <div className="chef-recetario">
         <Section>
           <button type="button" className="chef-plan-btn chef-plan-suelto" onClick={() => setVista("cal")}>📅 Planificar semana →</button>
-          <div className="chef-rapidos" aria-label="Filtros rápidos">
-            <button type="button" className={"tipo-chip" + (sinFiltros ? " on" : "")} onClick={limpiar}>🍽️ Todo</button>
-            <button type="button" className={"tipo-chip" + (fFav ? " on" : "")} onClick={() => setFFav(!fFav)}>⭐ Favoritos</button>
-            <button type="button" className={"tipo-chip" + (fTop ? " on" : "")} onClick={() => setFTop(!fTop)}>🏆 Mejor valoradas</button>
-            <button type="button" className={"tipo-chip" + (fT === "30" ? " on" : "")} onClick={() => setFT(fT === "30" ? "todas" : "30")}>⚡ ≤ 30 min</button>
-            <button type="button" className={"tipo-chip" + (fSana === "Sí" ? " on" : "")} onClick={() => setFSana(fSana === "Sí" ? "todas" : "Sí")}>🥗 Sanas</button>
-            <button type="button" className={"tipo-chip" + (fTM === "Sí" ? " on" : "")} onClick={() => setFTM(fTM === "Sí" ? "todas" : "Sí")}>🍲 Thermomix</button>
-            <button type="button" className={"tipo-chip" + (fCC === "Comida" ? " on" : "")} onClick={() => setFCC(fCC === "Comida" ? "todas" : "Comida")}>☀️ Comida</button>
-            <button type="button" className={"tipo-chip" + (fCC === "Cena" ? " on" : "")} onClick={() => setFCC(fCC === "Cena" ? "todas" : "Cena")}>🌙 Cena</button>
-            <button type="button" className={"tipo-chip chef-filtros-btn" + (filtrosOn ? " on" : "")} aria-expanded={filtrosOn} onClick={() => setFiltrosOn(!filtrosOn)}>⚙️ Filtros{filtros.length ? " · " + filtros.length : ""} {filtrosOn ? "▴" : "▾"}</button>
+          <div className="tipo-desplegable">
+            <label className="tipo-desplegable-label" htmlFor="chef-filtro-rapido">Filtro</label>
+            <div className="chef-rapido-fila">
+              <select id="chef-filtro-rapido" className="tipo-desplegable-select" aria-label="Filtro rápido" value={fRapido} onChange={(e: ChangeEvent<HTMLSelectElement>) => setFRapido(e.target.value)}>
+                <option value="">🍽️ Todo</option>
+                <option value="fav">⭐ Favoritos</option>
+                <option value="top">🏆 Mejor valoradas</option>
+                <option value="30">⚡ ≤ 30 min</option>
+                <option value="sana">🥗 Sanas</option>
+                <option value="tm">🍲 Thermomix</option>
+                <option value="comida">☀️ Comida</option>
+                <option value="cena">🌙 Cena</option>
+              </select>
+              <button type="button" className={"tipo-chip chef-filtros-btn" + (filtrosOn ? " on" : "")} aria-expanded={filtrosOn} onClick={() => setFiltrosOn(!filtrosOn)}>⚙️ Filtros{filtros.length ? " · " + filtros.length : ""} {filtrosOn ? "▴" : "▾"}</button>
+            </div>
           </div>
           {filtrosOn && <div className="chef-filtros-panel">
             {sel(orden, setOrden, [["nombre", "Por nombre"], ["tiempo", "Por tiempo"], ["fav", "Favoritos primero"]], "Ordenar")}
