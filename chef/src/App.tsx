@@ -50,7 +50,7 @@ function Segmented(p: { value: string; onChange: (v: string) => void; options: {
 function Page(p: { title: string; summary?: string; width?: string; palette?: string[]; children?: ReactNode }) {
   return <div className="chef-pagina" style={{ background: "#0B1322", color: "#FFFFFF", fontFamily: SANS, minHeight: "100vh" }}>
     <header style={{ background: "#0B1322", color: "#FFFFFF" }}><div style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 20px", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center" }}>
-      <div><div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 27, letterSpacing: 0.5, color: "#1B8CFF", textTransform: "uppercase" }}>El Chef de Antracita</div><div style={{ fontSize: 11, letterSpacing: 3, color: "#A9BCD6", marginTop: 4 }}>TU COCINA, BIEN ORGANIZADA</div></div>
+      <div><div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 23, letterSpacing: 0.5, color: "#1B8CFF", textTransform: "uppercase" }}>El Chef de Antracita</div><div style={{ fontSize: 11, letterSpacing: 3, color: "#A9BCD6", marginTop: 4 }}>TU COCINA, BIEN ORGANIZADA</div></div>
       <div style={{ background: "#1C2A47", color: "#FFFFFF", border: "1px solid #26365A", borderRadius: 999, padding: "8px 14px", fontSize: 12, fontWeight: 700 }}>Recetario personal · {R.length} recetas</div>
     </div></header>
     <main style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 20px 48px" }}>{p.children}</main>
