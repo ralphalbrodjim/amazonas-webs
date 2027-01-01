@@ -459,7 +459,7 @@ body.curso-on .app { display: none; }
 .prog-tarea-card.hecha { opacity: .82; }
 .prog-tarea-card.abierta { outline: 1px solid rgba(255, 224, 138, .55); }
 .prog-tarea-fila { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; align-items: center; padding: 8px; }
-.prog-tick { width: 32px; height: 32px; }
+.prog-tick { width: 32px; height: 32px; background: transparent; color: #fff; cursor: pointer; padding: 0; }
 .prog-abrir { border: 0; background: transparent; color: #fff; text-align: left; padding: 4px 0; min-height: 44px; }
 .prog-abrir small { display: block; color: #c5d8f5; font-size: 12px; font-weight: 750; }
 .prog-abrir b { display: block; margin-top: 2px; font-size: 16px; line-height: 1.25; }
