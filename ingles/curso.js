@@ -1,8 +1,11 @@
 import { BLOQUES, BLOQUES_CERRADOS, actividadHecha, bloqueAbierto, bloqueCompleto, buscarActividad, desfaseCurso, estadoActividad, fechaCorta, fechaLarga, mesesDelCamino, posicionTiempo, rango, resumen } from "./curso-model.mjs?v=20261219a";
 import { answersFieldHtml, audioEpisodioHtml, enunciadoHtml, passageShows, textoLecturaHtml } from "./bank-live.mjs?v=20261226audio";
+import { agruparProgramacion, diaCorto, diaLargo, estadoChip, estadoEtiqueta, instruccionesHtml, resumenDia, urlSegura } from "./programacion-model.mjs?v=20270101programacion";
 
 const root = document.getElementById("curso-root");
 const audioAbierto = {};
+let programacionAbierta = "";
+let programacionCache = [];
 
 function hoyMadrid() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -129,71 +132,99 @@ function lineaTiempo(datos) {
   return '<section class="tiempo-bloque"><div class="tiempo-desfase ' + desfase.estado + '"><b>' + desfase.dias + '</b><span>' + textoDesfase(desfase) + '</span></div><p class="tiempo-leyenda"><span><i class="plan"></i> Plan hoy · ' + planTxt + '</span><span><i class="tu"></i> Tú · ' + realTxt + '</span></p><div class="tiempo-scroll"><div class="tiempo" role="img" aria-label="Plan de hoy frente a tu avance real"><div class="tiempo-barra"><i style="width:' + hecho + '%"></i><b class="' + claseHoy + '" style="left:' + hoyPct + '%">Hoy</b><em class="' + claseTu + '" style="left:' + tuPct + '%">Tú</em></div><div class="tiempo-meses">' + meses + "</div></div></div></section>";
 }
 
-function profesorDe(actividad) {
-  if (actividad.kind === "writing") return "Emma";
-  if (actividad.kind === "speaking") return "James";
-  if (/listening|vocabulary/i.test(actividad.titulo)) return "Sarah";
-  return "Oliver";
+function chipEstadoPlan(estado) {
+  return '<span class="chip ' + estadoChip(estado) + '">' + escapeHtml(estadoEtiqueta(estado)) + "</span>";
 }
 
-function adjuntosGuardados() {
-  try { return JSON.parse(localStorage.getItem("ch-programacion-adjuntos") || "{}"); } catch { return {}; }
+function metaTarea(tarea) {
+  const bits = [];
+  if (tarea.franja) bits.push(tarea.franja);
+  if (tarea.duracion_min) bits.push(tarea.duracion_min + " min");
+  if (tarea.profesor) bits.push(tarea.profesor);
+  return bits.join(" · ");
 }
 
-function diaCorto(iso) {
-  const dias = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
-  const [year, month, day] = iso.split("-").map(Number);
-  return dias[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] + " " + fechaCorta(iso);
+function htmlTareaPlan(tarea) {
+  const abierta = programacionAbierta === tarea.id;
+  const hecha = tarea.estado === "hecha";
+  const enlace = urlSegura(tarea.url);
+  const detalle = abierta
+    ? '<div class="prog-detalle" id="prog-detalle-' + escapeHtml(tarea.id) + '">' + instruccionesHtml(tarea.instrucciones) +
+      (enlace ? '<p><a class="prog-enlace" href="' + escapeHtml(enlace) + '" target="_blank" rel="noopener noreferrer">Abrir material</a></p>' : "") +
+      '<button class="prog-marcar" type="button" data-marcar="' + escapeHtml(tarea.id) + '">' + (hecha ? "Marcar pendiente" : "Marcar hecha") + "</button></div>"
+    : "";
+  return '<article class="prog-tarea-card' + (hecha ? " hecha" : "") + (abierta ? " abierta" : "") + '">' +
+    '<div class="prog-tarea-fila">' +
+    '<button class="tick prog-tick' + (hecha ? " on" : "") + '" type="button" data-marcar="' + escapeHtml(tarea.id) + '" aria-pressed="' + (hecha ? "true" : "false") + '" aria-label="' + (hecha ? "Marcar pendiente" : "Marcar hecha") + '">' + (hecha ? "✓" : "") + "</button>" +
+    '<button class="prog-abrir" type="button" data-abrir="' + escapeHtml(tarea.id) + '" aria-expanded="' + (abierta ? "true" : "false") + '">' +
+    "<small>" + escapeHtml(metaTarea(tarea) || "Tarea del día") + "</small>" +
+    "<b>" + escapeHtml(tarea.titulo) + "</b></button>" +
+    chipEstadoPlan(tarea.estado) +
+    "</div>" + detalle + "</article>";
 }
 
-function explicacionDe(actividad) {
-  const textos = {
-    "b0-reading": "Comprensión lectora del examen inicial",
-    "b0-uoe": "Gramática y vocabulario del examen inicial",
-    "b0-listening": "Comprensión auditiva del examen inicial",
-    "b0-writing": "Ensayo de opinión del examen inicial",
-    "b0-speaking": "Conversación del examen inicial",
-    "b1-p1": "Huecos con opciones: vocabulario en contexto",
-    "b1-p2": "Huecos abiertos: gramática en contexto",
-    "b1-p3": "Formación de palabras a partir de una raíz",
-    "b1-p4": "Transformar frases con una palabra clave",
-    "b1-r56": "Lectura: preguntas y textos que encajan",
-    "b1-r78": "Lectura: emparejar y completar el texto",
-    "b1-voc": "Vocabulario y escucha de la semana",
-  };
-  if (textos[actividad.id]) return textos[actividad.id];
-  if (actividad.kind === "writing") return "Redacción para entregar";
-  if (actividad.kind === "speaking") return "Práctica oral guiada";
-  return "Ejercicios del bloque";
+function htmlDiaPlan(fecha, tareas, clase) {
+  const resumen = resumenDia(tareas);
+  const cuerpo = tareas.length
+    ? tareas.map(htmlTareaPlan).join("")
+    : '<p class="prog-vacio-dia">Hoy no hay tareas en el plan.</p>';
+  const cuenta = resumen.total ? resumen.hechas + "/" + resumen.total + " hechas" : "Sin tareas";
+  return '<section class="panel prog-dia-card ' + clase + '"><header class="prog-dia-head"><div><span class="kicker">' + (clase === "hoy" ? "Hoy" : clase === "pasado" ? "Anterior" : "Próximo") + "</span><h2>" + escapeHtml(diaLargo(fecha)) + '</h2><small>' + escapeHtml(diaCorto(fecha)) + "</small></div><b>" + cuenta + "</b></header>" + cuerpo + "</section>";
 }
 
-function programacion(datos) {
-  const adjuntos = adjuntosGuardados();
-  const filas = BLOQUES.flatMap((bloque, indice) => bloque.actividades.map((actividad) => ({ bloque, indice, actividad })))
-    .sort((a, b) => a.actividad.fecha.localeCompare(b.actividad.fecha) || a.indice - b.indice)
-    .map(({ indice, actividad }) => {
-      const abierto = bloqueAbierto(indice, datos);
-      const status = abierto ? chip(estadoActividad(actividad, datos)) : '<span class="chip cerrado">🔒 Bloqueado</span>';
-      const tarea = abierto
-        ? '<button class="prog-tarea" type="button" data-ir="' + actividad.id + '">' + escapeHtml(actividad.titulo) + "</button>"
-        : "<span>" + escapeHtml(actividad.titulo) + "</span>";
-      const adjunto = adjuntos[actividad.id];
-      const etiqueta = adjunto ? "📎 " + escapeHtml(adjunto) : "📎 Adjuntar";
-      return "<tr><td class=\"prog-dia\">" + diaCorto(actividad.fecha) + "</td><td>" + tarea + "</td><td class=\"prog-explicacion\">" + escapeHtml(explicacionDe(actividad)) + "</td><td>" + profesorDe(actividad) + "</td><td>" + status + '</td><td><label class="prog-adjunto" title="' + escapeHtml(adjunto || "Adjuntar documento") + '">' + etiqueta + '<input type="file" data-adjunto="' + actividad.id + '" hidden></label></td></tr>';
-    }).join("");
-  return '<section class="panel programacion"><div class="prog-head"><h2>📅 Programación</h2><span>Día a día</span></div><div class="prog-scroll"><table class="prog-tabla"><thead><tr><th>Día</th><th>Tarea</th><th>Explicación</th><th>Profesor</th><th>Status</th><th>Adjunto</th></tr></thead><tbody>' + filas + "</tbody></table></div></section>";
+function htmlProgramacion(vista) {
+  if (vista.vacio) {
+    return '<section class="panel prog-vacio"><p>Sir Edward aún no ha publicado tu plan. Cuando lo escriba, aparecerá aquí, día a día.</p></section>';
+  }
+  const hoy = htmlDiaPlan(vista.hoy, vista.hoyTareas, "hoy");
+  const proximos = vista.proximos.map((dia) => htmlDiaPlan(dia.fecha, dia.tareas, "proximo")).join("");
+  const pasados = vista.pasados.length
+    ? '<details class="prog-pasados"><summary>Días anteriores · ' + vista.pasados.length + "</summary>" + vista.pasados.map((dia) => htmlDiaPlan(dia.fecha, dia.tareas, "pasado")).join("") + "</details>"
+    : "";
+  return hoy + proximos + pasados;
 }
 
-function engancharAdjuntos() {
-  root.querySelectorAll("[data-adjunto]").forEach((input) => {
-    input.onchange = () => {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const adjuntos = adjuntosGuardados();
-      adjuntos[input.dataset.adjunto] = file.name;
-      try { localStorage.setItem("ch-programacion-adjuntos", JSON.stringify(adjuntos)); } catch {}
-      const etiqueta = input.closest(".prog-adjunto");
-      if (etiqueta) { etiqueta.title = file.name; etiqueta.firstChild.textContent = "📎 " + file.name; }
+async function leerProgramacion() {
+  if (!window.chCloud || !window.chCloud.listProgramacion) return { rows: [], error: "No se pudo leer la programación." };
+  return window.chCloud.listProgramacion();
+}
+
+function pintarListaProgramacion(resultado) {
+  const host = document.getElementById("curso-programacion");
+  if (!host) return;
+  if (resultado.error) {
+    host.innerHTML = '<section class="panel prog-vacio"><p>' + escapeHtml(resultado.error) + "</p></section>";
+    return;
+  }
+  programacionCache = resultado.rows || [];
+  host.innerHTML = htmlProgramacion(agruparProgramacion(programacionCache, hoyMadrid()));
+  engancharProgramacion();
+}
+
+function engancharProgramacion() {
+  root.querySelectorAll("[data-abrir]").forEach((button) => {
+    button.onclick = () => {
+      programacionAbierta = programacionAbierta === button.dataset.abrir ? "" : button.dataset.abrir;
+      pintarListaProgramacion({ rows: programacionCache, error: null });
+    };
+  });
+  root.querySelectorAll("[data-marcar]").forEach((button) => {
+    button.onclick = async (event) => {
+      event.stopPropagation();
+      const id = button.dataset.marcar;
+      const actual = programacionCache.find((item) => item.id === id);
+      if (!actual || !window.chCloud || !window.chCloud.setProgramacionEstado) return;
+      const siguiente = actual.estado === "hecha" ? "pendiente" : "hecha";
+      button.disabled = true;
+      try {
+        const guardada = await window.chCloud.setProgramacionEstado(id, siguiente);
+        programacionCache = programacionCache.map((item) => item.id === id ? { ...item, ...(guardada || {}), estado: siguiente } : item);
+        pintarListaProgramacion({ rows: programacionCache, error: null });
+      } catch (error) {
+        button.disabled = false;
+        const host = document.getElementById("curso-programacion");
+        if (host) host.insertAdjacentHTML("afterbegin", '<p class="prog-aviso">' + escapeHtml(error.message || "No se pudo guardar.") + "</p>");
+      }
     };
   });
 }
@@ -265,12 +296,13 @@ function pintarAnexosPagina() {
 }
 
 function pintarProgramacionPagina() {
-  const datos = progreso();
-  root.innerHTML = '<div class="camino programacion-pagina"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><h1>Programación</h1>' + programacion(datos) + "</div></div>";
+  root.innerHTML = '<div class="camino programacion-pagina"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><h1>Programación</h1><p class="prog-intro">Plan personal de Sir Edward. Toca una tarea para ver qué hacer.</p><div id="curso-programacion"><p class="prog-cargando">Cargando tu programación…</p></div></div></div>';
   document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
-  root.querySelectorAll("[data-ir]").forEach((button) => { button.onclick = () => { location.hash = "#/actividad/" + button.dataset.ir; }; });
-  engancharAdjuntos();
   engancharTop();
+  void leerProgramacion().then((resultado) => {
+    if ((location.hash || "") !== "#/programacion") return;
+    pintarListaProgramacion(resultado);
+  });
 }
 
 function pintarBibliaPagina() {
