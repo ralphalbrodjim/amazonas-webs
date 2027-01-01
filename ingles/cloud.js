@@ -474,5 +474,28 @@
       return [];
     }
   }
-  window.chCloud = { start, grade, finishMock, submitPlacement, reportClass, savePlan, saveHomework, addVocab, setError, dropError, saveWriting, saveSpeaking, signIn, signUp, listAnexos, signOut, renderMock, get session() { return session; }, get schemaReady() { return schemaReady; } };
+  async function listProgramacion() {
+    if (!session) return { rows: [], error: "Hace falta una sesión." };
+    try {
+      const rows = await rest("/rest/v1/ch_programacion?select=id,fecha,franja,orden,titulo,instrucciones,duracion_min,profesor,estado,url,hecha_at,created_at,updated_at&order=fecha.asc,orden.asc");
+      return { rows: Array.isArray(rows) ? rows : [], error: null };
+    } catch (error) {
+      const text = String(error && error.message || error || "");
+      if (/ch_programacion|schema cache|relation|PGRST/i.test(text)) {
+        return { rows: [], error: "Falta aplicar la migración de Programación en Supabase." };
+      }
+      return { rows: [], error: text || "No se pudo leer la programación." };
+    }
+  }
+  async function setProgramacionEstado(id, estado) {
+    if (!session) throw new Error("Hace falta una sesión.");
+    if (!/^[0-9a-f-]{36}$/i.test(String(id || ""))) throw new Error("Tarea desconocida.");
+    if (!["pendiente", "en_curso", "hecha", "omitida"].includes(estado)) throw new Error("Estado desconocido.");
+    const rows = await rest("/rest/v1/ch_programacion?id=eq." + encodeURIComponent(id), {
+      method: "PATCH",
+      body: { estado },
+    });
+    return Array.isArray(rows) ? rows[0] || null : rows;
+  }
+  window.chCloud = { start, grade, finishMock, submitPlacement, reportClass, savePlan, saveHomework, addVocab, setError, dropError, saveWriting, saveSpeaking, signIn, signUp, listAnexos, listProgramacion, setProgramacionEstado, signOut, renderMock, get session() { return session; }, get schemaReady() { return schemaReady; } };
 })();

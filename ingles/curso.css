@@ -441,23 +441,42 @@ body.curso-on .app { display: none; }
 .biblia-pagina.tema-entero h1 { display: none; }
 .biblia-pagina.tema-entero .biblia-marco { display: block; height: 100dvh; min-height: 100dvh; border: 0; border-radius: 0; }
 
-/* Programación día a día */
-.programacion { margin-top: 12px; }
-.prog-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.prog-head h2 { margin: 0; font-size: 18px; }
-.prog-head span { color: #c9ddff; font-size: 12px; font-weight: 800; }
-.prog-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; }
-.prog-tabla { width: 100%; min-width: 840px; border-collapse: collapse; font-size: 13px; }
-.prog-tabla th { text-align: left; padding: 8px 8px 6px; color: #9fd0ff; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid rgba(150,196,255,.45); white-space: nowrap; }
-.prog-tabla td { padding: 9px 8px; border-bottom: 1px solid rgba(150,196,255,.18); vertical-align: middle; white-space: nowrap; }
-.prog-tabla tbody tr:last-child td { border-bottom: 0; }
-.prog-dia { color: #d5e6ff; font-weight: 800; }
-.prog-tarea { border: 0; background: transparent; color: #fff; font: inherit; font-weight: 800; padding: 0; cursor: pointer; text-align: left; }
-.prog-adjunto { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; border-radius: 999px; padding: 5px 10px; background: linear-gradient(180deg, #ffe08a, #f6b423); color: #3a2500; font-size: 12px; font-weight: 900; cursor: pointer; }
-
-/* Programación en apartado aparte, a página entera */
-.programacion-pagina .camino-wrap { max-width: none; }
+/* Programación diaria, pensada para el móvil */
+.programacion-pagina .camino-wrap { max-width: 720px; }
 .programacion-pagina h1 { margin: 8px 0 4px; font-size: 28px; }
-.programacion-pagina .programacion { margin-top: 10px; padding: 18px; }
-.programacion-pagina .prog-tabla { font-size: 14px; }
-.prog-explicacion { white-space: normal !important; min-width: 210px; color: #c9ddff; line-height: 1.35; }
+.prog-intro, .prog-cargando { margin: 0 0 12px; color: #d5e6ff; font-size: 14px; line-height: 1.4; }
+.prog-dia-card { margin-top: 12px; }
+.prog-dia-card.hoy {
+  border-color: #ffe08a;
+  background: linear-gradient(180deg, rgba(92, 64, 12, .55), rgba(18, 42, 92, .96));
+  box-shadow: inset 0 1px 0 rgba(255, 231, 168, .45), 0 12px 28px rgba(0,0,0,.28);
+}
+.prog-dia-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.prog-dia-head h2 { margin: 2px 0 0; font-size: 18px; line-height: 1.2; }
+.prog-dia-head small { display: block; margin-top: 3px; color: #c9ddff; font-weight: 700; }
+.prog-dia-head > b { flex: none; color: #ffe7a8; font-size: 13px; }
+.prog-tarea-card { margin-top: 8px; border-radius: 16px; background: rgba(8, 24, 58, .38); }
+.prog-tarea-card.hecha { opacity: .82; }
+.prog-tarea-card.abierta { outline: 1px solid rgba(255, 224, 138, .55); }
+.prog-tarea-fila { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; align-items: center; padding: 8px; }
+.prog-tick { width: 32px; height: 32px; }
+.prog-abrir { border: 0; background: transparent; color: #fff; text-align: left; padding: 4px 0; min-height: 44px; }
+.prog-abrir small { display: block; color: #c5d8f5; font-size: 12px; font-weight: 750; }
+.prog-abrir b { display: block; margin-top: 2px; font-size: 16px; line-height: 1.25; }
+.prog-detalle { padding: 0 12px 12px 52px; color: #e7f1ff; font-size: 14px; line-height: 1.5; }
+.prog-detalle p { margin: 0 0 10px; }
+.prog-detalle a, .prog-enlace { color: #9fd0ff; font-weight: 800; }
+.prog-marcar {
+  border: 0; border-radius: 999px; min-height: 40px; padding: 0 14px;
+  background: linear-gradient(180deg, #ffe08a, #f6b423); color: #3a2500; font-weight: 900;
+}
+.prog-vacio, .prog-vacio-dia { color: #d5e6ff; }
+.prog-vacio p, .prog-vacio-dia { margin: 0; line-height: 1.45; }
+.prog-pasados { margin-top: 16px; }
+.prog-pasados summary { cursor: pointer; font-weight: 800; color: #d5e6ff; padding: 8px 0; }
+.prog-aviso { margin: 0 0 10px; color: #fecaca; font-weight: 800; }
+@media (max-width: 720px) {
+  .prog-tarea-fila { grid-template-columns: 36px 1fr; }
+  .prog-tarea-fila .chip { grid-column: 2; justify-self: start; }
+  .prog-detalle { padding-left: 12px; }
+}

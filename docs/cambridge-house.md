@@ -82,6 +82,9 @@ Proyecto Supabase `njspskcisrwmtmbcbdny`. Tablas con prefijo `ch_` y RLS por usu
 | `ch_resource_catalog` | resource_catalog | URL, proveedor, acento, nivel, duración, licencia |
 | `ch_ai_usage` | ai_usage | Proveedor y tokens cuando el modelo los devuelve. El importe se queda vacío | 
 | `ch_mock_attempts` | assessment_runs | Fecha, duración, condiciones, puntos por parte y si se paró antes |
+| `ch_programacion` | daily plan | Plan diario de Sir Edward: fecha, franja, tarea, instrucciones, profesor, estado y enlace |
+
+La página `#/programacion` lee `ch_programacion`. El SQL está en `supabase/migrations/20270101120000_ch_programacion.sql`. Alberto lo aplica en el editor. Sir Edward inserta filas con el `user_id` de `ch_profiles`. Alberto solo marca el estado desde la web.
 
 Estados de sesión de la guía: `planned`, `in_progress`, `paused`, `submitted`, `completed`, `abandoned`. Solo `completed` suma minutos, y un segundo «Finalizar» no crea otro cierre.
 
