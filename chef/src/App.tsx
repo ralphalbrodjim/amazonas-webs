@@ -17,6 +17,37 @@ type Opt = string | { value: string; label: string };
 function Select(p: { label?: string; value: string; onChange: (v: string) => void; options: Opt[]; placeholder?: string }) {
   return <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12, color: C.muted, flex: "1 1 150px" }}>{p.label}<select style={ctl} value={p.value} onChange={(e: ChangeEvent<HTMLSelectElement>) => p.onChange(e.target.value)}>{p.placeholder && !p.options.some((o: Opt) => (typeof o === "string" ? o : o.value) === "") && <option value="">{p.placeholder}</option>}{p.options.map((o: Opt) => { const v = typeof o === "string" ? o : o.value; const l = typeof o === "string" ? o : o.label; return <option key={v} value={v}>{l}</option>; })}</select></label>;
 }
+
+function FiltroMulti(p: { id: string; label: string; aria: string; todo: string; options: { value: string; label: string }[]; selected: string[]; onChange: (v: string[]) => void }) {
+  const [open, setOpen] = useState(false);
+  const elegidas = p.options.filter((o) => p.selected.includes(o.value));
+  const resumen = elegidas.length === 0 ? p.todo : elegidas.length === 1 ? elegidas[0].label : elegidas.length + " seleccionados: " + elegidas.map((o) => o.label).join(", ");
+  const toggle = (v: string) => p.onChange(p.selected.includes(v) ? p.selected.filter((x) => x !== v) : [...p.selected, v]);
+  return (
+    <div className="tipo-desplegable filtro-multi">
+      <span className="tipo-desplegable-label" id={p.id + "-label"}>{p.label}</span>
+      <button type="button" id={p.id} className="tipo-desplegable-select filtro-multi-btn" aria-label={p.aria} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="filtro-multi-resumen">{resumen}</span><span aria-hidden="true">⌄</span>
+      </button>
+      {open && <>
+        <button type="button" className="filtro-multi-fondo" aria-label="Cerrar" onClick={() => setOpen(false)} />
+        <div className="filtro-multi-panel" role="listbox" aria-multiselectable="true" aria-labelledby={p.id + "-label"}>
+          <label className="filtro-multi-opcion filtro-multi-todo">
+            <input type="checkbox" checked={p.selected.length === 0} onChange={() => p.onChange([])} />
+            <span>{p.todo}</span>
+          </label>
+          {p.options.map((o) => (
+            <label key={o.value} className="filtro-multi-opcion">
+              <input type="checkbox" checked={p.selected.includes(o.value)} onChange={() => toggle(o.value)} />
+              <span>{o.label}</span>
+            </label>
+          ))}
+          <button type="button" className="filtro-multi-listo" onClick={() => setOpen(false)}>Listo</button>
+        </div>
+      </>}
+    </div>
+  );
+}
 function Input(p: { label?: string; value: string; onChange: (v: string) => void; placeholder?: string; type?: string }) {
   return <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12, color: C.muted, flex: "2 1 200px" }}>{p.label}<input style={ctl} type={p.type || "text"} value={p.value} placeholder={p.placeholder} onChange={(e: ChangeEvent<HTMLInputElement>) => p.onChange(e.target.value)} /></label>;
 }
@@ -455,8 +486,8 @@ export default function App() {
   useEffect(() => { if (notasEdited.current) chefSync.push("chef-notas-nuevas", notasLibres); }, [notasLibres]);
   const mailtoNotas = "mailto:ralphdg@mail.grokbot.com?subject=" + encodeURIComponent("Nuevas recetas para el Chef") + "&body=" + encodeURIComponent(notasLibres);
   const [fIng, setFIng] = useState("");
-  const [fTipo, setFTipo] = useState("");
-  const [fCC, setFCC] = useState<string>("todas");
+  const [fTipos, setFTipos] = useState<string[]>([]);
+  const [fCC, setFCC] = useState<string[]>([]);
   const [fSana, setFSana] = useState<string>("todas");
   const [fDif, setFDif] = useState<string>("todas");
   const [fT, setFT] = useState<string>("todas");
@@ -488,7 +519,7 @@ export default function App() {
   const muted = { color: th.text.secondary, fontSize: 13 } as const;
 
   const filtros: { k: string; label: string; clear: () => void }[] = [];
-  if (fCC !== "todas") filtros.push({ k: "cc", label: fCC, clear: () => setFCC("todas") });
+  fCC.forEach((cc) => filtros.push({ k: "cc-" + cc, label: cc, clear: () => setFCC(fCC.filter((x) => x !== cc)) }));
   if (fSana !== "todas") filtros.push({ k: "s", label: "Sana: " + fSana, clear: () => setFSana("todas") });
   if (fDif !== "todas") filtros.push({ k: "d", label: fDif, clear: () => setFDif("todas") });
   if (fT !== "todas") filtros.push({ k: "t", label: "≤ " + fT + " min", clear: () => setFT("todas") });
@@ -497,21 +528,25 @@ export default function App() {
   if (fFav) filtros.push({ k: "f", label: "Favoritos", clear: () => setFFav(false) });
   if (fTop) filtros.push({ k: "top", label: "Mejor valoradas", clear: () => setFTop(false) });
   if (fIng) filtros.push({ k: "ing", label: fIng, clear: () => setFIng("") });
-  if (fTipo) filtros.push({ k: "tipo", label: fTipo, clear: () => setFTipo("") });
-  const limpiar = () => { setFCC("todas"); setFSana("todas"); setFDif("todas"); setFT("todas"); setFTM("todas"); setFCong("todas"); setFFav(false); setFTop(false); setFIng(""); setFTipo(""); };
-  const fRapido = fFav ? "fav" : fTop ? "top" : fT === "30" ? "30" : fSana === "Sí" ? "sana" : fTM === "Sí" ? "tm" : fCC === "Comida" ? "comida" : fCC === "Cena" ? "cena" : "";
-  const setFRapido = (v: string) => {
-    setFFav(v === "fav"); setFTop(v === "top");
-    setFT(v === "30" ? "30" : "todas");
-    setFSana(v === "sana" ? "Sí" : "todas");
-    setFTM(v === "tm" ? "Sí" : "todas");
-    setFCC(v === "comida" ? "Comida" : v === "cena" ? "Cena" : "todas");
+  fTipos.forEach((t) => filtros.push({ k: "tipo-" + t, label: t, clear: () => setFTipos(fTipos.filter((x) => x !== t)) }));
+  const limpiar = () => { setFCC([]); setFSana("todas"); setFDif("todas"); setFT("todas"); setFTM("todas"); setFCong("todas"); setFFav(false); setFTop(false); setFIng(""); setFTipos([]); };
+  const fRapidos: string[] = [
+    ...(fFav ? ["fav"] : []), ...(fTop ? ["top"] : []), ...(fT === "30" ? ["30"] : []),
+    ...(fSana === "Sí" ? ["sana"] : []), ...(fTM === "Sí" ? ["tm"] : []),
+    ...fCC.map((cc) => cc.toLowerCase()),
+  ];
+  const setFRapidos = (v: string[]) => {
+    setFFav(v.includes("fav")); setFTop(v.includes("top"));
+    setFT(v.includes("30") ? "30" : "todas");
+    setFSana(v.includes("sana") ? "Sí" : "todas");
+    setFTM(v.includes("tm") ? "Sí" : "todas");
+    setFCC([...(v.includes("comida") ? ["Comida"] : []), ...(v.includes("cena") ? ["Cena"] : [])]);
   };
 
   const lista = useMemo(() => R.filter((r: Rec) => {
     if (fIng && !r.ing.some((i: string[]) => canon(i[1]) === fIng)) return false;
-    if (fTipo && r.pr !== fTipo) return false;
-    if (fCC !== "todas" && !r.cc.startsWith(fCC)) return false;
+    if (fTipos.length && !fTipos.includes(r.pr)) return false;
+    if (fCC.length && !fCC.some((cc) => r.cc.startsWith(cc))) return false;
     if (fSana !== "todas" && r.sana !== fSana) return false;
     if (fDif !== "todas" && r.dif !== fDif) return false;
     if (fT !== "todas" && r.t > Number(fT)) return false;
@@ -520,7 +555,7 @@ export default function App() {
     if (fFav && !st.fav.includes(r.n)) return false;
     if (fTop && notaDe(r, st.notas) < 4) return false;
     return true;
-  }), [fCC, fSana, fDif, fT, fTM, fCong, fFav, fTop, fIng, fTipo, st.fav, st.notas, catalogTick]);
+  }), [fCC, fSana, fDif, fT, fTM, fCong, fFav, fTop, fIng, fTipos, st.fav, st.notas, catalogTick]);
 
   const toggleFav = (n: string) => up({ fav: st.fav.includes(n) ? st.fav.filter((x: string) => x !== n) : [...st.fav, n] });
   const puntuar = (nombre: string, n: number) => up({ notas: { ...(st.notas || {}), [nombre]: n } });
@@ -782,26 +817,12 @@ export default function App() {
       {vista === "rec" && (
         <div className="chef-recetario">
         <Section>
-          <div className="tipo-desplegable">
-            <label className="tipo-desplegable-label" htmlFor="chef-filtro-rapido">Filtro</label>
-            <select id="chef-filtro-rapido" className="tipo-desplegable-select" aria-label="Filtro rápido" value={fRapido} onChange={(e: ChangeEvent<HTMLSelectElement>) => setFRapido(e.target.value)}>
-                <option value="">🍽️ Todo</option>
-                <option value="fav">⭐ Favoritos</option>
-                <option value="top">🏆 Mejor valoradas</option>
-                <option value="30">⚡ ≤ 30 min</option>
-                <option value="sana">🥗 Sanas</option>
-                <option value="tm">🍲 Thermomix</option>
-                <option value="comida">☀️ Comida</option>
-                <option value="cena">🌙 Cena</option>
-            </select>
-          </div>
-          <div className="tipo-desplegable">
-            <label className="tipo-desplegable-label" htmlFor="chef-tipo-receta">¿Qué te apetece?</label>
-            <select id="chef-tipo-receta" className="tipo-desplegable-select" aria-label="Tipo de receta" value={fTipo} onChange={(e: ChangeEvent<HTMLSelectElement>) => setFTipo(e.target.value)}>
-              <option value="">Seleccionar todo ({R.length} recetas)</option>
-              {TIPO_OPTS.map(([name, count]) => <option key={name} value={name}>{tipoEmoji(name)} {name} ({count} {count === 1 ? "receta" : "recetas"})</option>)}
-            </select>
-          </div>
+          <FiltroMulti id="chef-filtro-rapido" label="Filtro" aria="Filtro rápido" todo="🍽️ Todo" selected={fRapidos} onChange={setFRapidos} options={[
+            { value: "fav", label: "⭐ Favoritos" }, { value: "top", label: "🏆 Mejor valoradas" },
+            { value: "30", label: "⚡ ≤ 30 min" }, { value: "sana", label: "🥗 Sanas" },
+            { value: "tm", label: "🍲 Thermomix" }, { value: "comida", label: "☀️ Comida" }, { value: "cena", label: "🌙 Cena" },
+          ]} />
+          <FiltroMulti id="chef-tipo-receta" label="¿Qué te apetece?" aria="Tipo de receta" todo={"Seleccionar todo (" + R.length + " recetas)"} selected={fTipos} onChange={setFTipos} options={TIPO_OPTS.map(([name, count]) => ({ value: name, label: tipoEmoji(name) + " " + name + " (" + count + " " + (count === 1 ? "receta" : "recetas") + ")" }))} />
           {filtros.length > 0 && <div style={{ ...row, marginTop: 12 }}>
             {filtros.map((f: { k: string; label: string; clear: () => void }) => <button key={f.k} style={chip(true)} onClick={f.clear}>{f.label} ✕</button>)}
             <Button label="Limpiar filtros" onClick={limpiar} />
