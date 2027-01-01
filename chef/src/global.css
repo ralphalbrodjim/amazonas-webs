@@ -507,13 +507,10 @@ button.ws-link {
   box-shadow: 0 6px 16px rgba(0,0,0,0.22);
 }
 .chef-plan-btn:active { transform: scale(0.97); }
-.chef-rapidos::-webkit-scrollbar { display: none; }
-.chef-rapidos {
-  display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch;
-  scrollbar-width: none; margin-top: 14px; padding: 2px 2px 6px;
-}
-.chef-rapidos .tipo-chip { min-height: 44px; font-size: 15px; padding: 8px 16px; box-shadow: 0 2px 8px rgba(30,43,39,0.06); }
-.chef-rapidos .tipo-chip:active { transform: scale(0.96); }
+.chef-rapido-fila { display: flex; gap: 8px; align-items: stretch; }
+.chef-rapido-fila .tipo-desplegable-select { flex: 1 1 auto; min-width: 0; }
+.chef-rapido-fila .tipo-chip { flex: 0 0 auto; min-height: 54px; font-size: 15px; padding: 8px 16px; border-radius: 14px; cursor: pointer; }
+.chef-rapido-fila .tipo-chip:active { transform: scale(0.96); }
 .chef-filtros-btn { border-style: dashed; }
 .chef-filtros-panel {
   display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
@@ -675,3 +672,13 @@ button.ws-link { color: #0B6FD6; }
   font-size: 16px; font-weight: 700; cursor: pointer; box-sizing: border-box;
 }
 .tipo-desplegable-select:focus { outline: none; border-color: #1B8CFF; box-shadow: 0 0 0 3px rgba(27,140,255,0.35); }
+
+/* Una sola página: cabecera, botones superiores y Recetario en el mismo azul Netflix */
+html, body, #root { background: #0B1322; color: #FFFFFF; }
+.chef-recetario {
+  background: transparent; border-radius: 0; box-shadow: none;
+  padding: 2px 0 26px; margin-top: 6px;
+}
+.chef-pagina main section > h2 { color: #FFFFFF !important; }
+.chef-pagina main section > div[style] { color: #A9BCD6 !important; }
+.chef-pagina .chef-recetario section > div[style] { color: #A9BCD6 !important; }
