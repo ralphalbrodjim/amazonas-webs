@@ -761,10 +761,11 @@ export default function App() {
   );
   const sinFiltros = filtros.length === 0;
   const ultimas = [...R].sort((a: Rec, b: Rec) => (b.subida || "").localeCompare(a.subida || "") || R.indexOf(b) - R.indexOf(a)).slice(0, 12);
-  const propuestas = useMemo(() => [...R].sort(() => Math.random() - 0.5).slice(0, 12), []);
-  const filas: { titulo: string; recetas: Rec[]; vacio?: string }[] = [
+  const [propuestas, setPropuestas] = useState<Rec[]>(() => [...R].sort(() => Math.random() - 0.5).slice(0, 12));
+  const mezclarPropuestas = () => setPropuestas([...R].sort(() => Math.random() - 0.5).slice(0, 12));
+  const filas: { titulo: string; recetas: Rec[]; vacio?: string; accion?: () => void }[] = [
     { titulo: "🆕 Últimas subidas", recetas: ultimas },
-    { titulo: "🎲 Propuestas al azar", recetas: propuestas },
+    { titulo: "🎲 Propuestas al azar", recetas: propuestas, accion: mezclarPropuestas },
     { titulo: "⭐ Favoritos", recetas: R.filter((r: Rec) => st.fav.includes(r.n)), vacio: "Marca la ★ de una receta y aparecerá aquí." },
     { titulo: "⚡ Rápidas", recetas: R.filter((r: Rec) => r.t <= 30).sort((a: Rec, b: Rec) => a.t - b.t) },
     { titulo: "🥗 Sanas", recetas: R.filter((r: Rec) => r.sana === "Sí") },
@@ -781,7 +782,6 @@ export default function App() {
       {vista === "rec" && (
         <div className="chef-recetario">
         <Section>
-          <button type="button" className="chef-plan-btn chef-plan-suelto" onClick={() => setVista("cal")}>📅 Planificar semana →</button>
           <div className="tipo-desplegable">
             <label className="tipo-desplegable-label" htmlFor="chef-filtro-rapido">Filtro</label>
             <select id="chef-filtro-rapido" className="tipo-desplegable-select" aria-label="Filtro rápido" value={fRapido} onChange={(e: ChangeEvent<HTMLSelectElement>) => setFRapido(e.target.value)}>
@@ -816,7 +816,7 @@ export default function App() {
           {lista.length === 0 && <div className="chef-rec-vacia" style={{ ...card, marginTop: 12 }}><div>Ninguna receta cumple todos los filtros.</div><div style={{ marginTop: 8 }}><Button label="Limpiar filtros" variant="primary" onClick={limpiar} /></div></div>}
           {sinFiltros && filas.map((fila) => (
             <div key={fila.titulo} className="fila-rec">
-              <h2 className="fila-titulo">{fila.titulo}</h2>
+              <h2 className="fila-titulo">{fila.accion ? <button type="button" className="fila-titulo-btn" onClick={fila.accion} aria-label="Cambiar propuestas al azar">{fila.titulo}</button> : fila.titulo}</h2>
               {fila.recetas.length ? <div className="fila-scroll">{fila.recetas.map((r: Rec) => tarjeta(r, true))}</div> : <div className="fila-vacia">{fila.vacio}</div>}
             </div>
           ))}

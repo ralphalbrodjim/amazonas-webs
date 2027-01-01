@@ -720,3 +720,9 @@ html, body, #root { background: #0B1322; color: #FFFFFF; }
 .chef-recetario .chef-rec-count { margin-top: 3px !important; font-size: 12px; }
 .chef-recetario .fila-rec { margin-top: 12px; }
 .chef-recetario .fila-titulo { margin-bottom: 7px; }
+
+.fila-titulo-btn {
+  background: none; border: none; padding: 0; cursor: pointer;
+  font: inherit; color: inherit; letter-spacing: inherit;
+}
+.fila-titulo-btn:active { transform: scale(0.97); }
