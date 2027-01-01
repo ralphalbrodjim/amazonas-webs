@@ -58,8 +58,9 @@ One row per recipe. `id` is the slug of `n` (lowercase, no accents, hyphens, max
 | `ing` | `[quantity, name][]` | `["100 g (1 bolsa pequeña)", "Patatas fritas de bolsa, …"]` |
 | `pasos` | string[] | step text. Quantities with a unit (`g`, `kg`, `ml`, `l`, `cda`, `cdita`, `cdta`, `uds`) scale with servings. Temperatures (`°C`) and minutes do not |
 | `foto` | string | image URL. Empty or a failed load shows the emoji |
+| `subida` | string | upload date `YYYY-MM-DD`, shown as «Subida el …» on the card and recipe. Set it when the recipe is first inserted and keep the original value on later updates. Recipes uploaded before 2027-01-01 have no `subida`; do not invent one |
 
-There is no separate `filter` kind. Ingredient and type filters are computed from the active recipes. To add a recipe, insert one `recipe` row. It shows up in search, filters, Sorpréndeme, and the calendar picker.
+There is no separate `filter` kind. Ingredient and type filters are computed from the active recipes. To add a recipe, insert one `recipe` row with `subida` set to the upload date (`YYYY-MM-DD`) and the next `sort`. It shows up in search, filters, Sorpréndeme, and the calendar picker, with a «NUEVA» badge for its first 30 days.
 
 ```json
 {
