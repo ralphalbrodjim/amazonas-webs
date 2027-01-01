@@ -470,6 +470,7 @@ export default function App() {
   const [undoGen, setUndoGen] = useState<{ fecha: string; slot: "comida" | "cena" }[] | null>(null);
   const [undoLimpia, setUndoLimpia] = useState<{ dias: Record<string, CalDay>; anadidas: string[] } | null>(null);
   const [pedirLimpia, setPedirLimpia] = useState(false);
+  const [pedirEliminarCompra, setPedirEliminarCompra] = useState(false);
   const [manT, setManT] = useState<string>("");
   const [manC, setManC] = useState<string>("Despensa");
   const [io, setIo] = useState<string>("");
@@ -946,10 +947,19 @@ export default function App() {
           {st.confirmado && <div style={muted}>{`Semana ${st.confirmado.semana} · ${st.confirmado.rac} raciones por plato. Se suman las unidades compatibles (g, kg, ml, l, cucharadas…); las incompatibles van separadas con «+».`}</div>}
           {(st.anadidas || []).length > 0 && <div style={{ ...muted, marginTop: 8 }}>Los huecos marcados «En la compra» suman sus ingredientes. Quitar un hueco resta solo esa receta; lo añadido a mano se queda. Los platos inventados salen en Recordatorio, sin ingredientes.</div>}
           <div style={{ ...row, marginTop: 12 }}>
-            <Button label="Imprimir" onClick={() => { try { window.print(); } catch (e) { setMsg("La impresión no está disponible aquí: usa Exportar y copia el texto."); } }} />
             <Button label="Exportar como texto" onClick={() => { setIo(textoCompra()); setVista("datos"); }} />
             <Button label="Desmarcar todo" onClick={() => up({ checks: [] })} />
+            <Button label="Eliminar todo" onClick={() => setPedirEliminarCompra(true)} />
           </div>
+          {pedirEliminarCompra && (
+            <div style={{ marginTop: 12, background: "#FFF3D6", border: `1px solid ${C.line}`, borderRadius: 14, padding: 12 }}>
+              <div style={{ fontWeight: 700, fontSize: 16 }}>¿Eliminar toda la lista de la compra?</div>
+              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                <button type="button" onClick={() => { up({ confirmado: null, calCompra: null, anadidas: [], manual: [], checks: [] }); setPedirEliminarCompra(false); }} style={{ minHeight: 48, flex: 1, borderRadius: 999, border: "none", background: "#C0392B", color: "#fff", fontWeight: 700, fontSize: 16 }}>Eliminar todo</button>
+                <button type="button" onClick={() => setPedirEliminarCompra(false)} style={{ minHeight: 48, flex: 1, borderRadius: 999, border: `1px solid ${C.line}`, background: C.card, fontWeight: 700, fontSize: 16 }}>Cancelar</button>
+              </div>
+            </div>
+          )}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 12, marginTop: 12 }}>
             {CATS.filter((c: string) => compra[c]).map((c: string) => (
               <div key={c} style={card}>
