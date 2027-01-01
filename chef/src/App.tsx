@@ -8,10 +8,10 @@ import { Highlightable, MissingDocumentNotice } from "../../shared/Highlightable
 import { appDocumentUrl, readHighlightLink } from "../../shared/highlights/deeplink";
 import { getHighlight } from "../../shared/highlights/api";
 
-const C = { green: "#1F3B34", green2: "#2F5A4B", kicker: "#4F7A63", cream: "#F5F1E8", card: "#FFFDF7", line: "#E4DDCF", text: "#1E2B27", muted: "#6B746F", soft: "#E6EEE7" };
+const C = { green: "#E50914", green2: "#F6121D", kicker: "#E50914", cream: "#141414", card: "#1F1F1F", line: "#333333", text: "#FFFFFF", muted: "#B3B3B3", soft: "#2A2A2A" };
 const SERIF = "Georgia, 'Times New Roman', serif";
 const SANS = "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-const th = { border: { default: C.line }, text: { primary: C.text, secondary: C.muted, success: C.kicker }, fill: { secondary: C.soft }, bg: { base: C.card, subtle: "#FBF8F1" }, font: { mono: "ui-monospace, Menlo, monospace" } };
+const th = { border: { default: C.line }, text: { primary: C.text, secondary: C.muted, success: C.kicker }, fill: { secondary: C.soft }, bg: { base: C.card, subtle: "#181818" }, font: { mono: "ui-monospace, Menlo, monospace" } };
 const ctl = { border: `1px solid ${C.line}`, borderRadius: 10, padding: "10px 12px", background: C.card, color: C.text, fontSize: 14, fontFamily: SANS, minWidth: 0 } as const;
 type Opt = string | { value: string; label: string };
 function Select(p: { label?: string; value: string; onChange: (v: string) => void; options: Opt[]; placeholder?: string }) {
@@ -25,14 +25,14 @@ function Toggle(p: { label?: string; value: boolean; onChange: (v: boolean) => v
 }
 function Button(p: { label: string; onClick: () => void; variant?: string }) {
   const pr = p.variant === "primary";
-  return <button onClick={p.onClick} style={{ border: `1px solid ${pr ? C.green : C.line}`, background: pr ? C.green : C.soft, color: pr ? "#fff" : C.green, borderRadius: 999, padding: "8px 16px", fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: SANS }}>{p.label}</button>;
+  return <button onClick={p.onClick} style={{ border: `1px solid ${pr ? C.green : C.line}`, background: pr ? C.green : C.soft, color: "#fff", borderRadius: 999, padding: "8px 16px", fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: SANS }}>{p.label}</button>;
 }
 function Callout(p: { tone?: string; children?: ReactNode }) {
-  return <div style={{ background: p.tone === "warning" ? "#FBEFD9" : C.soft, border: `1px solid ${C.line}`, borderRadius: 14, padding: "12px 16px", color: C.text, fontSize: 14, margin: "12px 0" }}>{p.children}</div>;
+  return <div style={{ background: p.tone === "warning" ? "#3A2A12" : C.soft, border: `1px solid ${C.line}`, borderRadius: 14, padding: "12px 16px", color: C.text, fontSize: 14, margin: "12px 0" }}>{p.children}</div>;
 }
 function Text(p: { children?: ReactNode }) { return <p style={{ color: C.text, fontSize: 15, lineHeight: 1.55, margin: "12px 0" }}>{p.children}</p>; }
 function Section(p: { heading?: string; children?: ReactNode }) {
-  return <section style={{ marginTop: 24 }}>{p.heading && <h2 style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 26, color: C.green, margin: "0 0 12px" }}>{p.heading}</h2>}{p.children}</section>;
+  return <section style={{ marginTop: 24 }}>{p.heading && <h2 style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 26, color: C.text, margin: "0 0 12px" }}>{p.heading}</h2>}{p.children}</section>;
 }
 function Table(p: { columns: string[]; rows: ReactNode[][] }) {
   return <div style={{ overflowX: "auto", background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, margin: "12px 0" }}><table style={{ borderCollapse: "collapse", width: "100%", fontSize: 14, color: C.text }}><thead><tr>{p.columns.map((c: string) => <th key={c} style={{ textAlign: "left", padding: "10px 12px", borderBottom: `1px solid ${C.line}`, color: C.muted, fontWeight: 600 }}>{c}</th>)}</tr></thead><tbody>{p.rows.map((r: ReactNode[], i: number) => <tr key={i}>{r.map((c: ReactNode, j: number) => <td key={j} style={{ padding: "8px 12px", borderBottom: `1px solid ${C.line}`, verticalAlign: "top", whiteSpace: j === 0 ? "normal" : undefined }}>{c}</td>)}</tr>)}</tbody></table></div>;
@@ -45,19 +45,19 @@ function Steps(p: { steps: { title: ReactNode; detail?: ReactNode }[] }) {
 }
 function BulletList(p: { items: string[] }) { return <ul style={{ color: C.text, fontSize: 15, lineHeight: 1.6, paddingLeft: 20 }}>{p.items.map((i: string) => <li key={i}>{i}</li>)}</ul>; }
 function Segmented(p: { value: string; onChange: (v: string) => void; options: { value: string; label: string; count?: number }[] }) {
-  return <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{p.options.map((o: { value: string; label: string }) => { const on = o.value === p.value; return <button key={o.value} onClick={() => p.onChange(o.value)} style={{ border: "none", borderRadius: 999, padding: "10px 18px", fontWeight: 600, fontSize: 14, cursor: "pointer", background: on ? C.green : "#E7E3D8", color: on ? "#fff" : C.green2, fontFamily: SANS }}>{o.label}</button>; })}</div>;
+  return <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{p.options.map((o: { value: string; label: string }) => { const on = o.value === p.value; return <button key={o.value} onClick={() => p.onChange(o.value)} style={{ border: "none", borderRadius: 999, padding: "10px 18px", fontWeight: 600, fontSize: 14, cursor: "pointer", background: on ? C.green : "#2A2A2A", color: on ? "#fff" : C.text, fontFamily: SANS }}>{o.label}</button>; })}</div>;
 }
 function Page(p: { title: string; summary?: string; width?: string; palette?: string[]; children?: ReactNode }) {
   return <div style={{ background: C.cream, color: C.text, fontFamily: SANS, minHeight: "100vh" }}>
-    <header style={{ background: C.green, color: "#fff" }}><div style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 20px", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center" }}>
-      <div><div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 26 }}>El Chef de Antracita</div><div style={{ fontSize: 11, letterSpacing: 2, opacity: 0.8, marginTop: 4 }}>TU COCINA, BIEN ORGANIZADA</div></div>
-      <div style={{ background: "rgba(255,255,255,0.12)", borderRadius: 999, padding: "8px 14px", fontSize: 12 }}>Recetario personal · {R.length} recetas</div>
+    <header style={{ background: "#0B0B0B", color: "#fff", borderBottom: "1px solid #262626" }}><div style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 20px", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center" }}>
+      <div><div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 27, letterSpacing: 0.5, color: "#E50914", textTransform: "uppercase" }}>El Chef de Antracita</div><div style={{ fontSize: 11, letterSpacing: 3, color: "#B3B3B3", marginTop: 4 }}>TU COCINA, BIEN ORGANIZADA</div></div>
+      <div style={{ background: "rgba(255,255,255,0.14)", borderRadius: 999, padding: "8px 14px", fontSize: 12, fontWeight: 700 }}>Recetario personal · {R.length} recetas</div>
     </div></header>
     <main style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 20px 48px" }}>{p.children}</main>
   </div>;
 }
 const EMO = (r: { pr: string; n: string }): string => { const p = norm(r.pr + " " + r.n); if (p.includes("pizza")) return "🍕"; if (p.includes("macarron") && p.includes("queso")) return "🧀"; if (p.includes("ensalada")) return "🥗"; if (p.includes("sandwich")) return "🥪"; if (p.includes("hamburguesa")) return "🍔"; if (p.includes("arroz") && (p.includes("sarten") || p.includes("meloso") || p.includes("paella"))) return "🥘"; if (p.includes("gamba")) return "🍤"; if (p.includes("verdura") || p.includes("judia") || p.includes("berenjena")) return "🥦"; if (p.includes("salmon") || p.includes("merluza") || p.includes("bacalao") || p.includes("dorada") || p.includes("lubina")) return "🐟"; if (p.includes("pollo")) return "🍗"; if (p.includes("tortilla") || p.includes("revuelto")) return "🍳"; if (p.includes("huevo")) return "🥚"; if (p.includes("arroz")) return "🍚"; if (p.includes("crema")) return "🥣"; if (p.includes("lenteja") || p.includes("garbanzo")) return "🫘"; if (p.includes("cogollo")) return "🥬"; if (p.includes("pasta")) return "🍝"; return "🍽️"; };
-const GRADS = ["linear-gradient(135deg,#DDEBD5,#B9D3B4)", "linear-gradient(135deg,#F3E2C7,#E2BC8A)", "linear-gradient(135deg,#D7EAE6,#A9CFCB)", "linear-gradient(135deg,#F4D9D4,#E5B3A8)", "linear-gradient(135deg,#E6E0F2,#C7BCE0)", "linear-gradient(135deg,#F6EDC6,#E6D48E)"];
+const GRADS = ["linear-gradient(135deg,#3D0A0E,#E50914)", "linear-gradient(135deg,#2B1608,#B85C1E)", "linear-gradient(135deg,#0B2422,#1F7A6D)", "linear-gradient(135deg,#241033,#6D28A8)", "linear-gradient(135deg,#101D33,#2456A6)", "linear-gradient(135deg,#2E2405,#A67C00)"];
 
 type Rec = { n: string; pr: string; sana: string; dif: string; t: number; val: string; com: string; cc: string; rac: number; cong: string; nev: string; tm: string; ut: string; ing: string[][]; pasos: string[]; subida?: string };
 
@@ -751,7 +751,7 @@ export default function App() {
   ];
 
   return (
-    <Page title="El Chef de Antracita · Recetario" summary={"Tu recetario personal: " + R.length + " recetas, calendario y lista de la compra."} width="wide" palette={["#B8742A", "#7A4A2A", "#C9A26B"]}>
+    <Page title="El Chef de Antracita · Recetario" summary={"Tu recetario personal: " + R.length + " recetas, calendario y lista de la compra."} width="wide" palette={["#E50914", "#141414", "#E50914"]}>
       <Segmented value={vista} onChange={setVista} options={[{ value: "rec", label: "🍲 Recetario" }, { value: "cal", label: "📅 Calendario" }, { value: "compra", label: "🛒 Lista de compra" }, { value: "notas", label: "📝 Notas" }, { value: "datos", label: "⚙️ Datos y pendiente" }]} />
       {msg && <Callout tone="info">{msg}</Callout>}
       <MissingDocumentNotice show={missingDoc} />
@@ -900,13 +900,13 @@ export default function App() {
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
               <button type="button" onClick={sorprender} style={{ minHeight: 48, flex: "1 1 160px", borderRadius: 999, border: "none", background: C.green, color: "#fff", fontWeight: 700, fontSize: 15 }}>Sorpréndeme / Generar menú</button>
               {undoGen ? <button type="button" onClick={deshacerGen} style={{ minHeight: 48, flex: "1 1 120px", borderRadius: 999, border: `1px solid ${C.line}`, background: C.card, fontWeight: 700 }}>Deshacer</button> : null}
-              <button type="button" onClick={enviarSemana} style={{ minHeight: 48, flex: "1 1 160px", borderRadius: 999, border: `1px solid ${C.green}`, background: C.soft, color: C.green, fontWeight: 700, fontSize: 15 }}>Enviar toda la semana</button>
-              <button type="button" onClick={quitarSemana} style={{ minHeight: 48, flex: "1 1 160px", borderRadius: 999, border: `1px solid ${C.green}`, background: C.card, color: C.green, fontWeight: 700, fontSize: 15 }}>Quitar la semana de la compra</button>
+              <button type="button" onClick={enviarSemana} style={{ minHeight: 48, flex: "1 1 160px", borderRadius: 999, border: `1px solid ${C.green}`, background: C.soft, color: "#fff", fontWeight: 700, fontSize: 15 }}>Enviar toda la semana</button>
+              <button type="button" onClick={quitarSemana} style={{ minHeight: 48, flex: "1 1 160px", borderRadius: 999, border: `1px solid ${C.green}`, background: C.card, color: "#fff", fontWeight: 700, fontSize: 15 }}>Quitar la semana de la compra</button>
               <button type="button" onClick={() => { const hay = Array.from({ length: 7 }, (_, i: number) => st.cal[shiftDay(semanaElegida, i)]).some(Boolean); if (!hay) { setMsg("Esta semana ya está vacía."); return; } setPedirLimpia(true); }} style={{ minHeight: 48, flex: "1 1 160px", borderRadius: 999, border: `1px solid ${C.line}`, background: C.card, color: C.text, fontWeight: 700, fontSize: 15 }}>Limpiar semana</button>
               {undoLimpia ? <button type="button" onClick={deshacerLimpia} style={{ minHeight: 48, flex: "1 1 120px", borderRadius: 999, border: `1px solid ${C.line}`, background: C.card, fontWeight: 700 }}>Deshacer</button> : null}
             </div>
             {pedirLimpia && (
-              <div id="limpia-confirm" style={{ marginTop: 12, background: "#FBEFD9", border: `1px solid ${C.line}`, borderRadius: 14, padding: 12 }}>
+              <div id="limpia-confirm" style={{ marginTop: 12, background: "#3A2A12", border: `1px solid ${C.line}`, borderRadius: 14, padding: 12 }}>
                 <div style={{ fontWeight: 700, fontSize: 16 }}>¿Borrar toda la semana del {etiquetaSemana}?</div>
                 <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
                   <button type="button" onClick={limpiarSemana} style={{ minHeight: 48, flex: 1, borderRadius: 999, border: "none", background: C.green, color: "#fff", fontWeight: 700, fontSize: 16 }}>Borrar</button>
@@ -935,7 +935,7 @@ export default function App() {
                     {platos.length > 0 ? <div style={{ marginTop: 16, fontWeight: 700 }}>Mis platos</div> : null}
                     {platos.map((p: string) => (
                       <div key={p} style={{ display: "flex", gap: 8, marginTop: 8 }}>
-                        <button type="button" onClick={() => setMeal(editHueco.fecha, editHueco.slot, { tipo: "texto", valor: p })} style={{ flex: 1, minHeight: 48, textAlign: "left", borderRadius: 12, border: `1px solid ${C.line}`, background: "#F3E2C7", padding: "8px 12px", fontSize: 16, fontWeight: 700 }}>Plato propio · {p}</button>
+                        <button type="button" onClick={() => setMeal(editHueco.fecha, editHueco.slot, { tipo: "texto", valor: p })} style={{ flex: 1, minHeight: 48, textAlign: "left", borderRadius: 12, border: `1px solid ${C.line}`, background: "#2A2A2A", padding: "8px 12px", fontSize: 16, fontWeight: 700 }}>Plato propio · {p}</button>
                         <button type="button" aria-label={"Quitar " + p + " de Mis platos"} onClick={() => quitarPlato(p)} style={{ minWidth: 72, minHeight: 48, borderRadius: 12, border: `1px solid ${C.line}`, background: C.card, fontWeight: 700 }}>Quitar</button>
                       </div>
                     ))}
@@ -993,10 +993,10 @@ export default function App() {
             <button type="button" onClick={() => setVaciarNotas(true)} style={{ minHeight: 48, flex: "1 1 140px", borderRadius: 999, border: `1px solid ${C.line}`, background: C.card, color: C.text, fontWeight: 700, fontSize: 16 }}>Vaciar</button>
           </div>
           {vaciarNotas ? (
-            <div style={{ marginTop: 12, background: "#F8E6DC", borderRadius: 14, padding: 12 }}>
+            <div style={{ marginTop: 12, background: "#3A1A14", borderRadius: 14, padding: 12 }}>
               <p style={{ margin: "0 0 8px", fontWeight: 700 }}>¿Vaciar las notas?</p>
               <div style={row}>
-                <button type="button" onClick={() => { escribirNotas(""); setVaciarNotas(false); }} style={{ minHeight: 48, flex: "1 1 120px", borderRadius: 999, border: "none", background: "#8C3F2A", color: "#fff", fontWeight: 700, fontSize: 16 }}>Vaciar</button>
+                <button type="button" onClick={() => { escribirNotas(""); setVaciarNotas(false); }} style={{ minHeight: 48, flex: "1 1 120px", borderRadius: 999, border: "none", background: "#E50914", color: "#fff", fontWeight: 700, fontSize: 16 }}>Vaciar</button>
                 <button type="button" onClick={() => setVaciarNotas(false)} style={{ minHeight: 48, flex: "1 1 120px", borderRadius: 999, border: `1px solid ${C.line}`, background: C.card, fontWeight: 700, fontSize: 16 }}>Cancelar</button>
               </div>
             </div>
@@ -1042,10 +1042,10 @@ export default function App() {
               documentUrl={appDocumentUrl("chef", { doc: "receta:" + rec.n, receta: rec.n })}
             >
             <FotoEjemplo grande nombre={rec.n} emoji={EMO(rec)} grad={GRADS[R.indexOf(rec) % GRADS.length]} />
-            <h2 id="rec-sheet-title" style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 28, color: C.green, margin: "0 0 8px", lineHeight: 1.2 }}>{rec.n}</h2>
+            <h2 id="rec-sheet-title" style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 30, color: C.text, margin: "0 0 8px", lineHeight: 1.2 }}>{rec.n}</h2>
             <div style={{ ...muted, marginBottom: 4 }}>{rec.t} min · {rec.dif} · {rec.cc} · {rec.sana === "Sí" ? "Sana" : rec.sana}{fechaSubida(rec) ? " · " + fechaSubida(rec) : ""}</div>
             <Estrellas grande value={notaDe(rec, st.notas)} onSet={(n) => puntuar(rec.n, n)} />
-            <h3 style={{ fontFamily: SERIF, fontSize: 22, color: C.green, margin: "8px 0" }}>Ingredientes</h3>
+            <h3 style={{ fontFamily: SERIF, fontSize: 22, color: C.text, margin: "8px 0" }}>Ingredientes</h3>
             <Table columns={["Cantidad", "Ingrediente"]} rows={rec.ing.map((i: string[]) => [scaleQty(i[0], factor) ?? i[0], i[1]])} />
             <div style={{ ...row, marginTop: 8 }}>
               <span style={muted}>Raciones (receta original: {rec.rac}):</span>
@@ -1055,7 +1055,7 @@ export default function App() {
               <span style={muted}>Ahora: {racR || rec.rac}</span>
             </div>
             {factor !== 1 && noEsc.length > 0 && <Text>{`No se escalan automáticamente: ${noEsc.join("; ")}. Son cantidades «al gusto», pizcas, chorritos u opcionales: ajústalas probando.`}</Text>}
-            <h3 style={{ fontFamily: SERIF, fontSize: 22, color: C.green, margin: "16px 0 8px" }}>Pasos</h3>
+            <h3 style={{ fontFamily: SERIF, fontSize: 22, color: C.text, margin: "16px 0 8px" }}>Pasos</h3>
             {factor !== 1 ? <p className="note" style={{ color: C.muted }}>Las cantidades de los pasos están ajustadas a las raciones y marcadas. Los tiempos y las temperaturas no cambian.</p> : null}
             <Steps steps={rec.pasos.map((p: string, i: number) => { const k = p.indexOf(":"); const title = k > 0 && k < 70 ? `${i + 1}. ${p.slice(0, k)}` : `${i + 1}`; const detail = k > 0 && k < 70 ? p.slice(k + 1).trim() : p; return { title: scalePaso(title, factor), detail: scalePaso(detail, factor) }; })} />
             {rec.ut ? <Text>{"Utensilios: " + rec.ut}</Text> : null}
