@@ -186,11 +186,11 @@ const ESTILOS = `
 .c2 { padding: 2px 0 14px; }
 .c2-top { display: flex; gap: 6px; align-items: stretch; position: -webkit-sticky; position: sticky; top: 0; z-index: 30; padding: 6px 0; background: #0D1933; box-shadow: 0 10px 18px -10px rgba(0,0,0,0.85); }
 .c2-top .c2-selector { flex: 1 1 auto; min-width: 0; }
-.c2-reset { flex: 0 0 auto; padding: 0 10px; border-radius: 13px; border: 1px solid rgba(255,225,74,0.55); background: linear-gradient(180deg,rgba(255,225,74,0.18),rgba(255,225,74,0.08)); color: #FFE14A; font-size: 12.5px; white-space: nowrap; font-weight: 850; cursor: pointer; }
+.c2-reset { flex: 0 0 auto; padding: 0 8px; border-radius: 13px; border: 1px solid rgba(255,225,74,0.55); background: linear-gradient(180deg,rgba(255,225,74,0.18),rgba(255,225,74,0.08)); color: #FFE14A; font-size: 12.5px; white-space: nowrap; font-weight: 850; cursor: pointer; }
 .c2-reset:active { transform: scale(0.97); }
-.c2-azules { flex: 0 0 auto; padding: 0 8px; border-radius: 13px; border: 1px solid rgba(147,197,253,0.85); background: linear-gradient(180deg,#93C5FD 0%,#60A5FA 30%,#3B82F6 68%,#1D4ED8 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.60), inset 0 -4px 6px rgba(20,50,140,0.55), 0 4px 0 #1E40AF, 0 6px 12px rgba(0,0,0,0.45), 0 0 14px rgba(96,165,250,0.75); color: #fff; font-size: 11.5px; white-space: nowrap; font-weight: 900; cursor: pointer; text-shadow: 0 1px 3px rgba(20,50,140,0.95); }
+.c2-azules { flex: 0 0 auto; padding: 0 7px; border-radius: 13px; border: 1px solid rgba(147,197,253,0.85); background: linear-gradient(180deg,#93C5FD 0%,#60A5FA 30%,#3B82F6 68%,#1D4ED8 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.60), inset 0 -4px 6px rgba(20,50,140,0.55), 0 4px 0 #1E40AF, 0 6px 12px rgba(0,0,0,0.45), 0 0 14px rgba(96,165,250,0.75); color: #fff; font-size: 11.5px; white-space: nowrap; font-weight: 900; cursor: pointer; text-shadow: 0 1px 3px rgba(20,50,140,0.95); }
 .c2-azules:active { transform: scale(0.97); }
-.c2-fcfbpa { flex: 0 0 auto; padding: 0 7px; border-radius: 13px; border: 1px solid rgba(154,209,255,0.55); background: linear-gradient(180deg,rgba(71,154,255,0.28),rgba(71,154,255,0.14)); color: #CFE7FF; font-size: 11.5px; white-space: nowrap; font-weight: 850; cursor: pointer; }
+.c2-fcfbpa { flex: 0 0 auto; padding: 0 6px; border-radius: 13px; border: 1px solid rgba(154,209,255,0.55); background: linear-gradient(180deg,rgba(71,154,255,0.28),rgba(71,154,255,0.14)); color: #CFE7FF; font-size: 11.5px; white-space: nowrap; font-weight: 850; cursor: pointer; }
 .c2-fcfbpa.off { border-color: rgba(160,190,235,0.3); background: rgba(22,38,63,0.55); color: #8FA6CF; }
 .c2-fcfbpa:active { transform: scale(0.97); }
 .c2-ok { flex: 0 0 auto; padding: 0 13px; border-radius: 13px; border: 1px solid rgba(95,227,161,0.7); background: linear-gradient(180deg,#2FBF71,#1E9E57); color: #fff; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 18px rgba(30,158,87,0.35); }
@@ -199,12 +199,9 @@ const ESTILOS = `
 .c2-lista-ok:active { transform: scale(0.98); }
 .c2-todo { position: sticky; top: 0; width: 100%; margin-bottom: 6px; padding: 10px; border: 1px solid rgba(130,170,230,0.55); border-radius: 11px; background: linear-gradient(180deg,#33507E,#2A4470); color: #fff; font-size: 14.5px; font-weight: 850; cursor: pointer; }
 .c2-todo:active { transform: scale(0.98); }
-.c2-selector { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 7px 10px; border-radius: 13px; border: 1px solid rgba(130,170,230,0.45); background: linear-gradient(180deg,#33507E,#2A4470); color: #fff; cursor: pointer; text-align: left; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
-.c2-selector-logos { display: flex; align-items: center; }
-.c2-selector-logos .c2-logo { width: 24px; height: 24px; border-radius: 8px; margin-left: -7px; border: 2px solid #2A4470; }
-.c2-selector-logos .c2-logo:first-child { margin-left: 0; }
-.c2-selector-texto { flex: 1 1 auto; min-width: 0; }
-.c2-selector-texto b { display: block; font-size: 13.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
+.c2-selector { width: 100%; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 7px 9px; border-radius: 13px; border: 1px solid rgba(130,170,230,0.45); background: linear-gradient(180deg,#33507E,#2A4470); color: #fff; cursor: pointer; text-align: left; box-shadow: 0 6px 18px rgba(0,0,0,0.25); overflow: hidden; }
+.c2-selector-texto { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.c2-selector-texto b { display: block; font-size: 13.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .c2-selector-texto small { display: block; color: #B9CBEA; font-size: 11px; font-weight: 650; margin-top: 1px; }
 .c2-selector-flecha { flex: 0 0 auto; font-size: 12.5px; white-space: nowrap; color: #CFE0F7; font-weight: 800; }
 .c2-lista { margin-top: 8px; max-height: 54vh; overflow: auto; border-radius: 13px; border: 1px solid rgba(130,170,230,0.4); background: #16263F; padding: 5px; box-shadow: 0 14px 34px rgba(0,0,0,0.4); }
@@ -488,16 +485,11 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
     <section className="c2" aria-label="Clasificación">
       <style>{ESTILOS}</style>
       <div className="c2-top">
-      <button type="button" className="c2-selector" aria-expanded={abierto} onClick={() => setAbierto((value) => !value)}>
-        {visibles.length && visibles.length < empresas.length ? (
-          <span className="c2-selector-logos" aria-hidden="true">
-            {visibles.slice(0, 4).map((row) => <Logo key={row.ticker} ticker={row.ticker} name={row.name} />)}
-          </span>
-        ) : null}
+      <button type="button" className="c2-selector" aria-expanded={abierto} onClick={() => setAbierto((value) => !value)} title="Cambiar las empresas elegidas">
         <span className="c2-selector-texto">
-          <b>{visibles.length === 0 ? "Elegir empresas" : visibles.length === empresas.length ? "Todas · " + visibles.length : visibles.map((row) => row.ticker).join(" · ")}</b>
+          <b>{visibles.length === 0 ? "Elegir" : visibles.length === empresas.length ? "Todas · " + visibles.length : visibles.length + (visibles.length === 1 ? " empresa" : " empresas")}</b>
         </span>
-        <span className="c2-selector-flecha" aria-hidden="true">{abierto ? "Cerrar ▴" : "Cambiar ▾"}</span>
+        <span className="c2-selector-flecha" aria-hidden="true">{abierto ? "▴" : "▾"}</span>
       </button>
       {abierto ? <button type="button" className="c2-ok" onClick={() => setAbierto(false)} title="Confirmar la selección" aria-label="Confirmar la selección">✓</button> : null}
       <button type="button" className={mostrarFcfBpa ? "c2-fcfbpa" : "c2-fcfbpa off"} onClick={alternarFcfBpa} aria-pressed={mostrarFcfBpa} title={mostrarFcfBpa ? "Ocultar FCF y BPA" : "Mostrar FCF y BPA"}>{mostrarFcfBpa ? "👁 FCF·BPA" : "🙈 FCF·BPA"}</button>
