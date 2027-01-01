@@ -464,7 +464,6 @@ export default function App() {
   const [fCong, setFCong] = useState<string>("todas");
   const [fFav, setFFav] = useState<boolean>(false);
   const [fTop, setFTop] = useState(false);
-  const [filtrosOn, setFiltrosOn] = useState(false);
   const [abierta, setAbierta] = useState<string>("");
   const [racR, setRacR] = useState<number>(0);
   const [msg, setMsg] = useState<string>("");
@@ -785,8 +784,7 @@ export default function App() {
           <button type="button" className="chef-plan-btn chef-plan-suelto" onClick={() => setVista("cal")}>📅 Planificar semana →</button>
           <div className="tipo-desplegable">
             <label className="tipo-desplegable-label" htmlFor="chef-filtro-rapido">Filtro</label>
-            <div className="chef-rapido-fila">
-              <select id="chef-filtro-rapido" className="tipo-desplegable-select" aria-label="Filtro rápido" value={fRapido} onChange={(e: ChangeEvent<HTMLSelectElement>) => setFRapido(e.target.value)}>
+            <select id="chef-filtro-rapido" className="tipo-desplegable-select" aria-label="Filtro rápido" value={fRapido} onChange={(e: ChangeEvent<HTMLSelectElement>) => setFRapido(e.target.value)}>
                 <option value="">🍽️ Todo</option>
                 <option value="fav">⭐ Favoritos</option>
                 <option value="top">🏆 Mejor valoradas</option>
@@ -795,26 +793,8 @@ export default function App() {
                 <option value="tm">🍲 Thermomix</option>
                 <option value="comida">☀️ Comida</option>
                 <option value="cena">🌙 Cena</option>
-              </select>
-              <button type="button" className={"tipo-chip chef-filtros-btn" + (filtrosOn ? " on" : "")} aria-expanded={filtrosOn} onClick={() => setFiltrosOn(!filtrosOn)}>⚙️ Filtros{filtros.length ? " · " + filtros.length : ""} {filtrosOn ? "▴" : "▾"}</button>
-            </div>
+            </select>
           </div>
-          {filtrosOn && <div className="chef-filtros-panel">
-            {sel(orden, setOrden, [["nombre", "Por nombre"], ["tiempo", "Por tiempo"], ["fav", "Favoritos primero"]], "Ordenar")}
-            {sel(fCC, setFCC, [["todas", "Comida y cena"], ["Comida", "Comida"], ["Cena", "Cena"]], "Comida / Cena")}
-            <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12, color: C.muted, flex: "1 1 180px" }}>Por ingrediente
-              <select style={ctl} aria-label="Por ingrediente" value={fIng} onChange={(e: ChangeEvent<HTMLSelectElement>) => setFIng(e.target.value)}>
-                <option value="">Todos</option>
-                {ING_OPTS.map(([name, count]) => <option key={name} value={name}>{name} ({count})</option>)}
-              </select>
-            </label>
-            {sel(fSana, setFSana, [["todas", "Todas"], ["Sí", "Sana"], ["Moderado", "Moderada"]], "Saludable")}
-            {sel(fDif, setFDif, [["todas", "Todas"], ["Fácil", "Fácil"], ["Media", "Media"]], "Dificultad")}
-            {sel(fT, setFT, [["todas", "Sin límite"], ["20", "≤ 20 min"], ["30", "≤ 30 min"], ["45", "≤ 45 min"]], "Tiempo máximo")}
-            {sel(fTM, setFTM, [["todas", "Todas"], ["Sí", "Con Thermomix"], ["No", "Sin Thermomix"]], "Thermomix")}
-            {sel(fCong, setFCong, [["todas", "Todas"], ["Sí", "Se congela"], ["No", "No se congela"]], "Conservación")}
-            <Toggle label="Solo favoritos" value={fFav} onChange={setFFav} />
-          </div>}
           <div className="tipo-desplegable">
             <label className="tipo-desplegable-label" htmlFor="chef-tipo-receta">¿Qué te apetece?</label>
             <select id="chef-tipo-receta" className="tipo-desplegable-select" aria-label="Tipo de receta" value={fTipo} onChange={(e: ChangeEvent<HTMLSelectElement>) => setFTipo(e.target.value)}>
