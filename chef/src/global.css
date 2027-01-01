@@ -804,3 +804,17 @@ html, body, #root { background: #0B1322; color: #FFFFFF; }
 }
 
 .filtro-multi-foto { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid #F5C518; box-shadow: 0 0 10px rgba(245,197,24,.45); }
+
+/* Calendario: fondo azulito claro, que no quede raro sobre el azul oscuro */
+.chef-calendario {
+  background: linear-gradient(180deg, #EAF4FF 0%, #DCEEFF 100%);
+  color: #12365E;
+  border: 1px solid #B9D9F8;
+  border-radius: 22px;
+  box-shadow: 0 14px 34px rgba(0,0,0,0.35);
+  padding: 4px 14px 18px;
+  margin-top: 14px;
+}
+.chef-calendario section { margin-top: 14px !important; }
+.chef-pagina .chef-calendario section > h2 { color: #12365E !important; }
+.chef-pagina .chef-calendario section > div[style] { color: #3D618C !important; }
