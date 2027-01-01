@@ -481,3 +481,56 @@ button.ws-link {
 @media (min-width: 1080px) {
   .rec-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+
+/* Galería tipo Netflix: filas que se deslizan con el dedo */
+.fila-rec { margin-top: 22px; }
+.fila-titulo {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  font-size: 22px;
+  color: #1F3B34;
+  margin: 0 0 10px;
+}
+.fila-scroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  padding: 2px 2px 10px;
+  scrollbar-width: none;
+}
+.fila-scroll::-webkit-scrollbar { display: none; }
+.fila-vacia { color: #6B746F; font-size: 14px; padding: 4px 2px 10px; }
+.rec-card-lg {
+  flex: 0 0 168px;
+  scroll-snap-align: start;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(30, 43, 39, 0.10);
+}
+.rec-card-lg .rec-mini img { height: 112px; }
+.rec-card-lg .rec-emoji { height: 112px; font-size: 44px; }
+.rec-card-lg .rec-body { padding: 10px 12px 12px; gap: 4px; }
+.rec-card-lg .rec-name { font-size: 15px; min-height: 2.5em; }
+.rec-card-lg .rec-meta { font-size: 13px; font-weight: 700; color: #2F5A4B; }
+.rec-foto-wrap { position: relative; display: block; }
+.badge-nueva {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  background: #B33A2B;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.rec-subida { font-size: 11px; color: #8B918C; }
+.rec-card-lg .rec-subida { font-size: 12px; }
+@media (min-width: 760px) {
+  .rec-card-lg { flex-basis: 210px; }
+  .rec-card-lg .rec-mini img, .rec-card-lg .rec-emoji { height: 140px; }
+}
