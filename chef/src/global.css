@@ -698,3 +698,31 @@ html, body, #root { background: #0B1322; color: #FFFFFF; }
 @media (min-width: 1080px) {
   .rec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+
+/* Filtro y Planificar más pequeños y delicados; menos aire antes de los platos */
+.chef-recetario .chef-plan-suelto { margin-top: 6px; }
+.chef-recetario .chef-plan-btn {
+  font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+}
+.tipo-desplegable { margin-top: 9px; gap: 4px; }
+.tipo-desplegable-label { font-size: 14px; font-weight: 700; }
+.tipo-desplegable-select {
+  min-height: 40px; padding: 8px 34px 8px 12px; border-radius: 10px;
+  font-size: 14px; font-weight: 600;
+}
+.chef-rapido-fila { gap: 6px; }
+.chef-rapido-fila .tipo-chip {
+  min-height: 40px; font-size: 13px; padding: 6px 10px; border-radius: 10px;
+}
+.chef-recetario .rec-legend { margin-top: 7px; font-size: 11px; gap: 5px 10px; }
+.chef-recetario .chef-rec-count { margin-top: 3px !important; font-size: 12px; }
+.chef-recetario .fila-rec { margin-top: 12px; }
+.chef-recetario .fila-titulo { margin-bottom: 7px; }
+
+.fila-titulo-btn {
+  background: none; border: none; padding: 0; cursor: pointer;
+  font: inherit; color: inherit; letter-spacing: inherit;
+}
+.fila-titulo-btn:active { transform: scale(0.97); }
