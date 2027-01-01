@@ -782,14 +782,7 @@ export default function App() {
       {vista === "rec" && (
         <div className="chef-recetario">
         <Section>
-          <div className="chef-hero">
-            <div className="chef-hero-txt">
-              <div className="chef-kicker">COCINAR CADA DÍA, SIN COMPLICARSE</div>
-              <h1 className="chef-hero-titulo">¿Qué cocinamos hoy?</h1>
-              <div className="chef-hero-sub">Todas tus recetas, paso a paso y listas para llevar a la mesa.</div>
-            </div>
-            <button type="button" className="chef-plan-btn" onClick={() => setVista("cal")}>📅 Planificar semana →</button>
-          </div>
+          <button type="button" className="chef-plan-btn chef-plan-suelto" onClick={() => setVista("cal")}>📅 Planificar semana →</button>
           <div className="chef-stats" aria-label="Tu recetario en cifras">
             <button type="button" className={"chef-stat" + (sinFiltros ? " on" : "")} onClick={limpiar}><span className="chef-stat-ico">🍲</span><span className="chef-stat-num">{R.length}</span><span className="chef-stat-lbl">Recetas propias</span></button>
             <button type="button" className={"chef-stat" + (fSana === "Sí" ? " on" : "")} onClick={() => setFSana(fSana === "Sí" ? "todas" : "Sí")}><span className="chef-stat-ico">🥗</span><span className="chef-stat-num">{R.filter((r: Rec) => r.sana === "Sí").length}</span><span className="chef-stat-lbl">Marcadas sanas</span></button>

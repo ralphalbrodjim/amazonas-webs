@@ -799,3 +799,4 @@ button.ws-link { color: #0B6FD6; }
 .chef-recetario .chef-rec-vacia {
   background: #16213A !important; border-color: #26365A !important; color: #FFFFFF !important;
 }
+.chef-recetario .chef-plan-suelto { margin-top: 14px; }
