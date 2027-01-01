@@ -123,29 +123,47 @@ function claveMuse(ticker: string): string {
 }
 
 /** PER actual Muse: precio hoy / BPA actual de su plantilla. */
-function perActualMuse(row: CifrasListado): ReactNode {
+function perActualMuseValor(row: CifrasListado): { valor: number; texto?: string } | null {
   const key = claveMuse(row.ticker);
-  if (row.price === null || !(row.price > 0)) return <span className="c2-guion">—</span>;
+  if (row.price === null || !(row.price > 0)) return null;
   if (key === "CRWD") {
     // BPA GAAP negativo: P/FCF reportado FY26 (1.235 M$ / 1.005 M acciones).
-    return perCelda(row.price / 1.229, "P/FCF " + fmt(row.price / 1.229, 0) + "x");
+    return { valor: row.price / 1.229, texto: "P/FCF " + fmt(row.price / 1.229, 0) + "x" };
   }
   if (key === "ZEG") {
     // BPA trailing negativo: EV/EBITDAaL FY26 de su plantilla (EV en M€).
     const ev = row.price * 1.1955 * 223.1 + 3169;
-    return perCelda(ev / 1679, "EV/EB. " + fmt(ev / 1679, 1) + "x");
+    return { valor: ev / 1679, texto: "EV/EB. " + fmt(ev / 1679, 1) + "x" };
   }
   const bpa = BPA_ACTUAL_MUSE[key];
-  if (!bpa || !(bpa > 0)) return <span className="c2-guion">—</span>;
-  return perCelda(row.price / bpa);
+  if (!bpa || !(bpa > 0)) return null;
+  return { valor: row.price / bpa };
+}
+
+function perActualMuse(row: CifrasListado): ReactNode {
+  const lectura = perActualMuseValor(row);
+  return lectura ? perCelda(lectura.valor, lectura.texto) : <span className="c2-guion">—</span>;
 }
 
 /** PER forward Muse con sombreado si queda por debajo de 15x. */
-function perFwdMuse(row: CifrasListado): ReactNode {
+function perFwdMuseValor(row: CifrasListado): { valor: number; texto: string } | null {
   const texto = perMuse(row.ticker);
-  if (!texto) return <span className="c2-guion">—</span>;
+  if (!texto) return null;
   const numero = Number(texto.replace(/[^0-9,]/g, "").replace(",", "."));
-  return perCelda(Number.isFinite(numero) && numero > 0 ? numero : null, multiploCompacto(texto));
+  return Number.isFinite(numero) && numero > 0 ? { valor: numero, texto: multiploCompacto(texto) } : null;
+}
+
+function perFwdMuse(row: CifrasListado): ReactNode {
+  const lectura = perFwdMuseValor(row);
+  return lectura ? perCelda(lectura.valor, lectura.texto) : <span className="c2-guion">—</span>;
+}
+
+/** CAGR desde los objetivos mostrados, igual que en las filas de la tabla. */
+function cagr1Valor(row: CifrasListado): number | null {
+  return row.target1 !== null && row.price !== null && row.price > 0 ? row.target1 / row.price - 1 : null;
+}
+function cagr3Valor(row: CifrasListado): number | null {
+  return row.target3 !== null && row.price !== null && row.price > 0 && row.target3 > 0 ? (row.target3 / row.price) ** (1 / 3) - 1 : null;
 }
 
 /** Múltiplo compacto para que quepa en su columna: «PER implícito 8x» → «8x». */
@@ -170,6 +188,8 @@ const ESTILOS = `
 .c2-top .c2-selector { flex: 1 1 auto; min-width: 0; }
 .c2-reset { flex: 0 0 auto; padding: 0 10px; border-radius: 13px; border: 1px solid rgba(255,225,74,0.55); background: linear-gradient(180deg,rgba(255,225,74,0.18),rgba(255,225,74,0.08)); color: #FFE14A; font-size: 12.5px; white-space: nowrap; font-weight: 850; cursor: pointer; }
 .c2-reset:active { transform: scale(0.97); }
+.c2-azules { flex: 0 0 auto; padding: 0 8px; border-radius: 13px; border: 1px solid rgba(147,197,253,0.85); background: linear-gradient(180deg,#93C5FD 0%,#60A5FA 30%,#3B82F6 68%,#1D4ED8 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.60), inset 0 -4px 6px rgba(20,50,140,0.55), 0 4px 0 #1E40AF, 0 6px 12px rgba(0,0,0,0.45), 0 0 14px rgba(96,165,250,0.75); color: #fff; font-size: 11.5px; white-space: nowrap; font-weight: 900; cursor: pointer; text-shadow: 0 1px 3px rgba(20,50,140,0.95); }
+.c2-azules:active { transform: scale(0.97); }
 .c2-fcfbpa { flex: 0 0 auto; padding: 0 7px; border-radius: 13px; border: 1px solid rgba(154,209,255,0.55); background: linear-gradient(180deg,rgba(71,154,255,0.28),rgba(71,154,255,0.14)); color: #CFE7FF; font-size: 11.5px; white-space: nowrap; font-weight: 850; cursor: pointer; }
 .c2-fcfbpa.off { border-color: rgba(160,190,235,0.3); background: rgba(22,38,63,0.55); color: #8FA6CF; }
 .c2-fcfbpa:active { transform: scale(0.97); }
@@ -322,6 +342,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
     return preferidas.length ? preferidas : empresas.slice(0, 2).map((row) => row.ticker);
   });
   const [abierto, setAbierto] = useState(false);
+  const [sinAzules, setSinAzules] = useState(false);
   const [mostrarFcfBpa, setMostrarFcfBpa] = useState<boolean>(() => {
     try { return window.localStorage.getItem(CLAVE_FCF_BPA) !== "0"; } catch { return true; }
   });
@@ -336,6 +357,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
   const visibles = elegidas.map((ticker) => empresas.find((row) => row.ticker === ticker)).filter((row): row is CifrasListado => Boolean(row));
 
   function alternar(ticker: string) {
+    setSinAzules(false);
     setElegidas((antes) => {
       const despues = antes.includes(ticker) ? antes.filter((item) => item !== ticker) : [...antes, ticker];
       try { window.localStorage.setItem(CLAVE, JSON.stringify(despues)); } catch { /* sin guardar */ }
@@ -343,27 +365,35 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
     });
   }
 
-  function perFwd(row: CifrasListado): ReactNode {
+  function perFwdValor(row: CifrasListado): number | null {
     const years = row.company ? props.bundle.years.filter((year) => year.company_id === row.company!.id) : [];
-    const lectura = perForward(row.price, row.priceDate, years, props.today, row.currency);
-    return perCelda(lectura.value);
+    return perForward(row.price, row.priceDate, years, props.today, row.currency).value;
+  }
+
+  function perFwd(row: CifrasListado): ReactNode {
+    return perCelda(perFwdValor(row));
   }
 
   function seleccionarTodo() {
+    setSinAzules(false);
     const todas = empresas.map((row) => row.ticker);
     setElegidas(todas);
     try { window.localStorage.setItem(CLAVE, JSON.stringify(todas)); } catch { /* sin guardar */ }
   }
 
   function resetear() {
+    setSinAzules(false);
     setElegidas([]);
     try { window.localStorage.setItem(CLAVE, JSON.stringify([])); } catch { /* sin guardar */ }
   }
 
-  function perAct(row: CifrasListado): ReactNode {
+  function perActValor(row: CifrasListado): number | null {
     const years = row.company ? props.bundle.years.filter((year) => year.company_id === row.company!.id) : [];
-    const lectura = perActual(row.price, row.priceDate, years, props.today, row.currency);
-    return perCelda(lectura.value);
+    return perActual(row.price, row.priceDate, years, props.today, row.currency).value;
+  }
+
+  function perAct(row: CifrasListado): ReactNode {
+    return perCelda(perActValor(row));
   }
 
 
@@ -398,8 +428,8 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
     cache.set(key, out);
     return out;
   }
-  function multiploUsado(version: ListadoFuente, row: CifrasListado): ReactNode {
-    if (version === "muse") return perFwdMuse(row);
+  function multiploValor(version: ListadoFuente, row: CifrasListado): number | null {
+    if (version === "muse") return perFwdMuseValor(row)?.valor ?? null;
     const item = radarDeListado(props.radar, row.company?.id ?? null, row.ticker);
     const m = multiplosDe({
       base: null, today: props.today,
@@ -412,7 +442,45 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
       tikrYears: props.bundle.years.filter((y) => y.company_id === row.company?.id && y.source.toUpperCase() === "TIKR" && y.bpa !== null),
     });
     const elegido = version === "warren" ? (m.warren.y3 ?? m.warren.y1) : version === "tikr" ? (m.tikr.y3 ?? m.tikr.y1) : (m.mixto.y3 ?? m.mixto.y1);
-    return elegido ? perCelda(elegido.valor) : <span className="c2-guion">—</span>;
+    return elegido ? elegido.valor : null;
+  }
+
+  function multiploUsado(version: ListadoFuente, row: CifrasListado): ReactNode {
+    if (version === "muse") return perFwdMuse(row);
+    const valor = multiploValor(version, row);
+    return valor !== null ? perCelda(valor) : <span className="c2-guion">—</span>;
+  }
+
+  /**
+   * Casillas azules de una empresa, contadas tal como se pintan en su tabla:
+   * en las 4 versiones, PER actual, PER fwd y múltiplo usado si quedan
+   * por debajo de 15x, y CAGR 1a y CAGR 3a si superan el 30 %.
+   */
+  function casillasAzules(empresa: CifrasListado): number {
+    let cuenta = 0;
+    for (const version of VERSIONES) {
+      const row = porVersion.get(version.id)?.get(empresa.ticker) ?? empresa;
+      const perActV = version.id === "muse" ? perActualMuseValor(row)?.valor ?? null : perActValor(row);
+      const perFwdV = version.id === "muse" ? perFwdMuseValor(row)?.valor ?? null : perFwdValor(row);
+      if (perActV !== null && perActV < 15) cuenta += 1;
+      if (perFwdV !== null && perFwdV < 15) cuenta += 1;
+      const multiploV = multiploValor(version.id, row);
+      if (multiploV !== null && multiploV < 15) cuenta += 1;
+      const cagr1 = cagr1Valor(row);
+      if (cagr1 !== null && cagr1 > 0.3) cuenta += 1;
+      const cagr3 = cagr3Valor(row);
+      if (cagr3 !== null && cagr3 > 0.3) cuenta += 1;
+    }
+    return cuenta;
+  }
+
+  /** Botón junto a Reset: deja solo las empresas con más de 4 casillas azules. */
+  function filtrarAzules() {
+    const conAzules = empresas.filter((empresa) => casillasAzules(empresa) > 4).map((empresa) => empresa.ticker);
+    setAbierto(false);
+    setSinAzules(conAzules.length === 0);
+    setElegidas(conAzules);
+    try { window.localStorage.setItem(CLAVE, JSON.stringify(conAzules)); } catch { /* sin guardar */ }
   }
 
 
@@ -434,6 +502,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
       {abierto ? <button type="button" className="c2-ok" onClick={() => setAbierto(false)} title="Confirmar la selección" aria-label="Confirmar la selección">✓</button> : null}
       <button type="button" className={mostrarFcfBpa ? "c2-fcfbpa" : "c2-fcfbpa off"} onClick={alternarFcfBpa} aria-pressed={mostrarFcfBpa} title={mostrarFcfBpa ? "Ocultar FCF y BPA" : "Mostrar FCF y BPA"}>{mostrarFcfBpa ? "👁 FCF·BPA" : "🙈 FCF·BPA"}</button>
       <button type="button" className="c2-reset" onClick={resetear} title="Resetear las empresas elegidas">↺ Reset</button>
+      <button type="button" className="c2-azules" onClick={filtrarAzules} title="Empresas con más de 4 casillas azules" aria-label="Empresas con más de 4 casillas azules">🔵 &gt;4</button>
       </div>
       <div className="c2-leyenda" aria-label="Qué se ilumina">
         <span><span className="c2-perbajo">PER</span> ilumina si &lt;15x</span>
@@ -458,7 +527,7 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
           <button type="button" className="c2-lista-ok" onClick={() => setAbierto(false)}>✓ Listo</button>
         </div>
       ) : null}
-      {visibles.length === 0 ? <p className="c2-vacio">Elige al menos una empresa arriba.</p> : null}
+      {visibles.length === 0 ? <p className="c2-vacio">{sinAzules ? "Ninguna empresa tiene más de 4 casillas azules." : "Elige al menos una empresa arriba."}</p> : null}
       {visibles.map((empresa) => {
         const cacheSerie = new Map<string, Serie>();
         const filas: { label: string; clase?: string; valor: (version: ListadoFuente, row: CifrasListado) => ReactNode }[] = [
@@ -471,8 +540,8 @@ export function Clasificacion(props: { bundle: Bundle; radar: RadarItem[]; today
           // CAGR desde los objetivos mostrados: 1a = objetivo 1a / precio - 1;
           // 3a = (objetivo 3a / precio)^(1/3) - 1. En Muse el objetivo 1a es
           // el real de su plantilla/informe, no interpolado.
-          { label: "CAGR 1a", clase: "c2-cagr", valor: (_version, row) => cagr(row.target1 !== null && row.price !== null && row.price > 0 ? row.target1 / row.price - 1 : null) },
-          { label: "CAGR 3a", clase: "c2-cagr", valor: (_version, row) => cagr(row.target3 !== null && row.price !== null && row.price > 0 && row.target3 > 0 ? (row.target3 / row.price) ** (1 / 3) - 1 : null) },
+          { label: "CAGR 1a", clase: "c2-cagr", valor: (_version, row) => cagr(cagr1Valor(row)) },
+          { label: "CAGR 3a", clase: "c2-cagr", valor: (_version, row) => cagr(cagr3Valor(row)) },
           { label: "Objetivo 1a", valor: (_version, row) => precioObjetivo(row.target1, row.currency) },
           { label: "Objetivo 3a", valor: (_version, row) => precioObjetivo(row.target3, row.currency) },
           { label: "Precio hoy", valor: (_version, row) => precioObjetivo(row.price, row.currency) },
