@@ -802,3 +802,5 @@ html, body, #root { background: #0B1322; color: #FFFFFF; }
   background: linear-gradient(90deg, #1B8CFF, #38BDF8); color: #FFFFFF;
   font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit;
 }
+
+.filtro-multi-foto { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid #F5C518; box-shadow: 0 0 10px rgba(245,197,24,.45); }

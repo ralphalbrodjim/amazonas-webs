@@ -18,7 +18,7 @@ function Select(p: { label?: string; value: string; onChange: (v: string) => voi
   return <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12, color: C.muted, flex: "1 1 150px" }}>{p.label}<select style={ctl} value={p.value} onChange={(e: ChangeEvent<HTMLSelectElement>) => p.onChange(e.target.value)}>{p.placeholder && !p.options.some((o: Opt) => (typeof o === "string" ? o : o.value) === "") && <option value="">{p.placeholder}</option>}{p.options.map((o: Opt) => { const v = typeof o === "string" ? o : o.value; const l = typeof o === "string" ? o : o.label; return <option key={v} value={v}>{l}</option>; })}</select></label>;
 }
 
-function FiltroMulti(p: { id: string; label: string; aria: string; todo: string; options: { value: string; label: string }[]; selected: string[]; onChange: (v: string[]) => void }) {
+function FiltroMulti(p: { id: string; label: string; aria: string; todo: string; options: { value: string; label: string; img?: string }[]; selected: string[]; onChange: (v: string[]) => void }) {
   const [open, setOpen] = useState(false);
   const elegidas = p.options.filter((o) => p.selected.includes(o.value));
   const resumen = elegidas.length === 0 ? p.todo : elegidas.length === 1 ? elegidas[0].label : elegidas.length + " seleccionados: " + elegidas.map((o) => o.label).join(", ");
@@ -39,6 +39,7 @@ function FiltroMulti(p: { id: string; label: string; aria: string; todo: string;
           {p.options.map((o) => (
             <label key={o.value} className="filtro-multi-opcion">
               <input type="checkbox" checked={p.selected.includes(o.value)} onChange={() => toggle(o.value)} />
+              {o.img ? <img className="filtro-multi-foto" src={o.img} alt="Dabiz Muñoz" title="Foto: World Travel & Tourism Council, CC BY 2.0, Wikimedia Commons" loading="lazy" /> : null}
               <span>{o.label}</span>
             </label>
           ))}
@@ -495,6 +496,7 @@ export default function App() {
   const [fCong, setFCong] = useState<string>("todas");
   const [fFav, setFFav] = useState<boolean>(false);
   const [fTop, setFTop] = useState(false);
+  const [fMichelin, setFMichelin] = useState(false);
   const [abierta, setAbierta] = useState<string>("");
   const [racR, setRacR] = useState<number>(0);
   const [msg, setMsg] = useState<string>("");
@@ -528,16 +530,17 @@ export default function App() {
   if (fCong !== "todas") filtros.push({ k: "co", label: fCong === "Sí" ? "Se congela" : "No se congela", clear: () => setFCong("todas") });
   if (fFav) filtros.push({ k: "f", label: "Favoritos", clear: () => setFFav(false) });
   if (fTop) filtros.push({ k: "top", label: "Mejor valoradas", clear: () => setFTop(false) });
+  if (fMichelin) filtros.push({ k: "michelin", label: "⭐ Chef estrella Michelin", clear: () => setFMichelin(false) });
   if (fIng) filtros.push({ k: "ing", label: fIng, clear: () => setFIng("") });
   fTipos.forEach((t) => filtros.push({ k: "tipo-" + t, label: t, clear: () => setFTipos(fTipos.filter((x) => x !== t)) }));
-  const limpiar = () => { setFCC([]); setFSana("todas"); setFDif("todas"); setFT("todas"); setFTM("todas"); setFCong("todas"); setFFav(false); setFTop(false); setFIng(""); setFTipos([]); };
+  const limpiar = () => { setFCC([]); setFSana("todas"); setFDif("todas"); setFT("todas"); setFTM("todas"); setFCong("todas"); setFFav(false); setFTop(false); setFMichelin(false); setFIng(""); setFTipos([]); };
   const fRapidos: string[] = [
-    ...(fFav ? ["fav"] : []), ...(fTop ? ["top"] : []), ...(fT === "30" ? ["30"] : []),
+    ...(fFav ? ["fav"] : []), ...(fTop ? ["top"] : []), ...(fMichelin ? ["michelin"] : []), ...(fT === "30" ? ["30"] : []),
     ...(fSana === "Sí" ? ["sana"] : []), ...(fTM === "Sí" ? ["tm"] : []),
     ...fCC.map((cc) => cc.toLowerCase()),
   ];
   const setFRapidos = (v: string[]) => {
-    setFFav(v.includes("fav")); setFTop(v.includes("top"));
+    setFFav(v.includes("fav")); setFTop(v.includes("top")); setFMichelin(v.includes("michelin"));
     setFT(v.includes("30") ? "30" : "todas");
     setFSana(v.includes("sana") ? "Sí" : "todas");
     setFTM(v.includes("tm") ? "Sí" : "todas");
@@ -555,8 +558,9 @@ export default function App() {
     if (fCong !== "todas" && !r.cong.startsWith(fCong)) return false;
     if (fFav && !st.fav.includes(r.n)) return false;
     if (fTop && notaDe(r, st.notas) < 4) return false;
+    if (fMichelin && !/michelin/i.test(r.val + " " + r.com)) return false;
     return true;
-  }), [fCC, fSana, fDif, fT, fTM, fCong, fFav, fTop, fIng, fTipos, st.fav, st.notas, catalogTick]);
+  }), [fCC, fSana, fDif, fT, fTM, fCong, fFav, fTop, fMichelin, fIng, fTipos, st.fav, st.notas, catalogTick]);
 
   const toggleFav = (n: string) => up({ fav: st.fav.includes(n) ? st.fav.filter((x: string) => x !== n) : [...st.fav, n] });
   const puntuar = (nombre: string, n: number) => up({ notas: { ...(st.notas || {}), [nombre]: n } });
@@ -822,6 +826,7 @@ export default function App() {
             { value: "fav", label: "⭐ Favoritos" }, { value: "top", label: "🏆 Mejor valoradas" },
             { value: "30", label: "⚡ ≤ 30 min" }, { value: "sana", label: "🥗 Sanas" },
             { value: "tm", label: "🍲 Thermomix" }, { value: "comida", label: "☀️ Comida" }, { value: "cena", label: "🌙 Cena" },
+            { value: "michelin", label: "⭐ Chef estrella Michelin", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/David_Mu%C3%B1oz_2015_%28cropped%29.jpg/330px-David_Mu%C3%B1oz_2015_%28cropped%29.jpg" },
           ]} />
           <FiltroMulti id="chef-tipo-receta" label="¿Qué te apetece?" aria="Tipo de receta" todo={"Seleccionar todo (" + R.length + " recetas)"} selected={fTipos} onChange={setFTipos} options={TIPO_OPTS.map(([name, count]) => ({ value: name, label: tipoEmoji(name) + " " + name + " (" + count + " " + (count === 1 ? "receta" : "recetas") + ")" }))} />
           {filtros.length > 0 && <div style={{ ...row, marginTop: 12 }}>
@@ -835,7 +840,7 @@ export default function App() {
             <span className="legend-dif"><i className="dot dificil" /><i className="dot dificil" /><i className="dot dificil" /> Difícil</span>
           </div>
           <div className="chef-rec-count" style={{ ...muted, marginTop: 8 }}>{lista.length} de {R.length} recetas</div>
-          {lista.length === 0 && <div className="chef-rec-vacia" style={{ ...card, marginTop: 12 }}><div>Ninguna receta cumple todos los filtros.</div><div style={{ marginTop: 8 }}><Button label="Limpiar filtros" variant="primary" onClick={limpiar} /></div></div>}
+          {lista.length === 0 && <div className="chef-rec-vacia" style={{ ...card, marginTop: 12 }}><div>{fMichelin ? "Aún no hay recetas de Chef estrella Michelin. ⭐" : "Ninguna receta cumple todos los filtros."}</div><div style={{ marginTop: 8 }}><Button label="Limpiar filtros" variant="primary" onClick={limpiar} /></div></div>}
           {sinFiltros && filas.map((fila) => (
             <div key={fila.titulo} className="fila-rec">
               <h2 className="fila-titulo">{fila.accion ? <button type="button" className="fila-titulo-btn" onClick={fila.accion} aria-label="Cambiar propuestas al azar">{fila.titulo}</button> : fila.titulo}</h2>
