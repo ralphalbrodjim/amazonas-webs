@@ -700,3 +700,102 @@ button.ws-link { color: #0B6FD6; }
 .tipo-card-nom { font-weight: 800; font-size: 16px; line-height: 1.2; }
 .tipo-card-num { font-size: 12px; font-weight: 700; color: #4A6B8F; }
 .tipo-card.on .tipo-card-num { color: rgba(255,255,255,0.9); }
+
+/* Recetario con el azul anterior (azul cine); el resto sigue en azul claro */
+.chef-recetario {
+  background: #0B1322; color: #FFFFFF; border-radius: 24px;
+  padding: 2px 16px 26px; margin-top: 14px;
+  box-shadow: 0 18px 44px rgba(11,19,34,0.35);
+}
+.chef-recetario .chef-hero {
+  color: #FFFFFF;
+  background:
+    radial-gradient(120% 160% at 88% -10%, rgba(27,140,255,0.85) 0%, rgba(56,189,248,0.30) 38%, rgba(27,140,255,0) 68%),
+    linear-gradient(105deg, #040B1A 8%, #071A33 52%, #0A2E5C 100%);
+  box-shadow: 0 18px 44px rgba(0,0,0,0.65), inset 0 -40px 60px rgba(0,0,0,0.45);
+}
+.chef-recetario .chef-kicker { color: #38BDF8; }
+.chef-recetario .chef-hero-sub { color: rgba(255,255,255,0.92); }
+.chef-recetario .chef-plan-btn { background: #FFFFFF; color: #0B1322; }
+.chef-recetario .chef-stat {
+  border-color: #26365A; background: linear-gradient(160deg, #1C2A47, #0F1930);
+  color: #FFFFFF; box-shadow: 0 10px 24px rgba(0,0,0,0.5);
+}
+.chef-recetario .chef-stat.on { background: #1B8CFF; border-color: #1B8CFF; color: #FFFFFF; }
+.chef-recetario .chef-stat-lbl { color: #A9BCD6; }
+.chef-recetario .chef-stat.on .chef-stat-lbl { color: rgba(255,255,255,0.9); }
+.chef-recetario .buscar-input { border-color: #35507F; background: rgba(0,0,0,0.75); color: #FFFFFF; }
+.chef-recetario .buscar-input::placeholder { color: #7E93B3; }
+.chef-recetario .buscar-input:focus { border-color: #FFFFFF; }
+.chef-recetario .sugerencias { background: #0F1930; border-color: #26365A; box-shadow: 0 14px 36px rgba(0,0,0,0.65); }
+.chef-recetario .sugerencias button { border-top-color: #26365A; color: #FFFFFF; }
+.chef-recetario .sugerencias button span, .chef-recetario .sug-h { color: #A9BCD6; }
+.chef-recetario .tipo-chip { border-color: #35507F; background: #1C2A47; color: #FFFFFF; }
+.chef-recetario .tipo-chip span { color: #A9BCD6; }
+.chef-recetario .tipo-chip.on { background: #FFFFFF; color: #0B1322; border-color: #FFFFFF; }
+.chef-recetario .tipo-chip.on span { color: #555555; }
+.chef-recetario .chef-filtros-panel { background: #0F1930; border-color: #26365A; box-shadow: 0 14px 36px rgba(0,0,0,0.55); }
+.chef-recetario .chef-filtros-panel label { color: #A9BCD6 !important; }
+.chef-recetario .chef-filtros-panel select {
+  background: #16213A !important; color: #FFFFFF !important; border-color: #26365A !important;
+}
+.chef-recetario .tipo-grande-titulo { color: #FFFFFF; }
+.chef-recetario .tipo-card {
+  border-color: #26365A; color: #FFFFFF;
+  background: linear-gradient(160deg, #1C2A47, #0F1930);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.5);
+}
+.chef-recetario .tipo-card.on {
+  background: linear-gradient(160deg, #38BDF8, #1B8CFF); border-color: #1B8CFF; color: #FFFFFF;
+  box-shadow: 0 12px 26px rgba(27,140,255,0.45);
+}
+.chef-recetario .tipo-card-num { color: #A9BCD6; }
+.chef-recetario .tipo-card.on .tipo-card-num { color: rgba(255,255,255,0.9); }
+.chef-recetario .rec-legend, .chef-recetario .fila-vacia { color: #A9BCD6; }
+.chef-recetario .fila-titulo { color: #FFFFFF; }
+.chef-recetario .rec-card {
+  border-color: #26365A; background: #16213A; color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+}
+.chef-recetario .rec-card:active { border-color: #1B8CFF; }
+@media (hover: hover) { .chef-recetario .rec-card:hover { border-color: #1B8CFF; } }
+.chef-recetario .stars button { color: #555555; }
+.chef-recetario .stars button[aria-pressed="true"] { color: #1B8CFF; }
+.chef-recetario .rec-foto img, .chef-recetario .rec-mini img { background: #1C2A47; }
+.chef-recetario .rec-meta { color: #A9BCD6; }
+.chef-recetario .rec-card-lg .rec-meta { color: #46D369; }
+.chef-recetario .badge-sana { color: #46D369; }
+.chef-recetario .dot.facil { background: #46D369; }
+.chef-recetario .dot.media { background: #F5C518; }
+.chef-recetario .dot.dificil { background: #1B8CFF; }
+.chef-recetario .badge-nueva { background: #1B8CFF; color: #FFFFFF; }
+.chef-recetario .rec-subida { color: #7E93B3; }
+.chef-recetario .rec-fav { background: rgba(0,0,0,0.65); }
+.chef-recetario section > div[style] { color: #A9BCD6 !important; }
+.chef-recetario button[style] {
+  background: #1C2A47 !important; color: #FFFFFF !important; border-color: #35507F !important;
+}
+.chef-recetario-sheet { background: #0B1322; color: #FFFFFF; }
+.chef-recetario-sheet .rec-sheet-bar { background: #070E1D; border-bottom-color: #1C2A47; }
+.chef-recetario-sheet .rec-sheet-close { background: #1B8CFF; color: #FFFFFF; }
+.chef-recetario-sheet h2, .chef-recetario-sheet h3,
+.chef-recetario-sheet p, .chef-recetario-sheet span,
+.chef-recetario-sheet td, .chef-recetario-sheet th { color: #FFFFFF !important; }
+.chef-recetario-sheet th { color: #A9BCD6 !important; }
+.chef-recetario-sheet table, .chef-recetario-sheet li { color: #FFFFFF !important; }
+.chef-recetario-sheet div[style], .chef-recetario-sheet li[style] {
+  background-color: #16213A !important; border-color: #26365A !important; color: #FFFFFF !important;
+}
+.chef-recetario-sheet .rec-sheet-body > div, .chef-recetario-sheet .rec-sheet-bar { background-color: transparent !important; }
+.chef-recetario-sheet button[style] {
+  background: #1C2A47 !important; color: #FFFFFF !important; border-color: #35507F !important;
+}
+.chef-recetario-sheet .qty-esc { background: #1B8CFF; color: #FFFFFF !important; }
+.chef-recetario-sheet .stars button { color: #555555; }
+.chef-recetario-sheet .stars button[aria-pressed="true"] { color: #1B8CFF; }
+.chef-recetario-sheet .rec-foto img { background: #1C2A47; }
+.chef-recetario-sheet .rec-foto figcaption { color: #A9BCD6 !important; }
+.chef-recetario .chef-rec-count { color: #A9BCD6 !important; }
+.chef-recetario .chef-rec-vacia {
+  background: #16213A !important; border-color: #26365A !important; color: #FFFFFF !important;
+}

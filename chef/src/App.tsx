@@ -762,8 +762,10 @@ export default function App() {
   );
   const sinFiltros = filtros.length === 0 && !q;
   const ultimas = [...R].sort((a: Rec, b: Rec) => (b.subida || "").localeCompare(a.subida || "") || R.indexOf(b) - R.indexOf(a)).slice(0, 12);
+  const propuestas = useMemo(() => [...R].sort(() => Math.random() - 0.5).slice(0, 12), []);
   const filas: { titulo: string; recetas: Rec[]; vacio?: string }[] = [
     { titulo: "🆕 Últimas subidas", recetas: ultimas },
+    { titulo: "🎲 Propuestas al azar", recetas: propuestas },
     { titulo: "⭐ Favoritos", recetas: R.filter((r: Rec) => st.fav.includes(r.n)), vacio: "Marca la ★ de una receta y aparecerá aquí." },
     { titulo: "⚡ Rápidas", recetas: R.filter((r: Rec) => r.t <= 30).sort((a: Rec, b: Rec) => a.t - b.t) },
     { titulo: "🥗 Sanas", recetas: R.filter((r: Rec) => r.sana === "Sí") },
@@ -778,6 +780,7 @@ export default function App() {
       <SyncBadge status={syncStatus} />
 
       {vista === "rec" && (
+        <div className="chef-recetario">
         <Section>
           <div className="chef-hero">
             <div className="chef-hero-txt">
@@ -849,8 +852,8 @@ export default function App() {
             <span className="legend-dif"><i className="dot media" /><i className="dot media" /> Media</span>
             <span className="legend-dif"><i className="dot dificil" /><i className="dot dificil" /><i className="dot dificil" /> Difícil</span>
           </div>
-          <div style={{ ...muted, marginTop: 8 }}>{lista.length} de {R.length} recetas</div>
-          {lista.length === 0 && <div style={{ ...card, marginTop: 12 }}><div>Ninguna receta cumple todos los filtros.</div><div style={{ marginTop: 8 }}><Button label="Limpiar filtros" variant="primary" onClick={limpiar} /></div></div>}
+          <div className="chef-rec-count" style={{ ...muted, marginTop: 8 }}>{lista.length} de {R.length} recetas</div>
+          {lista.length === 0 && <div className="chef-rec-vacia" style={{ ...card, marginTop: 12 }}><div>Ninguna receta cumple todos los filtros.</div><div style={{ marginTop: 8 }}><Button label="Limpiar filtros" variant="primary" onClick={limpiar} /></div></div>}
           {sinFiltros && filas.map((fila) => (
             <div key={fila.titulo} className="fila-rec">
               <h2 className="fila-titulo">{fila.titulo}</h2>
@@ -862,6 +865,7 @@ export default function App() {
             {[...lista].sort((a: Rec, b: Rec) => orden === "tiempo" ? a.t - b.t : orden === "fav" ? Number(st.fav.includes(b.n)) - Number(st.fav.includes(a.n)) || a.n.localeCompare(b.n, "es") : a.n.localeCompare(b.n, "es")).map((r: Rec) => tarjeta(r))}
           </div>
         </Section>
+        </div>
       )}
 
       {vista === "cal" && (
@@ -1052,7 +1056,7 @@ export default function App() {
         </Section>
       )}
       {rec && createPortal(
-        <div className="rec-sheet" role="dialog" aria-modal="true" aria-labelledby="rec-sheet-title">
+        <div className="rec-sheet chef-recetario-sheet" role="dialog" aria-modal="true" aria-labelledby="rec-sheet-title">
           <div className="rec-sheet-bar">
             <button type="button" className="rec-sheet-close" onClick={() => setAbierta("")}>← Volver</button>
           </div>
