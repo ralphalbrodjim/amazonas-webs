@@ -13,6 +13,7 @@ body {
    cada favorito como una fila compacta, sin pegote vertical. */
 .fav-page { max-width: 980px; margin: 0 auto; padding: 18px 16px 56px; }
 .fav-head { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.fav-head > div:nth-child(2) { flex: 1 1 auto; min-width: 0; }
 .fav-icon {
   width: 44px; height: 44px; border-radius: 13px; flex: 0 0 auto;
   background: linear-gradient(145deg, #ffd968, #f5c542 55%, #e0a91e); color: #1a1a1a;
@@ -22,7 +23,7 @@ body {
 .fav-head h1 { margin: 0; font-size: 27px; line-height: 1; font-weight: 800; letter-spacing: .2px; }
 .fav-head p { margin: 3px 0 0; color: #c5d4ea; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fav-back {
-  margin-left: auto; color: #ffe9a8; text-decoration: none; font-weight: 700; white-space: nowrap;
+  flex: 0 0 auto; margin-left: auto; color: #ffe9a8; text-decoration: none; font-weight: 700; white-space: nowrap;
   border: 1px solid rgba(245, 197, 66, .45); border-radius: 999px; padding: 6px 12px; font-size: 13.5px;
   background: rgba(245, 197, 66, .08);
 }
@@ -107,6 +108,8 @@ body {
 
 @media (max-width: 560px) {
   .fav-page { padding: 14px 12px 64px; }
+  .fav-head { gap: 10px; }
+  .fav-back { padding: 6px 10px; font-size: 13px; }
   .fav-head h1 { font-size: 24px; }
   .fav-head p { font-size: 12.5px; }
   .fav-icon { width: 40px; height: 40px; border-radius: 12px; }
