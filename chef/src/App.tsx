@@ -8,10 +8,10 @@ import { Highlightable, MissingDocumentNotice } from "../../shared/Highlightable
 import { appDocumentUrl, readHighlightLink } from "../../shared/highlights/deeplink";
 import { getHighlight } from "../../shared/highlights/api";
 
-const C = { green: "#E50914", green2: "#F6121D", kicker: "#E50914", cream: "#141414", card: "#1F1F1F", line: "#333333", text: "#FFFFFF", muted: "#B3B3B3", soft: "#2A2A2A" };
+const C = { green: "#1B8CFF", green2: "#4DB2FF", kicker: "#38BDF8", cream: "#0B1322", card: "#16213A", line: "#26365A", text: "#FFFFFF", muted: "#A9BCD6", soft: "#1C2A47" };
 const SERIF = "Georgia, 'Times New Roman', serif";
 const SANS = "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-const th = { border: { default: C.line }, text: { primary: C.text, secondary: C.muted, success: C.kicker }, fill: { secondary: C.soft }, bg: { base: C.card, subtle: "#181818" }, font: { mono: "ui-monospace, Menlo, monospace" } };
+const th = { border: { default: C.line }, text: { primary: C.text, secondary: C.muted, success: C.kicker }, fill: { secondary: C.soft }, bg: { base: C.card, subtle: "#0F1930" }, font: { mono: "ui-monospace, Menlo, monospace" } };
 const ctl = { border: `1px solid ${C.line}`, borderRadius: 10, padding: "10px 12px", background: C.card, color: C.text, fontSize: 14, fontFamily: SANS, minWidth: 0 } as const;
 type Opt = string | { value: string; label: string };
 function Select(p: { label?: string; value: string; onChange: (v: string) => void; options: Opt[]; placeholder?: string }) {
@@ -45,19 +45,19 @@ function Steps(p: { steps: { title: ReactNode; detail?: ReactNode }[] }) {
 }
 function BulletList(p: { items: string[] }) { return <ul style={{ color: C.text, fontSize: 15, lineHeight: 1.6, paddingLeft: 20 }}>{p.items.map((i: string) => <li key={i}>{i}</li>)}</ul>; }
 function Segmented(p: { value: string; onChange: (v: string) => void; options: { value: string; label: string; count?: number }[] }) {
-  return <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{p.options.map((o: { value: string; label: string }) => { const on = o.value === p.value; return <button key={o.value} onClick={() => p.onChange(o.value)} style={{ border: "none", borderRadius: 999, padding: "10px 18px", fontWeight: 600, fontSize: 14, cursor: "pointer", background: on ? C.green : "#2A2A2A", color: on ? "#fff" : C.text, fontFamily: SANS }}>{o.label}</button>; })}</div>;
+  return <div style={{ display: "flex", flexWrap: "nowrap", gap: 4, background: "rgba(22,33,58,0.85)", border: `1px solid ${C.line}`, borderRadius: 18, padding: 4 }}>{p.options.map((o: { value: string; label: string }) => { const on = o.value === p.value; const sp = o.label.indexOf(" "); const ico = sp > 0 ? o.label.slice(0, sp) : ""; const txt = sp > 0 ? o.label.slice(sp + 1) : o.label; return <button key={o.value} onClick={() => p.onChange(o.value)} style={{ flex: "1 1 0", minWidth: 0, border: "none", borderRadius: 14, padding: "7px 2px 6px", fontWeight: on ? 800 : 600, fontSize: 11, lineHeight: 1.15, cursor: "pointer", background: on ? "linear-gradient(180deg,#38BDF8,#1B8CFF)" : "transparent", color: on ? "#fff" : C.muted, fontFamily: SANS, boxShadow: on ? "0 4px 14px rgba(27,140,255,0.45)" : "none", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}><span style={{ fontSize: 17, lineHeight: 1 }}>{ico}</span><span>{txt}</span></button>; })}</div>;
 }
 function Page(p: { title: string; summary?: string; width?: string; palette?: string[]; children?: ReactNode }) {
   return <div style={{ background: C.cream, color: C.text, fontFamily: SANS, minHeight: "100vh" }}>
-    <header style={{ background: "#0B0B0B", color: "#fff", borderBottom: "1px solid #262626" }}><div style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 20px", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center" }}>
-      <div><div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 27, letterSpacing: 0.5, color: "#E50914", textTransform: "uppercase" }}>El Chef de Antracita</div><div style={{ fontSize: 11, letterSpacing: 3, color: "#B3B3B3", marginTop: 4 }}>TU COCINA, BIEN ORGANIZADA</div></div>
+    <header style={{ background: "#070E1D", color: "#fff", borderBottom: "1px solid #1D2C4D" }}><div style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 20px", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center" }}>
+      <div><div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 27, letterSpacing: 0.5, color: "#2E9BFF", textTransform: "uppercase" }}>El Chef de Antracita</div><div style={{ fontSize: 11, letterSpacing: 3, color: "#A9BCD6", marginTop: 4 }}>TU COCINA, BIEN ORGANIZADA</div></div>
       <div style={{ background: "rgba(255,255,255,0.14)", borderRadius: 999, padding: "8px 14px", fontSize: 12, fontWeight: 700 }}>Recetario personal · {R.length} recetas</div>
     </div></header>
     <main style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 20px 48px" }}>{p.children}</main>
   </div>;
 }
 const EMO = (r: { pr: string; n: string }): string => { const p = norm(r.pr + " " + r.n); if (p.includes("pizza")) return "🍕"; if (p.includes("macarron") && p.includes("queso")) return "🧀"; if (p.includes("ensalada")) return "🥗"; if (p.includes("sandwich")) return "🥪"; if (p.includes("hamburguesa")) return "🍔"; if (p.includes("arroz") && (p.includes("sarten") || p.includes("meloso") || p.includes("paella"))) return "🥘"; if (p.includes("gamba")) return "🍤"; if (p.includes("verdura") || p.includes("judia") || p.includes("berenjena")) return "🥦"; if (p.includes("salmon") || p.includes("merluza") || p.includes("bacalao") || p.includes("dorada") || p.includes("lubina")) return "🐟"; if (p.includes("pollo")) return "🍗"; if (p.includes("tortilla") || p.includes("revuelto")) return "🍳"; if (p.includes("huevo")) return "🥚"; if (p.includes("arroz")) return "🍚"; if (p.includes("crema")) return "🥣"; if (p.includes("lenteja") || p.includes("garbanzo")) return "🫘"; if (p.includes("cogollo")) return "🥬"; if (p.includes("pasta")) return "🍝"; return "🍽️"; };
-const GRADS = ["linear-gradient(135deg,#3D0A0E,#E50914)", "linear-gradient(135deg,#2B1608,#B85C1E)", "linear-gradient(135deg,#0B2422,#1F7A6D)", "linear-gradient(135deg,#241033,#6D28A8)", "linear-gradient(135deg,#101D33,#2456A6)", "linear-gradient(135deg,#2E2405,#A67C00)"];
+const GRADS = ["linear-gradient(135deg,#06224D,#1B8CFF)", "linear-gradient(135deg,#2B1608,#B85C1E)", "linear-gradient(135deg,#0B2422,#1F7A6D)", "linear-gradient(135deg,#241033,#6D28A8)", "linear-gradient(135deg,#101D33,#2456A6)", "linear-gradient(135deg,#2E2405,#A67C00)"];
 
 type Rec = { n: string; pr: string; sana: string; dif: string; t: number; val: string; com: string; cc: string; rac: number; cong: string; nev: string; tm: string; ut: string; ing: string[][]; pasos: string[]; subida?: string };
 
@@ -751,7 +751,7 @@ export default function App() {
   ];
 
   return (
-    <Page title="El Chef de Antracita · Recetario" summary={"Tu recetario personal: " + R.length + " recetas, calendario y lista de la compra."} width="wide" palette={["#E50914", "#141414", "#E50914"]}>
+    <Page title="El Chef de Antracita · Recetario" summary={"Tu recetario personal: " + R.length + " recetas, calendario y lista de la compra."} width="wide" palette={["#1B8CFF", "#0B1322", "#38BDF8"]}>
       <Segmented value={vista} onChange={setVista} options={[{ value: "rec", label: "🍲 Recetario" }, { value: "cal", label: "📅 Calendario" }, { value: "compra", label: "🛒 Lista de compra" }, { value: "notas", label: "📝 Notas" }, { value: "datos", label: "⚙️ Datos y pendiente" }]} />
       {msg && <Callout tone="info">{msg}</Callout>}
       <MissingDocumentNotice show={missingDoc} />
@@ -996,7 +996,7 @@ export default function App() {
             <div style={{ marginTop: 12, background: "#3A1A14", borderRadius: 14, padding: 12 }}>
               <p style={{ margin: "0 0 8px", fontWeight: 700 }}>¿Vaciar las notas?</p>
               <div style={row}>
-                <button type="button" onClick={() => { escribirNotas(""); setVaciarNotas(false); }} style={{ minHeight: 48, flex: "1 1 120px", borderRadius: 999, border: "none", background: "#E50914", color: "#fff", fontWeight: 700, fontSize: 16 }}>Vaciar</button>
+                <button type="button" onClick={() => { escribirNotas(""); setVaciarNotas(false); }} style={{ minHeight: 48, flex: "1 1 120px", borderRadius: 999, border: "none", background: "#1B8CFF", color: "#fff", fontWeight: 700, fontSize: 16 }}>Vaciar</button>
                 <button type="button" onClick={() => setVaciarNotas(false)} style={{ minHeight: 48, flex: "1 1 120px", borderRadius: 999, border: `1px solid ${C.line}`, background: C.card, fontWeight: 700, fontSize: 16 }}>Cancelar</button>
               </div>
             </div>
