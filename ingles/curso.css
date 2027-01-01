@@ -32,18 +32,6 @@ body.curso-on .app { display: none; }
 .emblema small { display: block; font-size: 11px; letter-spacing: .14em; }
 .marca b { display: block; font-size: 22px; letter-spacing: -.03em; line-height: 1.05; }
 .marca span { display: block; margin-top: 4px; color: #d5e6ff; font-size: 13px; font-weight: 650; }
-.objetivo {
-  justify-self: end;
-  min-width: 148px;
-  border-radius: 16px;
-  padding: 10px 12px;
-  background: linear-gradient(180deg, rgba(18, 48, 110, .2), rgba(6, 18, 48, .45));
-  border: 1px solid rgba(150, 196, 255, .55);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px rgba(0,0,0,.2);
-}
-.objetivo b, .objetivo span { display: block; }
-.objetivo b { font-size: 14px; }
-.objetivo span { margin-top: 3px; color: #d7e7ff; font-size: 12px; font-weight: 700; }
 .skyline { position: absolute; right: 120px; bottom: -6px; width: 280px; height: 78px; opacity: .55; pointer-events: none; }
 .fila { display: grid; grid-template-columns: 1.15fr .85fr; gap: 12px; }
 .panel {
@@ -149,14 +137,14 @@ body.curso-on .app { display: none; }
 .academia { margin-top: 16px; background: transparent; color: #c5d8f5; border: 0; font-weight: 800; cursor: pointer; }
 @media (max-width: 720px) {
   .camino-top, .fila, .pies, .bloque-head, .bloque-body { grid-template-columns: 1fr; }
-  .objetivo, .lado { justify-self: start; }
+  .lado { justify-self: start; }
   .skyline { width: 150px; height: 48px; right: 8px; bottom: 0; opacity: .4; }
   .bloque-head { grid-template-columns: 58px 1fr; }
   .bloque-head .abrir, .bloque-head .cerrar { grid-column: 1 / -1; }
 }
 
 .salir {
-  margin-top: 8px;
+  margin-top: 0;
   border: 0;
   border-radius: 999px;
   padding: 4px 10px;
@@ -173,18 +161,18 @@ body.curso-on .app { display: none; }
   align-items: center;
   justify-content: center;
   margin: 0 0 10px;
-  padding: 12px 10px;
-  border-radius: 18px;
+  padding: 8px 10px;
+  border-radius: 16px;
   background: rgba(8, 24, 58, .45);
   border: 1px solid rgba(150, 196, 255, .45);
 }
 .tiempo-desfase b {
-  font-size: clamp(42px, 12vw, 64px);
+  font-size: clamp(26px, 7vw, 36px);
   line-height: 0.95;
   font-weight: 900;
   letter-spacing: -.04em;
 }
-.tiempo-desfase span { margin-top: 4px; font-size: 16px; font-weight: 800; }
+.tiempo-desfase span { margin-top: 2px; font-size: 13px; font-weight: 800; }
 .tiempo-desfase.al-dia b, .tiempo-desfase.al-dia span { color: #86efac; }
 .tiempo-desfase.adelantado b, .tiempo-desfase.adelantado span { color: #7dd3fc; }
 .tiempo-desfase.retraso b, .tiempo-desfase.retraso span { color: #fda4af; }
@@ -361,7 +349,6 @@ body.curso-on .app { display: none; }
   .camino-top { gap: 20px; padding: 10px 4px 22px; }
   .marca b { font-size: 28px; }
   .marca span { font-size: 15px; }
-  .objetivo { min-width: 180px; padding: 12px 16px; }
   .skyline { right: 200px; width: 320px; }
 
   .tiempo-bloque {
@@ -371,7 +358,7 @@ body.curso-on .app { display: none; }
     align-items: center;
     margin-bottom: 18px;
   }
-  .tiempo-desfase { margin: 0; min-height: 120px; }
+  .tiempo-desfase { margin: 0; min-height: 76px; }
   .tiempo-leyenda { margin: 0; }
   .tiempo-scroll { grid-column: 1 / -1; overflow: visible; margin: 0; }
   .tiempo { min-width: 0; width: 100%; padding: 32px 4px 40px; }
@@ -443,7 +430,6 @@ body.curso-on .app { display: none; }
   .top-derecha { grid-column: 1 / -1; justify-self: stretch; align-items: stretch; }
   .top-acciones { justify-content: flex-end; }
   .anexos-btn.top-btn { flex: 1; max-width: 180px; }
-  .objetivo { justify-self: start; }
   .biblia-marco { height: calc(100vh - 300px); }
 }
 
@@ -454,3 +440,17 @@ body.curso-on .app { display: none; }
 .biblia-pagina.tema-entero .volver,
 .biblia-pagina.tema-entero h1 { display: none; }
 .biblia-pagina.tema-entero .biblia-marco { display: block; height: 100dvh; min-height: 100dvh; border: 0; border-radius: 0; }
+
+/* Programación día a día */
+.programacion { margin-top: 12px; }
+.prog-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.prog-head h2 { margin: 0; font-size: 18px; }
+.prog-head span { color: #c9ddff; font-size: 12px; font-weight: 800; }
+.prog-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; }
+.prog-tabla { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 13px; }
+.prog-tabla th { text-align: left; padding: 8px 8px 6px; color: #9fd0ff; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid rgba(150,196,255,.45); white-space: nowrap; }
+.prog-tabla td { padding: 9px 8px; border-bottom: 1px solid rgba(150,196,255,.18); vertical-align: middle; white-space: nowrap; }
+.prog-tabla tbody tr:last-child td { border-bottom: 0; }
+.prog-dia { color: #d5e6ff; font-weight: 800; }
+.prog-tarea { border: 0; background: transparent; color: #fff; font: inherit; font-weight: 800; padding: 0; cursor: pointer; text-align: left; }
+.prog-adjunto { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; border-radius: 999px; padding: 5px 10px; background: linear-gradient(180deg, #ffe08a, #f6b423); color: #3a2500; font-size: 12px; font-weight: 900; cursor: pointer; }
