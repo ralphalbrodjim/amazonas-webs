@@ -49,11 +49,11 @@ function Segmented(p: { value: string; onChange: (v: string) => void; options: {
 }
 function Page(p: { title: string; summary?: string; width?: string; palette?: string[]; children?: ReactNode }) {
   return <div className="chef-pagina" style={{ background: "#0B1322", color: "#FFFFFF", fontFamily: SANS, minHeight: "100vh" }}>
-    <header style={{ background: "#0B1322", color: "#FFFFFF" }}><div style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 20px", display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center" }}>
-      <div><div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 23, letterSpacing: 0.5, color: "#1B8CFF", textTransform: "uppercase" }}>El Chef de Antracita</div><div style={{ fontSize: 11, letterSpacing: 3, color: "#A9BCD6", marginTop: 4 }}>TU COCINA, BIEN ORGANIZADA</div></div>
-      <div style={{ background: "#1C2A47", color: "#FFFFFF", border: "1px solid #26365A", borderRadius: 999, padding: "8px 14px", fontSize: 12, fontWeight: 700 }}>Recetario personal · {R.length} recetas</div>
+    <header style={{ background: "#0B1322", color: "#FFFFFF" }}><div style={{ maxWidth: 1080, margin: "0 auto", padding: "10px 16px 6px", display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "center" }}>
+      <div><div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 23, letterSpacing: 0.5, color: "#1B8CFF", textTransform: "uppercase" }}>El Chef de Antracita</div><div style={{ fontSize: 11, letterSpacing: 3, color: "#A9BCD6", marginTop: 2 }}>TU COCINA, BIEN ORGANIZADA</div></div>
+      <div style={{ background: "#1C2A47", color: "#FFFFFF", border: "1px solid #26365A", borderRadius: 999, padding: "6px 12px", fontSize: 12, fontWeight: 700 }}>Recetario personal · {R.length} recetas</div>
     </div></header>
-    <main style={{ maxWidth: 1080, margin: "0 auto", padding: "20px 20px 48px" }}>{p.children}</main>
+    <main style={{ maxWidth: 1080, margin: "0 auto", padding: "8px 16px 48px" }}>{p.children}</main>
   </div>;
 }
 const EMO = (r: { pr: string; n: string }): string => { const p = norm(r.pr + " " + r.n); if (p.includes("pizza")) return "🍕"; if (p.includes("macarron") && p.includes("queso")) return "🧀"; if (p.includes("ensalada")) return "🥗"; if (p.includes("sandwich")) return "🥪"; if (p.includes("hamburguesa")) return "🍔"; if (p.includes("arroz") && (p.includes("sarten") || p.includes("meloso") || p.includes("paella"))) return "🥘"; if (p.includes("gamba")) return "🍤"; if (p.includes("verdura") || p.includes("judia") || p.includes("berenjena")) return "🥦"; if (p.includes("salmon") || p.includes("merluza") || p.includes("bacalao") || p.includes("dorada") || p.includes("lubina")) return "🐟"; if (p.includes("pollo")) return "🍗"; if (p.includes("tortilla") || p.includes("revuelto")) return "🍳"; if (p.includes("huevo")) return "🥚"; if (p.includes("arroz")) return "🍚"; if (p.includes("crema")) return "🥣"; if (p.includes("lenteja") || p.includes("garbanzo")) return "🫘"; if (p.includes("cogollo")) return "🥬"; if (p.includes("pasta")) return "🍝"; return "🍽️"; };

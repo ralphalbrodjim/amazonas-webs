@@ -770,3 +770,11 @@ html, body, #root { background: #0B1322; color: #FFFFFF; }
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
   box-shadow: 0 0 24px rgba(27,140,255,0.4);
 }
+
+
+/* Menos espacio entre las primeras cosas: título, pastilla, botones y filtros */
+.chef-recetario { margin-top: 2px; padding-top: 0; }
+.chef-recetario section { margin-top: 6px; }
+.tipo-desplegable { margin-top: 6px; gap: 3px; }
+.chef-recetario .rec-legend { margin-top: 5px; }
+.chef-recetario .fila-rec { margin-top: 10px; }
