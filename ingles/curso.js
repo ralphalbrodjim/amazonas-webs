@@ -169,19 +169,40 @@ function explicacionDe(actividad) {
 
 function programacion(datos) {
   const adjuntos = adjuntosGuardados();
-  const filas = BLOQUES.flatMap((bloque, indice) => bloque.actividades.map((actividad) => ({ bloque, indice, actividad })))
-    .sort((a, b) => a.actividad.fecha.localeCompare(b.actividad.fecha) || a.indice - b.indice)
-    .map(({ indice, actividad }) => {
+  const hoy = hoyMadrid();
+  const items = BLOQUES.flatMap((bloque, indice) => bloque.actividades.map((actividad) => ({ bloque, indice, actividad })))
+    .sort((a, b) => a.actividad.fecha.localeCompare(b.actividad.fecha) || a.indice - b.indice);
+  const deHoy = items.filter(({ actividad }) => actividad.fecha === hoy);
+  const hechas = items.filter(({ actividad }) => actividadHecha(actividad, datos)).length;
+  const pendientes = items.length - hechas;
+  const resumenHoy = deHoy.length
+    ? "⭐ Hoy toca: " + deHoy.map(({ actividad }) => escapeHtml(actividad.titulo)).join(" · ")
+    : "⭐ Hoy no toca tarea";
+  const resumen = '<div class="prog-resumen"><span class="prog-resumen-hoy">' + resumenHoy + '</span><span class="prog-resumen-chip hecho">✅ ' + hechas + ' hechas</span><span class="prog-resumen-chip pendiente">⏳ ' + pendientes + ' pendientes</span></div>';
+  let diaAnterior = "";
+  const filas = items.map(({ indice, actividad }) => {
       const abierto = bloqueAbierto(indice, datos);
-      const status = abierto ? chip(estadoActividad(actividad, datos)) : '<span class="chip cerrado">🔒 Bloqueado</span>';
+      const estado = abierto ? estadoActividad(actividad, datos) : "cerrado";
+      const status = abierto ? chip(estado) : '<span class="chip cerrado">🔒 Bloqueado</span>';
       const tarea = abierto
         ? '<button class="prog-tarea" type="button" data-ir="' + actividad.id + '">' + escapeHtml(actividad.titulo) + "</button>"
         : "<span>" + escapeHtml(actividad.titulo) + "</span>";
       const adjunto = adjuntos[actividad.id];
       const etiqueta = adjunto ? "📎 " + escapeHtml(adjunto) : "📎 Adjuntar";
-      return "<tr><td class=\"prog-dia\">" + diaCorto(actividad.fecha) + "</td><td>" + tarea + "</td><td class=\"prog-explicacion\">" + escapeHtml(explicacionDe(actividad)) + "</td><td>" + profesorDe(actividad) + "</td><td>" + status + '</td><td><label class="prog-adjunto" title="' + escapeHtml(adjunto || "Adjuntar documento") + '">' + etiqueta + '<input type="file" data-adjunto="' + actividad.id + '" hidden></label></td></tr>';
+      const esHoy = actividad.fecha === hoy;
+      const esPasado = actividad.fecha < hoy;
+      const nuevoDia = actividad.fecha !== diaAnterior;
+      diaAnterior = actividad.fecha;
+      const [year, month, day] = actividad.fecha.split("-").map(Number);
+      const dias = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+      const meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+      const diaSemana = dias[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+      const dia = '<span class="prog-dia-badge"><small>' + diaSemana + '</small><b>' + day + '</b><small>' + meses[month - 1] + "</small></span>" + (esHoy ? '<span class="prog-hoy-pill">HOY</span>' : "");
+      const profesor = profesorDe(actividad);
+      const clases = "prog-fila estado-" + estado + (esHoy ? " es-hoy" : "") + (esPasado && !esHoy ? " es-pasado" : "") + (nuevoDia ? " nuevo-dia" : "");
+      return '<tr class="' + clases + '"' + (esHoy && nuevoDia ? ' id="prog-hoy"' : "") + '><td class="prog-dia">' + dia + "</td><td>" + tarea + '</td><td class="prog-explicacion">' + escapeHtml(explicacionDe(actividad)) + '</td><td><span class="prog-profesor"><i>' + profesor.charAt(0) + "</i>" + profesor + '</span></td><td class="prog-status">' + status + '</td><td><label class="prog-adjunto" title="' + escapeHtml(adjunto || "Adjuntar documento") + '">' + etiqueta + '<input type="file" data-adjunto="' + actividad.id + '" hidden></label></td></tr>';
     }).join("");
-  return '<section class="panel programacion"><div class="prog-head"><h2>📅 Programación</h2><span>Día a día</span></div><div class="prog-scroll"><table class="prog-tabla"><thead><tr><th>Día</th><th>Tarea</th><th>Explicación</th><th>Profesor</th><th>Status</th><th>Adjunto</th></tr></thead><tbody>' + filas + "</tbody></table></div></section>";
+  return '<section class="panel programacion"><div class="prog-head"><h2>📅 Programación</h2><span>Día a día</span></div>' + resumen + '<div class="prog-scroll"><table class="prog-tabla"><thead><tr><th>Día</th><th>Tarea</th><th>Explicación</th><th>Profesor</th><th>Status</th><th>Adjunto</th></tr></thead><tbody>' + filas + "</tbody></table></div></section>";
 }
 
 function engancharAdjuntos() {
@@ -271,6 +292,8 @@ function pintarProgramacionPagina() {
   root.querySelectorAll("[data-ir]").forEach((button) => { button.onclick = () => { location.hash = "#/actividad/" + button.dataset.ir; }; });
   engancharAdjuntos();
   engancharTop();
+  const filaHoy = document.getElementById("prog-hoy");
+  if (filaHoy) filaHoy.scrollIntoView({ block: "center" });
 }
 
 function pintarBibliaPagina() {

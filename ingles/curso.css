@@ -461,3 +461,33 @@ body.curso-on .app { display: none; }
 .programacion-pagina .programacion { margin-top: 10px; padding: 18px; }
 .programacion-pagina .prog-tabla { font-size: 14px; }
 .prog-explicacion { white-space: normal !important; min-width: 210px; color: #c9ddff; line-height: 1.35; }
+
+/* Programación de un vistazo: hoy destacado y status en color */
+.prog-resumen { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.prog-resumen-hoy { flex: 1 1 220px; padding: 10px 14px; border-radius: 14px; background: linear-gradient(135deg, rgba(255,209,102,.28), rgba(27,140,255,.28)); border: 1px solid rgba(255,209,102,.65); color: #fff; font-size: 14px; font-weight: 900; line-height: 1.35; }
+.prog-resumen-chip { padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; white-space: nowrap; }
+.prog-resumen-chip.hecho { background: #b7f5c8; color: #0d5b32; }
+.prog-resumen-chip.pendiente { background: #f6c453; color: #3a2500; }
+.prog-tabla tbody tr.nuevo-dia td { border-top: 2px solid rgba(150,196,255,.4); }
+.prog-tabla tbody tr.es-pasado { opacity: .55; }
+.prog-tabla tbody tr.es-hoy td { background: linear-gradient(90deg, rgba(255,209,102,.24), rgba(27,140,255,.18)); border-bottom-color: rgba(255,209,102,.55); }
+.prog-tabla tbody tr.es-hoy td:first-child { box-shadow: inset 4px 0 0 #ffd166; }
+.prog-tabla tbody tr.estado-completado td:first-child { box-shadow: inset 4px 0 0 #2ecc71; }
+.prog-tabla tbody tr.estado-en-curso td:first-child, .prog-tabla tbody tr.estado-a-medias td:first-child { box-shadow: inset 4px 0 0 #f0a202; }
+.prog-tabla tbody tr.estado-pendiente td:first-child { box-shadow: inset 4px 0 0 #f6c453; }
+.prog-tabla tbody tr.es-hoy td:first-child { box-shadow: inset 5px 0 0 #ffd166; }
+.prog-dia-badge { display: inline-flex; flex-direction: column; align-items: center; min-width: 44px; padding: 5px 7px; border-radius: 12px; background: rgba(27,140,255,.2); border: 1px solid rgba(150,196,255,.5); line-height: 1.05; }
+.prog-dia-badge small { font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #9fd0ff; }
+.prog-dia-badge b { font-size: 19px; color: #fff; }
+.es-hoy .prog-dia-badge { background: linear-gradient(180deg, #ffe08a, #f6b423); border-color: #ffe08a; }
+.es-hoy .prog-dia-badge small, .es-hoy .prog-dia-badge b { color: #3a2500; }
+.prog-hoy-pill { display: inline-block; margin-left: 6px; padding: 3px 8px; border-radius: 999px; background: #ffd166; color: #3a2500; font-size: 11px; font-weight: 1000; letter-spacing: .08em; vertical-align: middle; }
+.prog-profesor { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; color: #eaf3ff; }
+.prog-profesor i { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(180deg, #1b8cff, #0b5fc0); color: #fff; font-style: normal; font-size: 13px; font-weight: 1000; }
+.prog-status .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; font-size: 12px; white-space: nowrap; }
+.prog-status .chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.prog-status .chip.hecho { background: #2ecc71; color: #06351c; }
+.prog-status .chip.curso, .prog-status .chip.medias { background: #ff9f1a; color: #3a2500; }
+.prog-status .chip.pendiente { background: #ffd166; color: #3a2500; }
+.prog-status .chip.cerrado { background: rgba(150,196,255,.22); color: #c9ddff; }
+.prog-tabla .prog-tarea { font-size: 15px; }
