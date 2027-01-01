@@ -26,9 +26,12 @@ function FiltroMulti(p: { id: string; label: string; aria: string; todo: string;
   return (
     <div className="tipo-desplegable filtro-multi">
       <span className="tipo-desplegable-label" id={p.id + "-label"}>{p.label}</span>
-      <button type="button" id={p.id} className="tipo-desplegable-select filtro-multi-btn" aria-label={p.aria} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="filtro-multi-resumen">{resumen}</span><span aria-hidden="true">⌄</span>
-      </button>
+      <div className="filtro-multi-fila">
+        <button type="button" id={p.id} className="tipo-desplegable-select filtro-multi-btn" aria-label={p.aria} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span className="filtro-multi-resumen">{resumen}</span><span aria-hidden="true">⌄</span>
+        </button>
+        {open && <button type="button" className="filtro-multi-listo filtro-multi-listo-arriba" onClick={() => setOpen(false)}>Listo</button>}
+      </div>
       {open && <>
         <button type="button" className="filtro-multi-fondo" aria-label="Cerrar" onClick={() => setOpen(false)} />
         <div className="filtro-multi-panel" role="listbox" aria-multiselectable="true" aria-labelledby={p.id + "-label"}>
@@ -43,7 +46,6 @@ function FiltroMulti(p: { id: string; label: string; aria: string; todo: string;
               <span>{o.label}</span>
             </label>
           ))}
-          <button type="button" className="filtro-multi-listo" onClick={() => setOpen(false)}>Listo</button>
         </div>
       </>}
     </div>
