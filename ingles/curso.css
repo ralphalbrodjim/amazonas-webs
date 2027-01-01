@@ -423,13 +423,13 @@ body.curso-on .app { display: none; }
 /* Anexos y Biblia arriba a la derecha */
 .top-derecha { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; position: relative; z-index: 2; }
 .top-acciones { display: flex; gap: 8px; }
-.anexos-btn.top-btn { width: auto; margin: 0; min-height: 44px; padding: 0 16px; font-size: 16px; border-radius: 14px; }
+.anexos-btn.top-btn { width: auto; margin: 0; min-height: 44px; padding: 0 14px; font-size: 15px; border-radius: 14px; white-space: nowrap; }
 .biblia-marco { width: 100%; height: calc(100vh - 230px); min-height: 520px; border: 1px solid rgba(150,196,255,.55); border-radius: 18px; background: #f4f6f9; }
 @media (max-width: 720px) {
   .camino-top { grid-template-columns: auto 1fr; }
   .top-derecha { grid-column: 1 / -1; justify-self: stretch; align-items: stretch; }
   .top-acciones { justify-content: flex-end; }
-  .anexos-btn.top-btn { flex: 1; max-width: 180px; }
+  .anexos-btn.top-btn { flex: 1 1 0; max-width: none; padding: 0 6px; font-size: 13.5px; }
   .biblia-marco { height: calc(100vh - 300px); }
 }
 
@@ -447,10 +447,17 @@ body.curso-on .app { display: none; }
 .prog-head h2 { margin: 0; font-size: 18px; }
 .prog-head span { color: #c9ddff; font-size: 12px; font-weight: 800; }
 .prog-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; }
-.prog-tabla { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 13px; }
+.prog-tabla { width: 100%; min-width: 840px; border-collapse: collapse; font-size: 13px; }
 .prog-tabla th { text-align: left; padding: 8px 8px 6px; color: #9fd0ff; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid rgba(150,196,255,.45); white-space: nowrap; }
 .prog-tabla td { padding: 9px 8px; border-bottom: 1px solid rgba(150,196,255,.18); vertical-align: middle; white-space: nowrap; }
 .prog-tabla tbody tr:last-child td { border-bottom: 0; }
 .prog-dia { color: #d5e6ff; font-weight: 800; }
 .prog-tarea { border: 0; background: transparent; color: #fff; font: inherit; font-weight: 800; padding: 0; cursor: pointer; text-align: left; }
 .prog-adjunto { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; border-radius: 999px; padding: 5px 10px; background: linear-gradient(180deg, #ffe08a, #f6b423); color: #3a2500; font-size: 12px; font-weight: 900; cursor: pointer; }
+
+/* Programación en apartado aparte, a página entera */
+.programacion-pagina .camino-wrap { max-width: none; }
+.programacion-pagina h1 { margin: 8px 0 4px; font-size: 28px; }
+.programacion-pagina .programacion { margin-top: 10px; padding: 18px; }
+.programacion-pagina .prog-tabla { font-size: 14px; }
+.prog-explicacion { white-space: normal !important; min-width: 210px; color: #c9ddff; line-height: 1.35; }

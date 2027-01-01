@@ -93,10 +93,12 @@ function pintarCuenta() {
 }
 
 function cabecera() {
-  return '<header class="camino-top"><div class="emblema" aria-hidden="true"><div>CH<small>HOUSE</small></div></div><div class="marca"><b>The Cambridge House</b><span>Tu camino de B2 a C1 · Aprende. Practica. Avanza.</span></div><div class="top-derecha"><nav class="top-acciones" aria-label="Anexos y Biblia"><button type="button" class="anexos-btn top-btn" id="curso-anexos-btn"><span aria-hidden="true">📎</span> Anexos <b id="curso-anexos-n" hidden></b></button><button type="button" class="anexos-btn top-btn" id="curso-biblia-btn"><span aria-hidden="true">📖</span> Biblia</button></nav><button type="button" class="salir" id="curso-salir">Salir</button></div><svg class="skyline" viewBox="0 0 280 78" aria-hidden="true"><path fill="#16386a" d="M0 78V48h18v-16h10v16h14V30h22v48h16V22h8v-14h6v14h8v56h20V36h28v42h12V18h10V6h8v12h10v60h16V40h24v38h18V28h20v50z"/><circle cx="214" cy="28" r="5" fill="#9fd0ff"/></svg></header>';
+  return '<header class="camino-top"><div class="emblema" aria-hidden="true"><div>CH<small>HOUSE</small></div></div><div class="marca"><b>The Cambridge House</b><span>Tu camino de B2 a C1 · Aprende. Practica. Avanza.</span></div><div class="top-derecha"><nav class="top-acciones" aria-label="Programación, Anexos y Biblia"><button type="button" class="anexos-btn top-btn" id="curso-programacion-btn"><span aria-hidden="true">📅</span> Programación</button><button type="button" class="anexos-btn top-btn" id="curso-anexos-btn"><span aria-hidden="true">📎</span> Anexos <b id="curso-anexos-n" hidden></b></button><button type="button" class="anexos-btn top-btn" id="curso-biblia-btn"><span aria-hidden="true">📖</span> Biblia</button></nav><button type="button" class="salir" id="curso-salir">Salir</button></div><svg class="skyline" viewBox="0 0 280 78" aria-hidden="true"><path fill="#16386a" d="M0 78V48h18v-16h10v16h14V30h22v48h16V22h8v-14h6v14h8v56h20V36h28v42h12V18h10V6h8v12h10v60h16V40h24v38h18V28h20v50z"/><circle cx="214" cy="28" r="5" fill="#9fd0ff"/></svg></header>';
 }
 
 function engancharTop() {
+  const programacionBtn = document.getElementById("curso-programacion-btn");
+  if (programacionBtn) programacionBtn.onclick = () => { location.hash = "#/programacion"; };
   const anexos = document.getElementById("curso-anexos-btn");
   if (anexos) anexos.onclick = () => { location.hash = "#/anexos"; };
   const biblia = document.getElementById("curso-biblia-btn");
@@ -144,6 +146,27 @@ function diaCorto(iso) {
   return dias[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] + " " + fechaCorta(iso);
 }
 
+function explicacionDe(actividad) {
+  const textos = {
+    "b0-reading": "Comprensión lectora del examen inicial",
+    "b0-uoe": "Gramática y vocabulario del examen inicial",
+    "b0-listening": "Comprensión auditiva del examen inicial",
+    "b0-writing": "Ensayo de opinión del examen inicial",
+    "b0-speaking": "Conversación del examen inicial",
+    "b1-p1": "Huecos con opciones: vocabulario en contexto",
+    "b1-p2": "Huecos abiertos: gramática en contexto",
+    "b1-p3": "Formación de palabras a partir de una raíz",
+    "b1-p4": "Transformar frases con una palabra clave",
+    "b1-r56": "Lectura: preguntas y textos que encajan",
+    "b1-r78": "Lectura: emparejar y completar el texto",
+    "b1-voc": "Vocabulario y escucha de la semana",
+  };
+  if (textos[actividad.id]) return textos[actividad.id];
+  if (actividad.kind === "writing") return "Redacción para entregar";
+  if (actividad.kind === "speaking") return "Práctica oral guiada";
+  return "Ejercicios del bloque";
+}
+
 function programacion(datos) {
   const adjuntos = adjuntosGuardados();
   const filas = BLOQUES.flatMap((bloque, indice) => bloque.actividades.map((actividad) => ({ bloque, indice, actividad })))
@@ -156,9 +179,9 @@ function programacion(datos) {
         : "<span>" + escapeHtml(actividad.titulo) + "</span>";
       const adjunto = adjuntos[actividad.id];
       const etiqueta = adjunto ? "📎 " + escapeHtml(adjunto) : "📎 Adjuntar";
-      return "<tr><td class=\"prog-dia\">" + diaCorto(actividad.fecha) + "</td><td>" + tarea + "</td><td>" + profesorDe(actividad) + "</td><td>" + status + '</td><td><label class="prog-adjunto" title="' + escapeHtml(adjunto || "Adjuntar documento") + '">' + etiqueta + '<input type="file" data-adjunto="' + actividad.id + '" hidden></label></td></tr>';
+      return "<tr><td class=\"prog-dia\">" + diaCorto(actividad.fecha) + "</td><td>" + tarea + "</td><td class=\"prog-explicacion\">" + escapeHtml(explicacionDe(actividad)) + "</td><td>" + profesorDe(actividad) + "</td><td>" + status + '</td><td><label class="prog-adjunto" title="' + escapeHtml(adjunto || "Adjuntar documento") + '">' + etiqueta + '<input type="file" data-adjunto="' + actividad.id + '" hidden></label></td></tr>';
     }).join("");
-  return '<section class="panel programacion"><div class="prog-head"><h2>📅 Programación</h2><span>Día a día</span></div><div class="prog-scroll"><table class="prog-tabla"><thead><tr><th>Día</th><th>Tarea</th><th>Profesor</th><th>Status</th><th>Adjunto</th></tr></thead><tbody>' + filas + "</tbody></table></div></section>";
+  return '<section class="panel programacion"><div class="prog-head"><h2>📅 Programación</h2><span>Día a día</span></div><div class="prog-scroll"><table class="prog-tabla"><thead><tr><th>Día</th><th>Tarea</th><th>Explicación</th><th>Profesor</th><th>Status</th><th>Adjunto</th></tr></thead><tbody>' + filas + "</tbody></table></div></section>";
 }
 
 function engancharAdjuntos() {
@@ -241,6 +264,15 @@ function pintarAnexosPagina() {
   });
 }
 
+function pintarProgramacionPagina() {
+  const datos = progreso();
+  root.innerHTML = '<div class="camino programacion-pagina"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><h1>Programación</h1>' + programacion(datos) + "</div></div>";
+  document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
+  root.querySelectorAll("[data-ir]").forEach((button) => { button.onclick = () => { location.hash = "#/actividad/" + button.dataset.ir; }; });
+  engancharAdjuntos();
+  engancharTop();
+}
+
 function pintarBibliaPagina() {
   root.innerHTML = '<div class="camino biblia-pagina"><div class="camino-wrap">' + cabecera() + '<button class="volver" type="button" id="curso-volver">← Volver</button><h1>Biblia</h1><iframe class="biblia-marco" src="biblia.html?v=20261223formatos" title="Biblia de inglés"></iframe></div></div>';
   document.getElementById("curso-volver").onclick = () => { location.hash = "#/camino"; };
@@ -269,10 +301,9 @@ function pintarCamino() {
       : "Has completado los bloques que ya están abiertos.";
   root.innerHTML = '<div class="camino"><div class="camino-wrap">' + cabecera() + lineaTiempo(datos) +
     '<section class="fila"><article class="panel progreso">' + anillo(vista.pct, "") + '<div><b>Progreso general</b><span>' + vista.hechas + " de " + vista.total + ' actividades completadas</span><div class="barra"><i style="width:' + vista.pct + '%"></i></div></div></article><article class="panel reco"><div class="bombilla" aria-hidden="true">💡</div><div><b>Recomendación de la semana</b><span>' + escapeHtml(texto) + "</span></div></article></section>" +
-    programacion(datos) + bloqueCero(datos, vista) + bloqueUno(datos) + cerrados() +
+    bloqueCero(datos, vista) + bloqueUno(datos) + cerrados() +
     pies(vista) + '<button class="academia" type="button" id="curso-academia">Resto de la academia</button></div></div>';
   root.querySelectorAll("[data-ir]").forEach((button) => { button.onclick = () => { location.hash = "#/actividad/" + button.dataset.ir; }; });
-  engancharAdjuntos();
   const academia = document.getElementById("curso-academia");
   if (academia) academia.onclick = () => { if (window.go) window.go("home"); };
   engancharTop();
@@ -366,7 +397,7 @@ function pintarEntrada() {
 }
 
 function esRutaCurso(hash) {
-  return !hash || hash === "#/camino" || hash === "#camino" || hash === "#/anexos" || hash === "#/biblia" || hash.startsWith("#/actividad/");
+  return !hash || hash === "#/camino" || hash === "#camino" || hash === "#/anexos" || hash === "#/biblia" || hash === "#/programacion" || hash.startsWith("#/actividad/");
 }
 
 function render() {
@@ -379,6 +410,7 @@ function render() {
   if (!conSesion()) { pintarEntrada(); return; }
   if (hash === "#/anexos") { pintarAnexosPagina(); window.scrollTo(0, 0); return; }
   if (hash === "#/biblia") { pintarBibliaPagina(); window.scrollTo(0, 0); return; }
+  if (hash === "#/programacion") { pintarProgramacionPagina(); window.scrollTo(0, 0); return; }
   if (hash.startsWith("#/actividad/")) {
     pintarActividad(decodeURIComponent(hash.slice("#/actividad/".length)));
     window.scrollTo(0, 0);
