@@ -101,10 +101,10 @@ export function Dashboard(props: { hoy?: string }) {
 
   const filas = filasDe(vista, hoy, actividad, cargadas);
   const lunesActual = lunesDe(hoy);
-  const filasVisibles = vista === "semana"
-    ? filas.filter((fila, indice) => fila.id === lunesActual || (historicoAbierto && indice >= 1 && indice <= 3))
+  const filasVisibles = vista === "semana" && !historicoAbierto
+    ? filas.slice(0, 3)
     : filas;
-  const hayHistorico = vista === "semana" && filas.length > 1;
+  const hayHistorico = vista === "semana" && filas.length > 3;
 
   function marcar(fecha: string, id: ActividadId) {
     const monday = lunesDe(fecha);
