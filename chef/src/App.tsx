@@ -446,6 +446,7 @@ export default function App() {
   const [fCong, setFCong] = useState<string>("todas");
   const [fFav, setFFav] = useState<boolean>(false);
   const [fTop, setFTop] = useState(false);
+  const [filtrosOn, setFiltrosOn] = useState(false);
   const [abierta, setAbierta] = useState<string>("");
   const [racR, setRacR] = useState<number>(0);
   const [msg, setMsg] = useState<string>("");
@@ -758,18 +759,22 @@ export default function App() {
 
       {vista === "rec" && (
         <Section>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "space-between", alignItems: "flex-end", marginTop: 8 }}>
-            <div style={{ flex: "1 1 300px" }}>
-              <div style={{ color: C.kicker, fontSize: 12, fontWeight: 700, letterSpacing: 2 }}>COCINAR CADA DÍA, SIN COMPLICARSE</div>
-              <h1 style={{ fontFamily: SERIF, fontWeight: 500, fontSize: "clamp(32px, 6vw, 46px)", color: C.text, margin: "6px 0" }}>¿Qué cocinamos hoy?</h1>
-              <div style={{ color: C.muted, fontSize: 15 }}>Todas tus recetas, paso a paso y listas para llevar a la mesa.</div>
+          <div className="chef-hero">
+            <div className="chef-hero-txt">
+              <div className="chef-kicker">COCINAR CADA DÍA, SIN COMPLICARSE</div>
+              <h1 className="chef-hero-titulo">¿Qué cocinamos hoy?</h1>
+              <div className="chef-hero-sub">Todas tus recetas, paso a paso y listas para llevar a la mesa.</div>
             </div>
-            <Button label="Planificar semana →" onClick={() => setVista("cal")} />
+            <button type="button" className="chef-plan-btn" onClick={() => setVista("cal")}>📅 Planificar semana →</button>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12, margin: "20px 0" }}>
-            {[[R.length, "Recetas propias"], [R.filter((r: Rec) => r.sana === "Sí").length, "Marcadas sanas"], [R.filter((r: Rec) => r.tm.startsWith("Sí")).length, "Con Thermomix"]].map((k: (string | number)[]) => <div key={String(k[1])} style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: "16px 18px" }}><div style={{ fontFamily: SERIF, fontSize: 30, color: C.text }}>{k[0]}</div><div style={{ fontSize: 13, color: C.muted, marginTop: 4 }}>{k[1]}</div></div>)}
+          <div className="chef-stats" aria-label="Tu recetario en cifras">
+            <button type="button" className={"chef-stat" + (sinFiltros ? " on" : "")} onClick={limpiar}><span className="chef-stat-ico">🍲</span><span className="chef-stat-num">{R.length}</span><span className="chef-stat-lbl">Recetas propias</span></button>
+            <button type="button" className={"chef-stat" + (fSana === "Sí" ? " on" : "")} onClick={() => setFSana(fSana === "Sí" ? "todas" : "Sí")}><span className="chef-stat-ico">🥗</span><span className="chef-stat-num">{R.filter((r: Rec) => r.sana === "Sí").length}</span><span className="chef-stat-lbl">Marcadas sanas</span></button>
+            <button type="button" className={"chef-stat" + (fTM === "Sí" ? " on" : "")} onClick={() => setFTM(fTM === "Sí" ? "todas" : "Sí")}><span className="chef-stat-ico">🤖</span><span className="chef-stat-num">{R.filter((r: Rec) => r.tm.startsWith("Sí")).length}</span><span className="chef-stat-lbl">Con Thermomix</span></button>
+            <button type="button" className={"chef-stat" + (fFav ? " on" : "")} onClick={() => setFFav(!fFav)}><span className="chef-stat-ico">⭐</span><span className="chef-stat-num">{st.fav.length}</span><span className="chef-stat-lbl">Favoritos</span></button>
           </div>
           <div className="buscar">
+            <span className="buscar-ico" aria-hidden="true">🔍</span>
             <input className="buscar-input" aria-label="Buscar plato o ingrediente" aria-autocomplete="list" aria-expanded={qOn && (sugPlatos.length + sugIng.length) > 0} value={q} placeholder="Buscar plato o ingrediente…" onChange={(e: ChangeEvent<HTMLInputElement>) => { setQ(e.target.value); setQOn(true); }} onFocus={() => setQOn(true)} onBlur={() => window.setTimeout(() => setQOn(false), 250)} />
             {qOn && (sugPlatos.length + sugIng.length) > 0 ? (
               <div className="sugerencias" role="listbox">
@@ -780,7 +785,18 @@ export default function App() {
               </div>
             ) : null}
           </div>
-          <div style={{ ...row, marginTop: 12 }}>
+          <div className="chef-rapidos" aria-label="Filtros rápidos">
+            <button type="button" className={"tipo-chip" + (sinFiltros ? " on" : "")} onClick={limpiar}>🍽️ Todo</button>
+            <button type="button" className={"tipo-chip" + (fFav ? " on" : "")} onClick={() => setFFav(!fFav)}>⭐ Favoritos</button>
+            <button type="button" className={"tipo-chip" + (fTop ? " on" : "")} onClick={() => setFTop(!fTop)}>🏆 Mejor valoradas</button>
+            <button type="button" className={"tipo-chip" + (fT === "30" ? " on" : "")} onClick={() => setFT(fT === "30" ? "todas" : "30")}>⚡ ≤ 30 min</button>
+            <button type="button" className={"tipo-chip" + (fSana === "Sí" ? " on" : "")} onClick={() => setFSana(fSana === "Sí" ? "todas" : "Sí")}>🥗 Sanas</button>
+            <button type="button" className={"tipo-chip" + (fTM === "Sí" ? " on" : "")} onClick={() => setFTM(fTM === "Sí" ? "todas" : "Sí")}>🍲 Thermomix</button>
+            <button type="button" className={"tipo-chip" + (fCC === "Comida" ? " on" : "")} onClick={() => setFCC(fCC === "Comida" ? "todas" : "Comida")}>☀️ Comida</button>
+            <button type="button" className={"tipo-chip" + (fCC === "Cena" ? " on" : "")} onClick={() => setFCC(fCC === "Cena" ? "todas" : "Cena")}>🌙 Cena</button>
+            <button type="button" className={"tipo-chip chef-filtros-btn" + (filtrosOn ? " on" : "")} aria-expanded={filtrosOn} onClick={() => setFiltrosOn(!filtrosOn)}>⚙️ Filtros{filtros.length ? " · " + filtros.length : ""} {filtrosOn ? "▴" : "▾"}</button>
+          </div>
+          {filtrosOn && <div className="chef-filtros-panel">
             {sel(orden, setOrden, [["nombre", "Por nombre"], ["tiempo", "Por tiempo"], ["fav", "Favoritos primero"]], "Ordenar")}
             {sel(fCC, setFCC, [["todas", "Comida y cena"], ["Comida", "Comida"], ["Cena", "Cena"]], "Comida / Cena")}
             <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12, color: C.muted, flex: "1 1 180px" }}>Por ingrediente
@@ -795,8 +811,7 @@ export default function App() {
             {sel(fTM, setFTM, [["todas", "Todas"], ["Sí", "Con Thermomix"], ["No", "Sin Thermomix"]], "Thermomix")}
             {sel(fCong, setFCong, [["todas", "Todas"], ["Sí", "Se congela"], ["No", "No se congela"]], "Conservación")}
             <Toggle label="Solo favoritos" value={fFav} onChange={setFFav} />
-            <button type="button" className={"tipo-chip" + (fTop ? " on" : "")} onClick={() => setFTop(!fTop)}>Mejor valoradas</button>
-          </div>
+          </div>}
           <div className="tipo-row" aria-label="Por tipo de plato">
             <button type="button" className={"tipo-chip" + (fTipo === "" ? " on" : "")} onClick={() => setFTipo("")}>Todos</button>
             {TIPO_OPTS.map(([name, count]) => <button type="button" key={name} className={"tipo-chip" + (fTipo === name ? " on" : "")} onClick={() => setFTipo(fTipo === name ? "" : name)}>{name} <span>{count}</span></button>)}

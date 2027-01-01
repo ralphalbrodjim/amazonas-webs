@@ -534,3 +534,59 @@ button.ws-link {
   .rec-card-lg { flex-basis: 210px; }
   .rec-card-lg .rec-mini img, .rec-card-lg .rec-emoji { height: 140px; }
 }
+
+/* Parte superior estilo Netflix: héroe, cifras que se deslizan y pastillas */
+.chef-hero {
+  display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: flex-end;
+  margin-top: 8px; padding: 22px 20px; border-radius: 24px; color: #fff;
+  background: linear-gradient(120deg, #1F3B34 0%, #2F5A4B 58%, #B8742A 135%);
+  box-shadow: 0 10px 28px rgba(31, 59, 52, 0.28);
+}
+.chef-kicker { color: #E9C98F; font-size: 11px; font-weight: 800; letter-spacing: 2px; }
+.chef-hero-titulo { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; font-size: clamp(32px, 7vw, 48px); margin: 6px 0; line-height: 1.05; }
+.chef-hero-sub { color: rgba(255,255,255,0.88); font-size: 15px; }
+.chef-plan-btn {
+  border: none; border-radius: 999px; padding: 13px 20px; cursor: pointer;
+  background: #FFFDF7; color: #1F3B34; font-weight: 800; font-size: 15px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+}
+.chef-plan-btn:active { transform: scale(0.97); }
+.chef-stats {
+  display: flex; gap: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity; scrollbar-width: none; padding: 16px 2px 8px;
+}
+.chef-stats::-webkit-scrollbar, .chef-rapidos::-webkit-scrollbar { display: none; }
+.chef-stat {
+  flex: 0 0 138px; scroll-snap-align: start; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px; padding: 16px 18px;
+  border-radius: 20px; border: 2px solid #E4DDCF; background: #FFFDF7; color: #1E2B27;
+  box-shadow: 0 4px 14px rgba(30,43,39,0.08);
+}
+.chef-stat:active { transform: scale(0.97); }
+.chef-stat.on { background: #1F3B34; border-color: #1F3B34; color: #fff; }
+.chef-stat-ico { font-size: 22px; }
+.chef-stat-num { font-family: Georgia, 'Times New Roman', serif; font-size: 34px; line-height: 1.1; }
+.chef-stat-lbl { font-size: 13px; font-weight: 700; opacity: 0.75; }
+.buscar { margin-top: 10px; }
+.buscar-ico { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 17px; pointer-events: none; }
+.buscar-input {
+  min-height: 54px; border-radius: 999px; border: 2px solid #E4DDCF;
+  padding: 12px 18px 12px 46px; box-shadow: 0 4px 14px rgba(30,43,39,0.07);
+}
+.buscar-input:focus { outline: none; border-color: #2F5A4B; }
+.chef-rapidos {
+  display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; margin-top: 14px; padding: 2px 2px 6px;
+}
+.chef-rapidos .tipo-chip { min-height: 44px; font-size: 15px; padding: 8px 16px; box-shadow: 0 2px 8px rgba(30,43,39,0.06); }
+.chef-rapidos .tipo-chip:active { transform: scale(0.96); }
+.chef-filtros-btn { border-style: dashed; }
+.chef-filtros-panel {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+  margin-top: 8px; padding: 16px; border-radius: 20px;
+  background: #FFFDF7; border: 1px solid #E4DDCF; box-shadow: 0 4px 14px rgba(30,43,39,0.07);
+}
+@media (min-width: 760px) {
+  .chef-stat { flex-basis: 170px; }
+  .chef-hero { padding: 30px 28px; }
+}
