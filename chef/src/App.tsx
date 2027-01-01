@@ -454,8 +454,6 @@ export default function App() {
   const escribirNotas = (value: string) => { notasEdited.current = true; setNotasLibres(value); };
   useEffect(() => { if (notasEdited.current) chefSync.push("chef-notas-nuevas", notasLibres); }, [notasLibres]);
   const mailtoNotas = "mailto:ralphdg@mail.grokbot.com?subject=" + encodeURIComponent("Nuevas recetas para el Chef") + "&body=" + encodeURIComponent(notasLibres);
-  const [q, setQ] = useState<string>("");
-  const [qOn, setQOn] = useState(false);
   const [fIng, setFIng] = useState("");
   const [fTipo, setFTipo] = useState("");
   const [fCC, setFCC] = useState<string>("todas");
@@ -501,11 +499,9 @@ export default function App() {
   if (fTop) filtros.push({ k: "top", label: "Mejor valoradas", clear: () => setFTop(false) });
   if (fIng) filtros.push({ k: "ing", label: fIng, clear: () => setFIng("") });
   if (fTipo) filtros.push({ k: "tipo", label: fTipo, clear: () => setFTipo("") });
-  const limpiar = () => { setFCC("todas"); setFSana("todas"); setFDif("todas"); setFT("todas"); setFTM("todas"); setFCong("todas"); setFFav(false); setFTop(false); setFIng(""); setFTipo(""); setQ(""); setQOn(false); };
+  const limpiar = () => { setFCC("todas"); setFSana("todas"); setFDif("todas"); setFT("todas"); setFTM("todas"); setFCong("todas"); setFFav(false); setFTop(false); setFIng(""); setFTipo(""); };
 
   const lista = useMemo(() => R.filter((r: Rec) => {
-    const nq = norm(q);
-    if (nq && !norm(r.n + " " + r.pr + " " + r.ing.map((i: string[]) => i[1]).join(" ")).includes(nq)) return false;
     if (fIng && !r.ing.some((i: string[]) => canon(i[1]) === fIng)) return false;
     if (fTipo && r.pr !== fTipo) return false;
     if (fCC !== "todas" && !r.cc.startsWith(fCC)) return false;
@@ -517,7 +513,7 @@ export default function App() {
     if (fFav && !st.fav.includes(r.n)) return false;
     if (fTop && notaDe(r, st.notas) < 4) return false;
     return true;
-  }), [q, fCC, fSana, fDif, fT, fTM, fCong, fFav, fTop, fIng, fTipo, st.fav, st.notas, catalogTick]);
+  }), [fCC, fSana, fDif, fT, fTM, fCong, fFav, fTop, fIng, fTipo, st.fav, st.notas, catalogTick]);
 
   const toggleFav = (n: string) => up({ fav: st.fav.includes(n) ? st.fav.filter((x: string) => x !== n) : [...st.fav, n] });
   const puntuar = (nombre: string, n: number) => up({ notas: { ...(st.notas || {}), [nombre]: n } });
@@ -698,10 +694,6 @@ export default function App() {
   const CATS = ["Verduras y fruta", "Proteínas", "Lácteos", "Despensa", "Básicos", "Recordatorio"];
   const textoCompra = (): string => CATS.filter((c: string) => compra[c]).map((c: string) => c.toUpperCase() + "\n" + compra[c].map((i: { c: string; qty: string }) => `${st.checks.includes(i.c) ? "[x]" : "[ ]"} ${i.c}: ${i.qty}`).join("\n")).join("\n\n");
 
-  const nq = norm(q);
-  const sugPlatos = nq ? R.filter((r: Rec) => norm(r.n).includes(nq)).slice(0, 6) : [];
-  const sugIng = nq ? ING_OPTS.filter(([name]) => norm(name).includes(nq)).slice(0, 6) : [];
-
   const rec = R.find((r: Rec) => r.n === abierta);
   const factor = rec ? (racR || rec.rac) / rec.rac : 1;
   const noEsc = rec ? rec.ing.filter((i: string[]) => scaleQty(i[0], 2) === null || NOSCALE.test(i[0])).map((i: string[]) => `${i[1]} (${i[0]})`) : [];
@@ -760,7 +752,7 @@ export default function App() {
       <span role="button" aria-label={"Favorito " + r.n} className="rec-fav" onClick={(e: MouseEvent) => { e.stopPropagation(); e.preventDefault(); toggleFav(r.n); }}>{st.fav.includes(r.n) ? "★" : "☆"}</span>
     </div>
   );
-  const sinFiltros = filtros.length === 0 && !q;
+  const sinFiltros = filtros.length === 0;
   const ultimas = [...R].sort((a: Rec, b: Rec) => (b.subida || "").localeCompare(a.subida || "") || R.indexOf(b) - R.indexOf(a)).slice(0, 12);
   const propuestas = useMemo(() => [...R].sort(() => Math.random() - 0.5).slice(0, 12), []);
   const filas: { titulo: string; recetas: Rec[]; vacio?: string }[] = [
@@ -783,24 +775,6 @@ export default function App() {
         <div className="chef-recetario">
         <Section>
           <button type="button" className="chef-plan-btn chef-plan-suelto" onClick={() => setVista("cal")}>📅 Planificar semana →</button>
-          <div className="chef-stats" aria-label="Tu recetario en cifras">
-            <button type="button" className={"chef-stat" + (sinFiltros ? " on" : "")} onClick={limpiar}><span className="chef-stat-ico">🍲</span><span className="chef-stat-num">{R.length}</span><span className="chef-stat-lbl">Recetas propias</span></button>
-            <button type="button" className={"chef-stat" + (fSana === "Sí" ? " on" : "")} onClick={() => setFSana(fSana === "Sí" ? "todas" : "Sí")}><span className="chef-stat-ico">🥗</span><span className="chef-stat-num">{R.filter((r: Rec) => r.sana === "Sí").length}</span><span className="chef-stat-lbl">Marcadas sanas</span></button>
-            <button type="button" className={"chef-stat" + (fTM === "Sí" ? " on" : "")} onClick={() => setFTM(fTM === "Sí" ? "todas" : "Sí")}><span className="chef-stat-ico">🤖</span><span className="chef-stat-num">{R.filter((r: Rec) => r.tm.startsWith("Sí")).length}</span><span className="chef-stat-lbl">Con Thermomix</span></button>
-            <button type="button" className={"chef-stat" + (fFav ? " on" : "")} onClick={() => setFFav(!fFav)}><span className="chef-stat-ico">⭐</span><span className="chef-stat-num">{st.fav.length}</span><span className="chef-stat-lbl">Favoritos</span></button>
-          </div>
-          <div className="buscar">
-            <span className="buscar-ico" aria-hidden="true">🔍</span>
-            <input className="buscar-input" aria-label="Buscar plato o ingrediente" aria-autocomplete="list" aria-expanded={qOn && (sugPlatos.length + sugIng.length) > 0} value={q} placeholder="Buscar plato o ingrediente…" onChange={(e: ChangeEvent<HTMLInputElement>) => { setQ(e.target.value); setQOn(true); }} onFocus={() => setQOn(true)} onBlur={() => window.setTimeout(() => setQOn(false), 250)} />
-            {qOn && (sugPlatos.length + sugIng.length) > 0 ? (
-              <div className="sugerencias" role="listbox">
-                {sugPlatos.length > 0 ? <div className="sug-h">Platos</div> : null}
-                {sugPlatos.map((r: Rec) => <button type="button" key={r.n} role="option" onMouseDown={(e: MouseEvent<HTMLButtonElement>) => e.preventDefault()} onClick={() => { setQ(r.n); setQOn(false); }}>{r.n}</button>)}
-                {sugIng.length > 0 ? <div className="sug-h">Ingredientes</div> : null}
-                {sugIng.map(([name, count]) => <button type="button" key={name} role="option" onMouseDown={(e: MouseEvent<HTMLButtonElement>) => e.preventDefault()} onClick={() => { setFIng(name); setQ(""); setQOn(false); }}>{name} <span>{count}</span></button>)}
-              </div>
-            ) : null}
-          </div>
           <div className="chef-rapidos" aria-label="Filtros rápidos">
             <button type="button" className={"tipo-chip" + (sinFiltros ? " on" : "")} onClick={limpiar}>🍽️ Todo</button>
             <button type="button" className={"tipo-chip" + (fFav ? " on" : "")} onClick={() => setFFav(!fFav)}>⭐ Favoritos</button>
@@ -828,12 +802,12 @@ export default function App() {
             {sel(fCong, setFCong, [["todas", "Todas"], ["Sí", "Se congela"], ["No", "No se congela"]], "Conservación")}
             <Toggle label="Solo favoritos" value={fFav} onChange={setFFav} />
           </div>}
-          <div className="tipo-grande" aria-label="Por tipo de plato">
-            <div className="tipo-grande-titulo">¿Qué te apetece?</div>
-            <div className="tipo-grande-fila">
-              <button type="button" className={"tipo-card" + (fTipo === "" ? " on" : "")} onClick={() => setFTipo("")}><span className="tipo-card-ico">🍽️</span><span className="tipo-card-nom">Todos</span><span className="tipo-card-num">{R.length} recetas</span></button>
-              {TIPO_OPTS.map(([name, count]) => <button type="button" key={name} className={"tipo-card" + (fTipo === name ? " on" : "")} onClick={() => setFTipo(fTipo === name ? "" : name)}><span className="tipo-card-ico">{tipoEmoji(name)}</span><span className="tipo-card-nom">{name}</span><span className="tipo-card-num">{count} {count === 1 ? "receta" : "recetas"}</span></button>)}
-            </div>
+          <div className="tipo-desplegable">
+            <label className="tipo-desplegable-label" htmlFor="chef-tipo-receta">¿Qué te apetece?</label>
+            <select id="chef-tipo-receta" className="tipo-desplegable-select" aria-label="Tipo de receta" value={fTipo} onChange={(e: ChangeEvent<HTMLSelectElement>) => setFTipo(e.target.value)}>
+              <option value="">Seleccionar todo ({R.length} recetas)</option>
+              {TIPO_OPTS.map(([name, count]) => <option key={name} value={name}>{tipoEmoji(name)} {name} ({count} {count === 1 ? "receta" : "recetas"})</option>)}
+            </select>
           </div>
           {filtros.length > 0 && <div style={{ ...row, marginTop: 12 }}>
             {filtros.map((f: { k: string; label: string; clear: () => void }) => <button key={f.k} style={chip(true)} onClick={f.clear}>{f.label} ✕</button>)}
