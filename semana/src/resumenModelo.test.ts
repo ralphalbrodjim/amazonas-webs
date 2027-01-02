@@ -55,6 +55,14 @@ test("un peso nuevo entra en el resumen con objetivo 82,5 kg y pisa el mismo dí
   assert.equal(pesoValido(12), false);
 });
 
+test("sin nube, el peso actual es el último registrado: 87,1 kg el 2027-01-01", () => {
+  for (const value of [null, "", { objetivo_kg: 82.5, entradas: [] }]) {
+    const peso = leerPeso(value);
+    assert.equal(peso.objetivoKg, 82.5);
+    assert.deepEqual(peso.entradas.at(-1), { fecha: "2027-01-01", kg: 87.1 });
+  }
+});
+
 test("Rocky escribe el análisis con los números del periodo y no inventa un texto fijo", () => {
   const texto = textoRocky([], { objetivoKg: 82.5, entradas: [{ kg: 86 }, { kg: 84 }] }, "2026-12-12");
   assert.match(texto, /0% del plan/);

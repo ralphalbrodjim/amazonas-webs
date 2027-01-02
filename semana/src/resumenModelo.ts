@@ -148,8 +148,31 @@ export function notaRockyVacia(value: unknown): boolean {
 
 export const OBJETIVO_PESO_KG = 82.5;
 
+export const CLAVE_PESO = "semana-peso";
+
+/** Last synced weigh-ins, so every screen shows the same current weight before the cloud answers. */
+const ENTRADAS_PESO = [
+  { fecha: "2026-12-05", kg: 86 },
+  { fecha: "2026-12-15", kg: 86.6 },
+  { fecha: "2026-12-16", kg: 86.3 },
+  { fecha: "2026-12-21", kg: 87.5 },
+  { fecha: "2026-12-29", kg: 86.8 },
+  { fecha: "2026-12-30", kg: 86.35 },
+  { fecha: "2026-12-31", kg: 86.05 },
+  { fecha: "2027-01-01", kg: 87.1 },
+];
+
+export function pesoLocal(): unknown {
+  try {
+    const raw = localStorage.getItem(CLAVE_PESO);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function leerPeso(value: unknown): { objetivoKg: number; entradas: { fecha: string; kg: number }[] } {
-  const semilla = { objetivoKg: OBJETIVO_PESO_KG, entradas: [{ fecha: "2026-12-05", kg: 86 }] };
+  const semilla = { objetivoKg: OBJETIVO_PESO_KG, entradas: ENTRADAS_PESO };
   if (!value || typeof value !== "object" || Array.isArray(value)) return semilla;
   const bag = value as { objetivo_kg?: unknown; entradas?: unknown };
   const objetivo = typeof bag.objetivo_kg === "number" ? bag.objetivo_kg : semilla.objetivoKg;

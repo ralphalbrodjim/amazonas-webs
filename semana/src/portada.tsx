@@ -3,7 +3,7 @@ import { useSync } from "./cloud";
 import { addDay, formatDay } from "./dates";
 import { mondayOfIsoWeek } from "./agendaGrid";
 import { ACTIVIDADES, celdaDe, fechasDelMes, formatoCantidad, lunesDe, planNumero, sumaHecha, tienePlan, type ActividadId } from "./planSemana";
-import { fechasSemanaActual, leerPeso, resumenPeriodo, type SemanaCargada } from "./resumenModelo";
+import { CLAVE_PESO, fechasSemanaActual, leerPeso, pesoLocal, resumenPeriodo, type SemanaCargada } from "./resumenModelo";
 import { polvoronAvatar } from "./polvoronAvatar";
 
 const ICONO: Record<ActividadId, string> = { run: "👟", gym: "🏋️", ingles: "🇬🇧", abdominales: "💪", cocinar: "👨‍🍳" };
@@ -16,11 +16,11 @@ function Polvoron() {
 export function Portada(props: { hoy: string; onOpen: (tab: "dashboard" | "agenda" | "cultura") => void }) {
   const sync = useSync();
   const [weeks, setWeeks] = useState<Record<string, unknown>>({});
-  const [peso, setPeso] = useState<unknown>(null);
+  const [peso, setPeso] = useState<unknown>(() => pesoLocal());
   useEffect(() => sync.onPrefix("agenda-semana-", (key, value) => {
     setWeeks((current) => current[key] === value ? current : { ...current, [key]: value });
   }), [sync]);
-  useEffect(() => sync.onKey("semana-peso", setPeso), [sync]);
+  useEffect(() => sync.onKey(CLAVE_PESO, setPeso), [sync]);
 
   const cargadas: SemanaCargada[] = Object.entries(weeks).flatMap(([key, value]) => {
     const monday = mondayOfIsoWeek(key.startsWith("agenda-semana-") ? key.slice("agenda-semana-".length) : "");
