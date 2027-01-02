@@ -495,14 +495,25 @@ function applyChefContent(rows: ContentRow[] | null) {
   }
 }
 
-function FotoEjemplo(p: { nombre: string; emoji: string; grad: string; grande?: boolean }) {
+// Autor de la receta según el comentario («De X: …», con ⭐ si es Michelin),
+// para ponerlo sobre la foto de la carátula (pidió Alberto el 2027-01-02).
+function autorDe(r: Rec): string {
+  const m = r.com.match(/^(⭐ Chef estrella Michelin · )?De ([^:(]+?)(?: \([^)]*\))?:/);
+  if (!m) return "";
+  return (m[1] ? "⭐ " : "") + m[2].trim();
+}
+
+function FotoEjemplo(p: { nombre: string; emoji: string; grad: string; grande?: boolean; autor?: string }) {
   const [mal, setMal] = useState(false);
   const url = FOTOS[p.nombre];
   if (!url || mal) return <span className={p.grande ? "rec-emoji rec-emoji-lg" : "rec-emoji"} style={{ background: p.grad }}>{p.emoji}</span>;
   if (!p.grande) return <span className="rec-mini"><img src={url} alt="" loading="lazy" onError={() => setMal(true)} /></span>;
   return (
     <figure className="rec-foto">
-      <img src={url} alt="" loading="lazy" onError={() => setMal(true)} />
+      <span className="rec-foto-wrap">
+        <img src={url} alt="" loading="lazy" onError={() => setMal(true)} />
+        {p.autor ? <span className="badge-autor badge-autor-lg">{p.autor}</span> : null}
+      </span>
       <figcaption>Foto: Wikimedia Commons</figcaption>
     </figure>
   );
@@ -795,7 +806,17 @@ export default function App() {
   const rec = R.find((r: Rec) => r.n === abierta);
   const factor = rec ? (racR || rec.rac) / rec.rac : 1;
   const noEsc = rec ? rec.ing.filter((i: string[]) => scaleQty(i[0], 2) === null || NOSCALE.test(i[0])).map((i: string[]) => `${i[1]} (${i[0]})`) : [];
-  const abrirReceta = (n: string) => { setAbierta(n); setRacR(0); };
+  const [vistas, setVistas] = useState<string[]>(() => {
+    try { const v = JSON.parse(window.localStorage.getItem("chef-ultimas-vistas-v1") || "[]"); return Array.isArray(v) ? v.filter((x: unknown) => typeof x === "string") : []; } catch { return []; }
+  });
+  const abrirReceta = (n: string) => {
+    setAbierta(n); setRacR(0);
+    setVistas((prev: string[]) => {
+      const next = [n, ...prev.filter((x: string) => x !== n)].slice(0, 12);
+      try { window.localStorage.setItem("chef-ultimas-vistas-v1", JSON.stringify(next)); } catch { /* sin almacenamiento */ }
+      return next;
+    });
+  };
   const [missingDoc, setMissingDoc] = useState(false);
   useEffect(() => {
     const link = readHighlightLink();
@@ -838,6 +859,7 @@ export default function App() {
         <span className="rec-foto-wrap">
           <FotoEjemplo nombre={r.n} emoji={EMO(r)} grad={GRADS[R.indexOf(r) % GRADS.length]} />
           {esNueva(r, hoy) ? <span className="badge-nueva">NUEVA</span> : null}
+          {autorDe(r) ? <span className="badge-autor">{autorDe(r)}</span> : null}
         </span>
         <span className="rec-body">
           <span className="rec-name">{r.n}</span>
@@ -854,7 +876,26 @@ export default function App() {
   const ultimas = [...R].sort((a: Rec, b: Rec) => (b.subida || "").localeCompare(a.subida || "") || R.indexOf(b) - R.indexOf(a)).slice(0, 12);
   const [propuestas, setPropuestas] = useState<Rec[]>(() => [...R].sort(() => Math.random() - 0.5).slice(0, 12));
   const mezclarPropuestas = () => setPropuestas([...R].sort(() => Math.random() - 0.5).slice(0, 12));
+  // «Para hoy» según el día de la semana, estable durante todo el día.
+  const temasHoy: Record<number, string[]> = {
+    0: ["Carnes", "Patatas", "Arroces y cereales"],
+    1: ["Legumbres", "Cremas y sopas", "Verduras"],
+    2: ["Pollo", "Ensaladas", "Verduras"],
+    3: ["Pescados", "Verduras", "Arroces y cereales"],
+    4: ["Pasta y pizza", "Pollo", "Ensaladas"],
+    5: ["Bocadillos y picoteo", "Cócteles", "Mariscos"],
+    6: ["Mariscos", "Arroces y cereales", "Pescados"],
+  };
+  const hashDia = (txt: string) => { let h = 0; for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) >>> 0; return h; };
+  const diaSemana = new Date(hoy + "T12:00:00").getDay();
+  const paraHoy = [...R]
+    .sort((a: Rec, b: Rec) => hashDia(hoy + a.n) - hashDia(hoy + b.n))
+    .sort((a: Rec, b: Rec) => Number(temasHoy[diaSemana].includes(categoriaDe(b))) - Number(temasHoy[diaSemana].includes(categoriaDe(a))))
+    .slice(0, 12);
+  const seguirCocinando = vistas.map((n: string) => R.find((r: Rec) => r.n === n)).filter((r: Rec | undefined): r is Rec => Boolean(r));
   const filas: { titulo: string; recetas: Rec[]; vacio?: string; accion?: () => void }[] = [
+    { titulo: "▶️ Seguir cocinando", recetas: seguirCocinando, vacio: "Abre una receta y aparecerá aquí para seguir cocinando." },
+    { titulo: "📅 Para hoy", recetas: paraHoy },
     { titulo: "🆕 Últimas subidas", recetas: ultimas },
     { titulo: "🎲 Propuestas al azar", recetas: propuestas, accion: mezclarPropuestas },
     { titulo: "⭐ Favoritos", recetas: R.filter((r: Rec) => st.fav.includes(r.n)), vacio: "Marca la ★ de una receta y aparecerá aquí." },
@@ -873,6 +914,9 @@ export default function App() {
       {vista === "rec" && (
         <div className="chef-recetario">
         <Section>
+          <div className="chef-reset-fila">
+            <button type="button" className="chef-reset-btn" onClick={limpiar} disabled={filtros.length === 0} aria-label="Reset de filtros">↺ Reset</button>
+          </div>
           <FiltroMulti id="chef-filtro-rapido" label="Filtro" aria="Filtro rápido" todo="🍽️ Todo" selected={fRapidos} onChange={setFRapidos} options={[
             { value: "fav", label: "⭐ Favoritos" }, { value: "top", label: "🏆 Mejor valoradas" },
             { value: "30", label: "⚡ ≤ 30 min" }, { value: "sana", label: "🥗 Sanas" },
@@ -1118,7 +1162,7 @@ export default function App() {
               documentName={rec.n}
               documentUrl={appDocumentUrl("chef", { doc: "receta:" + rec.n, receta: rec.n })}
             >
-            <FotoEjemplo grande nombre={rec.n} emoji={EMO(rec)} grad={GRADS[R.indexOf(rec) % GRADS.length]} />
+            <FotoEjemplo grande nombre={rec.n} emoji={EMO(rec)} grad={GRADS[R.indexOf(rec) % GRADS.length]} autor={autorDe(rec)} />
             <h2 id="rec-sheet-title" style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 30, color: C.text, margin: "0 0 8px", lineHeight: 1.2 }}>{rec.n}</h2>
             <div style={{ ...muted, marginBottom: 4 }}>{rec.t} min · {rec.dif} · {rec.cc} · {rec.sana === "Sí" ? "Sana" : rec.sana}{fechaSubida(rec) ? " · " + fechaSubida(rec) : ""}</div>
             <Estrellas grande value={notaDe(rec, st.notas)} onSet={(n) => puntuar(rec.n, n)} />
