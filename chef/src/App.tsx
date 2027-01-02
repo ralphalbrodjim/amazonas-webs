@@ -9,7 +9,14 @@ import { appDocumentUrl, readHighlightLink } from "../../shared/highlights/deepl
 import { getHighlight } from "../../shared/highlights/api";
 import { BEBIDAS } from "./bebidas";
 import { BERASATEGUI } from "./berasategui";
-const EXTRAS = [...BEBIDAS, ...BERASATEGUI];
+import { ARGUINANO } from "./arguinano";
+import { COMIDISTA } from "./comidista";
+import { EXPRESS } from "./express";
+import { CARNICERO } from "./carnicero";
+import { ARROCES } from "./arroces";
+import { SUSHI } from "./sushi";
+import { VERDURA, PESCADOS } from "./verdura-pescados";
+const EXTRAS = [...BEBIDAS, ...BERASATEGUI, ...ARGUINANO, ...COMIDISTA, ...EXPRESS, ...CARNICERO, ...ARROCES, ...SUSHI, ...VERDURA, ...PESCADOS];
 
 const C = { green: "#0B7FE0", green2: "#38BDF8", kicker: "#0B6FD6", cream: "#E8F3FF", card: "#FFFFFF", line: "#BCD9F7", text: "#12365E", muted: "#4A6B8F", soft: "#D9EBFF" };
 const SERIF = "Georgia, 'Times New Roman', serif";
@@ -93,7 +100,7 @@ function Page(p: { title: string; summary?: string; width?: string; palette?: st
     <main style={{ maxWidth: 1080, margin: "0 auto", padding: "8px 16px 48px" }}>{p.children}</main>
   </div>;
 }
-const EMO = (r: { pr: string; n: string }): string => { const p = norm(r.pr + " " + r.n); if (p.includes("zumo") || p.includes("batido")) return "🧃"; if (p.includes("coctel") || p.includes("mojito") || p.includes("negroni") || p.includes("mimosa")) return "🍸"; if (p.includes("pizza")) return "🍕"; if (p.includes("macarron") && p.includes("queso")) return "🧀"; if (p.includes("ensalada")) return "🥗"; if (p.includes("sandwich")) return "🥪"; if (p.includes("hamburguesa")) return "🍔"; if (p.includes("arroz") && (p.includes("sarten") || p.includes("meloso") || p.includes("paella"))) return "🥘"; if (p.includes("gamba")) return "🍤"; if (p.includes("verdura") || p.includes("judia") || p.includes("berenjena")) return "🥦"; if (p.includes("salmon") || p.includes("merluza") || p.includes("bacalao") || p.includes("dorada") || p.includes("lubina")) return "🐟"; if (p.includes("pollo")) return "🍗"; if (p.includes("tortilla") || p.includes("revuelto")) return "🍳"; if (p.includes("huevo")) return "🥚"; if (p.includes("arroz")) return "🍚"; if (p.includes("crema")) return "🥣"; if (p.includes("lenteja") || p.includes("garbanzo")) return "🫘"; if (p.includes("cogollo")) return "🥬"; if (p.includes("pasta")) return "🍝"; return "🍽️"; };
+const EMO = (r: { pr: string; n: string }): string => { const p = norm(r.pr + " " + r.n); if (p.includes("sushi") || p.includes("maki") || p.includes("nigiri")) return "🍣"; if (p.includes("zumo") || p.includes("batido")) return "🧃"; if (p.includes("coctel") || p.includes("mojito") || p.includes("negroni") || p.includes("mimosa")) return "🍸"; if (p.includes("pizza")) return "🍕"; if (p.includes("macarron") && p.includes("queso")) return "🧀"; if (p.includes("ensalada")) return "🥗"; if (p.includes("sandwich")) return "🥪"; if (p.includes("hamburguesa")) return "🍔"; if (p.includes("arroz") && (p.includes("sarten") || p.includes("meloso") || p.includes("paella"))) return "🥘"; if (p.includes("gamba")) return "🍤"; if (p.includes("verdura") || p.includes("judia") || p.includes("berenjena")) return "🥦"; if (p.includes("salmon") || p.includes("merluza") || p.includes("bacalao") || p.includes("dorada") || p.includes("lubina")) return "🐟"; if (p.includes("pollo")) return "🍗"; if (p.includes("tortilla") || p.includes("revuelto")) return "🍳"; if (p.includes("huevo")) return "🥚"; if (p.includes("arroz")) return "🍚"; if (p.includes("crema")) return "🥣"; if (p.includes("lenteja") || p.includes("garbanzo")) return "🫘"; if (p.includes("cogollo")) return "🥬"; if (p.includes("pasta")) return "🍝"; return "🍽️"; };
 const GRADS = ["linear-gradient(135deg,#9FD4FF,#38BDF8)", "linear-gradient(135deg,#FFD9A8,#F59E4C)", "linear-gradient(135deg,#A8E6CF,#3DBE8B)", "linear-gradient(135deg,#D8B4FE,#A855F7)", "linear-gradient(135deg,#BFDBFE,#60A5FA)", "linear-gradient(135deg,#FDE68A,#F59E0B)"];
 
 type Rec = { n: string; pr: string; sana: string; dif: string; t: number; val: string; com: string; cc: string; rac: number; cong: string; nev: string; tm: string; ut: string; ing: string[][]; pasos: string[]; subida?: string };
@@ -387,6 +394,7 @@ function buildIngOpts(list: Rec[]): [string, number][] {
 }
 function tipoEmoji(name: string): string {
   const n = name.toLowerCase();
+  if (n.includes("sushi")) return "🍣";
   if (n.includes("zumo")) return "🧃";
   if (n.includes("cóctel") || n.includes("coctel")) return "🍸";
   if (n.includes("pollo")) return "🍗";
@@ -504,6 +512,7 @@ export default function App() {
   const [fFav, setFFav] = useState<boolean>(false);
   const [fTop, setFTop] = useState(false);
   const [fMichelin, setFMichelin] = useState(false);
+  const [fSushi, setFSushi] = useState(false);
   const [abierta, setAbierta] = useState<string>("");
   const [racR, setRacR] = useState<number>(0);
   const [msg, setMsg] = useState<string>("");
@@ -538,16 +547,17 @@ export default function App() {
   if (fFav) filtros.push({ k: "f", label: "Favoritos", clear: () => setFFav(false) });
   if (fTop) filtros.push({ k: "top", label: "Mejor valoradas", clear: () => setFTop(false) });
   if (fMichelin) filtros.push({ k: "michelin", label: "⭐ Chef estrella Michelin", clear: () => setFMichelin(false) });
+  if (fSushi) filtros.push({ k: "sushi", label: "🍣 Sushi", clear: () => setFSushi(false) });
   if (fIng) filtros.push({ k: "ing", label: fIng, clear: () => setFIng("") });
   fTipos.forEach((t) => filtros.push({ k: "tipo-" + t, label: t, clear: () => setFTipos(fTipos.filter((x) => x !== t)) }));
-  const limpiar = () => { setFCC([]); setFSana("todas"); setFDif("todas"); setFT("todas"); setFTM("todas"); setFCong("todas"); setFFav(false); setFTop(false); setFMichelin(false); setFIng(""); setFTipos([]); };
+  const limpiar = () => { setFCC([]); setFSana("todas"); setFDif("todas"); setFT("todas"); setFTM("todas"); setFCong("todas"); setFFav(false); setFTop(false); setFMichelin(false); setFSushi(false); setFIng(""); setFTipos([]); };
   const fRapidos: string[] = [
-    ...(fFav ? ["fav"] : []), ...(fTop ? ["top"] : []), ...(fMichelin ? ["michelin"] : []), ...(fT === "30" ? ["30"] : []),
+    ...(fFav ? ["fav"] : []), ...(fTop ? ["top"] : []), ...(fMichelin ? ["michelin"] : []), ...(fSushi ? ["sushi"] : []), ...(fT === "30" ? ["30"] : []),
     ...(fSana === "Sí" ? ["sana"] : []), ...(fTM === "Sí" ? ["tm"] : []),
     ...fCC.map((cc) => cc.toLowerCase()),
   ];
   const setFRapidos = (v: string[]) => {
-    setFFav(v.includes("fav")); setFTop(v.includes("top")); setFMichelin(v.includes("michelin"));
+    setFFav(v.includes("fav")); setFTop(v.includes("top")); setFMichelin(v.includes("michelin")); setFSushi(v.includes("sushi"));
     setFT(v.includes("30") ? "30" : "todas");
     setFSana(v.includes("sana") ? "Sí" : "todas");
     setFTM(v.includes("tm") ? "Sí" : "todas");
@@ -566,8 +576,9 @@ export default function App() {
     if (fFav && !st.fav.includes(r.n)) return false;
     if (fTop && notaDe(r, st.notas) < 4) return false;
     if (fMichelin && !/michelin/i.test(r.val + " " + r.com)) return false;
+    if (fSushi && r.pr !== "Sushi") return false;
     return true;
-  }), [fCC, fSana, fDif, fT, fTM, fCong, fFav, fTop, fMichelin, fIng, fTipos, st.fav, st.notas, catalogTick]);
+  }), [fCC, fSana, fDif, fT, fTM, fCong, fFav, fTop, fMichelin, fSushi, fIng, fTipos, st.fav, st.notas, catalogTick]);
 
   const toggleFav = (n: string) => up({ fav: st.fav.includes(n) ? st.fav.filter((x: string) => x !== n) : [...st.fav, n] });
   const puntuar = (nombre: string, n: number) => up({ notas: { ...(st.notas || {}), [nombre]: n } });
@@ -833,6 +844,7 @@ export default function App() {
             { value: "fav", label: "⭐ Favoritos" }, { value: "top", label: "🏆 Mejor valoradas" },
             { value: "30", label: "⚡ ≤ 30 min" }, { value: "sana", label: "🥗 Sanas" },
             { value: "tm", label: "🍲 Thermomix" }, { value: "comida", label: "☀️ Comida" }, { value: "cena", label: "🌙 Cena" },
+            { value: "sushi", label: "🍣 Sushi" },
             { value: "michelin", label: "⭐ Chef estrella Michelin", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/David_Mu%C3%B1oz_2015_%28cropped%29.jpg/330px-David_Mu%C3%B1oz_2015_%28cropped%29.jpg" },
           ]} />
           <FiltroMulti id="chef-tipo-receta" label="¿Qué te apetece?" aria="Tipo de receta" todo={"Seleccionar todo (" + R.length + " recetas)"} selected={fTipos} onChange={setFTipos} options={TIPO_OPTS.map(([name, count]) => ({ value: name, label: tipoEmoji(name) + " " + name + " (" + count + " " + (count === 1 ? "receta" : "recetas") + ")" }))} />

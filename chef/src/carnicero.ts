@@ -1,0 +1,67 @@
+// Recetas de Marta Carnicero añadidas el 2027-01-02 a petición de Alberto,
+// de «Grandes recetas para cocinas pequeñas». Selección propia de las fáciles
+// y sanas, reescritas con cantidades.
+import type { Bebida } from "./bebidas";
+
+const COM = "De Marta Carnicero: ";
+function rec(n: string, pr: string, cc: string, t: number, com: string, ut: string, ing: string[][], pasos: string[], sana = "Sí", rac = 2): Bebida {
+  return { n, pr, sana, dif: "Fácil", t, val: "", com: COM + com, cc, rac, cong: "No", nev: "2", tm: "No", ut, ing, pasos, subida: "2027-01-02" };
+}
+const SARTEN = "Sartén grande de 28 cm · tabla y cuchillo · cuchara de madera · báscula";
+
+export const CARNICERO: Bebida[] = [
+  rec("Ensalada de garbanzos con limón y menta", "Garbanzo", "Comida", 15, "garbanzos con tomate, pepino, limón y menta. Fresca y de táper.", "Bol grande · tabla y cuchillo · colador",
+    [["400 g (escurrido)", "Garbanzos cocidos"], ["2 (unos 300 g)", "Tomates"], ["1 (unos 150 g)", "Pepino"], ["1/2 (unos 75 g)", "Cebolla morada"], ["1", "Limón (solo el zumo)"], ["10 hojas", "Menta fresca"], ["3 cdas (30 g)", "Aceite de oliva virgen extra"], ["Al gusto", "Sal"]],
+    ["PICAR (6 min): tomate y pepino en dados de 1 cm, cebolla en tiras finas, menta picada.",
+     "MEZCLAR: garbanzos escurridos y aclarados con la verdura, zumo de limón, aceite y sal.",
+     "REPOSAR 15 min en la nevera. Servir con pan de pita tostado si hay."]),
+  rec("Espaguetis con calabacín y piñones", "Pasta", "Comida", 25, "espaguetis con calabacín salteado, piñones tostados y queso cremoso.", "Olla grande · sartén grande · tabla y cuchillo · colador · taza",
+    [["320 g", "Espaguetis"], ["2 (unos 500 g)", "Calabacines"], ["30 g", "Piñones"], ["4", "Quesitos o 100 g de queso crema"], ["2 dientes", "Ajo"], ["3 cdas (30 g)", "Aceite de oliva virgen extra"], ["Al gusto", "Sal y pimienta negra"]],
+    ["PIÑONES (3 min): tostar en la sartén seca a fuego 6 de 9, removiendo, hasta dorar. Reservar, que se queman en nada.",
+     "CALABACÍN (8 min): en medias rodajas de medio cm, sartén con 30 g de aceite a fuego 7 de 9, 8 min hasta dorar. Ajo picado al final, 1 min.",
+     "PASTA (10 min): cocer en agua con sal 1 min menos del paquete. Guardar una taza de su agua.",
+     "MEZCLAR (2 min): pasta escurrida a la sartén con los quesitos y media taza de su agua, remover a fuego 5 de 9 hasta que se funda y brille. Piñones y pimienta por encima."]),
+  rec("Lubina con limón, tomate y alcaparras", "Lubina", "Cena", 20, "lubina a la plancha con salsa rápida de tomate, limón y alcaparras.", SARTEN,
+    [["4 lomos (unos 600 g)", "Lubina con piel"], ["200 g", "Tomates cherry"], ["2 cdas", "Alcaparras"], ["1/2", "Limón (solo el zumo)"], ["2 dientes", "Ajo"], ["3 cdas (30 g)", "Aceite de oliva virgen extra"], ["Al gusto", "Sal y perejil picado"]],
+    ["PLANCHA (7 min): lomos secos y salados por la piel, sartén con 20 g de aceite a fuego 7 de 9, piel hacia abajo 5 min sin tocar, vuelta y 1-2 min más. 63 °C en el centro. Reservar.",
+     "SALSA (5 min): en la misma sartén, 10 g de aceite, ajo laminado 1 min, tomates cherry en mitades 4 min hasta que se ablanden y suelten jugo.",
+     "TERMINAR: alcaparras y zumo de limón, remover y verter sobre la lubina. Perejil por encima."]),
+  rec("Quinoa con verduritas", "Quinoa", "Comida", 25, "quinoa con verdura salteada, de táper y de guarnición de todo.", "Cazo con tapa · sartén grande · colador fino · tabla y cuchillo",
+    [["200 g", "Quinoa"], ["400 ml", "Agua o caldo"], ["1 (unos 250 g)", "Calabacín"], ["1 (unos 150 g)", "Pimiento rojo"], ["1 (unos 100 g)", "Zanahoria"], ["1/2 (unos 75 g)", "Cebolla"], ["3 cdas (30 g)", "Aceite de oliva virgen extra"], ["1/2", "Limón (solo el zumo)"], ["Al gusto", "Sal"]],
+    ["QUINOA (15 min): lavar en el colador fino 30 segundos. Cazo con 400 ml de agua y sal, hervir, bajar a fuego 3 de 9, tapar y 15 min. Reposar 5 min tapada y soltar con tenedor.",
+     "VERDURA (10 min): todo en dados pequeños, sartén con 30 g de aceite a fuego 7 de 9, saltear 10 min hasta dorar un poco.",
+     "MEZCLAR: quinoa con verdura, zumo de limón y sal. Vale caliente o fría."]),
+  rec("Sardinas en escabeche", "Sardina", "Cena", 30, "sardinas en escabeche casero, mejor de un día para otro y con pan.", "Sartén grande · cazuela pequeña · tabla y cuchillo · fuente honda",
+    [["12 (unos 600 g)", "Sardinas frescas limpias"], ["1 (unos 150 g)", "Cebolla"], ["2 (unos 200 g)", "Zanahorias"], ["4 dientes", "Ajo"], ["150 ml", "Vinagre de vino"], ["150 ml", "Agua"], ["100 ml", "Aceite de oliva"], ["2 hojas", "Laurel"], ["1 cdita", "Pimentón dulce"], ["Al gusto", "Sal y harina para enharinar"]],
+    ["SARDINAS (6 min): salar, enharinar ligero y freír en la sartén con un poco de aceite a fuego 7 de 9, 2 min por cada lado. Colocar en la fuente honda.",
+     "ESCABECHE (12 min): en la cazuela, 100 ml de aceite a fuego 5 de 9, cebolla en tiras, zanahoria en rodajas y ajo entero, 10 min hasta ablandar. Fuera del fuego, pimentón, vinagre, agua y laurel. Hervir 2 min.",
+     "REPOSO: verter el escabeche caliente sobre las sardinas, tapar y nevera al menos 12 h. Servir a temperatura ambiente con pan."],
+    "Sí", 4),
+  rec("Ensalada griega con feta", "Tomate", "Comida", 15, "tomate, pepino, aceitunas y feta en bloque, como en Grecia.", "Bol grande · tabla y cuchillo",
+    [["3 (unos 450 g)", "Tomates maduros"], ["1 (unos 200 g)", "Pepino"], ["1/2 (unos 75 g)", "Cebolla morada"], ["100 g", "Aceitunas negras"], ["150 g", "Queso feta"], ["4 cdas (40 g)", "Aceite de oliva virgen extra"], ["1 cdita", "Orégano seco"], ["Al gusto", "Sal"]],
+    ["CORTAR (6 min): tomate en gajos grandes, pepino en rodajas gruesas, cebolla en tiras finas.",
+     "MONTAR: todo en el bol con las aceitunas, el feta en un bloque encima (sin desmenuzar) y orégano por encima.",
+     "ALIÑAR: 40 g de aceite y sal justo al servir. Mojar pan en el jugo es obligatorio."]),
+  rec("Pollo con salsa de mostaza y miel", "Pollo", "Cena", 25, "pollo a la plancha con salsa cremosa de mostaza y miel, en una sartén.", SARTEN,
+    [["600 g", "Pechuga de pollo en filetes"], ["2 cdas", "Mostaza de Dijon"], ["1 cda", "Miel"], ["150 ml", "Nata para cocinar o leche evaporada"], ["100 ml", "Caldo de pollo"], ["2 cdas (20 g)", "Aceite de oliva"], ["Al gusto", "Sal y pimienta negra"]],
+    ["POLLO (10 min): filetes salpimentados, sartén con 20 g de aceite a fuego 7 de 9, 5 min por cada lado, 74 °C en el centro. Reservar en un plato.",
+     "SALSA (5 min): en la misma sartén a fuego 5 de 9, mostaza, miel, caldo y nata, remover y cocer 4 min hasta que espese un poco y brille.",
+     "TERMINAR: devolver el pollo a la sartén 2 min para que se empape. Servir con arroz o patatas."],
+    "Moderado"),
+  rec("Patatas al romero", "Patata", "Comida", 45, "patatas asadas crujientes con romero y ajo, guarnición de todo.", "Horno · bandeja de horno con papel · tabla y cuchillo · bol grande",
+    [["800 g", "Patatas pequeñas"], ["4 cdas (40 g)", "Aceite de oliva virgen extra"], ["2 ramas", "Romero fresco (o 1 cdita seco)"], ["4 dientes", "Ajo con piel"], ["Al gusto", "Sal en escamas"]],
+    ["PREPARAR (7 min): horno a 200 °C. Patatas lavadas y en mitades o cuartos del mismo tamaño. En el bol, mezclar con aceite, romero y sal.",
+     "ASAR (35 min): bandeja con papel, patatas con el corte hacia abajo en una capa, ajos enteros entre ellas. Horno a 200 °C, 35 min sin tocar, hasta dorar por abajo.",
+     "SERVIR: sal en escamas por encima. Crujientes por fuera, tiernas por dentro."],
+    "Sí", 4),
+  rec("Wok de verduritas con salsa de soja", "Verdura", "Cena", 20, "verdura salteada a fuego fuerte con soja y jengibre. Con arroz o sola.", SARTEN,
+    [["1 (unos 250 g)", "Calabacín"], ["1 (unos 150 g)", "Pimiento rojo"], ["2 (unos 200 g)", "Zanahorias"], ["200 g", "Brócoli en ramilletes pequeños"], ["1 (unos 150 g)", "Cebolla"], ["2 dientes", "Ajo"], ["10 g", "Jengibre fresco"], ["4 cdas", "Salsa de soja"], ["2 cdas (20 g)", "Aceite de oliva o de girasol"], ["Al gusto", "Sésamo tostado (opcional)"]],
+    ["CORTAR (7 min): todo en tiras finas del mismo tamaño, ajo y jengibre picados. La clave del wok es tenerlo todo listo antes de encender el fuego.",
+     "SALTEAR (8 min): sartén muy caliente a fuego 9 de 9 con 20 g de aceite. Zanahoria y brócoli 3 min, pimiento y cebolla 3 min, calabacín 2 min. Remover sin parar: tierna pero crujiente.",
+     "SOJA (1 min): ajo, jengibre y 4 cucharadas de soja, saltear 1 min. Sésamo por encima y servir enseguida."]),
+  rec("Espinacas salteadas con soja y piñones", "Espinaca", "Cena", 12, "espinacas salteadas con ajo, soja y piñones tostados. Guarnición exprés.", SARTEN,
+    [["400 g", "Espinacas frescas"], ["30 g", "Piñones"], ["2 dientes", "Ajo"], ["2 cdas", "Salsa de soja"], ["2 cdas (20 g)", "Aceite de oliva virgen extra"]],
+    ["PIÑONES (3 min): tostar en la sartén seca a fuego 6 de 9 removiendo hasta dorar. Reservar.",
+     "ESPINACAS (4 min): sartén con 20 g de aceite a fuego 7 de 9, ajo laminado 1 min, espinacas en tandas salteando hasta que bajen de volumen, 3 min en total.",
+     "TERMINAR: 2 cucharadas de soja, remover 30 segundos, piñones por encima y servir. Ojo con la sal: la soja ya sala."]),
+];
