@@ -18,6 +18,7 @@ import { SUSHI } from "./sushi";
 import { VERDURA, PESCADOS } from "./verdura-pescados";
 import { MICHELIN } from "./michelin";
 import { FOTOS_LIBROS } from "./fotos-libros";
+import { MenuAmazonas } from "../../shared/MenuAmazonas";
 const EXTRAS = [...BEBIDAS, ...BERASATEGUI, ...ARGUINANO, ...COMIDISTA, ...EXPRESS, ...CARNICERO, ...ARROCES, ...SUSHI, ...VERDURA, ...PESCADOS, ...MICHELIN];
 
 const C = { green: "#0B7FE0", green2: "#38BDF8", kicker: "#0B6FD6", cream: "#E8F3FF", card: "#FFFFFF", line: "#BCD9F7", text: "#12365E", muted: "#4A6B8F", soft: "#D9EBFF" };
@@ -95,6 +96,7 @@ function Segmented(p: { value: string; onChange: (v: string) => void; options: {
 }
 function Page(p: { title: string; summary?: string; width?: string; palette?: string[]; children?: ReactNode }) {
   return <div className="chef-pagina" style={{ background: "#0B1322", color: "#FFFFFF", fontFamily: SANS, minHeight: "100vh" }}>
+    <MenuAmazonas actual="chef" />
     <header style={{ background: "#0B1322", color: "#FFFFFF" }}><div style={{ maxWidth: 1080, margin: "0 auto", padding: "10px 16px 6px", display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "center" }}>
       <div><div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 23, letterSpacing: 0.5, color: "#1B8CFF", textTransform: "uppercase" }}>El Chef de Antracita</div><div style={{ fontSize: 11, letterSpacing: 3, color: "#A9BCD6", marginTop: 2 }}>TU COCINA, BIEN ORGANIZADA</div></div>
       <div style={{ background: "#1C2A47", color: "#FFFFFF", border: "1px solid #26365A", borderRadius: 999, padding: "6px 12px", fontSize: 12, fontWeight: 700 }}>Recetario personal · {R.length} recetas</div>
