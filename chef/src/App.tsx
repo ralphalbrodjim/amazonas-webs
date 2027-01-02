@@ -1146,7 +1146,7 @@ export default function App() {
             <label className="lab-label" htmlFor="lab-fecha">📅 Fecha en la que cocinas</label>
             <div className="lab-hoy-fecha">Hoy es <strong>{tituloDia(hoy)} de {hoy.slice(0, 4)}</strong></div>
             <div className="lab-calendario" role="group" aria-label="Días del calendario">
-              {Array.from({ length: 14 }, (_: unknown, i: number) => shiftDay(hoy, i)).map((fecha: string) => {
+              {Array.from({ length: 8 }, (_: unknown, i: number) => shiftDay(hoy, i)).map((fecha: string) => {
                 const [yy, mm, dd] = fecha.split("-").map(Number);
                 const diaSem = new Intl.DateTimeFormat("es-ES", { timeZone: "UTC", weekday: "short" }).format(new Date(Date.UTC(yy, mm - 1, dd))).replace(".", "");
                 return (

@@ -884,21 +884,20 @@ html, body, #root { background: #0B1322; color: #FFFFFF; }
 .lab-hoy-fecha { margin: 2px 0 10px; font-size: 15px; color: #BFE3FF; }
 .lab-hoy-fecha strong { color: #FFFFFF; }
 .lab-calendario {
-  display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; margin: 0 -2px;
-  scroll-snap-type: x proximity; scrollbar-width: none;
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px;
+  padding: 4px 0 10px; margin: 0;
 }
-.lab-calendario::-webkit-scrollbar { display: none; }
 .lab-dia-cal {
-  flex: 0 0 58px; scroll-snap-align: start; cursor: pointer; font-family: inherit;
-  border: 1px solid #35507F; background: #16213A; color: #BFE3FF; border-radius: 14px;
-  padding: 8px 0 7px; text-align: center;
+  min-width: 0; cursor: pointer; font-family: inherit;
+  border: 1px solid #35507F; background: #16213A; color: #BFE3FF; border-radius: 10px;
+  padding: 6px 0 5px; text-align: center;
 }
 .lab-dia-cal:active { transform: scale(0.96); }
 .lab-dia-cal.es-hoy { border-color: #38BDF8; box-shadow: inset 0 0 0 1px #38BDF8; }
 .lab-dia-cal.on { background: linear-gradient(180deg,#38BDF8,#1B8CFF); color: #FFFFFF; border-color: rgba(255,255,255,0.5); box-shadow: 0 6px 18px rgba(27,140,255,0.5); }
-.lab-dia-cal-sem { display: block; font-size: 11px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
-.lab-dia-cal-num { display: block; font-size: 22px; line-height: 1.15; font-weight: 900; color: #FFFFFF; }
-.lab-dia-cal-mes { display: block; font-size: 11px; font-weight: 800; text-transform: capitalize; }
+.lab-dia-cal-sem { display: block; font-size: 9px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+.lab-dia-cal-num { display: block; font-size: 16px; line-height: 1.15; font-weight: 900; color: #FFFFFF; }
+.lab-dia-cal-mes { display: block; font-size: 9px; font-weight: 800; text-transform: capitalize; }
 .lab-fecha-input { margin-top: 2px; }
 .lab-elegida { margin-top: 12px; background: rgba(27,140,255,0.18); border: 1px solid rgba(125,211,252,0.55); border-radius: 14px; padding: 10px 12px; font-size: 15px; }
 .lab-opciones {
