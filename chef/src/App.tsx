@@ -817,6 +817,13 @@ export default function App() {
       return next;
     });
   };
+  const quitarVista = (n: string) => {
+    setVistas((prev: string[]) => {
+      const next = prev.filter((x: string) => x !== n);
+      try { window.localStorage.setItem("chef-ultimas-vistas-v1", JSON.stringify(next)); } catch { /* sin almacenamiento */ }
+      return next;
+    });
+  };
   const [missingDoc, setMissingDoc] = useState(false);
   useEffect(() => {
     const link = readHighlightLink();
@@ -853,7 +860,7 @@ export default function App() {
   );
   const taStyle = { width: "100%", minHeight: 120, fontFamily: th.font.mono, fontSize: 12, color: th.text.primary, background: th.bg.subtle, border: `1px solid ${th.border.default}`, borderRadius: 8, padding: 8, boxSizing: "border-box" } as const;
 
-  const tarjeta = (r: Rec, grande?: boolean) => (
+  const tarjeta = (r: Rec, grande?: boolean, quitar?: boolean) => (
     <div key={r.n} className={"rec-card" + (grande ? " rec-card-lg" : "")}>
       <button type="button" className="rec-open" onClick={() => abrirReceta(r.n)}>
         <span className="rec-foto-wrap">
@@ -869,6 +876,7 @@ export default function App() {
         </span>
       </button>
       <Estrellas value={notaDe(r, st.notas)} onSet={(n) => puntuar(r.n, n)} />
+      {quitar ? <span role="button" aria-label={"Quitar " + r.n + " de Seguir cocinando"} title="Quitar de Seguir cocinando" className="rec-quitar" onClick={(e: MouseEvent) => { e.stopPropagation(); e.preventDefault(); quitarVista(r.n); }}>✕</span> : null}
       <span role="button" aria-label={"Favorito " + r.n} className="rec-fav" onClick={(e: MouseEvent) => { e.stopPropagation(); e.preventDefault(); toggleFav(r.n); }}>{st.fav.includes(r.n) ? "★" : "☆"}</span>
     </div>
   );
@@ -893,8 +901,8 @@ export default function App() {
     .sort((a: Rec, b: Rec) => Number(temasHoy[diaSemana].includes(categoriaDe(b))) - Number(temasHoy[diaSemana].includes(categoriaDe(a))))
     .slice(0, 12);
   const seguirCocinando = vistas.map((n: string) => R.find((r: Rec) => r.n === n)).filter((r: Rec | undefined): r is Rec => Boolean(r));
-  const filas: { titulo: string; recetas: Rec[]; vacio?: string; accion?: () => void }[] = [
-    { titulo: "▶️ Seguir cocinando", recetas: seguirCocinando, vacio: "Abre una receta y aparecerá aquí para seguir cocinando." },
+  const filas: { titulo: string; recetas: Rec[]; vacio?: string; accion?: () => void; quitar?: boolean }[] = [
+    { titulo: "▶️ Seguir cocinando", recetas: seguirCocinando, quitar: true, vacio: "Abre una receta y aparecerá aquí para seguir cocinando." },
     { titulo: "📅 Para hoy", recetas: paraHoy },
     { titulo: "🆕 Últimas subidas", recetas: ultimas },
     { titulo: "🎲 Propuestas al azar", recetas: propuestas, accion: mezclarPropuestas },
@@ -940,7 +948,7 @@ export default function App() {
           {sinFiltros && filas.map((fila) => (
             <div key={fila.titulo} className="fila-rec">
               <h2 className="fila-titulo">{fila.accion ? <button type="button" className="fila-titulo-btn" onClick={fila.accion} aria-label="Cambiar propuestas al azar">{fila.titulo}</button> : fila.titulo}</h2>
-              {fila.recetas.length ? <div className="fila-scroll">{fila.recetas.map((r: Rec) => tarjeta(r, true))}</div> : <div className="fila-vacia">{fila.vacio}</div>}
+              {fila.recetas.length ? <div className="fila-scroll">{fila.recetas.map((r: Rec) => tarjeta(r, true, fila.quitar))}</div> : <div className="fila-vacia">{fila.vacio}</div>}
             </div>
           ))}
           {sinFiltros && <h2 className="fila-titulo" style={{ marginTop: 28 }}>📖 Todas las recetas</h2>}
