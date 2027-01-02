@@ -967,3 +967,57 @@ html, body, #root { background: #0B1322; color: #FFFFFF; }
   background: #0F1930; border: 1px dashed #35507F; border-radius: 18px; padding: 22px 18px;
   color: #A9BCD6; font-size: 15px; line-height: 1.5; text-align: center;
 }
+
+/* Tres rayitas en la foto principal: colocar la receta (2027-01-02) */
+.rec-foto-principal { position: relative; }
+.rec-foto-principal .rec-foto { margin-bottom: 0; }
+.rec-tres-rayitas {
+  position: absolute; top: 10px; right: 10px; z-index: 3;
+  width: 46px; height: 46px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(125, 211, 252, 0.65);
+  background: rgba(4, 17, 38, 0.82); color: #FFFFFF;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+}
+.rec-tres-rayitas span { display: block; width: 20px; height: 3px; border-radius: 999px; background: #FFFFFF; }
+.rec-tres-rayitas.on { background: linear-gradient(180deg, #38BDF8, #1B8CFF); border-color: rgba(255,255,255,0.6); box-shadow: 0 6px 22px rgba(27,140,255,0.7); }
+.rec-tres-rayitas:active { transform: scale(0.94); }
+.colocar-panel {
+  margin: 12px 0 16px; padding: 16px; border-radius: 20px;
+  background: #0F1930; border: 1px solid #35507F;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.55); color: #FFFFFF;
+}
+.colocar-titulo { font-size: 20px; font-weight: 900; }
+.colocar-ya { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.colocar-ya span {
+  background: rgba(27,140,255,0.18); border: 1px solid rgba(125,211,252,0.55);
+  border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 800; color: #DCEEFF !important;
+}
+.colocar-bloque { margin-top: 18px; }
+.colocar-h { font-size: 17px; font-weight: 900; margin-bottom: 8px; }
+.colocar-h span { color: #7DD3FC !important; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-left: 4px; }
+.colocar-dias { padding: 2px 0 8px; }
+.colocar-fila { display: flex; gap: 8px; align-items: stretch; }
+.colocar-slot { display: flex; flex: 1 1 auto; gap: 6px; }
+.colocar-slot button {
+  flex: 1 1 0; min-height: 52px; border-radius: 14px; cursor: pointer; font-family: inherit;
+  border: 1px solid #35507F; background: #16213A; color: #BFE3FF;
+  font-size: 15px; font-weight: 900;
+}
+.colocar-slot button.on { background: linear-gradient(180deg,#38BDF8,#1B8CFF); color: #FFFFFF; border-color: rgba(255,255,255,0.5); box-shadow: 0 6px 18px rgba(27,140,255,0.5); }
+.colocar-slot button:active { transform: scale(0.97); }
+.colocar-fecha { flex: 1 1 150px; width: auto; min-width: 0; }
+.colocar-bloque > .colocar-fecha { width: 100%; }
+.colocar-aviso { margin-top: 8px; font-size: 14px; font-weight: 700; color: #FCD34D !important; }
+.colocar-btn {
+  width: 100%; min-height: 54px; margin-top: 10px; border: none; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(180deg,#38BDF8,#0B6FD6); color: #FFFFFF; font-family: inherit;
+  font-size: 15.5px; font-weight: 900; box-shadow: 0 12px 28px rgba(27,140,255,0.45); padding: 8px 14px;
+}
+.colocar-btn-lab { background: linear-gradient(180deg,#34D399,#059669); box-shadow: 0 12px 28px rgba(5,150,105,0.4); }
+.colocar-btn:active { transform: scale(0.98); }
+.colocar-btn:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
+.colocar-msg {
+  margin-top: 14px; background: rgba(52,211,153,0.16); border: 1px solid rgba(52,211,153,0.6);
+  border-radius: 14px; padding: 11px 13px; font-size: 15px; font-weight: 800; color: #A7F3D0 !important;
+}
