@@ -10,14 +10,27 @@ const PAGINAS = ["warren", "chef", "semana", "ingles"] as const;
 export type PaginaAmazonas = (typeof PAGINAS)[number];
 
 export function MenuAmazonas(props: { actual: PaginaAmazonas }) {
-  void props.actual;
+  const logo = (
+    <>
+      <span className="amz-a" aria-hidden="true">A</span>
+      <span className="amz-word">Amazonas</span>
+    </>
+  );
+  // Solo El Chef la tiene más gente: ahí el logo no lleva al menú principal.
+  if (props.actual === "chef") {
+    return (
+      <div className="amz-menu" aria-label="Amazonas">
+        <style>{CSS}</style>
+        <span className="amz-logo" aria-label="Amazonas">{logo}</span>
+      </div>
+    );
+  }
   return (
-    <div className="amz-menu" aria-label="Amazonas">
+    <nav className="amz-menu" aria-label="Menú principal de Amazonas">
       <style>{CSS}</style>
-      <span className="amz-logo" aria-label="Amazonas">
-        <span className="amz-a" aria-hidden="true">A</span>
-        <span className="amz-word">Amazonas</span>
-      </span>
-    </div>
+      <a className="amz-logo" href="../" aria-label="Amazonas, página principal" title="Amazonas">
+        {logo}
+      </a>
+    </nav>
   );
 }
