@@ -855,3 +855,104 @@ html, body, #root { background: #0B1322; color: #FFFFFF; }
   box-shadow: 0 2px 10px rgba(0,0,0,0.35);
 }
 .rec-quitar:active { transform: scale(0.92); }
+
+/* Laboratorio (2027-01-02): fecha + receta, el día que cocina. Muy Netflix, azul cine. */
+.chef-lab { margin-top: 14px; color: #FFFFFF; }
+.lab-hero {
+  border-radius: 22px; padding: 22px 18px 18px; overflow: hidden; position: relative;
+  background:
+    radial-gradient(120% 170% at 88% -20%, rgba(56,189,248,0.9) 0%, rgba(27,140,255,0.35) 42%, rgba(27,140,255,0) 70%),
+    linear-gradient(105deg, #040B1A 8%, #071A33 55%, #0A2E5C 100%);
+  box-shadow: 0 18px 44px rgba(0,0,0,0.6), inset 0 -40px 60px rgba(0,0,0,0.45);
+  border: 1px solid #26365A;
+}
+.lab-kicker { color: #38BDF8; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; font-size: 12px; }
+.lab-titulo { margin: 4px 0 6px; font-size: 42px; line-height: 1.02; font-weight: 900; letter-spacing: 0.01em; text-shadow: 0 4px 24px rgba(27,140,255,0.55); }
+.lab-sub { margin: 0; color: rgba(255,255,255,0.92); font-size: 15px; line-height: 1.45; max-width: 34em; }
+.lab-hero-cifras { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.lab-hero-cifras span { background: rgba(255,255,255,0.1); border: 1px solid rgba(125,211,252,0.45); border-radius: 999px; padding: 6px 12px; font-size: 13px; color: #DCEEFF; }
+.lab-hero-cifras strong { color: #FFFFFF; font-size: 15px; }
+.lab-nueva { margin-top: 16px; background: #0F1930; border: 1px solid #26365A; border-radius: 20px; padding: 16px; box-shadow: 0 14px 36px rgba(0,0,0,0.5); }
+.lab-h3 { margin: 0 0 12px; font-size: 20px; font-weight: 900; }
+.lab-label { display: block; margin: 14px 0 6px; font-weight: 800; font-size: 15px; color: #FFFFFF; }
+.lab-label:first-of-type { margin-top: 0; }
+.lab-input {
+  width: 100%; box-sizing: border-box; min-height: 52px; border-radius: 14px;
+  border: 1px solid #35507F; background: #16213A; color: #FFFFFF;
+  font-size: 16px; font-weight: 700; padding: 10px 14px; font-family: inherit; color-scheme: dark;
+}
+.lab-input:focus { outline: none; border-color: #1B8CFF; box-shadow: 0 0 0 3px rgba(27,140,255,0.35); }
+.lab-atajos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.lab-atajo {
+  border: 1px solid #35507F; background: #16213A; color: #BFE3FF; border-radius: 999px;
+  padding: 8px 14px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; min-height: 40px;
+}
+.lab-atajo.on { background: linear-gradient(180deg,#38BDF8,#1B8CFF); color: #FFFFFF; border-color: rgba(255,255,255,0.5); box-shadow: 0 6px 18px rgba(27,140,255,0.5); }
+.lab-elegida { margin-top: 12px; background: rgba(27,140,255,0.18); border: 1px solid rgba(125,211,252,0.55); border-radius: 14px; padding: 10px 12px; font-size: 15px; }
+.lab-opciones {
+  display: flex; gap: 12px; overflow-x: auto; padding: 14px 2px 10px; margin: 0 -2px;
+  scroll-snap-type: x proximity; scrollbar-width: none;
+}
+.lab-opciones::-webkit-scrollbar { display: none; }
+.lab-opcion {
+  flex: 0 0 168px; scroll-snap-align: start; text-align: left; cursor: pointer; font-family: inherit;
+  background: #16213A; color: #FFFFFF; border: 2px solid #26365A; border-radius: 14px; padding: 0 0 10px; overflow: hidden;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.45); transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.lab-opcion:active { transform: scale(0.97); }
+.lab-opcion.on { border-color: #38BDF8; box-shadow: 0 0 0 3px rgba(56,189,248,0.45), 0 12px 28px rgba(27,140,255,0.45); }
+.lab-opcion-foto { position: relative; display: block; }
+.lab-opcion .rec-mini img, .lab-opcion .rec-emoji { width: 100%; height: 104px; object-fit: cover; display: block; }
+.lab-opcion-nombre { display: block; padding: 9px 11px 0; font-size: 14px; font-weight: 800; line-height: 1.25; min-height: 2.5em; }
+.lab-opcion-meta { display: block; padding: 2px 11px 0; font-size: 13px; font-weight: 700; color: #46D369; }
+.lab-anadir {
+  width: 100%; min-height: 56px; margin-top: 8px; border: none; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(180deg,#38BDF8,#0B6FD6); color: #FFFFFF; font-family: inherit;
+  font-size: 16px; font-weight: 900; box-shadow: 0 12px 28px rgba(27,140,255,0.5);
+}
+.lab-anadir:active { transform: scale(0.98); }
+.lab-anadir:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+.lab-fila-titulo { margin-top: 28px; }
+.lab-lista { display: grid; gap: 14px; margin-top: 6px; }
+@media (min-width: 760px) { .lab-lista { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.lab-card {
+  background: #16213A; border: 1px solid #26365A; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 14px 34px rgba(0,0,0,0.5);
+}
+.lab-card.lab-hoy { border-color: #38BDF8; box-shadow: 0 0 0 2px rgba(56,189,248,0.5), 0 16px 38px rgba(27,140,255,0.45); }
+.lab-card.lab-hecha { opacity: 0.72; }
+.lab-foto { position: relative; display: block; width: 100%; padding: 0; border: none; background: none; cursor: pointer; }
+.lab-foto .rec-mini img, .lab-foto .rec-emoji { width: 100%; height: 168px; object-fit: cover; display: block; }
+.lab-badge-hoy {
+  position: absolute; top: 10px; left: 10px; z-index: 2;
+  background: #1B8CFF; color: #FFFFFF; font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
+  padding: 5px 10px; border-radius: 999px; box-shadow: 0 6px 18px rgba(27,140,255,0.65);
+}
+.lab-body { display: flex; gap: 14px; padding: 14px; align-items: flex-start; }
+.lab-fecha {
+  flex: 0 0 62px; text-align: center; border-radius: 14px; padding: 8px 2px;
+  background: linear-gradient(180deg, rgba(56,189,248,0.28), rgba(27,140,255,0.12));
+  border: 1px solid rgba(125,211,252,0.55);
+}
+.lab-dia { display: block; font-size: 12px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: #7DD3FC; }
+.lab-num { display: block; font-size: 30px; line-height: 1.05; font-weight: 900; color: #FFFFFF; }
+.lab-mes { display: block; font-size: 12px; font-weight: 800; color: #BFE3FF; text-transform: capitalize; }
+.lab-info { flex: 1; min-width: 0; }
+.lab-nombre { font-size: 18px; font-weight: 900; line-height: 1.25; }
+.lab-meta { margin-top: 4px; font-size: 13.5px; font-weight: 700; color: #46D369; }
+.lab-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lab-cocinar {
+  border: none; border-radius: 999px; cursor: pointer; font-family: inherit;
+  background: #FFFFFF; color: #0B1322; font-size: 15px; font-weight: 900; padding: 10px 18px; min-height: 44px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+}
+.lab-cocinar:active { transform: scale(0.96); }
+.lab-btn {
+  border: 1px solid #35507F; background: rgba(255,255,255,0.08); color: #FFFFFF; border-radius: 999px;
+  padding: 9px 14px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; min-height: 44px;
+}
+.lab-btn:active { transform: scale(0.96); }
+.lab-vacio {
+  background: #0F1930; border: 1px dashed #35507F; border-radius: 18px; padding: 22px 18px;
+  color: #A9BCD6; font-size: 15px; line-height: 1.5; text-align: center;
+}

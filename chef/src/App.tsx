@@ -94,7 +94,7 @@ function Steps(p: { steps: { title: ReactNode; detail?: ReactNode }[] }) {
 }
 function BulletList(p: { items: string[] }) { return <ul style={{ color: C.text, fontSize: 15, lineHeight: 1.6, paddingLeft: 20 }}>{p.items.map((i: string) => <li key={i}>{i}</li>)}</ul>; }
 function Segmented(p: { value: string; onChange: (v: string) => void; options: { value: string; label: string; count?: number }[] }) {
-  return <div style={{ display: "flex", flexWrap: "nowrap", gap: 4, background: "#16213A", border: "1px solid #26365A", borderRadius: 18, padding: 4 }}>{p.options.map((o: { value: string; label: string }) => { const on = o.value === p.value; const sp = o.label.indexOf(" "); const ico = sp > 0 ? o.label.slice(0, sp) : ""; const txt = sp > 0 ? o.label.slice(sp + 1) : o.label; return <button key={o.value} onClick={() => p.onChange(o.value)} style={{ flex: "1 1 0", minWidth: 0, border: "none", borderRadius: 14, padding: "7px 2px 6px", fontWeight: on ? 800 : 600, fontSize: 11, lineHeight: 1.15, cursor: "pointer", background: on ? "linear-gradient(180deg,#38BDF8,#1B8CFF)" : "transparent", color: on ? "#fff" : "#A9BCD6", fontFamily: SANS, boxShadow: on ? "0 4px 14px rgba(27,140,255,0.45)" : "none", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}><span style={{ fontSize: 17, lineHeight: 1 }}>{ico}</span><span>{txt}</span></button>; })}</div>;
+  return <div style={{ display: "flex", flexWrap: "nowrap", gap: 4, background: "#16213A", border: "1px solid #26365A", borderRadius: 18, padding: 4 }}>{p.options.map((o: { value: string; label: string }) => { const on = o.value === p.value; const sp = o.label.indexOf(" "); const ico = sp > 0 ? o.label.slice(0, sp) : ""; const txt = sp > 0 ? o.label.slice(sp + 1) : o.label; return <button key={o.value} onClick={() => p.onChange(o.value)} style={{ flex: "1 1 0", minWidth: 0, border: "none", borderRadius: 14, padding: "7px 2px 6px", fontWeight: on ? 800 : 600, fontSize: 10.5, lineHeight: 1.15, cursor: "pointer", background: on ? "linear-gradient(180deg,#38BDF8,#1B8CFF)" : "transparent", color: on ? "#fff" : "#A9BCD6", fontFamily: SANS, boxShadow: on ? "0 4px 14px rgba(27,140,255,0.45)" : "none", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}><span style={{ fontSize: 17, lineHeight: 1 }}>{ico}</span><span>{txt}</span></button>; })}</div>;
 }
 function Page(p: { title: string; summary?: string; width?: string; palette?: string[]; children?: ReactNode }) {
   return <div className="chef-pagina" style={{ background: "#0B1322", color: "#FFFFFF", fontFamily: SANS, minHeight: "100vh" }}>
@@ -201,9 +201,10 @@ const emptyMenu = (): Record<string, string> => Object.fromEntries(SLOTS.map((s:
 type Saved = { semana: string; menu: Record<string, string>; rac: number };
 type Meal = { tipo: "receta" | "texto"; valor: string };
 type CalDay = { comida?: Meal; cena?: Meal };
-type St = { fav: string[]; menu: Record<string, string>; locked: string[]; rac: number; semana: string; saved: Saved[]; confirmado: Saved | null; checks: string[]; manual: { cat: string; t: string }[]; nevera: string[]; basicos: boolean; cal: Record<string, CalDay>; calCompra: string | null; platos: string[]; anadidas: string[]; notas: Record<string, number> };
+type LabItem = { fecha: string; receta: string; hecha?: boolean };
+type St = { fav: string[]; menu: Record<string, string>; locked: string[]; rac: number; semana: string; saved: Saved[]; confirmado: Saved | null; checks: string[]; manual: { cat: string; t: string }[]; nevera: string[]; basicos: boolean; cal: Record<string, CalDay>; calCompra: string | null; platos: string[]; anadidas: string[]; notas: Record<string, number>; lab: LabItem[] };
 const KEY = "chef-antracita-v1";
-const INIT: St = { fav: [], menu: emptyMenu(), locked: [], rac: 2, semana: "2026-11-02", saved: [], confirmado: null, checks: [], manual: [], nevera: [], basicos: true, cal: {}, calCompra: null, platos: [], anadidas: [], notas: {} };
+const INIT: St = { fav: [], menu: emptyMenu(), locked: [], rac: 2, semana: "2026-11-02", saved: [], confirmado: null, checks: [], manual: [], nevera: [], basicos: true, cal: {}, calCompra: null, platos: [], anadidas: [], notas: {}, lab: [] };
 
 function hoyMadrid(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -308,7 +309,8 @@ function stateFromRaw(d: Record<string, unknown> | null): St {
       }
     }
   }
-  return { ...INIT, ...(d || {}), cal, calCompra: null, platos: d && Array.isArray(d.platos) ? d.platos.filter((p: unknown) => typeof p === "string") : [], anadidas, notas: notasGuardadas(d && d.notas) };
+  const lab: LabItem[] = d && Array.isArray(d.lab) ? (d.lab as unknown[]).filter((x: unknown): x is LabItem => Boolean(x) && typeof x === "object" && typeof (x as LabItem).fecha === "string" && /^\d{4}-\d{2}-\d{2}$/.test((x as LabItem).fecha) && typeof (x as LabItem).receta === "string" && Boolean((x as LabItem).receta.trim())).map((x: LabItem) => ({ fecha: x.fecha, receta: x.receta, hecha: Boolean(x.hecha) })) : [];
+  return { ...INIT, ...(d || {}), cal, calCompra: null, lab, platos: d && Array.isArray(d.platos) ? d.platos.filter((p: unknown) => typeof p === "string") : [], anadidas, notas: notasGuardadas(d && d.notas) };
 }
 const loadSt = (): St => {
   try {
@@ -323,7 +325,7 @@ function chefStateEmpty(value: unknown): boolean {
   const s = value as Partial<St>;
   const menuEmpty = !s.menu || Object.values(s.menu).every((v) => !v);
   const calEmpty = !s.cal || Object.keys(s.cal).length === 0;
-  return menuEmpty && calEmpty && !(s.fav && s.fav.length) && !(s.anadidas && s.anadidas.length) && !(s.manual && s.manual.length) && !(s.platos && s.platos.length) && !(s.saved && s.saved.length) && !s.confirmado && !(s.checks && s.checks.length) && !(s.notas && Object.keys(s.notas).length) && !(s.nevera && s.nevera.length) && !(s.locked && s.locked.length);
+  return menuEmpty && calEmpty && !(s.lab && s.lab.length) && !(s.fav && s.fav.length) && !(s.anadidas && s.anadidas.length) && !(s.manual && s.manual.length) && !(s.platos && s.platos.length) && !(s.saved && s.saved.length) && !s.confirmado && !(s.checks && s.checks.length) && !(s.notas && Object.keys(s.notas).length) && !(s.nevera && s.nevera.length) && !(s.locked && s.locked.length);
 }
 const chefSync = createSync("chef", [
   { key: KEY, isEmpty: chefStateEmpty },
@@ -582,6 +584,9 @@ export default function App() {
   const [editHueco, setEditHueco] = useState<{ fecha: string; slot: "comida" | "cena" } | null>(null);
   const [qCal, setQCal] = useState<string>("");
   const [txtCal, setTxtCal] = useState<string>("");
+  const [labFecha, setLabFecha] = useState<string>(hoyMadrid());
+  const [labQ, setLabQ] = useState<string>("");
+  const [labReceta, setLabReceta] = useState<string>("");
 
   const card = { border: `1px solid ${th.border.default}`, borderRadius: 16, padding: 16, background: th.bg.base } as const;
   const chip = (on: boolean) => ({ border: `1px solid ${on ? th.text.primary : th.border.default}`, borderRadius: 999, padding: "4px 12px", background: on ? th.fill.secondary : "transparent", color: th.text.primary, cursor: "pointer", fontSize: 13 } as const);
@@ -772,6 +777,47 @@ export default function App() {
     setMsg("Semana recuperada, también en la compra.");
   };
 
+  // Laboratorio: el día que cocina (fecha + receta), distinto del Calendario de comer.
+  const labItems: LabItem[] = [...(st.lab || [])].sort((a: LabItem, b: LabItem) => a.fecha.localeCompare(b.fecha) || a.receta.localeCompare(b.receta, "es"));
+  const labProximas = labItems.filter((x: LabItem) => !x.hecha && x.fecha >= hoy);
+  const labHechas = labItems.filter((x: LabItem) => x.hecha || x.fecha < hoy).reverse();
+  const labOpciones = R.filter((r: Rec) => !norm(labQ) || norm(r.n).includes(norm(labQ))).slice(0, 24);
+  const anadirLab = () => {
+    if (!labFecha || !labReceta) { setMsg("Elige fecha y receta para el Laboratorio."); return; }
+    if ((st.lab || []).some((x: LabItem) => x.fecha === labFecha && norm(x.receta) === norm(labReceta) && !x.hecha)) { setMsg("Esa receta ya está en el Laboratorio ese día."); return; }
+    up({ lab: [...(st.lab || []), { fecha: labFecha, receta: labReceta }] });
+    setMsg("🧪 Al Laboratorio: " + labReceta + " · " + tituloDia(labFecha) + ".");
+    setLabReceta(""); setLabQ("");
+  };
+  const toggleLabHecha = (item: LabItem) => up({ lab: (st.lab || []).map((x: LabItem) => x === item || (x.fecha === item.fecha && x.receta === item.receta && Boolean(x.hecha) === Boolean(item.hecha)) ? { ...x, hecha: !x.hecha } : x) });
+  const quitarLab = (item: LabItem) => { up({ lab: (st.lab || []).filter((x: LabItem) => !(x.fecha === item.fecha && x.receta === item.receta && Boolean(x.hecha) === Boolean(item.hecha))) }); setMsg("Quitada del Laboratorio."); };
+  const tarjetaLab = (item: LabItem) => {
+    const r = R.find((x: Rec) => norm(x.n) === norm(item.receta));
+    const [yy, mm, dd] = item.fecha.split("-").map(Number);
+    const diaSem = new Intl.DateTimeFormat("es-ES", { timeZone: "UTC", weekday: "short" }).format(new Date(Date.UTC(yy, mm - 1, dd))).replace(".", "");
+    return (
+      <div key={item.fecha + "|" + item.receta + "|" + Boolean(item.hecha)} className={"lab-card" + (item.hecha ? " lab-hecha" : "") + (item.fecha === hoy && !item.hecha ? " lab-hoy" : "")}>
+        <button type="button" className="lab-foto" onClick={() => r && abrirReceta(r.n)} aria-label={"Abrir " + item.receta}>
+          {r ? <FotoEjemplo nombre={r.n} emoji={EMO(r)} grad={GRADS[R.indexOf(r) % GRADS.length]} /> : <span className="rec-emoji" style={{ background: GRADS[0] }}>🍲</span>}
+          {r && autorDe(r) ? <span className="badge-autor">{autorDe(r)}</span> : null}
+          {item.fecha === hoy && !item.hecha ? <span className="lab-badge-hoy">HOY SE COCINA</span> : null}
+        </button>
+        <div className="lab-body">
+          <div className="lab-fecha"><span className="lab-dia">{diaSem}</span><span className="lab-num">{dd}</span><span className="lab-mes">{MESES_CORTOS[mm - 1]} {yy}</span></div>
+          <div className="lab-info">
+            <div className="lab-nombre">{item.receta}</div>
+            <div className="lab-meta">{r ? r.t + " min · " + r.dif + (r.tm.startsWith("Sí") ? " · Thermomix" : "") : "Receta del Laboratorio"}{item.hecha ? " · ✅ Hecha" : ""}</div>
+            <div className="lab-acciones">
+              {r ? <button type="button" className="lab-cocinar" onClick={() => abrirReceta(r.n)}>▶ Cocinar</button> : null}
+              <button type="button" className="lab-btn" onClick={() => toggleLabHecha(item)}>{item.hecha ? "↩ Deshacer" : "✓ Hecha"}</button>
+              <button type="button" className="lab-btn lab-quitar" aria-label={"Quitar " + item.receta + " del Laboratorio"} onClick={() => quitarLab(item)}>🗑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const compra = useMemo(() => {
     const src = st.confirmado;
     const g: Record<string, { c: string; amts: Record<string, number>; txt: string[]; de: string[] }> = {};
@@ -923,7 +969,7 @@ export default function App() {
 
   return (
     <Page title="El Chef de Antracita · Recetario" summary={"Tu recetario personal: " + R.length + " recetas, calendario y lista de la compra."} width="wide" palette={["#0B7FE0", "#E8F3FF", "#38BDF8"]}>
-      <Segmented value={vista} onChange={setVista} options={[{ value: "rec", label: "🍲 Recetario" }, { value: "cal", label: "📅 Calendario" }, { value: "compra", label: "🛒 Lista de compra" }, { value: "notas", label: "📝 Notas" }]} />
+      <Segmented value={vista} onChange={setVista} options={[{ value: "rec", label: "🍲 Recetario" }, { value: "lab", label: "🧪 Laboratorio" }, { value: "cal", label: "📅 Calendario" }, { value: "compra", label: "🛒 Lista de compra" }, { value: "notas", label: "📝 Notas" }]} />
       {msg && <Callout tone="info">{msg}</Callout>}
       <MissingDocumentNotice show={missingDoc} />
       <SyncBadge status={syncStatus} />
@@ -1080,6 +1126,54 @@ export default function App() {
             );
           })() : null}
         </Section>
+        </div>
+      )}
+
+      {vista === "lab" && (
+        <div className="chef-lab">
+          <div className="lab-hero">
+            <div className="lab-kicker">🧪 El día que cocinas</div>
+            <h2 className="lab-titulo">Laboratorio</h2>
+            <p className="lab-sub">Fecha y receta: aquí va lo que vas a <strong>hacer</strong>, no lo que te vas a comer. Eso sigue en el Calendario.</p>
+            <div className="lab-hero-cifras">
+              <span><strong>{labProximas.length}</strong> por cocinar</span>
+              <span><strong>{labProximas.filter((x: LabItem) => x.fecha === hoy).length}</strong> hoy</span>
+              <span><strong>{labHechas.length}</strong> hechas</span>
+            </div>
+          </div>
+
+          <div className="lab-nueva">
+            <h3 className="lab-h3">➕ Nueva sesión</h3>
+            <label className="lab-label" htmlFor="lab-fecha">📅 Fecha en la que cocinas</label>
+            <input id="lab-fecha" className="lab-input" type="date" value={labFecha} onChange={(e: ChangeEvent<HTMLInputElement>) => setLabFecha(e.target.value)} />
+            <div className="lab-atajos">
+              {[["Hoy", hoy], ["Mañana", shiftDay(hoy, 1)], ["Sábado", shiftDay(weekStart(hoy), 5)], ["Domingo", shiftDay(weekStart(hoy), 6)]].map(([label, fecha]: string[]) => (
+                <button type="button" key={label} className={"lab-atajo" + (labFecha === fecha ? " on" : "")} onClick={() => setLabFecha(fecha)}>{label}</button>
+              ))}
+            </div>
+            <label className="lab-label" htmlFor="lab-buscar">🍲 Receta</label>
+            <input id="lab-buscar" className="lab-input" value={labQ} placeholder="Buscar receta…" onChange={(e: ChangeEvent<HTMLInputElement>) => setLabQ(e.target.value)} />
+            {labReceta ? <div className="lab-elegida">Elegida: <strong>{labReceta}</strong> <button type="button" className="lab-btn" onClick={() => setLabReceta("")}>✕</button></div> : null}
+            <div className="lab-opciones">
+              {labOpciones.map((r: Rec) => (
+                <button type="button" key={r.n} className={"lab-opcion" + (labReceta === r.n ? " on" : "")} aria-pressed={labReceta === r.n} onClick={() => setLabReceta(r.n)}>
+                  <span className="lab-opcion-foto"><FotoEjemplo nombre={r.n} emoji={EMO(r)} grad={GRADS[R.indexOf(r) % GRADS.length]} />{autorDe(r) ? <span className="badge-autor">{autorDe(r)}</span> : null}</span>
+                  <span className="lab-opcion-nombre">{r.n}</span>
+                  <span className="lab-opcion-meta">{r.t} min</span>
+                </button>
+              ))}
+              {labOpciones.length === 0 ? <div className="fila-vacia">Ninguna receta con ese nombre.</div> : null}
+            </div>
+            <button type="button" className="lab-anadir" disabled={!labFecha || !labReceta} onClick={anadirLab}>🧪 Añadir al Laboratorio{labFecha ? " · " + tituloDia(labFecha) : ""}</button>
+          </div>
+
+          <h3 className="fila-titulo lab-fila-titulo">🔥 Por cocinar</h3>
+          {labProximas.length ? <div className="lab-lista">{labProximas.map(tarjetaLab)}</div> : <div className="lab-vacio">Nada en el Laboratorio todavía. Elige fecha y receta arriba y a cocinar. 🧪</div>}
+
+          {labHechas.length ? <>
+            <h3 className="fila-titulo lab-fila-titulo">✅ Ya hechas</h3>
+            <div className="lab-lista">{labHechas.map(tarjetaLab)}</div>
+          </> : null}
         </div>
       )}
 
