@@ -12,6 +12,7 @@ import { isEconomyNews, newsDay, newsOriginLabel, revistaNews } from "./news";
 import { companyView } from "./view";
 import { polvoronAvatar } from "./polvoronAvatar";
 import { logoEmpresa, podiumPolvoron, type FilaPodium } from "./podium";
+import { lineaDelDia } from "./linea-dia";
 import type { Bundle, NewsItem, RadarItem, SyncRun } from "./types";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -695,8 +696,20 @@ export function Inicio(props: {
   const podium = useMemo(() => podiumPolvoron(cifras), [cifras]);
   const tickerRows = useMemo(() => props.bundle.companies
     .filter((company) => company.in_portfolio && !isInformeSemanal(company))
-    .map((company) => ({ ticker: company.ticker, rent: companyView(props.bundle, company.id, "warren", props.today).rentHoy, dia: variacionDia(props.bundle.quotes.filter((quote) => quote.company_id === company.id), props.today) }))
+    .map((company) => ({ ticker: company.ticker, name: company.name, rent: companyView(props.bundle, company.id, "warren", props.today).rentHoy, dia: variacionDia(props.bundle.quotes.filter((quote) => quote.company_id === company.id), props.today) }))
     .sort((a, b) => (b.rent ?? -Infinity) - (a.rent ?? -Infinity)), [props.bundle, props.today]);
+  const proximoResultado = useMemo(() => calendario
+    .filter((row) => row.resultado !== null && row.resultado.iso >= props.today)
+    .sort((a, b) => (a.resultado?.iso ?? "").localeCompare(b.resultado?.iso ?? ""))
+    .map((row) => ({ ticker: row.ticker, iso: row.resultado?.iso ?? props.today }))[0] ?? null,
+  [calendario, props.today]);
+  const lineaHoy = lineaDelDia({
+    rows: tickerRows,
+    hayNoticiasSinLeer: revista.hayNuevas,
+    proximoResultado,
+    vsPlan: patrimonioPctFrac,
+    today: props.today,
+  });
   const left = MENU.slice(0, 3);
   const right = MENU.slice(3);
 
@@ -740,6 +753,7 @@ export function Inicio(props: {
       </div>
       {props.booting ? <div className="boot-skel" aria-busy="true" aria-label="Cargando"><i /><i /><i /><i /><i /><i /></div> : (
         <div className="home-main">
+        <p className="home-linea-dia" aria-label="Lo importante de hoy en una línea">{lineaHoy}</p>
         <section className="home-card" aria-label="Cartera">
           <div className="home-card-inner">
             <div className="home-b1">
