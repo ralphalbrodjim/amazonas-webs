@@ -396,6 +396,14 @@ function buildIngOpts(list: Rec[]): [string, number][] {
 }
 function tipoEmoji(name: string): string {
   const n = name.toLowerCase();
+  if (n.includes("legumbre")) return "🫘";
+  if (n === "carnes") return "🥩";
+  if (n.includes("pescado")) return "🐟";
+  if (n.includes("marisco")) return "🦐";
+  if (n.includes("ensalada")) return "🥗";
+  if (n.includes("verdura")) return "🥦";
+  if (n.includes("crema")) return "🥣";
+  if (n.includes("bocadillo")) return "🥪";
   if (n.includes("sushi")) return "🍣";
   if (n.includes("zumo")) return "🧃";
   if (n.includes("cóctel") || n.includes("coctel")) return "🍸";
@@ -417,10 +425,32 @@ function tipoEmoji(name: string): string {
   if (n.includes("merluza") || n.includes("bacalao") || n.includes("dorada") || n.includes("lubina") || n.includes("atún") || n.includes("atun") || n.includes("pescado")) return "🐠";
   return "🍲";
 }
+// «¿Qué te apetece?» resumido a categorías amplias (máx. 20, pidió Alberto
+// el 2027-01-02: rollo lentejas, carnes…), no un tipo por ingrediente.
+const CATEGORIAS = ["Legumbres", "Carnes", "Pollo", "Pescados", "Mariscos", "Arroces y cereales", "Pasta y pizza", "Ensaladas", "Verduras", "Cremas y sopas", "Huevos", "Patatas", "Bocadillos y picoteo", "Zumos", "Cócteles", "Sushi"];
+function categoriaDe(r: Rec): string {
+  const pr = norm(r.pr), n = norm(r.n);
+  if (pr === "sushi") return "Sushi";
+  if (pr === "zumos") return "Zumos";
+  if (pr === "cocteles") return "Cócteles";
+  if (/^(crema|sopa|gazpacho|salmorejo)/.test(n)) return "Cremas y sopas";
+  if (n.startsWith("ensalada")) return "Ensaladas";
+  if (/(sandwich|panini|tostado|hummus|tzatziki|guacamole|croquetas|brochetas)/.test(n)) return "Bocadillos y picoteo";
+  if (/(pizza|pasta|espaguetis|macarrones)/.test(pr + " " + n)) return "Pasta y pizza";
+  if (/(arroz|risotto|paella|quinoa|cuscus)/.test(pr + " " + n)) return "Arroces y cereales";
+  if (/(lenteja|garbanzo|alubia|judia blanca|faba)/.test(pr)) return "Legumbres";
+  if (/(gamba|langostino|mejillon|calamar|pulpo|almeja)/.test(pr)) return "Mariscos";
+  if (/(merluza|bacalao|atun|salmon|lubina|dorada|trucha|sardina|pescado|boqueron|anchoa)/.test(pr)) return "Pescados";
+  if (/(pollo|pavo)/.test(pr)) return "Pollo";
+  if (/(ternera|cerdo|carne|jamon|lomo|solomillo|cordero)/.test(pr)) return "Carnes";
+  if (pr === "huevo" || n.startsWith("tortilla")) return "Huevos";
+  if (pr === "patata") return "Patatas";
+  return "Verduras";
+}
 function buildTipoOpts(list: Rec[]): [string, number][] {
   const map = new Map<string, number>();
-  for (const r of list) map.set(r.pr, (map.get(r.pr) || 0) + 1);
-  return [...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"));
+  for (const r of list) { const c = categoriaDe(r); map.set(c, (map.get(c) || 0) + 1); }
+  return CATEGORIAS.filter((c) => map.has(c)).map((c) => [c, map.get(c)!] as [string, number]);
 }
 const BUNDLED_RECIPES: Rec[] = R;
 const BUNDLED_FOTOS: Record<string, string> = { ...FOTOS };
@@ -569,7 +599,7 @@ export default function App() {
 
   const lista = useMemo(() => R.filter((r: Rec) => {
     if (fIng && !r.ing.some((i: string[]) => canon(i[1]) === fIng)) return false;
-    if (fTipos.length && !fTipos.includes(r.pr)) return false;
+    if (fTipos.length && !fTipos.includes(categoriaDe(r))) return false;
     if (fCC.length && !fCC.some((cc) => r.cc.startsWith(cc))) return false;
     if (fSana !== "todas" && r.sana !== fSana) return false;
     if (fDif !== "todas" && r.dif !== fDif) return false;
