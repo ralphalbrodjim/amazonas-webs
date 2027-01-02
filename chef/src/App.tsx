@@ -17,9 +17,11 @@ import { ARROCES } from "./arroces";
 import { SUSHI } from "./sushi";
 import { VERDURA, PESCADOS } from "./verdura-pescados";
 import { MICHELIN } from "./michelin";
+import { CINCO_EUROS } from "./cinco-euros";
+import { REPOSTERIA } from "./reposteria";
 import { FOTOS_LIBROS } from "./fotos-libros";
 import { MenuAmazonas } from "../../shared/MenuAmazonas";
-const EXTRAS = [...BEBIDAS, ...BERASATEGUI, ...ARGUINANO, ...COMIDISTA, ...EXPRESS, ...CARNICERO, ...ARROCES, ...SUSHI, ...VERDURA, ...PESCADOS, ...MICHELIN];
+const EXTRAS = [...BEBIDAS, ...BERASATEGUI, ...ARGUINANO, ...COMIDISTA, ...EXPRESS, ...CARNICERO, ...ARROCES, ...SUSHI, ...VERDURA, ...PESCADOS, ...MICHELIN, ...CINCO_EUROS, ...REPOSTERIA];
 
 const C = { green: "#0B7FE0", green2: "#38BDF8", kicker: "#0B6FD6", cream: "#E8F3FF", card: "#FFFFFF", line: "#BCD9F7", text: "#12365E", muted: "#4A6B8F", soft: "#D9EBFF" };
 const SERIF = "Georgia, 'Times New Roman', serif";
@@ -407,6 +409,7 @@ function tipoEmoji(name: string): string {
   if (n.includes("crema")) return "🥣";
   if (n.includes("bocadillo")) return "🥪";
   if (n.includes("sushi")) return "🍣";
+  if (n.includes("reposteria") || n.includes("repostería")) return "🧁";
   if (n.includes("zumo")) return "🧃";
   if (n.includes("cóctel") || n.includes("coctel")) return "🍸";
   if (n.includes("pollo")) return "🍗";
@@ -429,10 +432,11 @@ function tipoEmoji(name: string): string {
 }
 // «¿Qué te apetece?» resumido a categorías amplias (máx. 20, pidió Alberto
 // el 2027-01-02: rollo lentejas, carnes…), no un tipo por ingrediente.
-const CATEGORIAS = ["Legumbres", "Carnes", "Pollo", "Pescados", "Mariscos", "Arroces y cereales", "Pasta y pizza", "Ensaladas", "Verduras", "Cremas y sopas", "Huevos", "Patatas", "Bocadillos y picoteo", "Zumos", "Cócteles", "Sushi"];
+const CATEGORIAS = ["Legumbres", "Carnes", "Pollo", "Pescados", "Mariscos", "Arroces y cereales", "Pasta y pizza", "Ensaladas", "Verduras", "Cremas y sopas", "Huevos", "Patatas", "Bocadillos y picoteo", "Zumos", "Cócteles", "Sushi", "Repostería"];
 function categoriaDe(r: Rec): string {
   const pr = norm(r.pr), n = norm(r.n);
   if (pr === "sushi") return "Sushi";
+  if (pr === "reposteria") return "Repostería";
   if (pr === "zumos") return "Zumos";
   if (pr === "cocteles") return "Cócteles";
   if (/^(crema|sopa|gazpacho|salmorejo)/.test(n)) return "Cremas y sopas";
@@ -559,6 +563,7 @@ export default function App() {
   const [fTop, setFTop] = useState(false);
   const [fMichelin, setFMichelin] = useState(false);
   const [fSushi, setFSushi] = useState(false);
+  const [fReposteria, setFReposteria] = useState(false);
   const [abierta, setAbierta] = useState<string>("");
   const [racR, setRacR] = useState<number>(0);
   const [msg, setMsg] = useState<string>("");
@@ -594,16 +599,17 @@ export default function App() {
   if (fTop) filtros.push({ k: "top", label: "Mejor valoradas", clear: () => setFTop(false) });
   if (fMichelin) filtros.push({ k: "michelin", label: "⭐ Chef estrella Michelin", clear: () => setFMichelin(false) });
   if (fSushi) filtros.push({ k: "sushi", label: "🍣 Sushi", clear: () => setFSushi(false) });
+  if (fReposteria) filtros.push({ k: "reposteria", label: "🧁 Repostería", clear: () => setFReposteria(false) });
   if (fIng) filtros.push({ k: "ing", label: fIng, clear: () => setFIng("") });
   fTipos.forEach((t) => filtros.push({ k: "tipo-" + t, label: t, clear: () => setFTipos(fTipos.filter((x) => x !== t)) }));
-  const limpiar = () => { setFCC([]); setFSana("todas"); setFDif("todas"); setFT("todas"); setFTM("todas"); setFCong("todas"); setFFav(false); setFTop(false); setFMichelin(false); setFSushi(false); setFIng(""); setFTipos([]); };
+  const limpiar = () => { setFCC([]); setFSana("todas"); setFDif("todas"); setFT("todas"); setFTM("todas"); setFCong("todas"); setFFav(false); setFTop(false); setFMichelin(false); setFSushi(false); setFReposteria(false); setFIng(""); setFTipos([]); };
   const fRapidos: string[] = [
-    ...(fFav ? ["fav"] : []), ...(fTop ? ["top"] : []), ...(fMichelin ? ["michelin"] : []), ...(fSushi ? ["sushi"] : []), ...(fT === "30" ? ["30"] : []),
+    ...(fFav ? ["fav"] : []), ...(fTop ? ["top"] : []), ...(fMichelin ? ["michelin"] : []), ...(fSushi ? ["sushi"] : []), ...(fReposteria ? ["reposteria"] : []), ...(fT === "30" ? ["30"] : []),
     ...(fSana === "Sí" ? ["sana"] : []), ...(fTM === "Sí" ? ["tm"] : []),
     ...fCC.map((cc) => cc.toLowerCase()),
   ];
   const setFRapidos = (v: string[]) => {
-    setFFav(v.includes("fav")); setFTop(v.includes("top")); setFMichelin(v.includes("michelin")); setFSushi(v.includes("sushi"));
+    setFFav(v.includes("fav")); setFTop(v.includes("top")); setFMichelin(v.includes("michelin")); setFSushi(v.includes("sushi")); setFReposteria(v.includes("reposteria"));
     setFT(v.includes("30") ? "30" : "todas");
     setFSana(v.includes("sana") ? "Sí" : "todas");
     setFTM(v.includes("tm") ? "Sí" : "todas");
@@ -623,8 +629,9 @@ export default function App() {
     if (fTop && notaDe(r, st.notas) < 4) return false;
     if (fMichelin && !/michelin/i.test(r.val + " " + r.com)) return false;
     if (fSushi && r.pr !== "Sushi") return false;
+    if (fReposteria && r.pr !== "Repostería") return false;
     return true;
-  }), [fCC, fSana, fDif, fT, fTM, fCong, fFav, fTop, fMichelin, fSushi, fIng, fTipos, st.fav, st.notas, catalogTick]);
+  }), [fCC, fSana, fDif, fT, fTM, fCong, fFav, fTop, fMichelin, fSushi, fReposteria, fIng, fTipos, st.fav, st.notas, catalogTick]);
 
   const toggleFav = (n: string) => up({ fav: st.fav.includes(n) ? st.fav.filter((x: string) => x !== n) : [...st.fav, n] });
   const puntuar = (nombre: string, n: number) => up({ notas: { ...(st.notas || {}), [nombre]: n } });
@@ -932,6 +939,7 @@ export default function App() {
             { value: "30", label: "⚡ ≤ 30 min" }, { value: "sana", label: "🥗 Sanas" },
             { value: "tm", label: "🍲 Thermomix" }, { value: "comida", label: "☀️ Comida" }, { value: "cena", label: "🌙 Cena" },
             { value: "sushi", label: "🍣 Sushi" },
+            { value: "reposteria", label: "🧁 Repostería" },
             { value: "michelin", label: "⭐ Chef estrella Michelin", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/David_Mu%C3%B1oz_2015_%28cropped%29.jpg/330px-David_Mu%C3%B1oz_2015_%28cropped%29.jpg" },
           ]} />
           <FiltroMulti id="chef-tipo-receta" label="¿Qué te apetece?" aria="Tipo de receta" todo={"Seleccionar todo (" + R.length + " recetas)"} selected={fTipos} onChange={setFTipos} options={TIPO_OPTS.map(([name, count]) => ({ value: name, label: tipoEmoji(name) + " " + name + " (" + count + " " + (count === 1 ? "receta" : "recetas") + ")" }))} />
