@@ -9,7 +9,12 @@ import { appDocumentUrl, readHighlightLink } from "../../shared/highlights/deepl
 import { getHighlight } from "../../shared/highlights/api";
 import { BEBIDAS } from "./bebidas";
 import { BERASATEGUI } from "./berasategui";
-const EXTRAS = [...BEBIDAS, ...BERASATEGUI];
+import { ARGUINANO } from "./arguinano";
+import { COMIDISTA } from "./comidista";
+import { EXPRESS } from "./express";
+import { CARNICERO } from "./carnicero";
+import { ARROCES } from "./arroces";
+const EXTRAS = [...BEBIDAS, ...BERASATEGUI, ...ARGUINANO, ...COMIDISTA, ...EXPRESS, ...CARNICERO, ...ARROCES];
 
 const C = { green: "#0B7FE0", green2: "#38BDF8", kicker: "#0B6FD6", cream: "#E8F3FF", card: "#FFFFFF", line: "#BCD9F7", text: "#12365E", muted: "#4A6B8F", soft: "#D9EBFF" };
 const SERIF = "Georgia, 'Times New Roman', serif";
