@@ -3,7 +3,7 @@ import { useSync } from "./cloud";
 import { formatDay, madridToday, shiftDay } from "./dates";
 import { mondayOfIsoWeek, weekStorageKey } from "./agendaGrid";
 import { ACTIVIDADES, INICIO, actividadDe, celdaDe, desplazar, fechasDelMes, fechasEntre, formatoCantidad, hechoNumero, lunesDe, objetivoAnio, objetivoDe, ponerHecho, puntosDe, ratio, tienePlan, type ActividadId } from "./planSemana";
-import { leerPeso, pesoValido, registrarPeso } from "./resumenModelo";
+import { CLAVE_PESO, leerPeso, pesoLocal, pesoValido, registrarPeso } from "./resumenModelo";
 import { PuntosPorMes } from "./puntosMes";
 import { PesoEvolucion } from "./pesoEvolucion";
 import { RockyPlan } from "./rockyPlan";
@@ -66,7 +66,7 @@ export function Dashboard(props: { hoy?: string }) {
   const hoy = props.hoy ?? madridToday();
   const sync = useSync();
   const [weeks, setWeeks] = useState<Record<string, unknown>>({});
-  const [peso, setPeso] = useState<unknown>(null);
+  const [peso, setPeso] = useState<unknown>(() => pesoLocal());
   const [pesoListo, setPesoListo] = useState(false);
   const [vista, setVista] = useState<Vista>("semana");
   const [historicoAbierto, setHistoricoAbierto] = useState(false);
@@ -77,7 +77,7 @@ export function Dashboard(props: { hoy?: string }) {
   useEffect(() => sync.onPrefix("agenda-semana-", (key, value) => {
     setWeeks((current) => current[key] === value ? current : { ...current, [key]: value });
   }), [sync]);
-  useEffect(() => sync.onKey("semana-peso", (value) => { setPeso(value); setPesoListo(true); }), [sync]);
+  useEffect(() => sync.onKey(CLAVE_PESO, (value) => { setPeso(value); setPesoListo(true); }), [sync]);
   const cargadas = semanasDe(weeks);
   const spec = actividadDe(actividad);
   const manana = shiftDay(hoy, 1);
@@ -123,7 +123,7 @@ export function Dashboard(props: { hoy?: string }) {
     if (!pesoValido(kg)) { setPesoMsg("Escribe un peso entre 40 y 200 kg."); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(pesoFecha)) { setPesoMsg("Elige una fecha."); return; }
     const next = registrarPeso(peso, pesoFecha, Math.round(kg * 10) / 10);
-    sync.push("semana-peso", next);
+    sync.push(CLAVE_PESO, next);
     setPeso(next);
     setPesoKg("");
     setPesoMsg("Peso guardado.");
