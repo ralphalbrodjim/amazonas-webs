@@ -969,7 +969,7 @@ export default function App() {
 
   return (
     <Page title="El Chef de Antracita · Recetario" summary={"Tu recetario personal: " + R.length + " recetas, calendario y lista de la compra."} width="wide" palette={["#0B7FE0", "#E8F3FF", "#38BDF8"]}>
-      <Segmented value={vista} onChange={setVista} options={[{ value: "rec", label: "🍲 Recetario" }, { value: "lab", label: "🧪 Laboratorio" }, { value: "cal", label: "📅 Calendario" }, { value: "compra", label: "🛒 Lista de compra" }, { value: "notas", label: "📝 Notas" }]} />
+      <Segmented value={vista} onChange={setVista} options={[{ value: "rec", label: "🍲 Recetario" }, { value: "cal", label: "📅 Calendario" }, { value: "compra", label: "🛒 Lista de compra" }, { value: "notas", label: "📝 Notas" }, { value: "lab", label: "🧪 Laboratorio" }]} />
       {msg && <Callout tone="info">{msg}</Callout>}
       <MissingDocumentNotice show={missingDoc} />
       <SyncBadge status={syncStatus} />
@@ -1134,7 +1134,6 @@ export default function App() {
           <div className="lab-hero">
             <div className="lab-kicker">🧪 El día que cocinas</div>
             <h2 className="lab-titulo">Laboratorio</h2>
-            <p className="lab-sub">Fecha y receta: aquí va lo que vas a <strong>hacer</strong>, no lo que te vas a comer. Eso sigue en el Calendario.</p>
             <div className="lab-hero-cifras">
               <span><strong>{labProximas.length}</strong> por cocinar</span>
               <span><strong>{labProximas.filter((x: LabItem) => x.fecha === hoy).length}</strong> hoy</span>
@@ -1145,12 +1144,21 @@ export default function App() {
           <div className="lab-nueva">
             <h3 className="lab-h3">➕ Nueva sesión</h3>
             <label className="lab-label" htmlFor="lab-fecha">📅 Fecha en la que cocinas</label>
-            <input id="lab-fecha" className="lab-input" type="date" value={labFecha} onChange={(e: ChangeEvent<HTMLInputElement>) => setLabFecha(e.target.value)} />
-            <div className="lab-atajos">
-              {[["Hoy", hoy], ["Mañana", shiftDay(hoy, 1)], ["Sábado", shiftDay(weekStart(hoy), 5)], ["Domingo", shiftDay(weekStart(hoy), 6)]].map(([label, fecha]: string[]) => (
-                <button type="button" key={label} className={"lab-atajo" + (labFecha === fecha ? " on" : "")} onClick={() => setLabFecha(fecha)}>{label}</button>
-              ))}
+            <div className="lab-hoy-fecha">Hoy es <strong>{tituloDia(hoy)} de {hoy.slice(0, 4)}</strong></div>
+            <div className="lab-calendario" role="group" aria-label="Días del calendario">
+              {Array.from({ length: 14 }, (_: unknown, i: number) => shiftDay(hoy, i)).map((fecha: string) => {
+                const [yy, mm, dd] = fecha.split("-").map(Number);
+                const diaSem = new Intl.DateTimeFormat("es-ES", { timeZone: "UTC", weekday: "short" }).format(new Date(Date.UTC(yy, mm - 1, dd))).replace(".", "");
+                return (
+                  <button type="button" key={fecha} aria-pressed={labFecha === fecha} aria-label={tituloDia(fecha) + (fecha === hoy ? " (hoy)" : "")} className={"lab-dia-cal" + (labFecha === fecha ? " on" : "") + (fecha === hoy ? " es-hoy" : "")} onClick={() => setLabFecha(fecha)}>
+                    <span className="lab-dia-cal-sem">{fecha === hoy ? "HOY" : diaSem}</span>
+                    <span className="lab-dia-cal-num">{dd}</span>
+                    <span className="lab-dia-cal-mes">{MESES_CORTOS[mm - 1]}</span>
+                  </button>
+                );
+              })}
             </div>
+            <input id="lab-fecha" className="lab-input lab-fecha-input" type="date" value={labFecha} onChange={(e: ChangeEvent<HTMLInputElement>) => setLabFecha(e.target.value)} />
             <label className="lab-label" htmlFor="lab-buscar">🍲 Receta</label>
             <input id="lab-buscar" className="lab-input" value={labQ} placeholder="Buscar receta…" onChange={(e: ChangeEvent<HTMLInputElement>) => setLabQ(e.target.value)} />
             {labReceta ? <div className="lab-elegida">Elegida: <strong>{labReceta}</strong> <button type="button" className="lab-btn" onClick={() => setLabReceta("")}>✕</button></div> : null}
