@@ -906,7 +906,7 @@ export default function App() {
   const cerrarColocar = () => { setColocarAbierto(false); setColocarNombre(""); };
   const tiraDias = (valor: string, setValor: (v: string) => void, aria: string) => (
     <div className="lab-calendario colocar-dias" role="group" aria-label={aria}>
-      {Array.from({ length: 8 }, (_: unknown, i: number) => shiftDay(hoy, i)).map((fecha: string) => {
+      {Array.from({ length: 16 }, (_: unknown, i: number) => shiftDay(hoy, i)).map((fecha: string) => {
         const [yy, mm, dd] = fecha.split("-").map(Number);
         const diaSem = new Intl.DateTimeFormat("es-ES", { timeZone: "UTC", weekday: "short" }).format(new Date(Date.UTC(yy, mm - 1, dd))).replace(".", "");
         return (
