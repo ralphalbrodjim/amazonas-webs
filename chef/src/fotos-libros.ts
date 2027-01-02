@@ -108,7 +108,7 @@ export const FOTOS_LIBROS: Record<string, string> = {
   "Brochetas de verduras a la plancha": "https://unareceta.com/wp-content/uploads/2017/06/receta-de-brochetas-de-verduras-a-la-plancha.jpg",
   "Sándwich de pollo crujiente con mayonesa de kimchi": "https://fast-ed.com.au/wp-content/uploads/Korean-Chicken-Burgers-780x516.jpg",
   "Tortilla vaga de patatas y cebolla caramelizada": "https://imag.bonviveur.com/tortilla-de-patatas-con-cebolla-caramelizada.jpg",
-  "Gazpacho de cerezas con queso fresco": "https://blog.supermercadosmas.com/wp-content/uploads/2019/06/MINIATURA-GAZPACHO-720.jpg",
+  "Gazpacho de cerezas con queso fresco": "https://www.recetagazpacho.net/img/gazpacho-de-cerezas-cabecera.webp",
   "Arroz especiado con pollo": "https://www.nonnabox.com/wp-content/uploads/Chicken-Saffron-Rice-768x512.jpg",
   "Vasitos de aguacate y langostinos": "https://mercamascasal.com/wp-content/uploads/2022/09/vasitos-langostinos-aguacate.jpg",
   "Guacamole con pimiento de Padrón": "https://vegamakkelijk.com/wp-content/uploads/elementor/thumbs/Guacamole3-scaled-qhfj5et7byl1tg7ym6googry8mb2x7p8og0tazblls.jpg",

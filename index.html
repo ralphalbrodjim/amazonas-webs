@@ -4,79 +4,141 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#1F3B34" />
+    <meta name="theme-color" content="#0B1322" />
+    <meta name="build" content="20270102amazonas-netflix" />
     <title>Amazonas</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F3B34'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B8CFF'/%3E%3C/svg%3E" />
     <style>
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        background: #F5F1E8;
-        color: #1E2B27;
-        font-family: Georgia, "Times New Roman", serif;
-      }
-      main { max-width: 720px; margin: 0 auto; padding: 48px 20px 72px; }
-      .kicker {
+        background: linear-gradient(180deg, #EAF4FF 0%, #DCEEFF 55%, #CFE6FF 100%);
+        color: #12365E;
         font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        letter-spacing: 0.16em;
-        font-size: 12px;
-        font-weight: 700;
-        color: #4F7A63;
+        min-height: 100vh;
       }
-      h1 { font-weight: 500; font-size: clamp(32px, 8vw, 48px); margin: 10px 0 8px; }
-      p {
-        margin: 0;
-        font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        color: #6B746F;
-        line-height: 1.5;
-        font-size: 16px;
+      main { max-width: 980px; margin: 0 auto; padding: 40px 0 72px; }
+      .cabecera { padding: 0 20px; }
+      .kicker { letter-spacing: 0.16em; font-size: 12px; font-weight: 800; color: #0B6FD6; }
+      h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: clamp(34px, 8vw, 52px); margin: 8px 0 6px; color: #0B2A4A; }
+      p { margin: 0; color: #4A6B8F; line-height: 1.5; font-size: 16px; }
+      h2 { font-size: 21px; margin: 30px 20px 12px; color: #0B2A4A; }
+      .fila {
+        display: flex; gap: 14px; overflow-x: auto; padding: 4px 20px 16px;
+        scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
       }
-      nav { display: grid; gap: 12px; margin-top: 28px; }
-      a {
-        display: block;
-        text-decoration: none;
-        background: #FFFDF7;
-        border: 1px solid #E4DDCF;
-        border-radius: 16px;
-        padding: 18px;
-        color: inherit;
+      .fila::-webkit-scrollbar { display: none; }
+      a.caratula {
+        flex: 0 0 min(72vw, 300px); scroll-snap-align: start;
+        display: flex; flex-direction: column; justify-content: flex-end;
+        min-height: 380px; border-radius: 22px; padding: 20px;
+        text-decoration: none; color: #FFFFFF; position: relative; overflow: hidden;
+        box-shadow: 0 18px 40px rgba(11, 42, 74, 0.28), 0 0 0 1px rgba(56, 189, 248, 0.35);
       }
-      a strong { display: block; font-size: 22px; color: #1F3B34; }
-      a.warren strong { color: #0D1933; }
-      a span {
-        display: block;
-        margin-top: 6px;
-        font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        font-size: 15px;
-        color: #6B746F;
-        line-height: 1.4;
+      a.caratula:active { transform: scale(0.98); }
+      a.caratula .icono { font-size: 92px; line-height: 1; margin-bottom: auto; filter: drop-shadow(0 10px 22px rgba(0,0,0,0.35)); }
+      a.caratula strong { display: block; font-family: Georgia, "Times New Roman", serif; font-size: 30px; line-height: 1.12; }
+      a.caratula span { display: block; margin-top: 8px; font-size: 15px; line-height: 1.45; color: rgba(255,255,255,0.88); }
+      a.warren { background: linear-gradient(160deg, #1B8CFF 0%, #0B2A4A 78%); }
+      a.chef { background: linear-gradient(160deg, #38BDF8 0%, #075985 82%); }
+      a.semana { background: linear-gradient(160deg, #34D399 0%, #065F46 85%); }
+      a.ingles { background: linear-gradient(160deg, #818CF8 0%, #312E81 85%); }
+      .seguir-vacio { margin: 0 20px; color: #4A6B8F; font-size: 15px; }
+      a.seguir {
+        flex: 0 0 min(56vw, 220px); scroll-snap-align: start;
+        display: flex; flex-direction: column; justify-content: flex-end;
+        min-height: 190px; border-radius: 18px; padding: 16px;
+        text-decoration: none; color: #FFFFFF;
+        box-shadow: 0 12px 28px rgba(11, 42, 74, 0.24);
       }
-      @media (min-width: 1024px) { main { max-width: 1040px; padding-top: 72px; } nav { grid-template-columns: 1fr 1fr; gap: 16px; } a { padding: 26px; } }
+      a.seguir:active { transform: scale(0.98); }
+      a.seguir .icono { font-size: 52px; line-height: 1; margin-bottom: auto; }
+      a.seguir strong { display: block; font-size: 20px; line-height: 1.15; }
+      a.seguir span { display: block; margin-top: 5px; font-size: 13px; color: rgba(255,255,255,0.88); }
+      @media (min-width: 1024px) {
+        main { padding-top: 64px; }
+        a.caratula { flex-basis: 300px; min-height: 420px; }
+      }
     </style>
   </head>
   <body>
     <main>
-      <div class="kicker">AMAZONAS</div>
-      <h1>Elige un sitio</h1>
-      <p>Cuatro páginas para abrir en el móvil, sin instalar nada.</p>
-      <nav>
-        <a href="chef/">
+      <div class="cabecera">
+        <div class="kicker">AMAZONAS</div>
+        <h1>Elige un sitio</h1>
+        <p>Cuatro páginas para abrir en el móvil, sin instalar nada.</p>
+      </div>
+
+      <h2>🎬 Tus páginas</h2>
+      <nav class="fila" aria-label="Páginas de Amazonas">
+        <a class="caratula warren" href="warren/" data-pagina="warren">
+          <span class="icono" aria-hidden="true">📈</span>
+          <strong>Warren</strong>
+          <span>Investment Intelligence. Cartera, radar y valoración a tres años.</span>
+        </a>
+        <a class="caratula chef" href="chef/" data-pagina="chef">
+          <span class="icono" aria-hidden="true">🍲</span>
           <strong>El Chef de Antracita</strong>
           <span>Recetario, menú semanal y lista de la compra.</span>
         </a>
-        <a class="warren" href="warren/">
-          <strong>Warren · Investment Intelligence</strong>
-          <span>Cartera, radar y valoración a tres años.</span>
-        </a>
-        <a href="semana/">
+        <a class="caratula semana" href="semana/" data-pagina="semana">
+          <span class="icono" aria-hidden="true">📅</span>
           <strong>Mi semana</strong>
           <span>Agenda, inglés, running y gimnasio.</span>
         </a>
-        <a href="ingles/">
+        <a class="caratula ingles" href="ingles/" data-pagina="ingles">
+          <span class="icono" aria-hidden="true">🇬🇧</span>
           <strong>The Cambridge House</strong>
           <span>Academia de inglés. Demo V4, sin notas inventadas.</span>
         </a>
       </nav>
+
+      <h2>▶️ Seguir viendo</h2>
+      <div id="seguir"></div>
     </main>
+    <script>
+      var PAGINAS = {
+        warren: { href: "warren/", icono: "📈", titulo: "Warren", texto: "Tu cartera y tus empresas." },
+        chef: { href: "chef/", icono: "🍲", titulo: "El Chef de Antracita", texto: "Recetas y lista de la compra." },
+        semana: { href: "semana/", icono: "📅", titulo: "Mi semana", texto: "Agenda y progreso del mes." },
+        ingles: { href: "ingles/", icono: "🇬🇧", titulo: "The Cambridge House", texto: "Tu inglés, día a día." }
+      };
+      function leerVistas() {
+        try {
+          var v = JSON.parse(localStorage.getItem("amazonas-ultimas-vistas-v1") || "[]");
+          return Array.isArray(v) ? v.filter(function (x) { return PAGINAS[x]; }) : [];
+        } catch (e) { return []; }
+      }
+      document.querySelectorAll("[data-pagina]").forEach(function (a) {
+        a.addEventListener("click", function () {
+          var id = a.getAttribute("data-pagina");
+          var next = [id].concat(leerVistas().filter(function (x) { return x !== id; })).slice(0, 4);
+          try { localStorage.setItem("amazonas-ultimas-vistas-v1", JSON.stringify(next)); } catch (e) {}
+        });
+      });
+      var vistas = leerVistas();
+      var seguir = document.getElementById("seguir");
+      if (!vistas.length) {
+        seguir.innerHTML = '<p class="seguir-vacio">Abre una página y aparecerá aquí para seguir viendo.</p>';
+      } else {
+        var fila = document.createElement("nav");
+        fila.className = "fila";
+        fila.setAttribute("aria-label", "Seguir viendo");
+        vistas.forEach(function (id) {
+          var p = PAGINAS[id];
+          var a = document.createElement("a");
+          a.className = "seguir " + id;
+          a.href = p.href;
+          a.setAttribute("data-pagina", id);
+          a.innerHTML = '<span class="icono" aria-hidden="true">' + p.icono + "</span><strong>" + p.titulo + "</strong><span>" + p.texto + "</span>";
+          a.addEventListener("click", function () {
+            var next = [id].concat(leerVistas().filter(function (x) { return x !== id; })).slice(0, 4);
+            try { localStorage.setItem("amazonas-ultimas-vistas-v1", JSON.stringify(next)); } catch (e) {}
+          });
+          fila.appendChild(a);
+        });
+        seguir.appendChild(fila);
+      }
+    </script>
   </body>
 </html>
