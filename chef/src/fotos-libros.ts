@@ -24,7 +24,7 @@ export const FOTOS_LIBROS: Record<string, string> = {
   "Gazpacho andaluz": "https://hokcljsrrnjxzgdhjice.supabase.co/storage/v1/object/public/recipe-images/recetagenial/gazpacho-andaluz-con-verduras-y-limon-hero.jpg",
   "Salmorejo cordobés": "https://cocinasinlios.com/assets/recetas/salmorejo-cordobes.webp",
   "Crema de patata y puerro": "https://media.smakero.com/recipes/french-velvety-potato-leek-soup/16x9.webp",
-  "Champiñones al ajillo": "https://yahziwzvwwnyeydjamdi.supabase.co/storage/v1/object/public/recipe-images/af-champinones-ajo.png",
+  "Champiñones al ajillo": "https://pantryhand.com/photos/champinones-al-ajillo-960.webp",
   "Espárragos trigueros salteados": "https://marcobos.es/wp-content/uploads/2026/03/ChatGPT-Image-20-mar-2026-19_29_48.webp",
   "Tortilla de bacalao": "https://imag.bonviveur.com/tortilla-de-bacalao-lista-para-comer.webp",
   "Merluza a la plancha con refrito": "https://www.pescanova.es/wp-content/uploads/2018/09/merluza-a-la-plancha-con-refrito-de-tomate-gambas-y-angurinas.webp",
