@@ -12,12 +12,12 @@ export type PaginaAmazonas = (typeof PAGINAS)[number];
 export function MenuAmazonas(props: { actual: PaginaAmazonas }) {
   void props.actual;
   return (
-    <nav className="amz-menu" aria-label="Menú principal de Amazonas">
+    <div className="amz-menu" aria-label="Amazonas">
       <style>{CSS}</style>
-      <a className="amz-logo" href="../" aria-label="Amazonas, página principal" title="Amazonas">
+      <span className="amz-logo" aria-label="Amazonas">
         <span className="amz-a" aria-hidden="true">A</span>
         <span className="amz-word">Amazonas</span>
-      </a>
-    </nav>
+      </span>
+    </div>
   );
 }
