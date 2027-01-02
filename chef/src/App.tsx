@@ -7,6 +7,7 @@ import { createSync, type SyncStatus } from "../../shared/sync";
 import { Highlightable, MissingDocumentNotice } from "../../shared/Highlightable";
 import { appDocumentUrl, readHighlightLink } from "../../shared/highlights/deeplink";
 import { getHighlight } from "../../shared/highlights/api";
+import { BEBIDAS } from "./bebidas";
 
 const C = { green: "#0B7FE0", green2: "#38BDF8", kicker: "#0B6FD6", cream: "#E8F3FF", card: "#FFFFFF", line: "#BCD9F7", text: "#12365E", muted: "#4A6B8F", soft: "#D9EBFF" };
 const SERIF = "Georgia, 'Times New Roman', serif";
@@ -90,7 +91,7 @@ function Page(p: { title: string; summary?: string; width?: string; palette?: st
     <main style={{ maxWidth: 1080, margin: "0 auto", padding: "8px 16px 48px" }}>{p.children}</main>
   </div>;
 }
-const EMO = (r: { pr: string; n: string }): string => { const p = norm(r.pr + " " + r.n); if (p.includes("pizza")) return "🍕"; if (p.includes("macarron") && p.includes("queso")) return "🧀"; if (p.includes("ensalada")) return "🥗"; if (p.includes("sandwich")) return "🥪"; if (p.includes("hamburguesa")) return "🍔"; if (p.includes("arroz") && (p.includes("sarten") || p.includes("meloso") || p.includes("paella"))) return "🥘"; if (p.includes("gamba")) return "🍤"; if (p.includes("verdura") || p.includes("judia") || p.includes("berenjena")) return "🥦"; if (p.includes("salmon") || p.includes("merluza") || p.includes("bacalao") || p.includes("dorada") || p.includes("lubina")) return "🐟"; if (p.includes("pollo")) return "🍗"; if (p.includes("tortilla") || p.includes("revuelto")) return "🍳"; if (p.includes("huevo")) return "🥚"; if (p.includes("arroz")) return "🍚"; if (p.includes("crema")) return "🥣"; if (p.includes("lenteja") || p.includes("garbanzo")) return "🫘"; if (p.includes("cogollo")) return "🥬"; if (p.includes("pasta")) return "🍝"; return "🍽️"; };
+const EMO = (r: { pr: string; n: string }): string => { const p = norm(r.pr + " " + r.n); if (p.includes("zumo") || p.includes("batido")) return "🧃"; if (p.includes("coctel") || p.includes("mojito") || p.includes("negroni") || p.includes("mimosa")) return "🍸"; if (p.includes("pizza")) return "🍕"; if (p.includes("macarron") && p.includes("queso")) return "🧀"; if (p.includes("ensalada")) return "🥗"; if (p.includes("sandwich")) return "🥪"; if (p.includes("hamburguesa")) return "🍔"; if (p.includes("arroz") && (p.includes("sarten") || p.includes("meloso") || p.includes("paella"))) return "🥘"; if (p.includes("gamba")) return "🍤"; if (p.includes("verdura") || p.includes("judia") || p.includes("berenjena")) return "🥦"; if (p.includes("salmon") || p.includes("merluza") || p.includes("bacalao") || p.includes("dorada") || p.includes("lubina")) return "🐟"; if (p.includes("pollo")) return "🍗"; if (p.includes("tortilla") || p.includes("revuelto")) return "🍳"; if (p.includes("huevo")) return "🥚"; if (p.includes("arroz")) return "🍚"; if (p.includes("crema")) return "🥣"; if (p.includes("lenteja") || p.includes("garbanzo")) return "🫘"; if (p.includes("cogollo")) return "🥬"; if (p.includes("pasta")) return "🍝"; return "🍽️"; };
 const GRADS = ["linear-gradient(135deg,#9FD4FF,#38BDF8)", "linear-gradient(135deg,#FFD9A8,#F59E4C)", "linear-gradient(135deg,#A8E6CF,#3DBE8B)", "linear-gradient(135deg,#D8B4FE,#A855F7)", "linear-gradient(135deg,#BFDBFE,#60A5FA)", "linear-gradient(135deg,#FDE68A,#F59E0B)"];
 
 type Rec = { n: string; pr: string; sana: string; dif: string; t: number; val: string; com: string; cc: string; rac: number; cong: string; nev: string; tm: string; ut: string; ing: string[][]; pasos: string[]; subida?: string };
@@ -384,6 +385,8 @@ function buildIngOpts(list: Rec[]): [string, number][] {
 }
 function tipoEmoji(name: string): string {
   const n = name.toLowerCase();
+  if (n.includes("zumo")) return "🧃";
+  if (n.includes("cóctel") || n.includes("coctel")) return "🍸";
   if (n.includes("pollo")) return "🍗";
   if (n.includes("huevo")) return "🥚";
   if (n.includes("salm")) return "🐟";
@@ -421,7 +424,7 @@ function recipeFromRow(data: unknown): Rec | null {
 
 function applyChefContent(rows: ContentRow[] | null) {
   if (!rows) {
-    R = BUNDLED_RECIPES;
+    R = [...BUNDLED_RECIPES, ...BEBIDAS.filter((b) => !BUNDLED_RECIPES.some((r) => r.n === b.n))];
     for (const k of Object.keys(FOTOS)) delete FOTOS[k];
     Object.assign(FOTOS, BUNDLED_FOTOS);
     CANON = BUNDLED_CANON.slice();
@@ -431,7 +434,7 @@ function applyChefContent(rows: ContentRow[] | null) {
   }
   const recipes = rows.filter((row) => row.kind === "recipe").sort((a, b) => a.sort - b.sort).map((row) => recipeFromRow(row.data)).filter((row): row is Rec => row !== null);
   if (recipes.length) {
-    R = recipes;
+    R = [...recipes, ...BEBIDAS.filter((b) => !recipes.some((r) => r.n === b.n))];
     for (const k of Object.keys(FOTOS)) delete FOTOS[k];
     for (const recipe of recipes) {
       const foto = (recipe as Rec & { foto?: string }).foto;
