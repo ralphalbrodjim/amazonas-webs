@@ -25,6 +25,7 @@ import { CAPITAL_BASE_EUR, objetivosIguales } from "./objetivo";
 import { readHighlightLink } from "../../shared/highlights/deeplink";
 import { getHighlight } from "../../shared/highlights/api";
 import { MissingDocumentNotice } from "../../shared/Highlightable";
+import { MenuAmazonas } from "../../shared/MenuAmazonas";
 
 function radarFor(rows: RadarItem[], companyId: string, ticker: string): RadarItem | null {
   return rows.find((row) => row.company_id === companyId) ?? rows.find((row) => row.ticker.toUpperCase() === ticker.toUpperCase()) ?? null;
@@ -121,12 +122,14 @@ function Frame(props: { email: string | null; onExit?: () => void; onHome?: () =
   if (props.home) {
     return (
       <div className="home-shell">
+        <MenuAmazonas actual="warren" />
         <div className="home-wrap">{props.children}</div>
       </div>
     );
   }
   return (
     <div className="w-frame" style={{ background: NAVY, color: INK, minHeight: "100vh", fontFamily: "Inter, -apple-system, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" }}>
+      <MenuAmazonas actual="warren" />
       <div className="w-frame-inner">
         <header className="w-top">
           <div className="w-brand">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { deleteHighlight, formatHighlightDate, highlightOpenUrl, listHighlights, matchesHighlightQuery, updateHighlight } from "../../shared/highlights/api";
 import { onHighlightSession, readHighlightSession, signInHighlight } from "../../shared/highlights/session";
 import { badgeFor, HIGHLIGHT_COLORS, type GlobalHighlight, type HighlightColor } from "../../shared/highlights/types";
+import { MenuAmazonas } from "../../shared/MenuAmazonas";
 
 const PAGE = 40;
 
@@ -77,6 +78,7 @@ export function Favoritos() {
 
   return (
     <div className="fav-page">
+      <MenuAmazonas actual="semana" />
       <header className="fav-head">
         <div className="fav-icon"><StarIcon /></div>
         <div>

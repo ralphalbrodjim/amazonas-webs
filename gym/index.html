@@ -43,7 +43,16 @@ main{max-width:860px;margin:0 auto;padding:28px 16px 90px}h1{font-size:42px;marg
 @media(max-width:560px){.ex video,.anim{width:104px;height:104px}}
 @media(prefers-reduced-motion:reduce){.mv-up,.mv-curl,.mv-lat,.mv-squat,.mv-pull,.mv-calf{animation:none}}
 @media(max-width:560px){.ex{grid-template-columns:104px 1fr}.ex video,.ph{width:104px;height:104px}h1{font-size:36px}}
-</style></head><body><main>
+</style></head><body><style>.amz-menu{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:6px;padding:8px 10px;background:linear-gradient(180deg,rgba(11,19,34,.97),rgba(11,19,34,.92));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(56,189,248,.4);box-shadow:0 12px 32px rgba(0,0,0,.4);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.amz-logo{display:flex;align-items:center;gap:7px;text-decoration:none;flex:0 0 auto;padding:2px 2px}
+.amz-a{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(160deg,#38BDF8,#0B6FD6);color:#fff;font-weight:900;font-size:20px;line-height:1;box-shadow:0 6px 18px rgba(27,140,255,.55);transform:scaleY(1.08)}
+.amz-word{color:#1B8CFF;font-weight:900;font-size:14px;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 0 16px rgba(27,140,255,.55)}
+.amz-links{display:flex;gap:6px;flex:1;min-width:0}
+.amz-link{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;text-decoration:none;color:#BFE1FF;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:9px 4px;font-size:12.5px;font-weight:800;line-height:1;transition:transform .15s ease,background .15s ease}
+.amz-link:active{transform:scale(.96)}
+.amz-link.on{background:linear-gradient(180deg,#38BDF8,#0B6FD6);color:#fff;border-color:rgba(255,255,255,.45);box-shadow:0 8px 22px rgba(27,140,255,.6)}
+@media(max-width:640px){.amz-word{display:none}}
+@media(hover:hover){.amz-link:hover{background:rgba(56,189,248,.22);color:#fff;transform:translateY(-1px)}.amz-link.on:hover{background:linear-gradient(180deg,#38BDF8,#0B6FD6)}}</style><nav class="amz-menu" aria-label="Menú principal de Amazonas"><a class="amz-logo" href="../" aria-label="Amazonas, página principal" title="Amazonas"><span class="amz-a" aria-hidden="true">A</span><span class="amz-word">Amazonas</span></a><span class="amz-links"><a class="amz-link" href="../warren/" onclick="try{var v=JSON.parse(localStorage.getItem('amazonas-ultimas-vistas-v1')||'[]');localStorage.setItem('amazonas-ultimas-vistas-v1',JSON.stringify(['warren'].concat((Array.isArray(v)?v:[]).filter(function(x){return x!=='warren'})).slice(0,4)))}catch(e){}"><span aria-hidden="true">📈</span>Warren</a><a class="amz-link" href="../chef/" onclick="try{var v=JSON.parse(localStorage.getItem('amazonas-ultimas-vistas-v1')||'[]');localStorage.setItem('amazonas-ultimas-vistas-v1',JSON.stringify(['chef'].concat((Array.isArray(v)?v:[]).filter(function(x){return x!=='chef'})).slice(0,4)))}catch(e){}"><span aria-hidden="true">🍲</span>Chef</a><a class="amz-link on" href="../semana/" aria-current="page" onclick="try{var v=JSON.parse(localStorage.getItem('amazonas-ultimas-vistas-v1')||'[]');localStorage.setItem('amazonas-ultimas-vistas-v1',JSON.stringify(['semana'].concat((Array.isArray(v)?v:[]).filter(function(x){return x!=='semana'})).slice(0,4)))}catch(e){}"><span aria-hidden="true">📅</span>Semana</a><a class="amz-link" href="../ingles/" onclick="try{var v=JSON.parse(localStorage.getItem('amazonas-ultimas-vistas-v1')||'[]');localStorage.setItem('amazonas-ultimas-vistas-v1',JSON.stringify(['ingles'].concat((Array.isArray(v)?v:[]).filter(function(x){return x!=='ingles'})).slice(0,4)))}catch(e){}"><span aria-hidden="true">🇬🇧</span>Inglés</a></span></nav><main>
 <div class="k">ROCKY · AMAZONAS</div><h1>🥊 Mi Gym</h1>
 <div class="tabs"><button id="t-prog" class="on" onclick="tab('prog')">📈 Progreso</button><button id="t-rut" onclick="tab('rut')">🏋️ Rutina de hoy</button></div>
 
@@ -65,7 +74,7 @@ main{max-width:860px;margin:0 auto;padding:28px 16px 90px}h1{font-size:42px;marg
 <button class="done" onclick="markDone()">✓ Rutina hecha hoy</button>
 </section>
 </main>
-<a href="../semana/" target="_top" aria-label="Volver a Mi Semana" title="Mi Semana" style="position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:99999;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#1F3B34;color:#fff;font-size:22px;line-height:1;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.85)">🏠</a>
+
 <div class="modal" id="modal" hidden onclick="if(event.target===this)closeEx()"><div class="mbox"><div id="mmedia"></div><h3 id="mtitle"></h3><p id="mcue"></p><button class="mclose" onclick="closeEx()">← Volver</button></div></div>
 <script src="videos.js?v=20261224pesas2"></script>
 <script>

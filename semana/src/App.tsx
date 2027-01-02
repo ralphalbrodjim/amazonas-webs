@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { watchContent } from "../../shared/content";
+import { MenuAmazonas } from "../../shared/MenuAmazonas";
 import { applySemanaContent } from "./liveContent";
 import { madridToday } from "./dates";
 import { CloudSync } from "./cloud";
@@ -70,6 +71,7 @@ export default function App() {
   return (
     <CloudSync>
     <div className="app" data-content={contentRev}>
+      <MenuAmazonas actual="semana" />
       <header className="header">
         <div className="header-inner">
           <div>
