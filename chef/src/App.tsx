@@ -787,6 +787,8 @@ export default function App() {
   // Laboratorio: el día que cocina (fecha + receta), distinto del Calendario de comer.
   const labItems: LabItem[] = [...(st.lab || [])].sort((a: LabItem, b: LabItem) => a.fecha.localeCompare(b.fecha) || a.receta.localeCompare(b.receta, "es"));
   const labProximas = labItems.filter((x: LabItem) => !x.hecha && x.fecha >= hoy);
+  const labHoy = labProximas.filter((x: LabItem) => x.fecha === hoy);
+  const labResto = labProximas.filter((x: LabItem) => x.fecha !== hoy);
   const labHechas = labItems.filter((x: LabItem) => x.hecha || x.fecha < hoy).reverse();
   const labOpciones = R.filter((r: Rec) => !norm(labQ) || norm(r.n).includes(norm(labQ))).slice(0, 24);
   const anadirLab = () => {
@@ -798,12 +800,12 @@ export default function App() {
   };
   const toggleLabHecha = (item: LabItem) => up({ lab: (st.lab || []).map((x: LabItem) => x === item || (x.fecha === item.fecha && x.receta === item.receta && Boolean(x.hecha) === Boolean(item.hecha)) ? { ...x, hecha: !x.hecha } : x) });
   const quitarLab = (item: LabItem) => { up({ lab: (st.lab || []).filter((x: LabItem) => !(x.fecha === item.fecha && x.receta === item.receta && Boolean(x.hecha) === Boolean(item.hecha))) }); setMsg("Quitada del Laboratorio."); };
-  const tarjetaLab = (item: LabItem) => {
+  const tarjetaLab = (item: LabItem, grande = false) => {
     const r = R.find((x: Rec) => norm(x.n) === norm(item.receta));
     const [yy, mm, dd] = item.fecha.split("-").map(Number);
     const diaSem = new Intl.DateTimeFormat("es-ES", { timeZone: "UTC", weekday: "short" }).format(new Date(Date.UTC(yy, mm - 1, dd))).replace(".", "");
     return (
-      <div key={item.fecha + "|" + item.receta + "|" + Boolean(item.hecha)} className={"lab-card" + (item.hecha ? " lab-hecha" : "") + (item.fecha === hoy && !item.hecha ? " lab-hoy" : "")}>
+      <div key={item.fecha + "|" + item.receta + "|" + Boolean(item.hecha)} className={"lab-card" + (grande ? " lab-card-grande" : "") + (item.hecha ? " lab-hecha" : "") + (item.fecha === hoy && !item.hecha ? " lab-hoy" : "")}>
         <button type="button" className="lab-foto" onClick={() => r && abrirReceta(r.n)} aria-label={"Abrir " + item.receta}>
           {r ? <FotoEjemplo nombre={r.n} emoji={EMO(r)} grad={GRADS[R.indexOf(r) % GRADS.length]} /> : <span className="rec-emoji" style={{ background: GRADS[0] }}>🍲</span>}
           {r && autorDe(r) ? <span className="badge-autor">{autorDe(r)}</span> : null}
@@ -1230,10 +1232,15 @@ export default function App() {
             <h2 className="lab-titulo">Laboratorio</h2>
             <div className="lab-hero-cifras">
               <span><strong>{labProximas.length}</strong> por cocinar</span>
-              <span><strong>{labProximas.filter((x: LabItem) => x.fecha === hoy).length}</strong> hoy</span>
+              <span><strong>{labHoy.length}</strong> hoy</span>
               <span><strong>{labHechas.length}</strong> hechas</span>
             </div>
           </div>
+
+          {labHoy.length ? <>
+            <h3 className="fila-titulo lab-fila-titulo lab-hoy-titulo">🔥 HOY SE COCINA</h3>
+            <div className="lab-lista lab-lista-hoy">{labHoy.map((item: LabItem) => tarjetaLab(item, true))}</div>
+          </> : null}
 
           <div className="lab-nueva">
             <h3 className="lab-h3">➕ Nueva sesión</h3>
@@ -1269,12 +1276,14 @@ export default function App() {
             <button type="button" className="lab-anadir" disabled={!labFecha || !labReceta} onClick={anadirLab}>🧪 Añadir al Laboratorio{labFecha ? " · " + tituloDia(labFecha) : ""}</button>
           </div>
 
-          <h3 className="fila-titulo lab-fila-titulo">🔥 Por cocinar</h3>
-          {labProximas.length ? <div className="lab-lista">{labProximas.map(tarjetaLab)}</div> : <div className="lab-vacio">Nada en el Laboratorio todavía. Elige fecha y receta arriba y a cocinar. 🧪</div>}
+          {labResto.length || !labHoy.length ? <>
+            <h3 className="fila-titulo lab-fila-titulo">🔥 Por cocinar</h3>
+            {labResto.length ? <div className="lab-lista">{labResto.map((item: LabItem) => tarjetaLab(item))}</div> : <div className="lab-vacio">Nada en el Laboratorio todavía. Elige fecha y receta arriba y a cocinar. 🧪</div>}
+          </> : null}
 
           {labHechas.length ? <>
             <h3 className="fila-titulo lab-fila-titulo">✅ Ya hechas</h3>
-            <div className="lab-lista">{labHechas.map(tarjetaLab)}</div>
+            <div className="lab-lista">{labHechas.map((item: LabItem) => tarjetaLab(item))}</div>
           </> : null}
         </div>
       )}
