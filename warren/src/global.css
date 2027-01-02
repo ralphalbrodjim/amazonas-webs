@@ -2457,3 +2457,6 @@ button.home-cal-open:hover { background: rgba(101, 216, 255, 0.06); }
 .clasif-col-muse { color: #9AD1FF; }
 .clasif-cara { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; vertical-align: -5px; margin-right: 4px; }
 .clasif-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Línea del día: lo importante de hoy en una frase, arriba del todo */
+.home-linea-dia { margin: 0 0 10px; padding: 10px 14px; border-radius: 16px; border: 1px solid rgba(250,204,21,.45); background: radial-gradient(120% 160% at 0% 0%, rgba(250,204,21,.18), transparent 55%), linear-gradient(160deg, #14305C, #0B1B31 72%); color: #F5F8FF; font-size: 15.5px; font-weight: 750; line-height: 1.45; letter-spacing: -.01em; font-variant-numeric: tabular-nums; box-shadow: 0 10px 24px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.14); }
