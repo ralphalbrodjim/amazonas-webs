@@ -587,8 +587,9 @@ export default function App() {
   const [labFecha, setLabFecha] = useState<string>(hoyMadrid());
   const [labQ, setLabQ] = useState<string>("");
   const [labReceta, setLabReceta] = useState<string>("");
-  // Tres rayitas en la foto principal: colocar la receta (comer / hacer).
+  // Tres rayitas fuera (carátulas del menú principal) y en la foto principal: colocar la receta (comer / hacer).
   const [colocarAbierto, setColocarAbierto] = useState<boolean>(false);
+  const [colocarNombre, setColocarNombre] = useState<string>("");
   const [comerFecha, setComerFecha] = useState<string>(hoyMadrid());
   const [comerSlot, setComerSlot] = useState<"comida" | "cena">("comida");
   const [hacerFecha, setHacerFecha] = useState<string>(hoyMadrid());
@@ -867,35 +868,42 @@ export default function App() {
   const rec = R.find((r: Rec) => r.n === abierta);
   const factor = rec ? (racR || rec.rac) / rec.rac : 1;
   const noEsc = rec ? rec.ing.filter((i: string[]) => scaleQty(i[0], 2) === null || NOSCALE.test(i[0])).map((i: string[]) => `${i[1]} (${i[0]})`) : [];
-  // Colocar desde la foto principal: Calendario (comer) y Laboratorio (hacer).
+  // Colocar desde fuera o desde la foto principal: Calendario (comer) y Laboratorio (hacer).
+  const recColocar = R.find((r: Rec) => r.n === colocarNombre) ?? rec;
   const yaComer: { fecha: string; slot: "comida" | "cena" }[] = [];
-  if (rec) {
+  if (recColocar) {
     for (const [fecha, dia] of Object.entries(st.cal)) {
       if (fecha < hoy) continue;
-      for (const slot of ["comida", "cena"] as const) if (dia[slot]?.tipo === "receta" && dia[slot]?.valor === rec.n) yaComer.push({ fecha, slot });
+      for (const slot of ["comida", "cena"] as const) if (dia[slot]?.tipo === "receta" && dia[slot]?.valor === recColocar.n) yaComer.push({ fecha, slot });
     }
     yaComer.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.slot.localeCompare(b.slot));
   }
-  const yaLab: LabItem[] = rec ? labItems.filter((x: LabItem) => !x.hecha && x.fecha >= hoy && norm(x.receta) === norm(rec.n)) : [];
+  const yaLab: LabItem[] = recColocar ? labItems.filter((x: LabItem) => !x.hecha && x.fecha >= hoy && norm(x.receta) === norm(recColocar.n)) : [];
   const huecoActual: Meal | undefined = comerFecha ? st.cal[comerFecha]?.[comerSlot] : undefined;
-  const huecoYaEsEsta = Boolean(rec && huecoActual?.tipo === "receta" && huecoActual.valor === rec.n);
-  const labYaEseDia = Boolean(rec && hacerFecha && (st.lab || []).some((x: LabItem) => x.fecha === hacerFecha && norm(x.receta) === norm(rec.n) && !x.hecha));
+  const huecoYaEsEsta = Boolean(recColocar && huecoActual?.tipo === "receta" && huecoActual.valor === recColocar.n);
+  const labYaEseDia = Boolean(recColocar && hacerFecha && (st.lab || []).some((x: LabItem) => x.fecha === hacerFecha && norm(x.receta) === norm(recColocar.n) && !x.hecha));
   const fechaOk = (f: string) => /^\d{4}-\d{2}-\d{2}$/.test(f);
   const colocarComer = () => {
-    if (!rec || !fechaOk(comerFecha)) return;
+    if (!recColocar || !fechaOk(comerFecha)) return;
     setSt((s: St) => {
       const prev = s.cal[comerFecha] ? { ...s.cal[comerFecha] } : {};
-      prev[comerSlot] = { tipo: "receta", valor: rec.n };
+      prev[comerSlot] = { tipo: "receta", valor: recColocar.n };
       return { ...s, cal: { ...s.cal, [comerFecha]: prev } };
     });
     setColocarMsg("🍽️ Colocada para comer: " + tituloDia(comerFecha) + " · " + (comerSlot === "comida" ? "Comida" : "Cena") + ".");
   };
   const colocarLab = () => {
-    if (!rec || !fechaOk(hacerFecha)) return;
+    if (!recColocar || !fechaOk(hacerFecha)) return;
     if (labYaEseDia) { setColocarMsg("🧪 Ya está en el Laboratorio ese día."); return; }
-    up({ lab: [...(st.lab || []), { fecha: hacerFecha, receta: rec.n }] });
+    up({ lab: [...(st.lab || []), { fecha: hacerFecha, receta: recColocar.n }] });
     setColocarMsg("🧪 Al Laboratorio: la haces el " + tituloDia(hacerFecha) + ".");
   };
+  const abrirColocar = (r: Rec) => {
+    setColocarNombre(r.n); setColocarAbierto(true); setColocarMsg("");
+    setComerFecha(hoy); setHacerFecha(hoy);
+    setComerSlot(r.cc.startsWith("Cena") ? "cena" : "comida");
+  };
+  const cerrarColocar = () => { setColocarAbierto(false); setColocarNombre(""); };
   const tiraDias = (valor: string, setValor: (v: string) => void, aria: string) => (
     <div className="lab-calendario colocar-dias" role="group" aria-label={aria}>
       {Array.from({ length: 8 }, (_: unknown, i: number) => shiftDay(hoy, i)).map((fecha: string) => {
@@ -911,13 +919,44 @@ export default function App() {
       })}
     </div>
   );
+  const panelColocar = recColocar ? (
+<div className="colocar-panel">
+  <div className="colocar-titulo">📌 Colocar: {recColocar ? recColocar.n : ""}</div>
+  {(yaComer.length || yaLab.length) ? (
+    <div className="colocar-ya">
+      {yaComer.map((x) => <span key={"c" + x.fecha + x.slot}>🍽️ {tituloDia(x.fecha)} · {x.slot === "comida" ? "Comida" : "Cena"}</span>)}
+      {yaLab.map((x) => <span key={"l" + x.fecha}>🧪 {tituloDia(x.fecha)}</span>)}
+    </div>
+  ) : null}
+  <div className="colocar-bloque">
+    <div className="colocar-h">🍽️ ¿Cuándo la comes? <span>Calendario</span></div>
+    {tiraDias(comerFecha, setComerFecha, "Día para comerla")}
+    <div className="colocar-fila">
+      <div className="colocar-slot" role="group" aria-label="Comida o cena">
+        <button type="button" aria-pressed={comerSlot === "comida"} className={comerSlot === "comida" ? "on" : ""} onClick={() => setComerSlot("comida")}>☀️ Comida</button>
+        <button type="button" aria-pressed={comerSlot === "cena"} className={comerSlot === "cena" ? "on" : ""} onClick={() => setComerSlot("cena")}>🌙 Cena</button>
+      </div>
+      <input type="date" className="lab-input colocar-fecha" aria-label="Otro día para comerla" value={comerFecha} onChange={(e: ChangeEvent<HTMLInputElement>) => setComerFecha(e.target.value)} />
+    </div>
+    {huecoActual && !huecoYaEsEsta ? <div className="colocar-aviso">Ese hueco tiene «{huecoActual.valor}»: se sustituirá.</div> : null}
+    <button type="button" className="colocar-btn" disabled={!fechaOk(comerFecha) || huecoYaEsEsta} onClick={colocarComer}>{huecoYaEsEsta ? "✓ Ya está ahí" : "🍽️ Colocar en el Calendario" + (fechaOk(comerFecha) ? " · " + tituloDia(comerFecha) : "")}</button>
+  </div>
+  <div className="colocar-bloque">
+    <div className="colocar-h">🧪 ¿Cuándo la haces? <span>Laboratorio</span></div>
+    {tiraDias(hacerFecha, setHacerFecha, "Día para hacerla")}
+    <input type="date" className="lab-input colocar-fecha" aria-label="Otro día para hacerla" value={hacerFecha} onChange={(e: ChangeEvent<HTMLInputElement>) => setHacerFecha(e.target.value)} />
+    <button type="button" className="colocar-btn colocar-btn-lab" disabled={!fechaOk(hacerFecha) || labYaEseDia} onClick={colocarLab}>{labYaEseDia ? "✓ Ya está en el Laboratorio ese día" : "🧪 Añadir al Laboratorio" + (fechaOk(hacerFecha) ? " · " + tituloDia(hacerFecha) : "")}</button>
+  </div>
+  {colocarMsg ? <div className="colocar-msg" role="status">{colocarMsg}</div> : null}
+</div>
+  ) : null;
   const [vistas, setVistas] = useState<string[]>(() => {
     try { const v = JSON.parse(window.localStorage.getItem("chef-ultimas-vistas-v1") || "[]"); return Array.isArray(v) ? v.filter((x: unknown) => typeof x === "string") : []; } catch { return []; }
   });
   const abrirReceta = (n: string) => {
     setAbierta(n); setRacR(0);
     const r0 = R.find((x: Rec) => x.n === n);
-    setColocarAbierto(false); setColocarMsg("");
+    setColocarAbierto(false); setColocarNombre(""); setColocarMsg("");
     setComerFecha(hoy); setHacerFecha(hoy);
     setComerSlot(r0 && r0.cc.startsWith("Cena") ? "cena" : "comida");
     setVistas((prev: string[]) => {
@@ -987,6 +1026,7 @@ export default function App() {
       <Estrellas value={notaDe(r, st.notas)} onSet={(n) => puntuar(r.n, n)} />
       {quitar ? <span role="button" aria-label={"Quitar " + r.n + " de Seguir cocinando"} title="Quitar de Seguir cocinando" className="rec-quitar" onClick={(e: MouseEvent) => { e.stopPropagation(); e.preventDefault(); quitarVista(r.n); }}>✕</span> : null}
       <span role="button" aria-label={"Favorito " + r.n} className="rec-fav" onClick={(e: MouseEvent) => { e.stopPropagation(); e.preventDefault(); toggleFav(r.n); }}>{st.fav.includes(r.n) ? "★" : "☆"}</span>
+      <span role="button" aria-label={"Colocar " + r.n + ": cuándo comerla y cuándo hacerla"} title="Colocar: cuándo comerla y cuándo hacerla" className="rec-tres-rayitas rec-tres-rayitas-card" onClick={(e: MouseEvent) => { e.stopPropagation(); e.preventDefault(); abrirColocar(r); }}><span /><span /><span /></span>
     </div>
   );
   const sinFiltros = filtros.length === 0;
@@ -1326,7 +1366,7 @@ export default function App() {
       {rec && createPortal(
         <div className="rec-sheet chef-recetario-sheet" role="dialog" aria-modal="true" aria-labelledby="rec-sheet-title">
           <div className="rec-sheet-bar">
-            <button type="button" className="rec-sheet-close" onClick={() => { setAbierta(""); setColocarAbierto(false); }}>← Volver</button>
+            <button type="button" className="rec-sheet-close" onClick={() => { setAbierta(""); cerrarColocar(); }}>← Volver</button>
           </div>
           <div className="rec-sheet-body" id="rec-sheet-body">
             <Highlightable
@@ -1338,41 +1378,11 @@ export default function App() {
             >
             <div className="rec-foto-principal">
               <FotoEjemplo grande nombre={rec.n} emoji={EMO(rec)} grad={GRADS[R.indexOf(rec) % GRADS.length]} autor={autorDe(rec)} />
-              <button type="button" className={"rec-tres-rayitas" + (colocarAbierto ? " on" : "")} aria-label="Colocar esta receta: cuándo comerla y cuándo hacerla" aria-expanded={colocarAbierto} onClick={() => { setColocarAbierto(!colocarAbierto); setColocarMsg(""); }}>
+              <button type="button" className={"rec-tres-rayitas" + (colocarAbierto ? " on" : "")} aria-label="Colocar esta receta: cuándo comerla y cuándo hacerla" aria-expanded={colocarAbierto} onClick={() => { if (colocarAbierto) cerrarColocar(); else abrirColocar(rec); }}>
                 <span /><span /><span />
               </button>
             </div>
-            {colocarAbierto ? (
-              <div className="colocar-panel">
-                <div className="colocar-titulo">📌 Colocar esta receta</div>
-                {(yaComer.length || yaLab.length) ? (
-                  <div className="colocar-ya">
-                    {yaComer.map((x) => <span key={"c" + x.fecha + x.slot}>🍽️ {tituloDia(x.fecha)} · {x.slot === "comida" ? "Comida" : "Cena"}</span>)}
-                    {yaLab.map((x) => <span key={"l" + x.fecha}>🧪 {tituloDia(x.fecha)}</span>)}
-                  </div>
-                ) : null}
-                <div className="colocar-bloque">
-                  <div className="colocar-h">🍽️ ¿Cuándo la comes? <span>Calendario</span></div>
-                  {tiraDias(comerFecha, setComerFecha, "Día para comerla")}
-                  <div className="colocar-fila">
-                    <div className="colocar-slot" role="group" aria-label="Comida o cena">
-                      <button type="button" aria-pressed={comerSlot === "comida"} className={comerSlot === "comida" ? "on" : ""} onClick={() => setComerSlot("comida")}>☀️ Comida</button>
-                      <button type="button" aria-pressed={comerSlot === "cena"} className={comerSlot === "cena" ? "on" : ""} onClick={() => setComerSlot("cena")}>🌙 Cena</button>
-                    </div>
-                    <input type="date" className="lab-input colocar-fecha" aria-label="Otro día para comerla" value={comerFecha} onChange={(e: ChangeEvent<HTMLInputElement>) => setComerFecha(e.target.value)} />
-                  </div>
-                  {huecoActual && !huecoYaEsEsta ? <div className="colocar-aviso">Ese hueco tiene «{huecoActual.valor}»: se sustituirá.</div> : null}
-                  <button type="button" className="colocar-btn" disabled={!fechaOk(comerFecha) || huecoYaEsEsta} onClick={colocarComer}>{huecoYaEsEsta ? "✓ Ya está ahí" : "🍽️ Colocar en el Calendario" + (fechaOk(comerFecha) ? " · " + tituloDia(comerFecha) : "")}</button>
-                </div>
-                <div className="colocar-bloque">
-                  <div className="colocar-h">🧪 ¿Cuándo la haces? <span>Laboratorio</span></div>
-                  {tiraDias(hacerFecha, setHacerFecha, "Día para hacerla")}
-                  <input type="date" className="lab-input colocar-fecha" aria-label="Otro día para hacerla" value={hacerFecha} onChange={(e: ChangeEvent<HTMLInputElement>) => setHacerFecha(e.target.value)} />
-                  <button type="button" className="colocar-btn colocar-btn-lab" disabled={!fechaOk(hacerFecha) || labYaEseDia} onClick={colocarLab}>{labYaEseDia ? "✓ Ya está en el Laboratorio ese día" : "🧪 Añadir al Laboratorio" + (fechaOk(hacerFecha) ? " · " + tituloDia(hacerFecha) : "")}</button>
-                </div>
-                {colocarMsg ? <div className="colocar-msg" role="status">{colocarMsg}</div> : null}
-              </div>
-            ) : null}
+            {colocarAbierto ? panelColocar : null}
             <h2 id="rec-sheet-title" style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 30, color: C.text, margin: "0 0 8px", lineHeight: 1.2 }}>{rec.n}</h2>
             <div style={{ ...muted, marginBottom: 4 }}>{rec.t} min · {rec.dif} · {rec.cc} · {rec.sana === "Sí" ? "Sana" : rec.sana}{fechaSubida(rec) ? " · " + fechaSubida(rec) : ""}</div>
             <Estrellas grande value={notaDe(rec, st.notas)} onSet={(n) => puntuar(rec.n, n)} />
@@ -1396,6 +1406,15 @@ export default function App() {
               { label: "¿Es sana?", value: rec.sana }, { label: "¿Thermomix?", value: rec.tm }, { label: "¿Se congela?", value: rec.cong },               { label: "Nevera (días tras hacerla)", value: rec.nev },
             ]} />
             </Highlightable>
+          </div>
+        </div>,
+        document.documentElement
+      )}
+      {colocarAbierto && recColocar && !rec && createPortal(
+        <div className="colocar-sheet" role="dialog" aria-modal="true" aria-label={"Colocar " + recColocar.n} onClick={(e: MouseEvent) => { if (e.target === e.currentTarget) cerrarColocar(); }}>
+          <div className="colocar-sheet-card">
+            <button type="button" className="colocar-cerrar" aria-label="Cerrar" onClick={cerrarColocar}>✕ Cerrar</button>
+            {panelColocar}
           </div>
         </div>,
         document.documentElement

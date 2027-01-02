@@ -1021,3 +1021,29 @@ html, body, #root { background: #0B1322; color: #FFFFFF; }
   margin-top: 14px; background: rgba(52,211,153,0.16); border: 1px solid rgba(52,211,153,0.6);
   border-radius: 14px; padding: 11px 13px; font-size: 15px; font-weight: 800; color: #A7F3D0 !important;
 }
+
+/* Tres rayitas fuera, en las carátulas del menú principal (2027-01-02) */
+.rec-tres-rayitas-card {
+  top: 36px; right: 4px; z-index: 2;
+  width: 32px; height: 32px; gap: 3px;
+}
+.rec-tres-rayitas-card span { width: 15px; height: 2.5px; }
+.colocar-sheet {
+  position: fixed; inset: 0; z-index: 9000;
+  background: rgba(2, 8, 20, 0.74);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 12px; box-sizing: border-box;
+}
+.colocar-sheet-card {
+  width: min(560px, 100%); max-height: calc(100dvh - 24px);
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+.colocar-sheet .colocar-panel { margin: 8px 0 0; }
+.colocar-cerrar {
+  display: block; margin-left: auto; min-height: 42px;
+  border: 1px solid rgba(125, 211, 252, 0.65); border-radius: 999px;
+  background: rgba(4, 17, 38, 0.9); color: #FFFFFF;
+  font-family: inherit; font-size: 15px; font-weight: 900;
+  padding: 8px 16px; cursor: pointer;
+}
+.colocar-cerrar:active { transform: scale(0.96); }
