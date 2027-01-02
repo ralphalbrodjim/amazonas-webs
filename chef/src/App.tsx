@@ -16,6 +16,7 @@ import { CARNICERO } from "./carnicero";
 import { ARROCES } from "./arroces";
 import { SUSHI } from "./sushi";
 import { VERDURA, PESCADOS } from "./verdura-pescados";
+import { FOTOS_LIBROS } from "./fotos-libros";
 const EXTRAS = [...BEBIDAS, ...BERASATEGUI, ...ARGUINANO, ...COMIDISTA, ...EXPRESS, ...CARNICERO, ...ARROCES, ...SUSHI, ...VERDURA, ...PESCADOS];
 
 const C = { green: "#0B7FE0", green2: "#38BDF8", kicker: "#0B6FD6", cream: "#E8F3FF", card: "#FFFFFF", line: "#BCD9F7", text: "#12365E", muted: "#4A6B8F", soft: "#D9EBFF" };
@@ -435,6 +436,7 @@ function recipeFromRow(data: unknown): Rec | null {
 function applyChefContent(rows: ContentRow[] | null) {
   if (!rows) {
     R = [...BUNDLED_RECIPES, ...EXTRAS.filter((b) => !BUNDLED_RECIPES.some((r) => r.n === b.n))];
+    Object.assign(FOTOS, FOTOS_LIBROS);
     for (const k of Object.keys(FOTOS)) delete FOTOS[k];
     Object.assign(FOTOS, BUNDLED_FOTOS);
     CANON = BUNDLED_CANON.slice();
@@ -445,6 +447,7 @@ function applyChefContent(rows: ContentRow[] | null) {
   const recipes = rows.filter((row) => row.kind === "recipe").sort((a, b) => a.sort - b.sort).map((row) => recipeFromRow(row.data)).filter((row): row is Rec => row !== null);
   if (recipes.length) {
     R = [...recipes, ...EXTRAS.filter((b) => !recipes.some((r) => r.n === b.n))];
+    Object.assign(FOTOS, FOTOS_LIBROS);
     for (const k of Object.keys(FOTOS)) delete FOTOS[k];
     for (const recipe of recipes) {
       const foto = (recipe as Rec & { foto?: string }).foto;
